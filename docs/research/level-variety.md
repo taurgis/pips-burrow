@@ -35,6 +35,8 @@ A program made drafts for the 200 places, once by the approved plan and once by 
 3. **Neither plan varies the thinking.** About 150 of the 196 drafts ask to park somebody for a moment, whatever ideas they hold. A program that picks at random will not solve this. So every part needs three kinds of moment, and `levels check` holds the makers to it.
 4. **Difficulty stayed where it was.** The same roles, the same ranges.
 
+**What changed with the level tools.** The count of point 3 came from a measure that took any dip in how right the hill looks as parking, and counted Pip outside as half right. So Pip going in first was parking, in nearly every level. The check reads the kinds from all shortest ways and leaves that first push out (level-plan.md section 4). By that measure the drafts are 80 `chain`, 54 `park`, 28 `reopen`, 28 `side` and 6 `through`. The conclusion stays: 24 thinking levels have the kind of the one before, six parts have fewer than three kinds, and 68 drafts are solved by one of three orders of tunnels (`npm run levels compare -- --drafts`).
+
 **What was added:** sleepover, photo, Pip goes to sleep and the queue as goals; a second shaft; tunnels that jut out left or right; and the otter, the shelduck and the bat. All are small on the rules the owner approved: pushing works the same everywhere.
 
 **Dropped:** a snake of tunnels, three shafts, "fetch one animal". See [fun-and-difficulty.md](fun-and-difficulty.md) section 2.

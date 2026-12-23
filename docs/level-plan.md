@@ -7,11 +7,11 @@
 Six things, and a child notices them in this order:
 
 1. **What it sees.** Seven places, each hill dressed anew, light that moves on.
-2. **The shape of the hill.** Two to five tunnels, two to four places each, straight, stairs, a diamond, an hourglass, tunnels that jut out left and right. Shapes are only data, so use them from part 3 on.
+2. **The shape of the hill.** Two to five tunnels (level 1 has one), two to four places each, straight, stairs, a diamond, an hourglass, tunnels that jut out left and right. Shapes are only data, so use them from part 3 on.
 3. **Who lives there.** Seven families and four single animals. Never the same three families more than three levels in a row.
 4. **What has to come true.** Five goals: together, sleepover, photo, bed, queue; and the two that change what a home is, nests and rooms.
 5. **What the hill can do.** Shafts, one way, bend, badger, mouse, two outside.
-6. **What there is to think about.** The kinds of moments of section 4. A program does not vary these by itself: in the drafts nearly three in four levels ask the same kind. **That is the work of whoever makes the levels.**
+6. **What there is to think about.** The kinds of moments of section 4. A program does not vary these by itself: in the drafts, two in three are `chain` or `park`, and six parts have fewer than three kinds in their thinking levels. **That is the work of whoever makes the levels.**
 
 And two that keep it light:
 - **Six of every ten levels stay easy, to the end.** Peaks have at most seven pushes.
@@ -101,7 +101,14 @@ Part 1 has its own order ([onboarding.md](onboarding.md) section 2).
 | `who fits` | Which family goes with which tunnel: the longest, the one with the badger, the one that is nearly right |
 | `carrier` | Which of the two outside, or which way of a shaft, does the work |
 
-`levels check` recognises the first five from the plan and puts them on the sheet. The other two are for whoever makes the level.
+`levels check` reads the first five from **all** shortest ways, so that a kind is what a child cannot get round, and puts it on the sheet. A level has the first of these that every shortest way has:
+
+1. `reopen`: a push opens a tunnel that was right.
+2. `through`: three pushes or more in a row into the same end.
+3. `side`: somewhere both ends of a way would give out the same kind of animal, and only one leads there.
+4. `park`: somebody who did not start outside goes in, and that push brings nobody home.
+
+With none of these, or when some way has none, it is `chain`; when every way has one but not all the same, the plan decides. `who fits` and `carrier` are for whoever makes the level to name, as `moment: 'fits'` or `'carrier'`; the check holds them to it. For `fits` every shortest way puts the families in the same tunnels, and not where the solved hill nearest to the start has them. For `carrier` every shortest way needs both of the two outside to go in, or a shaft.
 
 ## 5. When a level is good enough
 
@@ -110,24 +117,31 @@ Part 1 has its own order ([onboarding.md](onboarding.md) section 2).
 1. **It is not solved at the start,** and Pip or whoever `out` names stands outside.
 2. **Its plan wins** and is a shortest way.
 3. **No position is lost,** wherever a child pushes. Badger and one way are refused at once.
-4. **Every idea in it counts.** Without it the shortest way is another: another number of pushes or other good first pushes. In easy places it is enough for signs that they say which of two families goes where, and for a mouse that it stays where it first gets.
+4. **Every idea in it counts.** Without it the shortest way is another: another number of pushes or other good first pushes. In easy places it is enough for signs that they say which of two families goes where, for a mouse that it stays where it first gets, and for two outside that they are there. Who goes in does not make a first push another one: Pip and the squirrel are the same to the rules.
 5. **It is in the range of its role** (section 4).
-6. **It is not too alike.** At most eight of the ten features of [research/level-variety.md](research/level-variety.md) section 3 in common with any other level, at most seven with one that is nearer than ten levels. Never the same shape, families, ideas and place together.
+6. **It is not too alike.** At most eight of the ten features of [research/level-variety.md](research/level-variety.md) section 3 in common with any other level, at most seven with one that is nearer than ten levels. Never the same shape, families, ideas and place together, nor the same hill mirrored or with other families in the same places.
 7. **No two levels in a row** with the same shape of hill and the same number of families, or with the same goal and the same kind of moment and the same role.
 8. **It fits.** Two to five tunnels, two to four places each, on at most four columns; five tunnels on at most three places each. With nests an uneven number of places, with rooms four places and two tunnels. At most four families and 18 animals.
 9. **At most two ideas,** the goal counted, and only pairs that section 3 allows.
 10. **The goals come often enough** (section 2), looked at over all levels together.
-11. **A moment of its own:** the three thinking levels and the peak of a part have at least three kinds between them.
+11. **A moment of its own:** the three thinking levels and the peak of a part have at least three kinds between them, and none the kind of the thinking level before.
 12. **Nobody passes through anybody:** the gap test of [architecture.md](architecture.md) section 2.
 
-**Part 1** keeps the approved levels as they are: rules 5, 6 and 7 do not count there.
+**Part 1** keeps the approved levels as they are: rules 5, 6, 7 and 11 do not count there. (What `find` and `around` give for part 1 does meet its role.)
+
+**Just outside its range** a level may stay when it says why in `excuse`: one push too many or too few, or five points of wins.
 
 **Somebody looks at every level,** in the picture of `npm run levels show 37` and in the game:
 - Is there a shape or a small story, or only a heap of animals?
 - Can you say in one sentence what there is to see? That sentence is the comment above the level. If a level nearby has the same one, make another.
 - Lay the start pictures of ten levels side by side. Would a child see ten different ones?
 
-**Draw first, search second.** [`reference/level-variety/`](reference/level-variety/README.md) holds 196 drafts for these places. A program chose them, and in the earlier games nearly every such draft was made again, because it looked like a loose heap. What works: think of a hill and one sentence, draw it, then let the program deal out who is not decided yet: `npm run levels around drawings.mjs`. The file is kept outside the repository and exports `DRAWINGS`, for example `[{ id: 27, rows: ['.rh.', '?mm?', '?r??'], ideas: ['uneven'] }]`: the rows of a level, with `?` where anybody may come. `npm run levels find 27` searches from nothing in the same way.
+**Draw first, search second.** [`reference/level-variety/`](reference/level-variety/README.md) holds 196 drafts for these places. A program chose them, and in the earlier games nearly every such draft was made again, because it looked like a loose heap. What works: think of a hill and one sentence, draw it, then let the program deal out who is not decided yet: `npm run levels around drawings.mjs`. The file is kept outside the repository and exports `DRAWINGS`, for example `[{ id: 27, rows: ['.rh.', '?mm?', '?r??'], ideas: ['uneven'] }]`: the rows of a level, with `?` where anybody may come. `npm run levels find 27` searches from nothing in the same way. Options go after `--`, as in `npm run levels find 27 -- --count 20 --ideas uneven`; the head of `tools/levels.mjs` lists them. `npm run levels compare` shows what is alike in all the levels together: features, kinds, goals and the order in which the plans use the tunnels.
+
+**What the tools found**, and a level package has to know:
+- **The mouse** counts in a think or peak place only where it could stand for one of two families, so give it uneven tunnels or a sleepover. With tunnels of one length it always is the animal that is missing.
+- **Two outside** hardly ever make the way shorter when one of them is Pip or the squirrel. In a think or peak place, let two animals stand outside and put Pip and the squirrel in the hill. `find` does that by itself.
+- **The first level with the little ones (111) and with two rooms (151) cannot be a show** by the numbers of section 4. With up to three pushes none of them is easy enough; with four the little ones can be, but then the same pushes solve the hill without them, and the rooms still are not. (Looked at in full: two or three tunnels of three places, and the two rooms.) Somebody has to decide: a wider range for these two, or another first level. The queue (161) is a show with four pushes and an `excuse`.
 
 Starts that read at once: one stranger in every tunnel; everybody mirrored; all moles in the middle column; two families that have changed homes; a tunnel that is right already and lies in the way; the smallest tunnel full of the largest family; one lonely toad at the top; a chessboard.
 
