@@ -15,9 +15,9 @@ const MARGIN = 0.45;
  * Room above the roof, for what grows on top of the hill, the most first. The
  * last is what is kept when the screen is low.
  */
-const HEADROOM = [1.1, 0.75, 0.4];
+const HEADROOM = [1.1, 0.75, 0.4, 0.2];
 /** More headroom is taken only when the picture gets no smaller than this for it. */
-const SMALLER = 1.04;
+const SMALLER = 1.005;
 /** A new level comes in from a little further off. */
 const ARRIVE_S = 0.4;
 const FAR_OFF = 0.1;
@@ -47,7 +47,7 @@ export function createFit(engine) {
   function distanceFor(headroom) {
     const { size, springs, lawn } = /** @type {Layout} */ (layout);
     const wide = Math.max(size[0], springs[1][0]) + MARGIN;
-    const [low, high] = [lawn - 0.15, lawn + size[1] + headroom];
+    const [low, high] = [lawn - 0.1, lawn + size[1] + headroom];
     const corners = [-wide, wide].flatMap((x) => [low, high].map((y) => new Vector3(x, y, 0.6)));
     middle.set(0, (low + high) / 2, 0.4);
     const { width, height } = engine;

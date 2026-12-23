@@ -37,13 +37,13 @@ export function* prepareSteps({ engine, scenery, cast }, place, level) {
 
 /**
  * Each kind of drawing of a level once, seen by nobody (engine/warm.js). Only
- * under a cover: the level is loaded for it.
+ * under a cover: the level is loaded for it, its larger parts one a step.
  * @param {import('../../contracts.js').Engine} engine
- * @param {() => void} load
+ * @param {readonly (() => void)[]} load
  * @yields {() => unknown}
  */
 export function* rehearseSteps(engine, load) {
-  yield load;
+  yield* load;
   const meshes = [];
   engine.scene.traverseVisible((node) => {
     if (/** @type {any} */ (node).isMesh) meshes.push(node);

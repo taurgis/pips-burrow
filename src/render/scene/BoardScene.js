@@ -304,7 +304,12 @@ export function createBoard(engine, { report } = {}) {
     },
     prepare: (level, place) => prepareSteps(deps, place, level),
     ahead: (place, level) => prepareSteps(deps, place, level),
-    rehearse: (level, next, place) => rehearseSteps(engine, () => load(level, next, place)),
+    rehearse: (level, next, place) => rehearseSteps(engine, [
+      () => scenery.show(place, level, layoutOf(readLevel(level))),
+      () => cast.load(level, crewOf(level)),
+      () => things.load(level, layoutOf(readLevel(level))),
+      () => load(level, next, place),
+    ]),
     setCalm(next) {
       calm = next;
       cast.setCalm(next);
