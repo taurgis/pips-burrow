@@ -13,7 +13,7 @@
 import { cpus } from 'node:os';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { LEVELS } from '../src/levels/index.js';
-import { REFERENCE, drafts, sized } from './clip/boards.mjs';
+import { REFERENCE, drafts, shaped, sized } from './clip/boards.mjs';
 import { good } from './clip/measure.mjs';
 import { checkLevel } from './clip/ways.mjs';
 
@@ -28,7 +28,7 @@ if (!isMainThread) {
   const named = (kind, list) => list.map((level) => ({ name: `${kind} ${level.id}`, level }));
   const jobs = from
     ? named('level', LEVELS.filter((level) => level.id >= from && level.id <= to))
-    : [...named('level', LEVELS), ...named('reference', REFERENCE), ...named('draft', drafts()), ...named('hill', sized())];
+    : [...named('level', LEVELS), ...named('reference', REFERENCE), ...named('draft', drafts()), ...named('hill', sized()), ...named('hill', shaped())];
   const todo = jobs;
   const results = [];
   let next = 0;

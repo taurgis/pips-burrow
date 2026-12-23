@@ -155,9 +155,11 @@ export function measure(report, layout, crew, plan, scenario) {
       }
     }
     for (const id of moved) {
-      const { balls, pose } = known.get(id);
+      const { balls, round, pose } = known.get(id);
+      // a block that the sphere round somebody does not reach is reached by none of its balls
+      const near = solids.filter((block) => into(round.x, round.y, round.z, round.radius, block) > 0);
       for (let i = 0; i < balls.length; i += 4) {
-        for (const block of solids) {
+        for (const block of near) {
           const depth = into(balls[i], balls[i + 1], balls[i + 2], balls[i + 3], block);
           if (depth <= report.depth) continue;
           report.depth = depth;
