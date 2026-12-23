@@ -14,13 +14,19 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 | Otter | Runs a few steps with a high back and then slides on its belly, on ice, snow and mud | [run and slide](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) | Lopes with its tail low, slides down the hill on its belly |
 | Shelduck | Nests in old rabbit burrows. White, green head, chestnut band, red bill | [species](https://en.wikipedia.org/wiki/Common_shelduck) | Waddles, the head going along with each step, and flutters down. Look further for the walk |
 | Bat | On the ground it goes on its wrists and hind feet, wings folded; few kinds are good at it | [crawling](https://scienceinsights.org/do-bats-crawl-on-the-ground/) | Crawls on its wrists, hangs head down from the ceiling of its place, lets itself fall and flutters down |
-| Pip, a fox | Trots with its hind feet beside its front feet | [side trot](https://toknowtheland.com/blog/a-side-trot-on-my-driveway) | The figure of the other Pip games walks on two legs, and ducks at the mouth of a tunnel. The trot is not used |
+| Pip, a fox | Trots with its hind feet beside its front feet | [side trot](https://toknowtheland.com/blog/a-side-trot-on-my-driveway) | The figure of the other Pip games walks on two legs, and ducks at the mouth of a tunnel. The trot is not used (more below) |
 
 **Checked when the first three were drawn (package F1):**
 
 - **Mole:** [the gait study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6832175) measured a diagonal, symmetrical walk with each foot down about 0.56 of the time, the hand set down well ahead, only its thumb side on the ground, and little bending from side to side. The game keeps all of that.
 - **Hedgehog:** [the abstract](https://sicb.org/?p=28291) says it walks mostly like a pendulum, the body carried over stiff legs, and can change to running. The game shows the walk. That it sets one foot down after the other is what most walkers on four legs do; nothing was found that measured it for hedgehogs.
 - **Rabbit:** as in the row above. In real rabbits a thump with the hind feet is usually a warning; here a family thumps out of joy, which is the design's choice.
+
+**Checked when Pip was given his legs (package PW).** Walking on two legs is the game's choice; what he does with them is taken from how walking and foxes go:
+
+- **Walking:** [a walk cycle](https://soma.sbcc.edu/users/ajarabo/Animation/walking.htm) goes contact, give, pass, high point; the arm swings against the leg of its side, and the head is lowest where a foot lands. The game keeps that, with a sway over the standing foot.
+- **Leaping:** a fox that pounces [rears on its hind legs, bends its knees and jumps](https://www.wildlifeonline.me.uk/animals/article/red-fox-diet-hunting-strategies-behaviour), and most often lands on its front paws. Pip gathers, pushes off with his body thrown forward, and brings his feet ahead to land on those: he is on two legs.
+- **Resting:** [foxes rest curled up](https://www.wildlifeonline.me.uk/animals/article/red-fox-dens-earths-resting-sites), to one side or the other. In bed he sits down small, head to one side, his tail round his feet. That the tail goes round the feet has no source.
 
 A real fox eats most of these. Here Pip is their friend, as in every Pip game, and nobody is ever afraid of him.
 

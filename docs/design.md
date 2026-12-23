@@ -183,7 +183,7 @@ Pip travels from the flower meadow to the party on the hill.
 - **A family that is together celebrates in its own way,** for a moment, in its place: rabbits thump, moles wave their hands, hedgehogs bristle, toads puff up, otters hold hands, shelducks wag, bats sway.
 
 ### Nobody passes through anybody
-- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43. Places are wider than that.
+- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43 (but where he only sits in the open: there he is the figure of all Pip games, whose tail and waving arm reach 0.6). Places are wider than that.
 - Leaps are thrown like a ball: first to the front, then down.
 - With two outside, whoever comes or goes walks round the other one, in front of it.
 - **It is measured, not believed.** The smallest gap between two that can be seen stays above 0, and no foot goes more than 0.02 into a floor, in every level, also away from the shortest way, with a finger that does not wait, and in a step back ([architecture.md](architecture.md) section 2).
