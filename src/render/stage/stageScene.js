@@ -106,13 +106,17 @@ export function createStageScene({ random = Math.random, guest } = {}) {
     ready(pip);
   }
 
-  function makeSet(name, set) {
+  /** The small hill as a place dresses it: as it does the first level it has. */
+  function dressed(name) {
+    const level = { ...hill.level, place: name, id: levelAt(PARTS.indexOf(name) + 1, 1) };
+    return { ...layout, hill: { ...hill, level } };
+  }
+
+  function makeSet(name, set, small, quality) {
     const place = placeFor(name);
     const object = new Group();
-    const scenery = place.build(preset);
-    // Each place dresses the small hill as it does the first level it has.
-    const level = { ...hill.level, place: name, id: levelAt(PARTS.indexOf(name) + 1, 1) };
-    const front = place.front({ ...layout, hill: { ...hill, level } }, preset);
+    const scenery = place.build(quality);
+    const front = place.front(small, quality);
     front.lamps(hill.homes.map(() => 0));
     object.add(scenery, front.object);
     Object.assign(set, thing(object), { place, scenery, front });
@@ -140,7 +144,11 @@ export function createStageScene({ random = Math.random, guest } = {}) {
       const name = placeName;
       const set = {};
       sets.set(name, set);
-      queue.push(...(placeFor(name).steps?.(preset) ?? []), () => makeSet(name, set));
+      const place = placeFor(name);
+      const small = dressed(name);
+      const quality = preset;
+      queue.push(...(place.steps?.(quality) ?? []), ...(place.frontSteps?.(small, quality) ?? []),
+        () => makeSet(name, set, small, quality));
     }
     if (!cast) {
       cast = {};
