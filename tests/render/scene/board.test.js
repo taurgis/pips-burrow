@@ -57,9 +57,10 @@ test('the plans play through: each push resolves, with the cues of going in and 
     for (const push of level.plan) {
       const cues = [];
       const playing = board.play(session.play(push), (cue) => cues.push(cue));
-      for (let t = 0; t < 3; t += 1 / 30) board.update(1 / 30);
+      // a push takes up to five seconds
+      for (let t = 0; t < 5.5; t += 1 / 30) board.update(1 / 30);
       assert.equal(await resolved(playing), true, `level ${level.id}`);
-      assert.deepEqual(cues.slice(0, 4), ['in', 'shove', 'pop', 'land']);
+      assert.deepEqual(cues.filter((cue) => ['in', 'shove', 'pop', 'land'].includes(cue)), ['in', 'shove', 'pop', 'land']);
     }
     assert.equal(session.solved, true);
     board.party();
@@ -78,6 +79,6 @@ test('finish ends a push at once, and a lean and a step back are shown', async (
   board.finish();
   assert.equal(await resolved(playing), true);
   const back = board.back(session.undo());
-  for (let t = 0; t < 2; t += 1 / 30) board.update(1 / 30);
+  for (let t = 0; t < 3; t += 1 / 30) board.update(1 / 30);
   assert.equal(await resolved(back), true);
 });

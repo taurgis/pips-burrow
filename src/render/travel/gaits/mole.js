@@ -19,7 +19,7 @@ export default Object.freeze({
     if (how === 'gather') return { sx: 1 + 0.03 * k, sy: 1 - 0.14 * k };
     if (how === 'leap') return { pitch: 0.2 * (-0.5 + 0.92 * ease(k)) * Math.sin(Math.PI * k) };
     // head over heels, once
-    if (how === 'turn') return { pitch: 2 * Math.PI * ease(k), y: 0.2 * Math.sin(Math.PI * ease(k)) };
+    if (how === 'turn') return { pitch: 2 * Math.PI * ease(k), y: 0.31 * Math.sin(Math.PI * ease(k)) };
     return null;
   },
 });

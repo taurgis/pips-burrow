@@ -1,116 +1,117 @@
 /**
  * @file Where everybody is while a push plays, as numbers (contracts.js,
- * `TravelPlan`). A stand-in from package A0: straight lines, in one, two and
- * three, through walls and each other. Package MV makes the real ways
- * (docs/plan.md).
+ * `TravelPlan`), so that the test that nobody passes through anybody runs
+ * without a screen. A push takes about four to five seconds; a step back is the
+ * same push from the other side in half the time.
  */
+
+import { leanOf, low, restOf } from './rest.js';
+import { roughPlan } from './rough.js';
+import { tunnelPush } from './tunnel.js';
+
+export { leanOf, restOf };
 
 /** @typedef {import('../../contracts.js').Layout} Layout */
 /** @typedef {import('../../contracts.js').Turn} Turn */
-/** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('../../contracts.js').Pose} Pose */
-/** @typedef {import('../../contracts.js').Point} Point */
+/** @typedef {import('../../contracts.js').TravelPlan} TravelPlan */
 /** @typedef {{ crew?: readonly import('../../contracts.js').Figure[], t0?: number, calm?: boolean,
  *              from?: Map<number, Pose>, brisk?: boolean }} Options */
 
-/** Seconds for going in, moving up and coming out. */
-const PARTS_S = [0.5, 0.4, 0.5];
+/** A push that would take longer than this is played a little quicker. */
+const LONGEST_S = 5;
+/** A step back is played at this share of the time. */
 const BRISK = 0.5;
+/** Who leaned under a finger takes this long to set off from where they are. */
+const SETTLE_S = 0.15;
 
-/** @param {Point} at @param {Partial<Pose>} [more] @returns {Pose} */
-const stand = (at, more = {}) => ({ x: at[0], y: at[1], z: at[2], turn: 0, how: 'stand', k: 0, ...more });
+/** Who goes through a shaft or a bend, or past another one outside, comes with package MW. */
+const plain = (/** @type {Layout} */ layout, /** @type {Turn} */ turn) => (
+  layout.hill.ways[turn.push.way].kind === 'tunnel' && turn.before.out.length === 1);
 
-/** Where everybody stands in a state. @param {Layout} layout @param {State} state @param {Options} [_options] */
-export function restOf(layout, state, _options) {
-  /** @type {Map<number, Pose>} */
-  const poses = new Map();
-  state.spots.forEach((id, spot) => poses.set(id, stand(layout.spots[spot])));
-  state.out.forEach((id, place) => poses.set(id, stand(layout.outside[place])));
-  return poses;
-}
-
-/** @param {Pose} from @param {Pose} to @param {number} k */
-function between(from, to, k) {
-  const at = (a, b) => a + (b - a) * k;
-  return { ...to, x: at(from.x, to.x), y: at(from.y, to.y), z: at(from.z, to.z), how: /** @type {const} */ ('go'), k: 1 };
-}
-
-/** @param {number} t @param {number} start @param {number} length */
-const share = (t, start, length) => Math.min(1, Math.max(0, (t - start) / length));
-
-/**
- * @param {Layout} layout @param {Map<number, Pose>} from where everybody is at the start
- * @param {Turn} turn @param {Options} options
- */
-function plan(layout, from, turn, { brisk = false, crew = [] }) {
-  const to = restOf(layout, turn.state);
-  const [a, b, c] = PARTS_S.map((part) => part * (brisk ? BRISK : 1));
-  const mouth = layout.mouths[turn.push.way][turn.push.side];
-  const end = a + b + c;
-  const animal = (id) => crew[id]?.animal;
+/** The pieces of a push as pictures in raw time. */
+function raw(/** @type {Layout} */ layout, /** @type {Turn} */ turn, /** @type {Options} */ { crew = [], calm = false }) {
+  if (!plain(layout, turn)) return roughPlan(layout, turn);
+  const { tracks, cues, bounces } = tunnelPush(layout, turn, { crew, calm });
+  const end = Math.max(...[...tracks.values()].map((track) => track.time));
   return {
     end,
-    cues: [
-      { at: 0, cue: /** @type {const} */ ('in'), detail: { animal: animal(turn.came) } },
-      { at: a, cue: /** @type {const} */ ('shove') },
-      { at: a + b, cue: /** @type {const} */ ('pop'), detail: { animal: animal(turn.popped) } },
-      { at: end, cue: /** @type {const} */ ('land'), detail: { animal: animal(turn.popped) } },
-    ],
+    cues: cues.sort((a, b) => a.at - b.at),
     /** @param {number} t */
     sample(t) {
-      /** @type {Map<number, Pose>} */
       const poses = new Map();
-      for (const [id, target] of to) {
-        const start = from.get(id) ?? target;
-        if (id === turn.came) {
-          const inside = stand(mouth);
-          poses.set(id, t < a ? between(start, inside, share(t, 0, a)) : between(inside, target, share(t, a, b)));
-        } else if (id === turn.popped) {
-          const out = stand(layout.mouths[turn.push.way][1 - turn.push.side]);
-          poses.set(id, t < a + b ? between(start, out, share(t, a, b)) : between(out, target, share(t, a + b, c)));
-        } else poses.set(id, between(start, target, share(t, a, b)));
+      for (const [id, track] of tracks) {
+        const pose = track.sample(t);
+        poses.set(id, { ...pose, low: low(pose.z) });
       }
-      return { poses, springs: /** @type {[number, number]} */ ([0, 0]) };
+      const springs = /** @type {[number, number]} */ ([0, 0]);
+      for (const { side, from, to } of bounces) {
+        if (t > from && t < to) springs[side] = Math.sin(Math.PI * (t - from) / (to - from));
+      }
+      return { poses, springs };
     },
   };
 }
 
-/** @param {Layout} layout @param {Turn} turn @param {Options} [options] @returns {import('../../contracts.js').TravelPlan} */
+/** A way from where somebody stands to where the plan has them, over `SETTLE_S`. */
+function settle(/** @type {Pose} */ from, /** @type {Pose} */ pose, /** @type {number} */ k) {
+  const at = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * k;
+  return { ...pose, x: at(from.x, pose.x), y: at(from.y, pose.y), z: at(from.z, pose.z), turn: at(from.turn, pose.turn) };
+}
+
+/** Plan, set to its speed, and started from `from` when somebody has leaned. `from` is for poses that are
+ *  near to where they stand; a push that moves is brought to rest first (`Board.finish`).
+ *  @returns {TravelPlan} */
+function timed(/** @type {Layout} */ layout, /** @type {Turn} */ turn, /** @type {Options} */ options) {
+  const plan = raw(layout, turn, options);
+  const scale = Math.min(1, LONGEST_S / plan.end) * (options.brisk ? BRISK : 1);
+  const t0 = options.t0 ?? 0;
+  const { from } = options;
+  return {
+    end: t0 + plan.end * scale,
+    cues: plan.cues.map((cue) => ({ ...cue, at: t0 + cue.at * scale })),
+    sample(t) {
+      const local = Math.max(0, t - t0);
+      const picture = plan.sample(local / scale);
+      if (from && local < SETTLE_S) {
+        for (const [id, pose] of picture.poses) {
+          const was = from.get(id);
+          if (was) picture.poses.set(id, settle(was, pose, local / SETTLE_S));
+        }
+      }
+      return picture;
+    },
+  };
+}
+
+/** @param {Layout} layout @param {Turn} turn @param {Options} [options] @returns {TravelPlan} */
 export function planPush(layout, turn, options = {}) {
-  return plan(layout, options.from ?? restOf(layout, turn.before), turn, options);
+  return timed(layout, turn, options);
 }
 
 /**
  * A step back: the same push from the other side, in about half the time. It does
  * not mind a closed end. `turn` is the one that is taken back.
  * @param {Layout} layout @param {Turn} turn
- * @param {Options} [options] @returns {import('../../contracts.js').TravelPlan}
+ * @param {Options} [options] @returns {TravelPlan}
  */
 export function planBack(layout, turn, options = {}) {
   const push = { ...turn.push, side: /** @type {0|1} */ (turn.push.side ? 0 : 1) };
-  const back = { ...turn, push, before: turn.state, state: turn.before, came: turn.popped, popped: turn.came };
-  return plan(layout, options.from ?? restOf(layout, turn.state), back, { ...options, brisk: true });
+  const back = {
+    ...turn, push, before: turn.state, state: turn.before, came: turn.popped, popped: turn.came,
+    line: [...turn.line].reverse(),
+  };
+  return timed(layout, back, { ...options, brisk: true });
 }
 
-/**
- * The poses under a finger that rests on a way in: everybody leans a little, and
- * the one who would come out looks round the corner.
- * @param {Layout} layout @param {import('../../contracts.js').Push} push @param {number} k 0 to 1
- * @param {{ crew?: readonly import('../../contracts.js').Figure[], state: State }} options
- */
-export function leanOf(layout, push, k, { state }) {
-  const poses = restOf(layout, state);
-  const spots = [...layout.hill.ways[push.way].spots];
-  if (push.side) spots.reverse();
-  const mouth = layout.mouths[push.way][1 - push.side];
-  spots.forEach((spot, i) => {
-    const id = state.spots[spot];
-    const pose = poses.get(id);
-    const last = i === spots.length - 1;
-    const toward = Math.sign(mouth[0] - pose.x) || 1;
-    poses.set(id, last
-      ? { ...pose, x: pose.x + toward * 0.3 * k, z: 0.2 * k, how: 'peek', k }
-      : { ...pose, x: pose.x + toward * 0.1 * k });
-  });
-  return poses;
+/** `planPush` in small steps, for a board that keeps to 50 ms. */
+export function* pushSteps(/** @type {Layout} */ layout, /** @type {Turn} */ turn, /** @type {Options} */ options = {}) {
+  yield;
+  return planPush(layout, turn, options);
+}
+
+/** `planBack` in small steps. */
+export function* backSteps(/** @type {Layout} */ layout, /** @type {Turn} */ turn, /** @type {Options} */ options = {}) {
+  yield;
+  return planBack(layout, turn, options);
 }

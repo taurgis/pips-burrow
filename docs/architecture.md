@@ -96,24 +96,27 @@ The picture is built once a frame, in `update`, from the state. So ending a move
 ### Nobody passes through anybody
 The demand of the owner, solved in numbers before it is drawn.
 
-**World.** x to the right, y up, z towards the viewer. Columns 1.04 apart, tunnels 1.46. Everybody in a tunnel is at z 0, everybody on the grass at z 1.2, the grass 1.42 under the middle of the lowest wall. A ledge sticks out 0.62 beyond the last place. The mushrooms are 0.8 outside the widest tunnel. These numbers are of the sketch, and `shared/layout.js` is the only place that has them.
+**World.** x to the right, y up, z towards the viewer. Columns 1.04 apart, tunnels 1.46. Everybody in a tunnel is at z 0, everybody on the grass at z 1.2, the grass 1.42 under the middle of the lowest wall. A ledge sticks out 0.62 beyond the last place. The mushrooms are 0.8 outside the widest tunnel, their caps 0.42 high (`SPRING`). `Layout.floors` is the slab of each tunnel, walked on at its top, 0.38 thick, with a hole where a shaft goes through; the place draws it as given. The back wall is at z -0.62, the roof of the top tunnel 1.1 above its floor. `shared/layout.js` is the only place that has these numbers.
 
 - **In.** Across the grass to a mushroom, up on it, a bounce, a leap to the front and then up on to the ledge, and in.
 - **Along.** The one at the far end goes first, the next 0.11 s later. A step or a bound for each piece of ground: `Pose.far` is the ground that was covered, and the feet follow from it, so that a foot that stands stays where it stands.
 - **Out.** A leap to the front, then down on the mushroom, a bounce, to the free place on the grass.
 - **A shaft** is climbed up or down on the ladder at the back; at its foot there is a gate to the grass, at its top the way to a mushroom. **A bend** goes behind a round of earth. **With two outside** whoever walks takes a bow to the front round the other one.
-- **A step back** is the same push from the other side, played in about half the time, and it does not mind a closed end.
+- **A step back** is the same push from the other side, played in half the time, and it does not mind a closed end. It starts from rest: a push that still moves is finished first. `from` is only for poses near to where somebody stands, such as a lean.
+- **Time.** A push takes at most 5 seconds; one that would take longer is played a little quicker.
+- **A tunnel push** is in `travel/tunnel.js`, built from pieces (`track.js`). The shaft, the bend and two outside still move in straight lines (`rough.js`).
+- **Gaits** (`travel/gaits/<animal>.js`): stride, feet, speed, hop, and how the whole body moves in a pose. The figures draw with these numbers and `body.js` moves the balls with them.
 
 **The gap test** (`tests/render/travel/`, `tools/clip.mjs`). Each animal is a string of balls for each `how`, taken from the drawn shape, and F1's own test keeps every drawn vertex within 0.03 of them. Measured 25 times a second:
 
 | | Has to stay |
 | --- | --- |
 | Two that can be seen, Pip too, going, leaping, leaning, cheering | above 0 |
-| Somebody and a floor, a wall, the front of a bend, a post, a mushroom, the grass | not deeper than 0.02, a foot that rolls |
+| Somebody and a floor, the roof, the back wall, the front of a bend, a post, a mushroom (also pressed down), the grass | not deeper than 0.02, a foot that rolls |
 
-It runs over: the plan of every level; **every push that is possible at the start of a level; ten random ways of eight pushes that leave the plan**; a finger that ends a movement at any moment and pushes again; a finger that holds, slides on and lets go; a step back, also in the middle of a push; Again; calm motion. The sketch reached 0.010 between animals and 0.020 in a floor, and did not look at mushrooms, at the front of a bend, or at pushes away from the shortest way. This test does.
+It runs over: the plan of every level; **every push that is possible at the start of a level; ten random ways of eight pushes that leave the plan**; a finger that leans, and a push from there; a step back; calm motion. A finger that ends a movement, a step back in the middle of one and Again all go to rest first (`Board.finish`), so they are pushes from rest. A finger that slides from one lean to another is blended by the board, which measures that itself (B1). The sketch reached 0.010 between animals and 0.020 in a floor, and did not look at mushrooms, at the front of a bend, or at pushes away from the shortest way. This test does.
 
-`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference and the drafts, in parallel processes. It runs in the checks on GitHub from the first day it exists, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes.
+`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference, the drafts and made-up hills of every size, in parallel processes; until MW is done it leaves out those with a shaft, a bend or two outside. It runs in the checks on GitHub, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes.
 
 Scenery keeps out of the way, with a test for each place: nothing that a place makes comes in front of a tunnel, a ledge, a mushroom or the grass between them.
 

@@ -1,0 +1,149 @@
+/**
+ * The gap test itself: the balls of everybody in a picture, against each other
+ * and against what is solid (docs/architecture.md section 2). A plan is anything
+ * with `end` and `sample(t)`, so a test can hand in a spoiled one.
+ */
+
+import { ballsOf } from '../../src/render/travel/body.js';
+import { SPRING } from '../../src/shared/layout.js';
+
+/** Pictures a second. */
+export const RATE = 25;
+/** How deep somebody may be in something solid: a foot that rolls. Never more. */
+export const DEPTH = 0.02;
+/** Between two that can be seen there has to be more than this. Never less. */
+export const GAP = 0;
+
+/** Balls of the figure frame in the world: tilt and turn (order YXZ), then the place. */
+export function worldBalls(animal, pose) {
+  const [pitch, roll] = pose.tilt ?? [0, 0];
+  const [sy, cy] = [Math.sin(pose.turn), Math.cos(pose.turn)];
+  const [sp, cp, sr, cr] = [Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
+  const balls = ballsOf(animal, pose.how, pose.k, pose);
+  const out = new Float64Array(balls.length * 4);
+  balls.forEach(([x, y, z, r], i) => {
+    const rx = x * cr - y * sr;
+    const ry = x * sr + y * cr;
+    const py = ry * cp - z * sp;
+    const pz = ry * sp + z * cp;
+    out[i * 4] = rx * cy + pz * sy + pose.x;
+    out[i * 4 + 1] = py + pose.y;
+    out[i * 4 + 2] = -rx * sy + pz * cy + pose.z;
+    out[i * 4 + 3] = r;
+  });
+  return out;
+}
+
+/** A sphere round all balls, to pass over pairs that are far apart. */
+function around(balls) {
+  const n = balls.length / 4;
+  let [x, y, z] = [0, 0, 0];
+  for (let i = 0; i < balls.length; i += 4) {
+    x += balls[i] / n;
+    y += balls[i + 1] / n;
+    z += balls[i + 2] / n;
+  }
+  let radius = 0;
+  for (let i = 0; i < balls.length; i += 4) radius = Math.max(radius, Math.hypot(balls[i] - x, balls[i + 1] - y, balls[i + 2] - z) + balls[i + 3]);
+  return { x, y, z, radius };
+}
+
+/** The room between two strings of balls; below 0 they are in each other. */
+export function between(a, b) {
+  let least = Infinity;
+  for (let i = 0; i < a.length; i += 4) {
+    for (let j = 0; j < b.length; j += 4) {
+      const gap = Math.hypot(a[i] - b[j], a[i + 1] - b[j + 1], a[i + 2] - b[j + 2]) - a[i + 3] - b[j + 3];
+      if (gap < least) least = gap;
+    }
+  }
+  return least;
+}
+
+/** How deep a ball is in a block: how far it would have to go to be out. 0 or less when it is clear. */
+export function into(x, y, z, r, [[x0, y0, z0], [x1, y1, z1]]) {
+  const dx = Math.max(x0 - x, 0, x - x1);
+  const dy = Math.max(y0 - y, 0, y - y1);
+  const dz = Math.max(z0 - z, 0, z - z1);
+  const outside = Math.hypot(dx, dy, dz);
+  if (outside > 0) return r - outside;
+  return r + Math.min(x - x0, x1 - x, y - y0, y1 - y, z - z0, z1 - z);
+}
+
+/** The two mushroom caps as blocks, pressed down as far as the picture says. */
+function caps(layout, springs) {
+  return layout.springs.map(([x, y, z], side) => [
+    [x - SPRING.halfX, y, z - SPRING.halfZ],
+    [x + SPRING.halfX, y + SPRING.top - SPRING.press * springs[side], z + SPRING.halfZ],
+  ]);
+}
+
+export function createReport() {
+  return { gap: Infinity, depth: 0, frames: 0, closest: [] };
+}
+
+/** Keep the worst few, for whoever has to mend the way. */
+function note(report, entry) {
+  report.closest.push(entry);
+  report.closest.sort((a, b) => a.room - b.room);
+  if (report.closest.length > 5) report.closest.pop();
+}
+
+/**
+ * Walk through a plan picture by picture and add what was found to `report`.
+ * @param {object} report of `createReport` @param {object} layout @param {readonly object[]} crew
+ * @param {{ end: number, sample(t: number): { poses: Map<number, object>, springs: number[] } }} plan
+ * @param {string} scenario said with whatever is found
+ */
+export function measure(report, layout, crew, plan, scenario) {
+  const known = new Map();
+  const steps = Math.ceil(plan.end * RATE);
+  for (let step = 0; step <= steps; step += 1) {
+    const t = Math.min(plan.end, step / RATE);
+    const { poses, springs } = plan.sample(t);
+    report.frames += 1;
+    const solids = [...layout.solids, ...caps(layout, springs)];
+    const moved = new Set();
+    for (const [id, pose] of poses) {
+      const key = `${pose.x.toFixed(4)} ${pose.y.toFixed(4)} ${pose.z.toFixed(4)} ${pose.turn.toFixed(3)} ${pose.how} ${pose.k.toFixed(3)}`;
+      const before = known.get(id);
+      if (before?.key === key && !(springs[0] || springs[1])) continue;
+      const balls = worldBalls(crew[id].animal, pose);
+      known.set(id, { key, balls, round: around(balls), pose });
+      moved.add(id);
+    }
+    const all = [...known];
+    for (let i = 0; i < all.length; i += 1) {
+      const [a, one] = all[i];
+      for (let j = i + 1; j < all.length; j += 1) {
+        const [b, other] = all[j];
+        if (!moved.has(a) && !moved.has(b)) continue;
+        const { round: p } = one;
+        const { round: q } = other;
+        if (Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - p.radius - q.radius > Math.min(report.gap, 0.3)) continue;
+        const room = between(one.balls, other.balls);
+        if (room < report.gap) report.gap = room;
+        if (room <= GAP || room <= (report.closest.at(-1)?.room ?? Infinity)) {
+          note(report, { room, scenario, t, who: `${crew[a].animal} ${a} (${one.pose.how}) and ${crew[b].animal} ${b} (${other.pose.how})` });
+        }
+      }
+    }
+    for (const id of moved) {
+      const { balls, pose } = known.get(id);
+      for (let i = 0; i < balls.length; i += 4) {
+        for (const block of solids) {
+          const depth = into(balls[i], balls[i + 1], balls[i + 2], balls[i + 3], block);
+          if (depth <= report.depth) continue;
+          report.depth = depth;
+          if (depth > DEPTH) {
+            const at = [balls[i], balls[i + 1], balls[i + 2]].map((v) => v.toFixed(2)).join(' ');
+            note(report, { room: -depth, scenario, t, who: `${crew[id].animal} ${id} (${pose.how} ${pose.k.toFixed(2)}) at ${at} in block ${JSON.stringify(block.map((p) => p.map((v) => +v.toFixed(2))))}` });
+          }
+        }
+      }
+    }
+  }
+  return report;
+}
+
+export const good = (report) => report.gap > GAP && report.depth <= DEPTH;

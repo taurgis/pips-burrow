@@ -14,7 +14,7 @@ export default Object.freeze({
   rolls: true,
   root(how, k, { far = 0 } = {}) {
     if (how === 'go') return { roll: 0.03 * Math.sin(2 * Math.PI * far / 0.36) * k };
-    if (how === 'gather') return { sx: 1 + 0.02 * k, sy: 1 - 0.1 * k };
+    if (how === 'gather') return { sx: 1 + 0.02 * k, sy: 1 - 0.04 * k };
     return null;
   },
 });

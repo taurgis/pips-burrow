@@ -72,8 +72,22 @@ jobs:
       - run: npm run build
       - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
 
+  # Does anybody go through anybody, or into a floor, in any level? Its limits are
+  # never loosened (docs/architecture.md section 2).
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run clip
+
   deploy:
-    needs: [checks, e2e]
+    needs: [checks, e2e, clip]
     if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     permissions:
