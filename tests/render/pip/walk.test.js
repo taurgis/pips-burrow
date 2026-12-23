@@ -71,6 +71,46 @@ test('walking, the foot he stands on does not slide, also when a board draws him
   }
 });
 
+test('setting off, turning on the spot and hurrying, no standing foot drags or twists', () => {
+  // A push as the travels play it: round in a tenth of a second while he steps, then a place on at
+  // twice his own pace. 0.0496 is a foot on the floor, and a little.
+  for (const [low, calm] of [[1, false], [1, true], [0, false]]) {
+    const made = posedPip({ calm });
+    made.step({ how: 'stand', low }, 1);
+    let far = 0;
+    let x = 0;
+    let worst = 0;
+    let inBalls = 0;
+    const stood = { L: null, R: null };
+    for (let i = 0; i < 70; i++) {
+      const how = i < 40 ? 'go' : 'stand';
+      const turn = (Math.PI / 2) * (i < 40 ? Math.min(1, (i + 1) / 6) : Math.max(0, 1 - (i - 39) / 6));
+      if (i < 40) far += 0.055;
+      if (i >= 6 && i < 40) x += 0.055;
+      made.step({ how, k: 1, low, far, x, turn });
+      for (const side of /** @type {const} */ (['L', 'R'])) {
+        const at = made.bone(`foot${side}`);
+        if (at.y > 0.0496) stood[side] = null;
+        else {
+          stood[side] ??= { x: at.x, z: at.z };
+          worst = Math.max(worst, Math.hypot(at.x - stood[side].x, at.z - stood[side].z));
+        }
+      }
+      // Turning, his feet are a little off the floor: still inside his balls.
+      if (i < 6) {
+        const balls = ballsOf('pip', how, 1, { low });
+        for (const v of made.vertices()) {
+          const ahead = [Math.cos(turn) * (v.x - x) - Math.sin(turn) * v.z, Math.sin(turn) * (v.x - x) + Math.cos(turn) * v.z];
+          if (low) inBalls = Math.max(inBalls, Math.min(...balls.map(([a, b, c, r]) => Math.hypot(ahead[0] - a, v.y - b, ahead[1] - c) - r)));
+        }
+      }
+    }
+    assert.ok(worst <= 0.04, `low ${low}, calm ${calm}: a foot travels ${worst.toFixed(3)} over the floor`);
+    assert.ok(inBalls <= 0.04, `low ${low}, calm ${calm}: ${inBalls.toFixed(3)} outside his balls while turning`);
+    made.dispose();
+  }
+});
+
 /** A walk through the hill and to bed, with a mood now and then: [seconds, pose, mood]. */
 const JOURNEY = [
   [0.6, { how: 'stand', low: 0 }], [1.2, { how: 'go', k: 1, low: 0 }], [0.6, { how: 'go', k: 1, low: 1 }],

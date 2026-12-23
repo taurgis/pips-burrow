@@ -31,8 +31,15 @@ const ROOF = 0.985;
 const ROOF_LEAP = 0.87;
 /** Sitting down further than this would put him into the floor. */
 const HIPS_LOW = -0.018;
-/** A jump in what is asked of a hand or foot between two frames: the walk started somewhere else. */
+/**
+ * A jump in what is asked of a foot between two frames: the walk started somewhere else. A push
+ * played fast moves a foot further in one picture, so the ground covered in it is allowed for.
+ */
 const JUMP = 0.07;
+const STRIDE_MOST = 0.25;
+/** Turning, and for a moment after, his feet are off the floor: a quick little hop round, so that they never twist. */
+const SPIN_LIFT = 0.03;
+const SPIN_REST = 0.12;
 
 /** His tail as joint to joint directions: curled close round him as he sits, and up behind him. */
 const TAIL_SIT = [[0.8, -0.28, -0.53], [0.73, 0.15, 0.66], [0.08, 0.7, 0.71], [-0.42, 0.84, 0.34]];
@@ -254,6 +261,10 @@ export function createWalk(fox, group) {
   let rest = null;
   let since = 0;
   let how = 'stand';
+  /** The ground covered and the way he faced a frame ago, and how much of the hop round is on. */
+  let farWas = 0;
+  let turnWas = 0;
+  let spin = 0;
   /** Not posed yet: the first pose is simply there. */
   let fresh = true;
 
@@ -261,12 +272,16 @@ export function createWalk(fox, group) {
   function sheet(dt) {
     // `far` is ground in the world: in a board that draws him larger, a step covers more of it.
     const stretch = PIP_SIZE / group.getWorldScale(scale).x;
+    const far = (pose?.far ?? 0) * stretch;
     const next = pipSheet(pose?.how ?? 'stand', pose?.k ?? 0, {
-      far: (pose?.far ?? 0) * stretch, y: pose ? (pose.y * PIP_SIZE) / stretch : 0,
+      far, y: pose ? (pose.y * PIP_SIZE) / stretch : 0,
       low: pose?.low ?? 0, turn: pose?.turn ?? 0, calm,
     });
     const name = pose?.how ?? 'stand';
-    const jumped = FEET.some(([, f]) => Math.abs(next[`${f}z`] - asked[`${f}z`]) > JUMP);
+    const covered = Math.abs(far - farWas);
+    farWas = far;
+    const most = JUMP + (covered < STRIDE_MOST ? covered * 2 : 0);
+    const jumped = FEET.some(([, f]) => Math.abs(next[`${f}z`] - asked[`${f}z`]) > most);
     if (name !== how || jumped) {
       rest = {};
       for (const key of Object.keys(next)) rest[key] = shown[key] - next[key];
@@ -329,7 +344,7 @@ export function createWalk(fox, group) {
       const foot = bones[name];
       foot.position.set(
         mix(foot.position.x, s[`${f}x`] * SIZE, w),
-        mix(foot.position.y, s[`${f}y`] * SIZE, w),
+        mix(foot.position.y, s[`${f}y`] * SIZE, w) + spin * SPIN_LIFT * SIZE,
         mix(foot.position.z, s[`${f}z`] * SIZE, w),
       );
       foot.rotation.x = mix(foot.rotation.x, s[`${f}p`], w);
@@ -365,11 +380,16 @@ export function createWalk(fox, group) {
       if (fresh && pose) {
         fresh = false;
         how = pose.how;
+        turnWas = pose.turn;
         posed = 1;
       }
       const goal = pose ? 1 : 0;
       posed = calm ? goal : posed + Math.sign(goal - posed) * Math.min(Math.abs(goal - posed), dt / BLEND);
       sheet(dt);
+      const turned = pose ? Math.abs(Math.atan2(Math.sin(pose.turn - turnWas), Math.cos(pose.turn - turnWas))) : 0;
+      turnWas = pose?.turn ?? turnWas;
+      // Faster than a slow look round: on his feet he would screw them into the floor.
+      spin = turned > dt ? 1 : Math.max(0, spin - dt / SPIN_REST);
       if (posed <= 0 && !rest) return;
       if (!calm) beat = (beat + dt * (how === 'go' ? 9 : 2.2)) % (2 * Math.PI);
       lay(Math.min(1, dt * 14));
