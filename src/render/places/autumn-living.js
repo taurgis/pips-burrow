@@ -148,7 +148,7 @@ export function createAutumnLiving({ layout, shape, preset, rnd }) {
   const flip = rnd() < 0.5 ? -1 : 1;
   const marks = sheet();
   const falls = Array.from({ length: 5 }, (_, i) => ({ leaf: makeLeaf(marks, i % 3, COLOURS[i % COLOURS.length]), t: -1, way: null }));
-  const heap = heapOf(marks, rnd, { high: 24, balanced: 18, saver: 12 }[preset]);
+  const heap = heapOf(marks, rnd, { high: 24, balanced: 18, saver: 9 }[preset]);
   const husk = makeHusk(marks);
   const geometry = marks.build();
   const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
@@ -178,7 +178,7 @@ export function createAutumnLiving({ layout, shape, preset, rnd }) {
     // Every other one comes down beside the hill, where it is seen all the way.
     beside = -beside;
     const x = rnd() < 0.5 ? shape.middle + beside * (half + between(rnd, 0.35, 1.1)) : shape.middle + between(rnd, -half, half);
-    one.way = { x, top: start + between(rnd, -0.3, 0.5), z: between(rnd, -2.3, -1.75), phase: between(rnd, 0, 6), sway: between(rnd, 0.22, 0.4), tumbles: rnd() < 0.25, side: x > shape.middle ? -1 : 1 };
+    one.way = { x, top: start + between(rnd, -0.3, 0.5), z: between(rnd, -2.5, -2.15), phase: between(rnd, 0, 6), sway: between(rnd, 0.22, 0.4), tumbles: rnd() < 0.25, side: x > shape.middle ? -1 : 1 };
     one.t = 0;
   }
 

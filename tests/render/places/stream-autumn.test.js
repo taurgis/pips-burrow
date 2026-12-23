@@ -10,7 +10,7 @@ import { autumn } from '../../../src/render/places/autumn.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { meadow } from '../../../src/render/places/meadow.js';
 import { stream } from '../../../src/render/places/stream.js';
-import { SHAPES, layoutFor, meshes } from './sample.js';
+import { ALL, BACK, SHAPES, cost, layoutFor, meshes } from './sample.js';
 
 const DT = 1 / 30;
 /** Some levels of different shapes. */
@@ -159,4 +159,16 @@ test('the places are told apart at first sight: sky, grass and earth', () => {
       for (const other of b.tints) assert.ok(far(one.grass.mound, other.grass.mound) + far(one.earth.face, other.earth.face) > 0.15, `hill of ${a.name} and ${b.name}`);
     }
   }));
+});
+
+test('on Battery saver no hill of any level passes its budget at the stream or in the wood', () => {
+  // places.test.js takes every shape; how a hill is dressed differs from level to level too.
+  for (const name of ['stream', 'autumn']) {
+    for (const level of ALL) {
+      const front = placeFor(name).front(layoutFor(level), 'saver');
+      const { calls, triangles } = cost(meshes(front.object).filter((mesh) => !BACK.has(mesh.name.replace(' ink', ''))), 'saver');
+      assert.ok(calls <= 6 && triangles <= 6_000, `${name} level ${level.id}: ${calls} calls, ${triangles} triangles`);
+      front.dispose();
+    }
+  }
 });
