@@ -29,8 +29,10 @@ const SEG = {
 const pale = [{ color: PALE, w: (x, y, z) => clamp01((0.22 - y) * 10) * clamp01((z + 0.22) * 6) }];
 const chin = [{ color: PALE, w: (x, y, z) => clamp01((z - 0.2) * 12) * clamp01((0.34 - y) * 14) }];
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In two lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', soft3([0, 0.275, -0.08], [0.245, 0.235, 0.3], seg.body, FUR, pale)),
@@ -46,6 +48,7 @@ function parts(preset) {
       list.push(part('eyes', ring({ c: [0.078 * side, 0.392, 0.305], radius: 0.05, tube: 0.01, seg: seg.rim }, INK), false));
     }
   }
+  yield list.splice(0);
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const front = foot[0] === 'f';
     const [x, , z] = plan.paws[foot];
@@ -63,7 +66,7 @@ function parts(preset) {
       list.push(part(`paw_${foot}`, flat([x + 0.01 * side + Math.sin(a) * 0.095, 0.028, z + 0.005 + Math.cos(a) * 0.078], [0.019, 0.022, 0.04], seg.claw, CLAW, [0, a, 0]), preset !== 'saver'));
     }
   }
-  return list;
+  yield list;
 }
 /** @type {import('./kinds.js').Kind} */
 export const mole = {

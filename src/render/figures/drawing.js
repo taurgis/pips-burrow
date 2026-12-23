@@ -38,29 +38,57 @@ const shapes = new Map();
 
 /**
  * Both shapes of a kind: everything, and what gets an ink line. Their vertices
- * name the joints of one animal.
+ * name the joints of one animal. Made a piece at a time (each list of its parts,
+ * the one shape, the other), so that no step of loading a level is long.
  * @param {Kind} kind @param {QualityPreset} preset
  */
-function shapesOf(kind, preset) {
-  const key = `${preset} ${kind.name}`;
-  if (shapes.has(key)) return shapes.get(key);
+function* making(kind, preset) {
   const names = kind.joints.map(([name]) => name);
-  const list = kind.parts(preset).map(({ joint, shape, line }) => {
+  const own = ({ joint, shape, line }) => {
     const index = names.indexOf(joint);
     if (index < 0) throw new Error(`${kind.name} has no joint ${joint}`);
     return { shape: toJoint(shape.index ? shape : shape.setIndex([...Array(shape.attributes.position.count).keys()]), index), line };
-  });
+  };
+  const made = kind.parts(preset);
+  const list = [];
+  for (const some of Array.isArray(made) ? [made] : made) {
+    list.push(...some.map(own));
+    yield;
+  }
   const lined = list.filter((each) => each.line).map((each) => each.shape.clone());
-  const made = { solid: merge(list.map((each) => each.shape)), line: merge(lined) };
-  shapes.set(key, made);
-  return made;
+  const solid = merge(list.map((each) => each.shape));
+  yield;
+  shapes.set(`${preset} ${kind.name}`, { solid, line: merge(lined) });
 }
 
-/** The shapes of the level's families, made ahead, one kind a step.
+/** What is half made. @type {Map<string, Generator>} */
+const begun = new Map();
+
+/** The next piece of a kind's shapes, if they are not there yet. */
+function further(/** @type {Kind} */ kind, /** @type {QualityPreset} */ preset) {
+  const key = `${preset} ${kind.name}`;
+  if (shapes.has(key)) return;
+  const work = begun.get(key) ?? making(kind, preset);
+  begun.set(key, work);
+  work.next();
+  if (shapes.has(key)) begun.delete(key);
+}
+
+/** @param {Kind} kind @param {QualityPreset} preset */
+function shapesOf(kind, preset) {
+  const key = `${preset} ${kind.name}`;
+  while (!shapes.has(key)) further(kind, preset);
+  return shapes.get(key);
+}
+
+/** Steps a kind: up to three lists of parts, and two shapes. One that is not needed does nothing. */
+const PIECES = 5;
+
+/** The shapes of the level's families, made ahead.
  *  @param {QualityPreset} preset @param {readonly import('../../contracts.js').Animal[]} [animals] */
 export const figureSteps = (preset, animals = ['rabbit', 'mole', 'hedgehog']) => animals
   .filter((animal) => KINDS[animal])
-  .map((animal) => () => { shapesOf(/** @type {Kind} */ (KINDS[animal]), preset); });
+  .flatMap((animal) => Array.from({ length: PIECES }, () => () => { further(/** @type {Kind} */ (KINDS[animal]), preset); }));
 
 /** A copy of one animal's shape whose vertices follow the bones from `first` on, `AWAY` under. */
 function copy(geometry, first) {

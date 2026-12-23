@@ -64,13 +64,18 @@ function ball(seg) {
   ];
 }
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In three lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', soft3(/** @type {[number, number, number]} */ (BACK), /** @type {[number, number, number]} */ (ROUND), seg.back, COAT)),
     part('body', soft3([0, 0.228, -0.02], [0.2, 0.152, 0.228], seg.belly, CREAM)),
     ...coat(seg),
+  ];
+  yield list;
+  const rest = [
     part('head', soft3([0, 0.285, 0.15], [0.155, 0.145, 0.14], seg.head, CREAM)),
     part('head', cyl({ c: [0, 0.272, 0.315], r: 0.085, top: 0.028, len: 0.14, sides: seg.snout, axis: 'z' }, soft(CREAM))),
     part('nose', flat([0, 0.28, 0.39], [0.043, 0.038, 0.032], seg.nose, INK)),
@@ -78,17 +83,17 @@ function parts(preset) {
   ];
   for (const side of [-1, 1]) {
     if (seg.ear) {
-      list.push(part('head', soft3([0.12 * side, 0.405, 0.13], [0.048, 0.05, 0.028], seg.ear, '#d99a63')));
-      list.push(part('head', flat([0.11 * side, 0.27, 0.262], [0.034, 0.022, 0.02], seg.ear, CHEEK), false));
+      rest.push(part('head', soft3([0.12 * side, 0.405, 0.13], [0.048, 0.05, 0.028], seg.ear, '#d99a63')));
+      rest.push(part('head', flat([0.11 * side, 0.27, 0.262], [0.034, 0.022, 0.02], seg.ear, CHEEK), false));
     }
   }
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const [x, , z] = plan.paws[foot];
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.045, seg.leg, SKIN));
-    list.push(part(`paw_${foot}`, flat([x, 0.027, z + 0.018], [0.047, 0.027, 0.068], seg.paw, SKIN)));
+    rest.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.045, seg.leg, SKIN));
+    rest.push(part(`paw_${foot}`, flat([x, 0.027, z + 0.018], [0.047, 0.027, 0.068], seg.paw, SKIN)));
   }
-  list.push(...ball(seg));
-  return list;
+  yield rest;
+  yield ball(seg);
 }
 /** @type {import('./kinds.js').Kind} */
 export const hedgehog = {

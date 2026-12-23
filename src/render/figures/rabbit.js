@@ -29,8 +29,10 @@ const SEG = {
 const belly = [{ color: WHITE, w: (x, y, z) => clamp01((z - 0.13) * 14) * clamp01((0.34 - y) * 8) }];
 const muzzle = [{ color: WHITE, w: (x, y, z) => clamp01((z - 0.28) * 20) * clamp01((0.54 - y) * 18) }];
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In two lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', soft3([0, 0.285, -0.115], [0.215, 0.225, 0.215], seg.rump, FUR)),
@@ -40,6 +42,7 @@ function parts(preset) {
     ...eyes([0.082, 0.552, 0.305], [0.045, 0.054, 0.033], seg.eye, seg.glint),
     part('nose', flat([0, 0.497, 0.343], [0.03, 0.022, 0.018], seg.dot, PINK), false),
   ];
+  yield list.splice(0);
   for (const side of [-1, 1]) {
     const ear = side > 0 ? 'earL' : 'earR';
     const lean = [0, 0, -0.15 * side];
@@ -60,7 +63,7 @@ function parts(preset) {
   } else if (preset === 'balanced') {
     list.push(part('nose', ring({ c: [0, 0.466, 0.335], radius: 0.022, tube: 0.006, seg: [3, 5], arc: Math.PI, rot: [0, 0, Math.PI] }, INK), false));
   }
-  return list;
+  yield list;
 }
 /** @type {import('./kinds.js').Kind} */
 export const rabbit = {

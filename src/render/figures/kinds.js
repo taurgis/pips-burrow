@@ -8,7 +8,9 @@
  *   the floor.
  * - `neutral`: every number that says how it holds itself, at rest.
  * - `parts(preset)`: the shapes, in the same frame as the joints, each with the
- *   joint it moves with and whether it gets an ink line (parts.js).
+ *   joint it moves with and whether it gets an ink line (parts.js). A generator
+ *   may give them in two or three lists (`yield`): each is a step of its own when
+ *   a level loads, and no step may take 50 ms on a machine six times slower.
  * - `shape(s, pose, moment)`: from `how`, `k`, `far`, `twist` and the time, what
  *   the numbers are now. `s` starts as a copy of `neutral`. Nothing is kept from
  *   one call to the next, so any moment can be drawn, and any `k` in any order.
@@ -42,7 +44,7 @@ import { standIn } from './stand-in.js';
  *   name: string,
  *   joints: [string, string|null, [number, number, number]][],
  *   neutral: Record<string, number>,
- *   parts(preset: 'high'|'balanced'|'saver'): import('./parts.js').Part[],
+ *   parts(preset: 'high'|'balanced'|'saver'): import('./parts.js').Part[] | Iterable<import('./parts.js').Part[]>,
  *   shape(s: Record<string, number>, pose: import('../../contracts.js').Pose,
  *     moment: import('./motion.js').Moment): void,
  *   bend(rig: import('./quad.js').Rig, s: Record<string, number>): void,
