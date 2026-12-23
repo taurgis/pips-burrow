@@ -15,7 +15,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { merge } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
-import { KINDS, LITTLE } from './kinds.js';
+import { KINDS, LITTLE, LITTLE_KINDS } from './kinds.js';
 import { ease } from './motion.js';
 import { toJoint } from './parts.js';
 import { FEET, WRAPS } from './quad-pose.js';
@@ -84,11 +84,16 @@ function shapesOf(kind, preset) {
 /** Steps a kind: up to three lists of parts, and two shapes. One that is not needed does nothing. */
 const PIECES = 5;
 
-/** The shapes of the level's families, made ahead.
- *  @param {QualityPreset} preset @param {readonly import('../../contracts.js').Animal[]} [animals] */
+/** What draws a figure: its animal, or the little one of it. */
+const kindOf = (/** @type {Figure} */ { animal, little }) => (little && LITTLE_KINDS[animal]) || KINDS[animal];
+
+/** The shapes of the level's families, made ahead. An entry may be a `Figure`, so that a little one is
+ *  made ahead too.
+ *  @param {QualityPreset} preset @param {readonly (import('../../contracts.js').Animal | Figure)[]} [animals] */
 export const figureSteps = (preset, animals = ['rabbit', 'mole', 'hedgehog']) => animals
-  .filter((animal) => KINDS[animal])
-  .flatMap((animal) => Array.from({ length: PIECES }, () => () => { further(/** @type {Kind} */ (KINDS[animal]), preset); }));
+  .map((each) => kindOf(typeof each === 'string' ? { animal: each } : each))
+  .filter(Boolean)
+  .flatMap((kind) => Array.from({ length: PIECES }, () => () => { further(/** @type {Kind} */ (kind), preset); }));
 
 /** A copy of one animal's shape whose vertices follow the bones from `first` on, `AWAY` under. */
 function copy(geometry, first) {
@@ -126,7 +131,7 @@ const round = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export function createDrawing(crew, { preset = 'balanced' } = {}) {
   const object = new Group();
   object.name = 'animals';
-  const who = crew.map((figure, id) => ({ figure, id, kind: KINDS[figure.animal] }))
+  const who = crew.map((figure, id) => ({ figure, id, kind: kindOf(figure) }))
     .filter((each) => each.kind);
   /** @type {Bone[]} */
   const bones = [];
@@ -148,7 +153,7 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
     byId.set(id, {
       kind,
       rig: own.rig,
-      size: figure.little ? LITTLE : 1,
+      size: /** @type {Kind} */ (kind).size ?? (figure.little ? LITTLE : 1),
       seed: id * 2.39 + 0.7,
       /** @type {Pose|null} */
       pose: null,
@@ -192,10 +197,13 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
     kind.shape(target, pose, { t: time + p.seed, seed: p.seed, calm });
     if (pose.look && (pose.how === 'stand' || pose.how === 'peek')) {
       const yaw = round(Math.atan2(pose.look[0] - pose.x, pose.look[2] - pose.z) - pose.turn);
-      target.headYaw = Math.max(-LOOK, Math.min(LOOK, yaw));
+      const to = Math.max(-LOOK, Math.min(LOOK, yaw));
+      if (kind.look) kind.look(target, to);
+      else target.headYaw = to;
     }
     const mix = ease(0, 1, p.blend);
     for (const key in target) shown[key] = from[key] + (target[key] - from[key]) * mix;
+    if (mix < 1) kind.between?.(shown, mix, from, target, calm);
     if (mix < 1 && shown.flx !== undefined) {
       // A paw that has to move to its new place steps there, it does not slide.
       const bump = Math.sin(Math.PI * mix);
@@ -240,7 +248,7 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
       for (const p of byId.values()) {
         const { pose } = p;
         if (!pose) continue;
-        p.blend = Math.min(1, p.blend + dt / BLEND_S);
+        p.blend = Math.min(1, p.blend + dt / (p.kind.blend?.(p.from, p.target) ?? BLEND_S));
         const turned = dt > 0 ? Math.abs(round(pose.turn - p.turned)) / dt : 0;
         p.turned = pose.turn;
         const treads = pose.how === 'stand' && turned > TREADS;

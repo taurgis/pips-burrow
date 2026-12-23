@@ -12,7 +12,7 @@ import {
   alone, HOWS, outside, posesOf,
 } from './measure.js';
 
-const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck', 'toad', 'mouse', 'badger']);
+const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck', 'toad', 'mouse', 'badger', 'bat']);
 const FEET = /** @type {const} */ (['fl', 'fr', 'hl', 'hr']);
 /** The shelduck goes on two legs. */
 const feetOf = (animal) => (animal === 'shelduck' ? ['l', 'r'] : FEET);

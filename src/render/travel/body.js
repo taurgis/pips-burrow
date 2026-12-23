@@ -13,6 +13,9 @@
 import { quadBalls } from '../figures/balls.js';
 import * as badgerPose from '../figures/badger-pose.js';
 import { chainBalls } from '../figures/chain.js';
+import { batBalls } from '../figures/bat-balls.js';
+import { littleBalls } from '../figures/little-balls.js';
+import { littleHedgehog, littleMole, littleRabbit, PACE } from '../figures/little-pose.js';
 import * as hedgehogPose from '../figures/hedgehog-pose.js';
 import * as molePose from '../figures/mole-pose.js';
 import * as mousePose from '../figures/mouse-pose.js';
@@ -33,7 +36,8 @@ const ROUND = [[0, 0.36, 0, 0.36]];
 /* Rabbit, mole and hedgehog: balls around their shapes at rest, which follow
  * the figure's own numbers in every pose (render/figures/balls.js). */
 
-const rabbit = quadBalls('rabbit', rabbitPose, {
+/** @type {import('../figures/balls.js').Spec} */
+const RABBIT = {
   body: [[0, 0.285, -0.115, 0.22], [0, 0.285, 0.07, 0.175]],
   tail: [[0, 0.33, -0.335, 0.085]],
   head: [[0, 0.52, 0.165, 0.19], [0, 0.48, 0.3, 0.06]],
@@ -42,9 +46,11 @@ const rabbit = quadBalls('rabbit', rabbitPose, {
   hind: [[0, 0.047, 0.005, 0.066], [0, 0.053, 0.095, 0.072]],
   leg: 0.07,
   looks: [-0.8, -0.4, 0, 0.4, 0.8].flatMap((headYaw) => [{ headYaw }, { headYaw, earL: 0.34, earR: 0.34 }]),
-});
+};
+const rabbit = quadBalls('rabbit', rabbitPose, RABBIT);
 
-const mole = quadBalls('mole', molePose, {
+/** @type {import('../figures/balls.js').Spec} */
+const MOLE = {
   body: [[0, 0.275, -0.17, 0.235], [0, 0.275, 0, 0.24]],
   tail: [[0, 0.355, -0.37, 0.06]],
   head: [[0, 0.325, 0.15, 0.19], [0, 0.295, 0.3, 0.092], [0, 0.305, 0.385, 0.05], [0.09, 0.395, 0.29, 0.048], [-0.09, 0.395, 0.29, 0.048]],
@@ -52,9 +58,11 @@ const mole = quadBalls('mole', molePose, {
   hind: [[0, 0.056, 0.015, 0.075]],
   leg: 0.075,
   looks: [-0.8, -0.4, 0, 0.4, 0.8].flatMap((headYaw) => [{ headYaw }, { headYaw, headPitch: -0.22 }]),
-});
+};
+const mole = quadBalls('mole', molePose, MOLE);
 
-const hedgehog = quadBalls('hedgehog', hedgehogPose, {
+/** @type {import('../figures/balls.js').Spec} */
+const HEDGEHOG = {
   body: [[0, 0.36, -0.08, 0.345]],
   head: [[0, 0.29, 0.15, 0.165], [0, 0.275, 0.31, 0.09], [0, 0.28, 0.385, 0.056], [0.12, 0.405, 0.13, 0.055], [-0.12, 0.405, 0.13, 0.055]],
   front: [[0, 0.045, 0.018, 0.062]],
@@ -62,7 +70,8 @@ const hedgehog = quadBalls('hedgehog', hedgehogPose, {
   leg: 0.055,
   ball: 0.345,
   looks: [-0.8, -0.4, 0, 0.4, 0.8].flatMap((headYaw) => [{ headYaw }, { headYaw, headPitch: 0.34, headDrop: 0.035 }]),
-});
+};
+const hedgehog = quadBalls('hedgehog', hedgehogPose, HEDGEHOG);
 
 const LOOKS = [-0.8, -0.4, 0, 0.4, 0.8];
 
@@ -158,7 +167,14 @@ const otter = chainBalls('otter', otterPose, {
 
 /** @type {Partial<Record<import('../../contracts.js').Animal, Balls | ((how: How, k: number, more: More) => Balls)>>} */
 const SHAPES = {
-  rabbit, mole, hedgehog, toad, mouse, badger, pip: pipBalls, otter, shelduck: shelduckBalls,
+  rabbit, mole, hedgehog, toad, mouse, badger, bat: batBalls, pip: pipBalls, otter, shelduck: shelduckBalls,
+};
+
+/** The little ones: balls in their own size of one, and how small they are. */
+const LITTLE = {
+  rabbit: littleBalls(littleRabbit, RABBIT),
+  mole: littleBalls(littleMole, MOLE),
+  hedgehog: littleBalls(littleHedgehog, HEDGEHOG),
 };
 
 /** The balls after the body has moved as a whole: squash about the feet, then turn about the pivot, then lift. */
@@ -175,17 +191,28 @@ function moved(/** @type {Balls} */ balls, /** @type {import('./gaits/index.js')
   }));
 }
 
+/** The balls of a little one: its family moves it, over more rounds of its legs, and it is made small. */
+function littleOnes(/** @type {typeof LITTLE.rabbit} */ { animal, size, balls }, /** @type {How} */ how, /** @type {number} */ k, /** @type {More} */ more) {
+  const gait = gaitOf(animal);
+  const root = gait.root?.(how, k, { ...more, far: (more.far ?? 0) / size / PACE });
+  const own = balls(how, k, more);
+  return /** @type {Balls} */ ((root ? moved(own, root, gait.pivot) : own).map(([x, y, z, r]) => [x * size, y * size, z * size, r * size]));
+}
+
 /**
- * @param {import('../../contracts.js').Animal} animal
+ * @param {import('../../contracts.js').Animal | 'little rabbit' | 'little mole' | 'little hedgehog'} animal
  * @param {How} [how]
  * @param {number} [k]
- * @param {More} [more] of the pose: `far`, `twist`, `calm`
+ * @param {More & { little?: boolean, low?: number }} [more] of the pose: `far`, `twist`, `calm`, `low`; `little` for a little one
  * @returns {Balls}
  */
 export function ballsOf(animal, how = 'stand', k = 0, more = {}) {
-  const shape = SHAPES[animal] ?? ROUND;
+  const small = animal.startsWith('little ') ? animal.slice(7) : more.little && animal;
+  if (small && LITTLE[small]) return littleOnes(LITTLE[small], how, k, more);
+  const name = /** @type {import('../../contracts.js').Animal} */ (animal);
+  const shape = SHAPES[name] ?? ROUND;
   const balls = typeof shape === 'function' ? shape(how, k, more) : shape;
-  const gait = gaitOf(animal);
+  const gait = gaitOf(name);
   const root = gait.root?.(how, k, more);
   return root ? moved(balls, root, gait.pivot) : balls;
 }

@@ -20,6 +20,7 @@
  */
 
 import badger from './badger.js';
+import bat from './bat.js';
 import hedgehog from './hedgehog.js';
 import mole from './mole.js';
 import mouse from './mouse.js';
@@ -56,7 +57,7 @@ const OTHER = Object.freeze({
 
 /** @type {Partial<Record<Animal, Gait>>} */
 const GAITS = {
-  badger, hedgehog, mole, mouse, otter, pip, rabbit, shelduck, toad,
+  badger, bat, hedgehog, mole, mouse, otter, pip, rabbit, shelduck, toad,
 };
 
 /** @param {Animal} animal @returns {Gait} */

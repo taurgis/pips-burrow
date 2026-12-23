@@ -24,12 +24,15 @@
   <a href="?view=film">Film</a>
   <a href="?view=film&calm">Film, calm</a>
   <a href="?view=signs">Signs</a>
+  <a href="?view=hows&animal=little-rabbit,little-mole,little-hedgehog">Little ones</a>
+  <a href="?view=hows&animal=bat&low=1">Bat, in its tunnel</a>
   <a href="?view=hows&q=saver">Saver</a>
 </nav>
 <canvas id="scene"></canvas>
 <script type="module">
 // Run with `npm run dev` and open /tools/gallery.html.
-// ?view=hows|strip|film|signs  &how=go…  &animal=rabbit|mole|hedgehog  &n=frames  &face=side|front
+// ?view=hows|strip|film|signs  &how=go…  &animal=rabbit|mole|hedgehog|bat|little-mole…, with commas
+// &low=1 (under a roof, where a bat hangs)  &n=frames  &face=side|front
 // &q=high|balanced|saver  &grey  &calm  &bare (no links)  &t=seconds (stands still there)
 // &record (only window.step(seconds) moves it on)
 import { BoxGeometry, Mesh, MeshStandardMaterial } from 'three';
@@ -65,13 +68,15 @@ function look(width, height, x = 0, y = 0) {
   engine.camera.lookAt(x, y, 0);
 }
 
-const ANIMALS = query.has('animal') ? [query.get('animal')] : ['rabbit', 'mole', 'hedgehog'];
+const ANIMALS = query.has('animal') ? query.get('animal').split(',') : ['rabbit', 'mole', 'hedgehog'];
 let animals;
 function cast(list) {
-  animals = createAnimals(list.map((animal) => ({ animal })), { preset: engine.preset });
+  const figure = (name) => ({ animal: name.replace('little-', ''), little: name.startsWith('little-') });
+  animals = createAnimals(list.map(figure), { preset: engine.preset });
   engine.scene.add(animals.object);
 }
-const stand = (x, y, more = {}) => ({ x, y, z: 0, turn: 0, how: 'stand', k: 0, ...more });
+const low = Number(query.get('low') ?? 0);
+const stand = (x, y, more = {}) => ({ x, y, z: 0, turn: 0, how: 'stand', k: 0, low, ...more });
 const SIDE = Math.PI / 2;
 
 /** Each animal in every pose: facing us, then from the side. */
@@ -98,11 +103,11 @@ function strip() {
   const down = 1.35;
   ANIMALS.forEach((_, row) => ledge(n * across, ((n - 1) * across) / 2, -row * down));
   look(n * across + 0.1, ANIMALS.length * down + 0.3, ((n - 1) * across) / 2, -((ANIMALS.length - 1) * down) / 2 + 0.45);
-  const STRIDE = { rabbit: 0.52, mole: 0.4, hedgehog: 0.36 };
+  const STRIDE = { rabbit: 0.52, mole: 0.4, hedgehog: 0.36, bat: 0.3 };
   return () => ANIMALS.forEach((animal, row) => Array.from({ length: n }, (_, i) => {
     const part = how === 'go' || how === 'ball' || how === 'climb' ? i / n : i / (n - 1);
     const pose = { how, k: how === 'go' || how === 'climb' ? 1 : part, turn: facing };
-    if (how === 'go' || how === 'climb') pose.far = part * (STRIDE[animal] ?? 0.4);
+    if (how === 'go' || how === 'climb') pose.far = part * (STRIDE[animal.replace('little-', '')] ?? 0.4) * (animal.startsWith('little-') ? 0.87 : 1);
     if (how === 'ball') pose.far = part * 2.1;
     if (how === 'leap') pose.twist = 1;
     animals.set(row * n + i, stand(i * across, -row * down, pose));

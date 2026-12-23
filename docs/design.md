@@ -173,7 +173,7 @@ Pip travels from the flower meadow to the party on the hill.
 | Mouse | Small quick bounds | A small bound | Washes its whiskers |
 | Otter | Lopes with a round back, tail low | [Slides down on its belly](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) and stands up | Stands up to look round |
 | Shelduck | Waddles, head going along with each step | Flutters down with open wings | Shakes its tail |
-| Bat | [Climbs on its thumbs and feet](https://scienceinsights.org/do-bats-crawl-on-the-ground/) and hangs head down in its place | Lets itself fall, opens its wings and flutters down | Folds and unfolds a wing |
+| Bat | [Walks on its wrists and hind feet](https://cob.silverchair.com/jeb/article/209/9/1725/16963/Terrestrial-locomotion-of-the-New-Zealand-short), wings folded; [turns over](https://cob.silverchair.com/jeb/article/212/7/945/19086/Bats-go-head-under-heels-the-biomechanics-of) to hang head down in its place | Lets itself fall, opens its wings and flutters down | Folds and unfolds a wing |
 | Pip | Walks on two legs, arms and tail going along; ducks at the mouth of a tunnel | Leaps down, arms wide | As in every Pip game |
 
 - **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.

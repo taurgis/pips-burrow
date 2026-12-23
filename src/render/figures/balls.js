@@ -35,7 +35,7 @@ const SUNK = 0.019;
  */
 
 /** A turn about z, then x, then y, as three.js does for the order 'YXZ'. */
-function turned([x, y, z], ax, ay, az) {
+export function turned([x, y, z], ax, ay, az) {
   const x1 = x * Math.cos(az) - y * Math.sin(az);
   const y1 = x * Math.sin(az) + y * Math.cos(az);
   const y2 = y1 * Math.cos(ax) - z * Math.sin(ax);
@@ -48,7 +48,7 @@ const minus = (a, b) => /** @type {Triple} */ ([a[0] - b[0], a[1] - b[1], a[2] -
 const mix = (a, b, t) => /** @type {Triple} */ ([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
 
 /** A place of the body as it stands, as the whole body's move would put it. */
-function moved([x, y, z], s) {
+export function moved([x, y, z], s) {
   const py = y * s.rsy - s.pivot;
   const rx = x * s.rsx * Math.cos(s.rroll) - py * Math.sin(s.rroll);
   const ry = x * s.rsx * Math.sin(s.rroll) + py * Math.cos(s.rroll);
@@ -60,7 +60,7 @@ function moved([x, y, z], s) {
 }
 
 /** A place on the floor's frame, moved back by how the whole body moves. */
-function unmoved([x, y, z], s) {
+export function unmoved([x, y, z], s) {
   const py = y - s.pivot - s.ry;
   const pz = z - s.rz;
   const ry = py * Math.cos(s.rpitch) + pz * Math.sin(s.rpitch);
@@ -74,7 +74,7 @@ function unmoved([x, y, z], s) {
  * The balls of one set of numbers; with `headOnly` those that a look of the head moves.
  * @param {Posed['plan']} plan @param {Spec} spec @param {Record<string, number>} s
  */
-function ballsFor(plan, spec, s, headOnly = false) {
+export function ballsFor(plan, spec, s, headOnly = false) {
   const left = 1 - s.shrink;
   const scale = [(1 + s.squash * 0.35) * left, (1 - s.squash) * left, (1 + s.squash * 0.25) * left];
   const bodyAt = plus(plan.body, [0, s.bob, s.fwd]);

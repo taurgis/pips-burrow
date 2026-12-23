@@ -13,9 +13,10 @@ import { gaitOf } from '../../../src/render/travel/gaits/index.js';
 
 export const HOWS = /** @type {const} */ (['stand', 'go', 'gather', 'leap', 'peek', 'curl', 'ball', 'turn', 'climb', 'nest', 'cheer']);
 
-/** One animal on its own. `read` gives its vertices: `[x, y, z, joint]`, with the feet of its pose at 0. */
-export function alone(/** @type {Animal} */ animal, preset = /** @type {const} */ ('high')) {
-  const drawing = createDrawing([{ animal }], { preset });
+/** One animal on its own, `little` for the little one of its family. `read` gives its vertices:
+ *  `[x, y, z, joint]`, with the feet of its pose at 0. */
+export function alone(/** @type {Animal} */ animal, preset = /** @type {const} */ ('high'), little = false) {
+  const drawing = createDrawing([{ animal, little }], { preset });
   const meshes = /** @type {import('three').SkinnedMesh[]} */ (drawing.object.children.filter((child) => 'isSkinnedMesh' in child));
   const at = new Vector3();
   return {

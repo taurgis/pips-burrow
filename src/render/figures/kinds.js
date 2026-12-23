@@ -28,13 +28,19 @@
  * Add the animal to the lists in tests/render/figures/, which hold it to the
  * budget, the balls, the planted feet and the soft change of pose.
  *
+ * A kind may also turn its head its own way (`look`), take longer over a change
+ * of pose (`blend`, seconds) and do something on the way (`between`), and be
+ * drawn at a `size` of its own.
+ *
  * What the drawing does for every kind (drawing.js): the pose places the root,
  * the head turns to `pose.look`, a change of `how` goes over softly and lifts
  * the feet that have to move.
  */
 
 import { badger } from './badger.js';
+import { bat } from './bat.js';
 import { hedgehog } from './hedgehog.js';
+import { hoglet, molePup, rabbitKit } from './little.js';
 import { mole } from './mole.js';
 import { mouse } from './mouse.js';
 import { otter } from './otter.js';
@@ -47,12 +53,17 @@ import { toad } from './toad.js';
 /**
  * @typedef {{
  *   name: string,
+ *   size?: number,
  *   joints: [string, string|null, [number, number, number]][],
  *   neutral: Record<string, number>,
  *   parts(preset: 'high'|'balanced'|'saver'): import('./parts.js').Part[] | Iterable<import('./parts.js').Part[]>,
  *   shape(s: Record<string, number>, pose: import('../../contracts.js').Pose,
  *     moment: import('./motion.js').Moment): void,
  *   bend(rig: import('./quad.js').Rig, s: Record<string, number>): void,
+ *   look?(s: Record<string, number>, yaw: number): void,
+ *   blend?(from: Record<string, number>, target: Record<string, number>): number|undefined,
+ *   between?(s: Record<string, number>, mix: number, from: Record<string, number>,
+ *     target: Record<string, number>, calm: boolean): void,
  * }} Kind
  */
 
@@ -64,11 +75,21 @@ export const KINDS = Object.freeze({
   toad,
   otter,
   shelduck,
-  bat: standIn('bat', '#7d8ab5'),
+  bat,
   squirrel: standIn('squirrel', '#e8763a'),
   mouse,
   badger,
 });
 
-/** How much smaller the little one of a family is until it has a figure of its own (package F4). */
+/**
+ * The little one of a family has a figure of its own, with its `size` beside a grown one.
+ * @type {Readonly<Partial<Record<Animal, Kind>>>}
+ */
+export const LITTLE_KINDS = Object.freeze({
+  rabbit: rabbitKit,
+  mole: molePup,
+  hedgehog: hoglet,
+});
+
+/** How much smaller the little one of a family without a figure of its own is drawn. */
 export const LITTLE = 0.72;
