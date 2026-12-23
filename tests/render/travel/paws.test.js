@@ -27,26 +27,25 @@ const PIP_FOOT = 0.0396;
 const CHANGING = 0.35;
 
 /**
- * How far a standing foot may move. Walking and turning are what render/travel/
- * asks of a figure. Going over from one pose into another is the figure's own
- * work (render/figures/drawing.js, render/pip/walk.js), and there, and for Pip's
- * walk in a push that is played quicker, the 0.02 of the plan is not reached yet:
- * these limits say how far it is today and keep it from getting worse
- * (docs/progress/MW.md).
+ * How far a standing foot may move. 0.02 is what the plan allows. Pip's walk in a
+ * push that is played quicker, and going over from one pose into another, which
+ * is the figure's own work (render/figures/drawing.js, render/pip/walk.js), do
+ * not reach it yet: those limits say how far it is today and keep it from
+ * getting worse (docs/progress/MW.md).
  */
 const LIMITS = {
   animal: { walking: 0.02, changing: 0.055 },
-  pip: { walking: 0.12, changing: 0.24 },
+  pip: { walking: 0.03, changing: 0.24 },
 };
 /** The furthest a joint may go in one picture beyond its animal, on to a ladder or off it, or into bed:
  *  a quarter turn of the whole body in the sixth of a second that a quickened push leaves for it. */
 const JUMP = 0.14;
 
-/** Every family, every way and every goal that moves somebody. */
+/** Every animal, every kind of way and every goal that moves somebody. */
 const HILLS = [
   ...LEVELS.slice(0, 3),
   ...REFERENCE.filter((level) => [31, 101, 111, 131, 141, 161].includes(level.id)),
-  ...drafts().filter((level) => [1046, 1108].includes(level.id)),
+  ...drafts().filter((level) => [1046, 1083, 1087, 1108, 1156].includes(level.id)),
 ];
 
 /** One animal as the board draws it: where its feet and its joints are. */
@@ -161,14 +160,17 @@ test('a foot that stands does not slide, walking, turning or changing, and nothi
       for (const side of /** @type {const} */ ([0, 1])) {
         if (!way.open[side]) continue;
         const turn = act(hill, start(hill), { way: w, side, who: 0 });
-        const plan = planPush(layout, turn, { crew });
-        for (const [id, rest] of restOf(layout, turn.before, { crew })) {
-          const { animal } = crew[id];
-          const found = worst[animal === 'pip' ? 'pip' : 'animal'];
-          const was = { ...found };
-          follow(layout, plan, rest, id, animal, found);
-          for (const key of ['walking', 'changing', 'jump']) {
-            if (found[key] !== was[key]) found[key].at += `, level ${level.id}, way ${w} from ${side ? 'right' : 'left'}`;
+        const rest = restOf(layout, turn.before, { crew });
+        for (const calm of [false, true]) {
+          const plan = planPush(layout, turn, { crew, calm });
+          for (const [id, pose] of rest) {
+            const { animal } = crew[id];
+            const found = worst[animal === 'pip' ? 'pip' : 'animal'];
+            const was = { ...found };
+            follow(layout, plan, pose, id, animal, found);
+            for (const key of ['walking', 'changing', 'jump']) {
+              if (found[key] !== was[key]) found[key].at += `, level ${level.id}, way ${w} from ${side ? 'right' : 'left'}${calm ? ', calm' : ''}`;
+            }
           }
         }
       }
