@@ -8,8 +8,8 @@ import { filesIn, root } from '../helpers/files.mjs';
 /** What each part of src/ may import, besides itself. main.js and app/ may import everything. */
 const SHARED = ['core/', 'levels/', 'i18n/', 'shared/', 'contracts.js'];
 const RULES = {
-  core: [],
-  levels: [],
+  core: ['shared/'],
+  levels: ['shared/'],
   i18n: [],
   shared: [],
   render: SHARED,
@@ -53,7 +53,7 @@ test('every file in src/ keeps to the import rules', () => {
 });
 
 test('the check itself notices a breach', () => {
-  assert.deepEqual(breaches('src/core/rules.js', ['three', '../i18n/index.js', './solver.js']), ['three', '../i18n/index.js']);
+  assert.deepEqual(breaches('src/core/rules.js', ['three', '../i18n/index.js', './solver.js', '../shared/hill.js']), ['three', '../i18n/index.js']);
   assert.deepEqual(breaches('src/ui/play/index.js', ['../home/index.js', '../base/dom.js']), ['../home/index.js']);
   assert.deepEqual(breaches('src/render/scene/BoardScene.js', ['../../audio/index.js', '../toys/a.js', 'three']), ['../../audio/index.js']);
   assert.deepEqual(breaches('src/shared/campaign.js', ['../i18n/index.js', './settings.js']), ['../i18n/index.js']);
