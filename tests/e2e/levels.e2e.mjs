@@ -30,6 +30,7 @@ test('a tablet on its side shows the level, and the map opens it', { timeout: 90
   const { context, page, problems } = await game.open(LANDSCAPE);
   await shot(page, 'start-wide');
   await page.tap(key('map'));
+  await page.tap(key('part-1'));
   await page.tap(key('level-1'));
   await arrived(page, 1);
   await shot(page, 'level-wide');
