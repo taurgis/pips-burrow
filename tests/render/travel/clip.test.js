@@ -28,13 +28,14 @@ test('nobody touches, in part 1, one level of each part and the plain reference 
   }
 });
 
-/** A push of level 2 of the reference, to spoil. */
-function push() {
-  const level = REFERENCE.find((one) => one.id === 3);
+/** A push of a reference level to spoil: the one after `before` pushes of its plan. */
+function push(id = 3, before = 0) {
+  const level = REFERENCE.find((one) => one.id === id);
   const hill = readLevel(level);
   const layout = layoutOf(hill);
   const crew = crewOf(level);
-  const turn = act(hill, start(hill), level.plan[0]);
+  const state = level.plan.slice(0, before).reduce((at, one) => act(hill, at, one).state, start(hill));
+  const turn = act(hill, state, level.plan[before]);
   return { layout, crew, turn, plan: planPush(layout, turn, { crew }) };
 }
 
@@ -60,8 +61,11 @@ test('it finds a leap that is 0.1 too short', () => {
 });
 
 test('it finds a neighbour that starts 0.2 s too early', () => {
-  const at = push();
-  const early = at.turn.before.spots[at.turn.line[1]];
+  // The third in the line of a hedgehog and a mole: close enough behind one another to be caught
+  // by a wide margin, so that tighter balls do not lose it.
+  const at = push(10, 1);
+  assert.ok(good(judge(at, at.plan)), 'the plan itself is fine');
+  const early = at.turn.before.spots[at.turn.line[2]];
   const report = judge(at, spoilt(at.plan, (id, _pose, t) => (id === early ? at.plan.sample(t + 0.2).poses.get(id) : null)));
   assert.ok(!good(report), said(report));
 });
