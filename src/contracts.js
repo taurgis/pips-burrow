@@ -120,10 +120,13 @@
 
 /**
  * One level being played (`core/session.js`). `peek` asks and changes nothing. `play` answers null when
- * the push is not possible. `undo` takes back one push, without limit. `again` puts everything back to
- * the start and can itself be undone. **No position is ever lost,** so nothing here can be hopeless.
- * `look(ms)` works on the shortest way from here for at most that long and says whether it is there;
- * until then `best` and `help` answer null. `right`: the homes that are right, for the lamps.
+ * the push is not possible. `undo` takes back one push, without limit, and answers that Turn, for
+ * `board.back`; it answers null when there was nothing to take back, and also when what it took back
+ * was Again: then `state` is to be shown. `again` puts everything back to the start and can itself be
+ * undone. **No position is ever lost,** so nothing here can be hopeless. `look(ms)` works on the
+ * shortest way from here for at most that long and says whether it has finished looking; until then
+ * `best` and `help` answer null. When nothing short was found, `help` answers `{ back: true }`.
+ * `right`: the homes that are right, for the lamps.
  */
 /** @typedef {{ level: Level, hill: Hill, crew: readonly Figure[], readonly state: State, readonly solved: boolean,
  *              readonly right: number[], peek(push: Push): Peek, play(push: Push): Turn | null,
