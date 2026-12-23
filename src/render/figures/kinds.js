@@ -33,12 +33,15 @@
  * the feet that have to move.
  */
 
+import { badger } from './badger.js';
 import { hedgehog } from './hedgehog.js';
 import { mole } from './mole.js';
+import { mouse } from './mouse.js';
 import { otter } from './otter.js';
 import { rabbit } from './rabbit.js';
 import { shelduck } from './shelduck.js';
 import { standIn } from './stand-in.js';
+import { toad } from './toad.js';
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
 /**
@@ -58,13 +61,13 @@ export const KINDS = Object.freeze({
   rabbit,
   mole,
   hedgehog,
-  toad: standIn('toad', '#7dbb42'),
+  toad,
   otter,
   shelduck,
   bat: standIn('bat', '#7d8ab5'),
   squirrel: standIn('squirrel', '#e8763a'),
-  mouse: standIn('mouse', '#c9b8f0'),
-  badger: standIn('badger', '#9aa1ad'),
+  mouse,
+  badger,
 });
 
 /** How much smaller the little one of a family is until it has a figure of its own (package F4). */

@@ -11,12 +11,15 @@
  */
 
 import { quadBalls } from '../figures/balls.js';
+import * as badgerPose from '../figures/badger-pose.js';
 import { chainBalls } from '../figures/chain.js';
 import * as hedgehogPose from '../figures/hedgehog-pose.js';
 import * as molePose from '../figures/mole-pose.js';
+import * as mousePose from '../figures/mouse-pose.js';
 import * as otterPose from '../figures/otter-pose.js';
 import * as rabbitPose from '../figures/rabbit-pose.js';
 import { shelduckBalls } from '../figures/shelduck-balls.js';
+import * as toadPose from '../figures/toad-pose.js';
 import { gaitOf } from './gaits/index.js';
 import { pipBalls } from './gaits/pip.js';
 
@@ -61,6 +64,77 @@ const hedgehog = quadBalls('hedgehog', hedgehogPose, {
   looks: [-0.8, -0.4, 0, 0.4, 0.8].flatMap((headYaw) => [{ headYaw }, { headYaw, headPitch: 0.34, headDrop: 0.035 }]),
 });
 
+const LOOKS = [-0.8, -0.4, 0, 0.4, 0.8];
+
+/* Toad, mouse and badger, in the same way. */
+
+// The thighs swing back in a hop: their balls lie where they are folded and where they are stretched.
+const toad = quadBalls('toad', toadPose, {
+  body: [[0.07, 0.215, -0.08, 0.195], [-0.07, 0.215, -0.08, 0.195], [0, 0.21, -0.17, 0.18], [0.14, 0.32, 0.0, 0.09], [-0.14, 0.32, 0.0, 0.09],
+    ...[1, -1].flatMap((side) => /** @type {[number, number, number, number][]} */ ([
+      [0.21 * side, 0.15, -0.06, 0.092], [0.2 * side, 0.14, -0.16, 0.09], [0.19 * side, 0.11, -0.3, 0.075],
+      [0.29 * side, 0.13, -0.18, 0.09], [0.242 * side, 0.175, -0.28, 0.072]]))],
+  head: [[0.06, 0.265, 0.13, 0.15], [-0.06, 0.265, 0.13, 0.15], [0, 0.23, 0.2, 0.14],
+    [0.11, 0.385, 0.195, 0.085], [-0.11, 0.385, 0.195, 0.085]],
+  front: [[0, 0.045, 0.02, 0.07], [-0.03, 0.04, 0.06, 0.05]],
+  hind: [[0, 0.045, 0, 0.066], [0.045, 0.04, 0.08, 0.058]],
+  leg: 0.068,
+  looks: LOOKS.map((headYaw) => ({ headYaw })),
+});
+
+/** @type {Parameters<typeof quadBalls>[2]} */
+const mouseSpec = {
+  body: [[0, 0.18, -0.11, 0.158], [0, 0.18, 0.02, 0.132], [0.09, 0.15, -0.11, 0.08], [-0.09, 0.15, -0.11, 0.08]],
+  tail: [[0, 0.135, -0.27, 0.045], [0, 0.09, -0.33, 0.042], [0, 0.095, -0.385, 0.042], [0, 0.155, -0.4, 0.042], [0.01, 0.23, -0.395, 0.042]],
+  head: [[0, 0.268, 0.13, 0.124], [0, 0.248, 0.23, 0.078], [0, 0.252, 0.29, 0.042],
+    [0.09, 0.245, 0.25, 0.062], [-0.09, 0.245, 0.25, 0.062]],
+  ear: [[0.11, 0.39, 0.09, 0.087]],
+  front: [[0, 0.03, 0.012, 0.047]],
+  hind: [[0, 0.028, 0.005, 0.045], [0, 0.028, 0.075, 0.045]],
+  leg: 0.042,
+  looks: LOOKS.map((headYaw) => ({ headYaw, tailYaw: headYaw * 0.15 })),
+};
+const mouseStill = quadBalls('mouse', mousePose, mouseSpec);
+// Washing and waving it sits up: balls for moments of those, which a standing mouse also takes.
+const mouseSits = quadBalls('mouse', {
+  plan: mousePose.plan,
+  shape: (s, pose) => mousePose.wash(s, pose.k ?? 0),
+}, mouseSpec);
+const WASHING = [0.05, 0.09, 0.14, 0.23, 0.32, 0.41, 0.5, 0.56, 0.62, 0.68, 0.75, 0.82, 0.88, 0.93, 0.97];
+/** @type {Map<string, Balls>} */
+const washed = new Map();
+/** @param {How} how @param {number} k @param {More} [more] */
+function mouse(how, k, more = {}) {
+  const balls = mouseStill(how, k, more);
+  if (how !== 'stand' || more.calm) return balls;
+  if (!washed.has('all')) {
+    washed.set('all', thinned(WASHING.flatMap((at) => mouseSits('stand', at)).map(([x, y, z, r]) => [x, y, z, Math.max(r, Math.min(r + 0.008, y + 0.019))])));
+  }
+  return thinned([...balls, ...(/** @type {Balls} */ (washed.get('all')))]);
+}
+
+const badger = quadBalls('badger', badgerPose, {
+  body: [[0.07, 0.31, -0.1, 0.22], [-0.07, 0.31, -0.1, 0.22], [0, 0.3, -0.18, 0.21], [0, 0.31, 0.0, 0.21], [0, 0.265, -0.1, 0.19]],
+  tail: [[0, 0.33, -0.385, 0.058]],
+  head: [[0, 0.345, 0.19, 0.163], [0, 0.32, 0.32, 0.105], [0.092, 0.39, 0.33, 0.045], [-0.092, 0.39, 0.33, 0.045],
+    [0, 0.305, 0.385, 0.064], [0, 0.243, 0.32, 0.075], [0, 0.22, 0.37, 0.045]],
+  ear: [[0.117, 0.475, 0.15, 0.055]],
+  front: [[0, 0.05, 0.01, 0.075], [0, 0.04, 0.07, 0.06]],
+  hind: [[0, 0.05, 0.015, 0.078]],
+  leg: 0.085,
+  looks: LOOKS.flatMap((headYaw) => [{ headYaw }, { headYaw, headPitch: -0.3 }, { headYaw, headPitch: 0.3, headDrop: 0.02 }]),
+});
+
+/** Without those that another one holds nearly whole. @param {Balls} balls @returns {Balls} */
+function thinned(balls) {
+  /** @type {Balls} */
+  const kept = [];
+  for (const [x, y, z, r] of [...balls].sort((a, b) => b[3] - a[3])) {
+    if (!kept.some(([ax, ay, az, ar]) => Math.hypot(x - ax, y - ay, z - az) + r <= ar + 0.02)) kept.push([x, y, z, r]);
+  }
+  return kept;
+}
+
 /* The otter has a back that arches and a tail of three joints. It also stands up while it waits. */
 const otter = chainBalls('otter', otterPose, {
   body: [[0, 0.232, 0.07, 0.148]],
@@ -84,7 +158,7 @@ const otter = chainBalls('otter', otterPose, {
 
 /** @type {Partial<Record<import('../../contracts.js').Animal, Balls | ((how: How, k: number, more: More) => Balls)>>} */
 const SHAPES = {
-  rabbit, mole, hedgehog, pip: pipBalls, otter, shelduck: shelduckBalls,
+  rabbit, mole, hedgehog, toad, mouse, badger, pip: pipBalls, otter, shelduck: shelduckBalls,
 };
 
 /** The balls after the body has moved as a whole: squash about the feet, then turn about the pivot, then lift. */

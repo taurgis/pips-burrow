@@ -12,7 +12,7 @@ import {
   alone, HOWS, outside, posesOf,
 } from './measure.js';
 
-const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck']);
+const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck', 'toad', 'mouse', 'badger']);
 const FEET = /** @type {const} */ (['fl', 'fr', 'hl', 'hr']);
 /** The shelduck goes on two legs. */
 const feetOf = (animal) => (animal === 'shelduck' ? ['l', 'r'] : FEET);
@@ -70,7 +70,7 @@ test('while somebody goes, its legs, head and tail all move', () => {
       const pose = at('go', { far: (i / 24) * stride });
       one.drawing.set(0, pose);
       const vertices = one.read(pose);
-      for (const joint of [...feetOf(animal).map((foot) => `leg_${foot}`), 'head', animal === 'hedgehog' ? 'body' : 'tail']) {
+      for (const joint of [...feetOf(animal).map((foot) => `leg_${foot}`), 'head', animal === 'hedgehog' || animal === 'toad' ? 'body' : 'tail']) {
         const place = middle(vertices, joint);
         const box = seen.get(joint) ?? [place, place];
         seen.set(joint, [box[0].map((v, n) => Math.min(v, place[n])), box[1].map((v, n) => Math.max(v, place[n]))]);

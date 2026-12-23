@@ -19,12 +19,15 @@
  * goes on a little, so that the feet step round.
  */
 
+import badger from './badger.js';
 import hedgehog from './hedgehog.js';
 import mole from './mole.js';
+import mouse from './mouse.js';
 import otter from './otter.js';
 import pip from './pip.js';
 import rabbit from './rabbit.js';
 import shelduck from './shelduck.js';
+import toad from './toad.js';
 
 /** @typedef {import('../../../contracts.js').How} How */
 /** @typedef {import('../../../contracts.js').Animal} Animal */
@@ -53,7 +56,7 @@ const OTHER = Object.freeze({
 
 /** @type {Partial<Record<Animal, Gait>>} */
 const GAITS = {
-  hedgehog, mole, otter, pip, rabbit, shelduck,
+  badger, hedgehog, mole, mouse, otter, pip, rabbit, shelduck, toad,
 };
 
 /** @param {Animal} animal @returns {Gait} */

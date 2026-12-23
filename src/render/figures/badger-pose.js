@@ -1,0 +1,145 @@
+/**
+ * @file How the badger holds itself at any moment, as numbers. badger.js draws
+ * them and the balls of the gap test follow them (balls.js). Beyond the numbers
+ * of every four-legged animal it has `jaw`, how far its mouth is open.
+ *
+ * It turns its head to `look` while it stands or peeks, as everybody does: a
+ * head that looks left and right in turns is how it says no.
+ */
+
+import {
+  arch, blink, breathe, clamp01, ease, lookAbout, now,
+} from './motion.js';
+import { moveWith, neutralOf, walk } from './quad-pose.js';
+import { gaitOf } from '../travel/gaits/index.js';
+
+/** @type {import('./quad-pose.js').Plan} */
+export const plan = {
+  body: [0, 0.3, -0.07],
+  head: [0, 0.33, 0.15],
+  earL: [0.105, 0.44, 0.15],
+  earR: [-0.105, 0.44, 0.15],
+  eyes: [0, 0.375, 0.31],
+  nose: [0, 0.3, 0.415],
+  tail: [0, 0.32, -0.34],
+  hips: { fl: [0.15, 0.2, 0.09], fr: [-0.15, 0.2, 0.09], hl: [0.16, 0.2, -0.2], hr: [-0.16, 0.2, -0.2] },
+  paws: { fl: [0.175, 0, 0.12], fr: [-0.175, 0, 0.12], hl: [0.175, 0, -0.19], hr: [-0.175, 0, -0.19] },
+  toe: { front: 0.085, hind: 0.075 },
+  ankle: 0.04,
+};
+
+export const neutral = () => ({ ...neutralOf(plan), jaw: 0 });
+
+const gait = gaitOf('badger');
+/** How high a paw swings: little, it shambles. */
+const LIFT = { front: 0.045, hind: 0.04 };
+
+/** A great yawn: head up, mouth wide, eyes shut. */
+export function yawn(s, k) {
+  const open = ease(0.08, 0.38, k) * (1 - ease(0.66, 0.92, k));
+  s.jaw += 0.75 * open;
+  s.headPitch -= 0.3 * open;
+  s.headDrop -= 0.008 * open;
+  s.eyes *= 1 - 0.9 * open;
+  s.squash -= 0.035 * open;
+  s.earBack += 0.3 * open;
+}
+
+/** What it does while it waits: yawns, or snuffles at the floor, or looks about. */
+function idle(s, m) {
+  const tired = now(m.t, m.seed + 2, 7.6, 2.4, 0.8);
+  if (tired >= 0) {
+    yawn(s, tired);
+    return;
+  }
+  lookAbout(s, m, 6.1, 0.4);
+  const sniff = now(m.t, m.seed + 5, 3.9, 1.7, 0.7);
+  if (sniff >= 0) {
+    const down = ease(0, 0.22, sniff) * (1 - ease(0.78, 1, sniff));
+    s.headPitch += 0.3 * down;
+    s.headDrop += 0.02 * down;
+    s.noseY += Math.sin(sniff * Math.PI * 14) * 0.008 * down;
+  }
+}
+
+/**
+ * @param {import('./quad-pose.js').Shape} s starts at rest
+ * @param {import('../../contracts.js').Pose} pose
+ * @param {import('./motion.js').Moment} m
+ */
+export function shape(s, pose, m) {
+  const { how } = pose;
+  const k = clamp01(pose.k ?? 0);
+  breathe(s, m);
+  moveWith(s, gait, pose, m.calm);
+  if (how === 'stand') {
+    if (m.calm || m.still) return;
+    idle(s, m);
+  } else if (how === 'go') {
+    const far = pose.far ?? 0;
+    walk(s, gait, LIFT, far, k);
+    const turn = (far / gait.stride) * Math.PI * 2;
+    // Snout low, swinging a little, the whole heavy body rolling under it.
+    s.headPitch += 0.22 * k;
+    s.headDrop += 0.015 * k;
+    s.headYaw += Math.sin(turn) * 0.09 * k;
+    s.headRoll -= s.rroll * 0.6;
+    s.yaw += Math.sin(turn) * 0.035 * k;
+    s.bob += Math.abs(Math.cos(turn)) * 0.012 * k;
+    s.tailYaw -= Math.sin(turn) * 0.35 * k;
+    s.noseY += Math.sin(turn * 2) * 0.004 * k;
+  } else if (how === 'leap') {
+    // It never comes down the hill in a game, and if it did it would be a heavy little hop.
+    const off = ease(0, 0.2, k);
+    const land = ease(0.6, 0.95, k);
+    s.carry = off;
+    for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.04 * off * (1 - land);
+    s.headPitch -= 0.12 * off * (1 - land);
+  } else if (how === 'gather' || how === 'curl' || how === 'ball') {
+    const much = how === 'gather' ? k : 1;
+    s.headPitch += 0.14 * much;
+    s.flx += 0.01 * much;
+    s.frx -= 0.01 * much;
+    if (how !== 'gather') s.squash += 0.1;
+  } else if (how === 'peek') {
+    // Pushed up against the way out: snout forward, one paw lifted.
+    s.pitch += 0.04 * k;
+    s.headRoll += 0.22 * k;
+    s.headPitch -= 0.08 * k;
+    s.earBack += 0.3 * k;
+    s.fly += 0.05 * k;
+    s.flz += 0.02 * k;
+  } else if (how === 'turn') {
+    const hop = arch(0, 1, k);
+    const step = Math.sin(k * Math.PI * 4);
+    for (const foot of ['fl', 'hr']) s[`${foot}y`] += 0.045 * Math.max(0, step);
+    for (const foot of ['fr', 'hl']) s[`${foot}y`] += 0.045 * Math.max(0, -step);
+    s.bob += 0.01 * hop;
+    s.roll += 0.06 * step;
+  } else if (how === 'climb') {
+    // It goes up the ladder as it goes over the floor: the gait tips all of it, nose up, and its paws with it.
+    s.carry = k;
+    walk(s, gait, LIFT, pose.far ?? 0, k);
+  } else if (how === 'nest') {
+    s.bob -= 0.08 * k;
+    s.squash += 0.1 * k;
+    s.headPitch += 0.2 * k;
+    s.headDrop += 0.03 * k;
+    s.earBack += 0.5 * k;
+    s.eyes *= 1 - 0.85 * k;
+  } else if (how === 'cheer') {
+    // Two heavy stamps of the front feet and a nod.
+    const whole = arch(0, 1, k);
+    s.headPitch -= 0.18 * whole;
+    s.pitch -= 0.06 * whole;
+    if (!m.calm) {
+      const beat = Math.sin(k * Math.PI * 4);
+      s.fly += 0.13 * Math.max(0, beat) * whole;
+      s.fry += 0.13 * Math.max(0, -beat) * whole;
+      s.roll += 0.07 * beat * whole;
+      s.headPitch += 0.16 * Math.abs(beat) * whole;
+      s.tailYaw += 0.5 * Math.sin(k * Math.PI * 8) * whole;
+    }
+  }
+  blink(s, m);
+}

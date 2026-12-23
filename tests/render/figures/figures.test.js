@@ -15,7 +15,7 @@ import { alone } from './measure.js';
 const PRESETS = /** @type {const} */ (['high', 'balanced', 'saver']);
 /** The share of the animals (docs/architecture.md, "Budgets"), and of one of them. */
 const SHARE = { high: [12, 75_000, 1300], balanced: [12, 37_500, 700], saver: [12, 15_000, 400] };
-const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck']);
+const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck', 'toad', 'mouse', 'badger']);
 const crewOf = (animals) => Array.from({ length: 18 }, (_, i) => ({ animal: animals[i % animals.length] }));
 
 /** Calls and triangles of one picture, with the shadow and ink passes. */
