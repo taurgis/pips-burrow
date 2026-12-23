@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. A hill is full of tunnels, and the ani
 
 ![A hill with four tunnels full of rabbits, moles, hedgehogs and toads, and Pip on the grass](docs/pictures/hill.jpg)
 
-**Status:** being built. The foundation is there: the app plays three small levels, with plain stand-ins for the animals and the places. The rules are tested, the first ten levels and the tunes are ready. The picture is a sketch.
+**Status:** being built. The foundation is there: the app plays three small levels, with the flower meadow drawn, and plain stand-ins for the animals and the other places. The rules are tested, the first ten levels and the tunes are ready. The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |

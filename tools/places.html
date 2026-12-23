@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b98d0; font: 13px system-ui, sans-serif; }
+  #scene { width: 100%; height: 100%; display: block; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: rgb(0 0 0 / 0.55); color: #fff; }
+  output { flex-basis: 100%; }
+  body.bare form { display: none; }
+  body.grey #scene, body.grey #sheet { filter: grayscale(1); }
+  #sheet { position: fixed; inset: 0; display: none; grid-template-columns: repeat(var(--across, 5), 1fr); gap: 4px; background: #fff; overflow: auto; align-content: start; }
+  #sheet figure { margin: 0; position: relative; }
+  #sheet img { width: 100%; display: block; }
+  #sheet figcaption { position: absolute; left: 4px; top: 2px; background: rgb(255 255 255 / 0.85); padding: 0 4px; }
+  body.sheet #sheet { display: grid; }
+</style>
+</head>
+<body>
+<!--
+  A look at each place and the hill of a level, for the one who builds them:
+  `npm run dev`, then /tools/places.html. It shows a level with its animals and
+  Pip, and counts what the hill and the place add to a frame.
+  In the address: ?level=4&place=meadow&quality=saver&lamps&grey&calm&bare
+  (`level`: a number of the reference, x91 for the example of an idea, d37 for
+  draft 37). ?sheet=1-10 puts the hills of those levels side by side; a list
+  works too: ?sheet=1,x21,d121. &across=5 sets the columns.
+  A finger on the picture asks the place whether something answers.
+-->
+<canvas id="scene"></canvas>
+<div id="sheet"></div>
+<form>
+  <label>place <select name="place"></select></label>
+  <label>level <select name="level"></select></label>
+  <label>quality <select name="quality"><option>high</option><option selected>balanced</option><option>saver</option></select></label>
+  <label><input type="checkbox" name="lamps"> lamps</label>
+  <label><input type="checkbox" name="grey"> grey</label>
+  <label><input type="checkbox" name="calm"> calm</label>
+  <label><input type="checkbox" name="rooms"> clearings</label>
+  <button type="button" name="press">press</button>
+  <output></output>
+</form>
+<script type="module">
+  import { Box3, Box3Helper, Group, Vector3 } from 'three';
+  import { EXAMPLES, LEVELS } from '../docs/reference/rules/levels.mjs';
+  import drafts from '../docs/reference/level-variety/data/levels200.json';
+  import { createSession } from '../src/core/session.js';
+  import { createEngine } from '../src/render/engine/Engine.js';
+  import { createAnimals } from '../src/render/figures/index.js';
+  import { createPip } from '../src/render/pip/Pip.js';
+  import { clearings } from '../src/render/places/anchors.js';
+  import { freeScenery, placeFor } from '../src/render/places/index.js';
+  import { createView } from '../src/render/scene/view.js';
+  import { restOf } from '../src/render/travel/index.js';
+  import { PARTS } from '../src/shared/campaign.js';
+  import { crewOf, readLevel } from '../src/shared/hill.js';
+  import { layoutOf } from '../src/shared/layout.js';
+
+  const form = document.querySelector('form');
+  const out = document.querySelector('output');
+  const canvas = document.getElementById('scene');
+  const query = new URLSearchParams(location.search);
+
+  const levels = new Map([
+    ...LEVELS.map((level) => [String(level.id), level]),
+    ...EXAMPLES.map((level) => [`x${level.id}`, level]),
+    ...drafts.map((level) => [`d${level.id}`, level]),
+  ]);
+  for (const name of new Set(PARTS)) form.place.add(new Option(name));
+  for (const key of levels.keys()) form.level.add(new Option(key));
+  form.level.value = query.get('level') ?? '1';
+  form.place.value = query.get('place') ?? levels.get(form.level.value).place;
+  form.quality.value = query.get('quality') ?? 'balanced';
+  for (const name of ['lamps', 'grey', 'calm', 'rooms']) form[name].checked = query.has(name);
+  document.body.classList.toggle('bare', query.has('bare') || query.has('sheet'));
+
+  const engine = createEngine(canvas, { quality: form.quality.value });
+  const view = createView(engine);
+  const root = new Group();
+  engine.scene.add(root);
+  let made = null;
+  let press = 0;
+
+  function load(key, placeName) {
+    if (made) {
+      made.front.dispose();
+      freeScenery(made.scenery);
+      made.animals.dispose();
+      made.pip?.dispose();
+      root.clear();
+    }
+    const level = { ...levels.get(key), place: placeName ?? levels.get(key).place };
+    const hill = readLevel(level);
+    const layout = layoutOf(hill);
+    const crew = crewOf(level);
+    const place = placeFor(level.place);
+    const scenery = place.build(engine.preset);
+    const front = place.front(layout, engine.preset);
+    const animals = createAnimals(crew, { preset: engine.preset });
+    const pip = createPip({ preset: engine.preset });
+    const holder = new Group();
+    holder.add(pip.group);
+    holder.scale.setScalar(0.72);
+    root.add(scenery, front.object, animals.object, holder);
+    const state = createSession(level).state;
+    const pipId = crew.findIndex((figure) => figure.animal === 'pip');
+    for (const [id, pose] of restOf(layout, state, { crew })) {
+      if (id !== pipId) animals.set(id, pose);
+      else pip.pose?.({ ...pose, x: pose.x / 0.72, y: pose.y / 0.72, z: pose.z / 0.72 });
+    }
+    if (form.rooms.checked) {
+      for (const room of clearings(layout)) {
+        const box = new Box3(new Vector3(room.x[0], room.y[0], room.z[0]), new Vector3(room.x[1], room.y[1], room.z[1]));
+        root.add(new Box3Helper(box, 0xff00ff));
+      }
+    }
+    front.lamps(form.lamps.checked ? hill.homes.map(() => 1) : []);
+    engine.setBackground(place.sky.low);
+    view.frame(layout);
+    made = { level, layout, scenery, front, animals, pip };
+    count();
+  }
+
+  function count() {
+    let calls = 0;
+    let triangles = 0;
+    for (const object of [made.scenery, made.front.object]) {
+      object.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        if (mesh.userData.ink && engine.preset !== 'high') return;
+        const passes = mesh.castShadow && engine.preset !== 'saver' ? 2 : 1;
+        calls += passes;
+        const tris = (mesh.geometry.index ?? mesh.geometry.attributes.position).count / 3;
+        triangles += tris * passes * (mesh.isInstancedMesh ? mesh.count : 1);
+      });
+    }
+    out.value = `place and hill: ${calls} calls, ${Math.round(triangles)} triangles`;
+  }
+
+  view.setInsets(query.has('bare') || query.has('sheet')
+    ? { top: 8, right: 8, bottom: 8, left: 8 } : { top: 40, right: 8, bottom: 90, left: 8 });
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    view.check();
+    made.pip.update(dt);
+    made.animals.update(dt, form.calm.checked);
+    made.front.update?.(dt, form.calm.checked);
+    engine.render(true);
+    requestAnimationFrame(frame);
+  }
+
+  form.addEventListener('change', (event) => {
+    if (event.target === form.level) form.place.value = levels.get(form.level.value).place;
+    engine.setQuality(form.quality.value);
+    document.body.classList.toggle('grey', form.grey.checked);
+    load(form.level.value, form.place.value);
+  });
+  form.press.addEventListener('click', () => {
+    press = 1 - press;
+    made.front.press(0, press);
+    made.front.press(1, press);
+  });
+  canvas.addEventListener('pointerdown', (event) => {
+    const answered = made.front.tap?.((z) => view.toPlane(event.clientX, event.clientY, z));
+    out.value = answered ? 'something answers' : 'nothing there';
+  });
+  document.body.classList.toggle('grey', form.grey.checked);
+
+  function expand(list) {
+    return list.split(',').flatMap((part) => {
+      const range = /^([a-z]?)(\d+)-(\d+)$/.exec(part);
+      if (!range) return [part];
+      const [, letter, from, to] = range;
+      return Array.from({ length: Number(to) - Number(from) + 1 }, (_, i) => `${letter}${Number(from) + i}`);
+    }).filter((key) => levels.has(key));
+  }
+
+  if (query.has('sheet')) {
+    document.body.classList.add('sheet');
+    const sheet = document.getElementById('sheet');
+    sheet.style.setProperty('--across', query.get('across') ?? '5');
+    const [width, height] = (query.get('size') ?? '375x600').split('x').map(Number);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    engine.resize();
+    for (const key of expand(query.get('sheet'))) {
+      load(key, query.get('place') ?? undefined);
+      view.check();
+      made.pip.update(0.1);
+      made.animals.update(0.1, true);
+      // Twice: the place sets the lights as it is drawn.
+      engine.render(true);
+      engine.render(true);
+      const figure = document.createElement('figure');
+      const image = new Image();
+      image.src = canvas.toDataURL('image/png');
+      const caption = document.createElement('figcaption');
+      caption.textContent = key;
+      figure.append(image, caption);
+      sheet.append(figure);
+    }
+    document.title = 'sheet ready';
+  } else {
+    load(form.level.value, form.place.value);
+    requestAnimationFrame(frame);
+    document.title = 'ready';
+  }
+</script>
+</body>
+</html>

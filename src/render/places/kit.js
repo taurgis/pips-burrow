@@ -1,0 +1,244 @@
+/**
+ * @file How every place is built. A place is a recipe; the kit makes of it what
+ * stays from level to level (the lawn and the land far off) and, for one level,
+ * the sky, the hill with what grows on it, the lamps, the mushrooms and what
+ * moves. meadow.js shows a recipe:
+ *
+ *   name, sky, light, earth   as `Place` in contracts.js
+ *   hours     the light of the day, from the first level of the place to its
+ *             last: { top, low (the sky), from, sun, sky, ground (the lights) }
+ *   tints     the colours of hill and grass, one of them for a level (`TINTS`)
+ *   blooms    kinds of flower, { name, shapes([x, y, z], size, rnd, detail) }
+ *   landmarks the one big thing on top, { name, shapes(at, rnd, detail, colours) },
+ *             at most 0.62 tall
+ *   far       [(detail, rnd) => shapes]: what stands behind, each built in a step
+ *   farMarks  [(side, x, detail) => shapes]: one more thing far off, at side * x
+ *   cloud     (at, size, detail) => shapes, drawn unlit with the sky
+ *   lawn      { far, near, walk }: the colours of the grass
+ *
+ * What a level of a place gives (`front`) has, besides what contracts.js asks,
+ * `update(dt, calm)` for what moves and `tap(plane)` for a finger on something
+ * that answers.
+ */
+
+import {
+  BufferAttribute, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
+} from 'three';
+import { DETAIL, merge } from '../engine/geo.js';
+import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
+import { HEADROOM } from './anchors.js';
+import { dressParts, lookOf } from './dress.js';
+import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
+import { createLamps } from './lamps.js';
+import { createLiving } from './living.js';
+import { between, glue, random } from './shapes.js';
+
+const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk]);
+
+/**
+ * Frees everything that `build` or `front` made. The shared materials stay.
+ * @param {any} object
+ */
+export function freeScenery(object) {
+  if (!object) return;
+  const geometries = new Set();
+  const materials = new Set();
+  object.traverse((node) => {
+    if (node.geometry) geometries.add(node.geometry);
+    if (node.material && !SHARED.has(node.material)) materials.add(node.material);
+    if (node.isInstancedMesh) node.dispose();
+  });
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+  object.removeFromParent();
+}
+
+/** Sets the lights of the scene (engine/lights.js made them). */
+function lightScene(scene, hour) {
+  const sun = scene.children.find((child) => child.isDirectionalLight && child.userData.sky);
+  if (!sun) return;
+  sun.color.copy(hour.sun);
+  sun.position.set(...hour.from);
+  sun.userData.sky.color.copy(hour.sky);
+  sun.userData.sky.groundColor.copy(hour.ground);
+}
+
+/** The light at a share of the way through the day of a place. */
+function hourAt(hours, share) {
+  const at = share * (hours.length - 1);
+  const i = Math.min(hours.length - 2, Math.floor(at));
+  const k = at - i;
+  const [a, b] = [hours[i], hours[i + 1]];
+  const mix = (key) => new Color(a[key]).lerp(new Color(b[key]), k);
+  return {
+    top: mix('top'), low: mix('low'), sun: mix('sun'), sky: mix('sky'), ground: mix('ground'),
+    from: a.from.map((v, n) => v + (b.from[n] - v) * k),
+  };
+}
+
+/** A wall of sky far behind everything, light below and deeper above, with the clouds of this level. */
+function skyOf(recipe, look, hour, detail) {
+  const wall = new PlaneGeometry(120, 60, 1, 24);
+  wall.translate(0, 4, -16);
+  wall.deleteAttribute('uv');
+  const at = wall.attributes.position;
+  const colours = new Float32Array(at.count * 3);
+  const mixed = new Color();
+  for (let i = 0; i < at.count; i += 1) {
+    mixed.copy(hour.low).lerp(hour.top, Math.max(0, Math.min(1, (at.getY(i) - 0.5) / 7)));
+    colours.set([mixed.r, mixed.g, mixed.b], i * 3);
+  }
+  wall.setAttribute('color', new BufferAttribute(colours, 3));
+  wall.setAttribute('tint', new BufferAttribute(new Float32Array(at.count), 1));
+  const rnd = look.random(19);
+  const clouds = [];
+  for (const [x, y, size] of [[-look.flip * 3.4, 7.2, 0.85], [look.flip * 2.4, 9.6, 1.1], [look.flip * 6.5, 5, 0.7]]) {
+    clouds.push(...recipe.cloud([x + between(rnd, -1, 1), y + between(rnd, -0.7, 0.7), -13], size * between(rnd, 0.75, 1.15), detail));
+  }
+  const geometry = glue([wall, ...clouds]);
+  const mesh = new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  mesh.name = 'sky';
+  return mesh;
+}
+
+/** The one thing far off of this level, beside the hill. */
+function farOf(recipe, look, half, detail) {
+  // It stands far behind, so it needs more room than the hill takes to be seen beside it.
+  const parts = recipe.farMarks[look.far](look.flip, (half + 0.9) * 1.2, detail);
+  const mesh = new Mesh(glue(parts), plainMaterial);
+  mesh.name = 'far mark';
+  return mesh;
+}
+
+/** The lawn: flat, with the grass lighter far off and a worn strip to walk on. */
+function lawnOf(recipe, detail) {
+  const geometry = new PlaneGeometry(60, 28, detail.level ? 48 : 24, detail.level ? 56 : 28);
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -1.42, 2);
+  const at = geometry.attributes.position;
+  const colours = new Float32Array(at.count * 3);
+  const { far, near, walk } = recipe.lawn;
+  const mixed = new Color();
+  const rnd = random(41);
+  for (let i = 0; i < at.count; i += 1) {
+    const x = at.getX(i);
+    const z = at.getZ(i);
+    mixed.set(near).lerp(new Color(far), Math.max(0, Math.min(1, -z / 10)));
+    const strip = Math.max(0, 1 - Math.abs(z - 1.25) / 0.8) * Math.max(0, Math.min(1, (6 - Math.abs(x)) / 2));
+    mixed.lerp(new Color(walk), strip * 0.85);
+    mixed.multiplyScalar(1 + (rnd() - 0.5) * 0.07);
+    colours.set([mixed.r, mixed.g, mixed.b], i * 3);
+  }
+  geometry.setAttribute('color', new BufferAttribute(colours, 3));
+  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(at.count), 1));
+  const mesh = new Mesh(geometry, plainMaterial);
+  mesh.name = 'lawn';
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** Where butterflies may sit: the buds, the landmark and places along the turf, all above the tunnels. */
+function perchesOf(layout, dressed, shape, line) {
+  const floor = rowsOf(layout)[0].floor;
+  const low = floor + HEADROOM + 0.3;
+  const spread = [-0.8, -0.5, -0.15, 0.2, 0.55, 0.85].map((share) => {
+    const x = shape.middle + share * shape.half;
+    return /** @type {[number, number, number]} */ ([x, topAt(line, x) + 0.12, -0.45]);
+  });
+  const x = dressed.landmarkX;
+  return /** @type {[number, number, number][]} */ ([[x, topAt(line, x) + 0.55, -0.55], ...spread]).filter(([, y]) => y > low);
+}
+
+function frontOf(recipe, layout, preset) {
+  const detail = DETAIL[preset];
+  const look = lookOf(layout.hill.level, recipe);
+  const hour = hourAt(recipe.hours, look.hour);
+  const object = new Group();
+  object.name = 'front';
+  const hill = hillParts(layout, look, preset);
+  const dressed = dressParts(layout, recipe, look, hill, preset);
+  const ink = preset === 'high';
+  const solid = solidMesh([...hill.parts, ...dressed.solid], 'hill', ink);
+  const growth = solidMesh([...hill.small, ...dressed.parts], 'growth', false);
+  const lamps = createLamps(layout, look, preset);
+  const caps = mushrooms(layout, look, preset);
+  const { shape, line } = hill;
+  const rnd = look.random(23);
+  const beside = layout.springs[1][0] + 0.95;
+  const living = createLiving({
+    perches: perchesOf(layout, dressed, shape, line),
+    buds: dressed.buds,
+    grass: /** @type {[number, number, number][]} */ ([
+      ...[-0.6, 0.35].map((share) => {
+        const x = shape.middle + share * shape.half;
+        return /** @type {[number, number, number]} */ ([x, topAt(line, x) - 0.05, -0.75]);
+      }),
+      [-beside - 0.5, layout.lawn, 0.3], [beside + 0.3, layout.lawn, 0.9],
+    ]),
+    blade: look.colours.grass.blade.light,
+    top: rowsOf(layout)[0].floor + HEADROOM + 0.2,
+    rnd,
+  });
+  object.add(skyOf(recipe, look, hour, detail), farOf(recipe, look, shape.half, detail), solid, growth, lamps.mesh, caps.mesh, living.mesh);
+  // The place lights the scene it is drawn in, so that no one has to be told.
+  solid.onBeforeRender = (_renderer, scene) => lightScene(scene, hour);
+  return {
+    object,
+    lamps: lamps.set,
+    press: caps.press,
+    update: living.update,
+    tap: living.tap,
+    dispose() {
+      lamps.dispose();
+      living.dispose();
+      freeScenery(object);
+    },
+  };
+}
+
+/** @returns {import('../../contracts.js').Place} */
+export function createPlace(recipe) {
+  /** Scenery being made, per quality: what is still to do and what came out. */
+  const jobs = new Map();
+
+  function jobFor(preset) {
+    let job = jobs.get(preset);
+    if (job) return job;
+    const detail = DETAIL[preset];
+    const parts = [];
+    job = { todo: [] };
+    job.todo.push(
+      ...recipe.far.map((part, n) => () => { parts.push(...part(detail, random(5 + n))); }),
+      () => { job.far = parts.length ? merge(parts) : null; },
+      () => { job.lawn = lawnOf(recipe, detail); },
+    );
+    jobs.set(preset, job);
+    return job;
+  }
+
+  return {
+    name: recipe.name,
+    sky: recipe.sky,
+    light: recipe.light,
+    earth: recipe.earth,
+    *steps(preset) {
+      const job = jobFor(preset);
+      for (let left = job.todo.length; left > 0; left -= 1) yield () => job.todo.shift()?.();
+    },
+    build(preset) {
+      const job = jobFor(preset);
+      while (job.todo.length) job.todo.shift()();
+      jobs.delete(preset);
+      const group = new Group();
+      group.name = 'place';
+      group.add(job.lawn);
+      if (job.far) {
+        const far = new Mesh(job.far, plainMaterial);
+        far.name = 'far';
+        group.add(far);
+      }
+      return group;
+    },
+    front: (layout, preset) => frontOf(recipe, layout, preset),
+  };
+}
