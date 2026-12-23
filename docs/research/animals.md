@@ -20,7 +20,8 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 
 - **Mole:** [the gait study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6832175) measured a diagonal, symmetrical walk with each foot down about 0.56 of the time, the hand set down well ahead, only its thumb side on the ground, and little bending from side to side. The game keeps all of that.
 - **Hedgehog:** [the abstract](https://sicb.org/?p=28291) says it walks mostly like a pendulum, the body carried over stiff legs, and can change to running. The game shows the walk. That it sets one foot down after the other is what most walkers on four legs do; nothing was found that measured it for hedgehogs.
-- **Rabbit:** as in the row above. In real rabbits a thump with the hind feet is usually a warning; here a family thumps out of joy, which is the design's choice.
+- **Rabbit:** as in the row above. In real rabbits a thump with the hind feet is usually a warning, so the two thumps that it first cheered with were replaced (below).
+- **Cheering, made bigger afterwards** so that a child sees it at once on a phone. The rabbit does a binky: [a jump in which the body twists and the feet kick out](https://bunnylady.com/bunny-binkies/). The ears lying flat at the top is the game's choice, to stay under the tunnel roof; in calm motion it sits up on its haunches. The hedgehog rears up on its hind legs and bounces, shaking its coat: nothing was found on a hedgehog showing joy, so this is our own choice.
 
 **Checked when Pip was given his legs (package PW).** Walking on two legs is the game's choice; what he does with them is taken from how walking and foxes go:
 

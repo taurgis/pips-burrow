@@ -116,13 +116,17 @@ function ballsFor(plan, spec, s, headOnly = false) {
     real[1] = Math.max(real[1], pawFloor(plan, s, foot));
     let paw = unmoved(real, s);
     if (s.shrink > 0) paw = mix(paw, unmoved([0, plan.ball.y, 0], s), s.shrink);
-    // body.js turns everything by the whole body's move, so here a paw is turned by what is left.
-    const pitch = pawPitch(s, foot) - s.rpitch;
-    const roll = -s.rroll * (1 - s.carry);
+    // Its own pitch, then as much of the body's turns as it is carried. body.js turns
+    // everything by the whole body's move, so that part is taken off here.
+    const own = front ? s.frontPitch : s.hindPitch;
+    const along = pawPitch(s, foot) - own - s.rpitch;
+    const about = s.carry * s.yaw;
+    const over = s.carry * s.roll - s.rroll * (1 - s.carry);
+    const shaped = (p) => plus(paw, turned(turned(p, own, 0, 0), along, about, over));
     for (const [x, y, z, r] of front ? spec.front : spec.hind) {
-      add(plus(paw, turned([x * side * left, y * left, z * left], pitch, 0, roll)), r * left);
+      add(shaped([x * side * left, y * left, z * left]), r * left);
     }
-    const ankle = plus(paw, turned([0, plan.ankle * left, 0], pitch, 0, roll));
+    const ankle = shaped([0, plan.ankle * left, 0]);
     add(mix(onBody(plan.hips[foot]), ankle, 0.5), spec.leg * left);
   }
   if (spec.ball && !headOnly) add(unmoved([0, plan.ball.y + s.bob, 0], s), spec.ball * s.ball);

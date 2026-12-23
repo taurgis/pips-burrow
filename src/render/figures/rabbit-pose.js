@@ -45,6 +45,47 @@ function idle(s, m) {
   }
 }
 
+/** Up on its haunches, front paws to its chest, ears high: the quiet way to be glad. */
+function sitUp(s, up) {
+  s.pitch -= 0.46 * up;
+  s.headPitch += 0.3 * up;
+  s.bob += 0.008 * up;
+  s.earBack += 0.12 * up;
+  for (const [foot, side] of /** @type {const} */ ([['fl', 1], ['fr', -1]])) {
+    s[`${foot}y`] += 0.19 * up;
+    s[`${foot}x`] -= side * 0.03 * up;
+  }
+  s.frontPitch += 0.6 * up;
+}
+
+/**
+ * A binky (docs/research/animals.md): a crouch, up with a twist of the body, the head
+ * flicked the other way and the hind feet kicked out, and down with the ears flying up.
+ * The ears are flat at the top, so that it stays under the roof of the tunnel.
+ */
+function binky(s, k) {
+  const crouch = arch(0, 0.26, k);
+  const air = arch(0.18, 0.82, k);
+  const twist = arch(0.24, 0.76, k);
+  s.carry = ease(0.18, 0.28, k) * (1 - ease(0.72, 0.82, k));
+  s.bob += 0.15 * air - 0.045 * crouch;
+  s.squash += 0.12 * crouch + 0.1 * arch(0.8, 1, k) - 0.05 * air;
+  s.yaw += 0.7 * twist;
+  s.roll += 0.22 * twist;
+  s.headYaw -= 0.8 * twist;
+  s.headRoll -= 0.3 * twist;
+  for (const foot of ['hl', 'hr']) {
+    s[`${foot}x`] += 0.07 * twist;
+    s[`${foot}y`] += 0.07 * twist;
+    s[`${foot}z`] -= 0.06 * twist;
+  }
+  s.hindPitch += 0.8 * twist;
+  for (const foot of ['fl', 'fr']) s[`${foot}y`] += 0.05 * twist;
+  s.earBack += 0.5 * crouch + 1.35 * ease(0.16, 0.32, k) * (1 - ease(0.66, 0.84, k)) - 0.2 * arch(0.78, 1, k);
+  s.earL += 0.25 * arch(0.7, 1, k);
+  s.earR += 0.25 * arch(0.7, 1, k);
+}
+
 /**
  * The shape of one moment.
  * @param {import('./quad-pose.js').Shape} s starts at rest
@@ -128,18 +169,8 @@ export function shape(s, pose, m) {
     s.headDrop += 0.06 * k;
     s.eyes *= 1 - 0.75 * k;
   } else if (how === 'cheer') {
-    // Two thumps with the hind feet, ears up.
-    const whole = arch(0, 1, k);
-    s.earBack -= 0.22 * whole;
-    s.headPitch -= 0.14 * whole;
-    if (!m.calm) {
-      const beat = (k * 2) % 1;
-      const thump = arch(0, 0.55, beat) * (k < 1 ? 1 : 0);
-      s.hly += 0.085 * thump;
-      s.hry += 0.085 * thump;
-      s.bob += 0.035 * thump;
-      s.pitch += 0.08 * thump;
-    }
+    if (m.calm) sitUp(s, ease(0, 0.3, k) * (1 - ease(0.75, 1, k)));
+    else binky(s, k);
   }
   blink(s, m);
 }

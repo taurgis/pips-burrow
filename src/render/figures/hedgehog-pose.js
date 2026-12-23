@@ -61,6 +61,29 @@ function curl(s, k) {
 }
 
 /**
+ * Up on its hind legs, nose to the sky and paws in the air, and two little bounces
+ * with a shaking coat: seen at once on a small screen. In calm motion it only rears up.
+ */
+function stretchUp(s, k, calm) {
+  const up = ease(0, 0.22, k) * (1 - ease(0.8, 1, k));
+  s.pitch -= 0.95 * up;
+  s.headPitch += 0.35 * up;
+  s.bob += 0.05 * up;
+  s.fwd += 0.045 * up;
+  for (const [foot, side] of /** @type {const} */ ([['fl', 1], ['fr', -1]])) {
+    s[`${foot}x`] += side * 0.05 * up;
+    s[`${foot}y`] += 0.27 * up;
+    s[`${foot}z`] += 0.05 * up;
+  }
+  s.frontPitch -= 0.8 * up;
+  if (calm) return;
+  const bounce = Math.abs(Math.sin(Math.PI * 2 * clamp01((k - 0.22) / 0.58)));
+  s.bob += 0.1 * bounce;
+  for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.1 * bounce;
+  s.roll += Math.sin(k * Math.PI * 10) * 0.09 * up;
+}
+
+/**
  * @param {import('./quad-pose.js').Shape} s starts at rest
  * @param {import('../../contracts.js').Pose} pose
  * @param {import('./motion.js').Moment} m
@@ -132,12 +155,7 @@ export function shape(s, pose, m) {
     s.headDrop += 0.04 * k;
     s.eyes *= 1 - 0.8 * k;
   } else if (how === 'cheer') {
-    // Bristles: stretches up, nose high, and shakes its coat.
-    const whole = arch(0, 1, k);
-    s.squash -= 0.12 * whole;
-    s.bob += 0.035 * whole;
-    s.headPitch -= 0.3 * whole;
-    if (!m.calm) s.roll += Math.sin(k * Math.PI * 10) * 0.075 * whole;
+    stretchUp(s, k, m.calm);
   }
   if (s.ball < 0.5) blink(s, m);
 }
