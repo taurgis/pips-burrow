@@ -8,7 +8,8 @@
 
 import { blob, soft, tube } from '../engine/geo.js';
 import { bank, dome, pool, tuft } from './burrow.js';
-import { reach, walker } from './gait.js';
+import { walker } from './gait.js';
+import { placePaws } from './rodent.js';
 import { limb } from './shapes.js';
 import { arch, blink, during, ease, fidget, flight, mix, track } from './tween.js';
 
@@ -26,7 +27,7 @@ const POOL = { x: 0.53, z: 0.5, rx: 0.51, rz: 0.36 };
 
 /** The front paws hang on the body, the hind feet stand by themselves. */
 const ARMS = [['L', 1], ['R', -1]].map(([side, s]) => ({ name: `arm${side}`, hip: [s * 0.062, 0.1, 0.075], foot: [s * 0.075, 0.012, 0.125] }));
-const FEET = [['L', 1], ['R', -1]].map(([side, s]) => ({ name: `foot${side}`, at: [s * 0.095, -0.075], x: s * 0.095 }));
+const FEET = [['L', 1], ['R', -1]].map(([side, s]) => ({ name: `foot${side}`, at: [s * 0.095, 0.014, -0.075] }));
 
 const SIT = [-0.08, 0.36];
 const EDGE = [0.09, 0.44];
@@ -134,6 +135,7 @@ function arrive(p, t) {
 }
 
 const HIP = [0, 0.085, -0.1];
+const PAWS = { arms: ARMS, feet: FEET, hip: HIP, mouth: [0.02, 0.064, 0.188], face: [0.042, 0.095, 0.2] };
 
 function apply(bone, p) {
   const bob = Math.abs(Math.sin(p.gone * 38)) * 0.008 * p.going;
@@ -154,25 +156,7 @@ function apply(bone, p) {
   bone.stem.scale.y = Math.max(0.001, p.stem);
   // It hangs straight down, however it sits.
   bone.stem.rotation.x = 0.14 * p.sit;
-  for (const [i, { name, hip, foot }] of ARMS.entries()) {
-    const s = i ? -1 : 1;
-    const out = p.feet?.[name] ?? [0, 0, 0];
-    const stroke = Math.sin(p.clock * 13 + i * Math.PI) * p.wet;
-    // Its paws stay where they are while the rest of it shakes: undo the shake.
-    const [c, n] = [Math.cos(bone.body.rotation.z), Math.sin(bone.body.rotation.z)];
-    const [rx, ry] = [foot[0] + out[0], foot[1] + out[1] - bob - HIP[1]];
-    const to = [rx * c + ry * n, ry * c - rx * n + HIP[1], foot[2] + out[2] + stroke * 0.05];
-    // Up to its mouth with the stem, or round and round over its nose.
-    const up = [s * 0.022, 0.118 + p.chew * 0.004, 0.235];
-    const rub = Math.sin(p.clock * 11);
-    const face = [s * 0.05, 0.165 + 0.04 * rub, 0.245 - 0.012 * rub];
-    for (let k = 0; k < 3; k += 1) to[k] = mix(mix(to[k], up[k], p.hold), face[k], p.wash);
-    reach(bone[name], hip, foot, hip, to, HIP);
-  }
-  for (const { name, x } of FEET) {
-    const out = p.feet?.[name] ?? [0, 0, 0];
-    bone[name].position.set(x + out[0], 0.014 + out[1], -0.075 + out[2]);
-  }
+  placePaws(bone, p, PAWS, bob);
 }
 
 function trunk(detail) {
@@ -223,8 +207,8 @@ function limbs(detail) {
     details: [limb([hip, [hip[0] * 1.1, 0.055, 0.095], foot], 0.024, FUR, detail, 0.55),
       blob({ c: foot, r: [0.022, 0.013, 0.027], seg: detail.tiny }, soft(PAW))],
   }));
-  const feet = FEET.map(({ name, x }) => ({
-    name, in: 'root', pivot: [x, 0.014, -0.075],
+  const feet = FEET.map(({ name, at: [x, y, z] }) => ({
+    name, in: 'root', pivot: [x, y, z],
     shapes: [blob({ c: [x, 0.015, -0.055], r: [0.03, 0.016, 0.062], seg: detail.tiny }, soft(PAW)),
       blob({ c: [x * 0.95, 0.055, -0.095], r: [0.042, 0.05, 0.062], seg: detail.small }, soft(FUR))],
   }));

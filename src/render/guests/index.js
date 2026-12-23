@@ -14,6 +14,7 @@ import { burrowingOwl } from './burrowingOwl.js';
 import { cricket } from './cricket.js';
 import { fennec } from './fennec.js';
 import { gopherTortoise } from './gopherTortoise.js';
+import { hamster } from './hamster.js';
 import { kingfisher } from './kingfisher.js';
 import { kiwi } from './kiwi.js';
 import { marmot } from './marmot.js';
@@ -21,10 +22,10 @@ import { meerkats } from './meerkats.js';
 import { platypus } from './platypus.js';
 import { prairieDog } from './prairieDog.js';
 import { puffin } from './puffin.js';
-import { waterVole } from './waterVole.js';
 import { createRigged, shaping } from './rig.js';
 import { sandMartin } from './sandMartin.js';
 import { vixen } from './vixen.js';
+import { waterVole } from './waterVole.js';
 import { wombat } from './wombat.js';
 
 /** @typedef {import('../../contracts.js').GuestName} GuestName */
@@ -37,6 +38,14 @@ export const KINDS = {
   cricket,
   waterVole,
   sandMartin,
+  hamster,
+  marmot,
+  puffin,
+  platypus,
+  burrowingOwl,
+  prairieDog,
+  gopherTortoise,
+  armadillo,
   wombat,
   fennec,
   kiwi,
@@ -44,13 +53,6 @@ export const KINDS = {
   beeEater,
   meerkats,
   vixen,
-  marmot,
-  prairieDog,
-  armadillo,
-  gopherTortoise,
-  platypus,
-  burrowingOwl,
-  puffin,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */
