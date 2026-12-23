@@ -16,6 +16,12 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 | Bat | On the ground it goes on its wrists and hind feet, wings folded; few kinds are good at it | [crawling](https://scienceinsights.org/do-bats-crawl-on-the-ground/) | Crawls on its wrists, hangs head down from the ceiling of its place, lets itself fall and flutters down |
 | Pip, a fox | Trots with its hind feet beside its front feet | [side trot](https://toknowtheland.com/blog/a-side-trot-on-my-driveway) | The figure of the other Pip games walks on two legs, and ducks at the mouth of a tunnel. The trot is not used |
 
+**Checked when the first three were drawn (package F1):**
+
+- **Mole:** [the gait study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6832175) measured a diagonal, symmetrical walk with each foot down about 0.56 of the time, the hand set down well ahead, only its thumb side on the ground, and little bending from side to side. The game keeps all of that.
+- **Hedgehog:** [the abstract](https://sicb.org/?p=28291) says it walks mostly like a pendulum, the body carried over stiff legs, and can change to running. The game shows the walk. That it sets one foot down after the other is what most walkers on four legs do; nothing was found that measured it for hedgehogs.
+- **Rabbit:** as in the row above. In real rabbits a thump with the hind feet is usually a warning; here a family thumps out of joy, which is the design's choice.
+
 A real fox eats most of these. Here Pip is their friend, as in every Pip game, and nobody is ever afraid of him.
 
 ## Kept apart

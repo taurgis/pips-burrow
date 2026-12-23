@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animals of Pip's Burrow</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #8fd68a; font: 13px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  body.grey canvas { filter: grayscale(1); }
+  nav { position: fixed; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 3px 7px; border: 2px solid #173f45; border-radius: 8px; background: #fffbf1; color: inherit; text-decoration: none; }
+  body.bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="?view=hows">Every pose</a>
+  <a href="?view=hows&grey">Every pose, grey</a>
+  <a href="?view=strip&how=go">Going</a>
+  <a href="?view=strip&how=leap">Leaping</a>
+  <a href="?view=strip&how=turn">Turning</a>
+  <a href="?view=strip&how=curl">Curling</a>
+  <a href="?view=film">Film</a>
+  <a href="?view=film&calm">Film, calm</a>
+  <a href="?view=signs">Signs</a>
+  <a href="?view=hows&q=saver">Saver</a>
+</nav>
+<canvas id="scene"></canvas>
+<script type="module">
+// Run with `npm run dev` and open /tools/gallery.html.
+// ?view=hows|strip|film|signs  &how=go…  &animal=rabbit|mole|hedgehog  &n=frames  &face=side|front
+// &q=high|balanced|saver  &grey  &calm  &bare (no links)  &t=seconds (stands still there)
+// &record (only window.step(seconds) moves it on)
+import { BoxGeometry, Mesh, MeshStandardMaterial } from 'three';
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createAnimals, createMarks } from '../src/render/figures/index.js';
+import { film } from './gallery-film.js';
+
+const query = new URLSearchParams(location.search);
+const view = query.get('view') ?? 'hows';
+const calm = query.has('calm');
+const still = query.has('t') ? Number(query.get('t')) : null;
+const record = query.has('record');
+document.body.classList.toggle('grey', query.has('grey'));
+document.body.classList.toggle('bare', query.has('bare'));
+
+const engine = createEngine(document.getElementById('scene'), { quality: query.get('q') ?? 'high' });
+engine.setBackground(0xbfe6b0);
+
+/** A ledge of earth with its top at `y`. */
+function ledge(width, x, y, z = 0, depth = 0.8) {
+  const slab = new Mesh(new BoxGeometry(width, 0.14, depth), new MeshStandardMaterial({ color: 0xd99355, roughness: 1 }));
+  slab.position.set(x, y - 0.07, z);
+  slab.receiveShadow = true;
+  engine.scene.add(slab);
+}
+
+/** Look nearly straight on, five degrees from above, so wide that `width` by `height` fits. */
+function look(width, height, x = 0, y = 0) {
+  const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
+  const down = (5 * Math.PI) / 180;
+  const distance = Math.max(width / (engine.width / engine.height), height) / (2 * tan);
+  engine.camera.position.set(x, y + Math.sin(down) * distance, Math.cos(down) * distance);
+  engine.camera.lookAt(x, y, 0);
+}
+
+const ANIMALS = query.has('animal') ? [query.get('animal')] : ['rabbit', 'mole', 'hedgehog'];
+let animals;
+function cast(list) {
+  animals = createAnimals(list.map((animal) => ({ animal })), { preset: engine.preset });
+  engine.scene.add(animals.object);
+}
+const stand = (x, y, more = {}) => ({ x, y, z: 0, turn: 0, how: 'stand', k: 0, ...more });
+const SIDE = Math.PI / 2;
+
+/** Each animal in every pose: facing us, then from the side. */
+function hows() {
+  const list = [['stand', 0], ['go', 1], ['gather', 1], ['leap', 0.45], ['peek', 1], ['turn', 0.4], ['curl', 1], ['climb', 1], ['nest', 1], ['cheer', 0.4]];
+  const facing = query.get('face') === 'front' ? 0 : query.get('face') === 'side' ? SIDE : 0.6;
+  cast(ANIMALS.flatMap((animal) => list.map(() => animal)));
+  const across = 1.15;
+  const down = 1.35;
+  ANIMALS.forEach((_, row) => ledge(list.length * across, ((list.length - 1) * across) / 2, -row * down));
+  look(list.length * across + 0.2, ANIMALS.length * down + 0.4, ((list.length - 1) * across) / 2, -((ANIMALS.length - 1) * down) / 2 + 0.4);
+  return () => ANIMALS.forEach((_, row) => list.forEach(([how, k], i) => {
+    animals.set(row * list.length + i, stand(i * across, -row * down, { how, k, far: 0.12, turn: facing }));
+  }));
+}
+
+/** One movement as a row of pictures, an animal a row. */
+function strip() {
+  const how = query.get('how') ?? 'go';
+  const n = Number(query.get('n') ?? 8);
+  const facing = query.get('face') === 'front' ? 0 : SIDE;
+  cast(ANIMALS.flatMap((animal) => Array(n).fill(animal)));
+  const across = 1.15;
+  const down = 1.35;
+  ANIMALS.forEach((_, row) => ledge(n * across, ((n - 1) * across) / 2, -row * down));
+  look(n * across + 0.1, ANIMALS.length * down + 0.3, ((n - 1) * across) / 2, -((ANIMALS.length - 1) * down) / 2 + 0.45);
+  const STRIDE = { rabbit: 0.52, mole: 0.4, hedgehog: 0.36 };
+  return () => ANIMALS.forEach((animal, row) => Array.from({ length: n }, (_, i) => {
+    const part = how === 'go' || how === 'ball' || how === 'climb' ? i / n : i / (n - 1);
+    const pose = { how, k: how === 'go' || how === 'climb' ? 1 : part, turn: facing };
+    if (how === 'go' || how === 'climb') pose.far = part * (STRIDE[animal] ?? 0.4);
+    if (how === 'ball') pose.far = part * 2.1;
+    if (how === 'leap') pose.twist = 1;
+    animals.set(row * n + i, stand(i * across, -row * down, pose));
+  }));
+}
+
+/** The arrows, the ring and the paw, on and around the three. */
+function signs() {
+  cast(ANIMALS);
+  const marks = createMarks({ preset: engine.preset });
+  engine.scene.add(marks.object);
+  ledge(5, 0, 0);
+  ledge(5, 0, -1.6);
+  look(5.2, 3.6, 0, -0.5);
+  const at = (x, y) => [x, y, 0.3];
+  return (t, dt) => {
+    ANIMALS.forEach((_, i) => animals.set(i, stand((i - 1) * 1.1, 0)));
+    marks.set({
+      arrows: [
+        { at: at(-2.1, 0.45), way: 'right', kind: 'soft' }, { at: at(2.1, 0.45), way: 'left', kind: 'on' },
+        { at: at(-2.1, -1.15), way: 'right', kind: 'help' }, { at: at(2.1, -1.15), way: 'left', kind: 'soft' },
+        { at: at(-0.9, -1.15), way: 'down', kind: 'soft' }, { at: at(0.9, -1.15), way: 'up', kind: 'soft' },
+      ],
+      ring: [-1.1, 0, 0],
+      hand: { at: [1.12, 0.14, 0.8], rest: t % 6 > 3 },
+    });
+    marks.update(dt, calm);
+  };
+}
+
+const views = {
+  hows, strip, signs,
+  film: () => film({ engine, cast, ledge, look, get animals() { return animals; } }),
+};
+const draw = views[view]();
+
+let t = 0;
+function step(dt, seen = true) {
+  t += dt;
+  draw(t, dt);
+  animals.update(dt, calm);
+  if (seen) engine.render(true);
+}
+window.addEventListener('resize', () => engine.resize());
+if (record) {
+  draw(0, 0);
+  animals.update(0, calm);
+  engine.render(true);
+  window.step = (s) => step(s);
+} else if (still !== null) {
+  for (let i = 0; i < still * 30; i += 1) step(1 / 30, false);
+  step(1 / 30);
+} else {
+  let last = performance.now();
+  const tick = (now) => {
+    step(Math.min(0.05, (now - last) / 1000));
+    last = now;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+window.ready = true;
+</script>
+</body>
+</html>

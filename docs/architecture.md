@@ -157,7 +157,7 @@ Somebody who lives in Pip's hill is a kind in `render/guests/`: a file of its ow
 | `src/audio/ideas/<idea>.js` | Its sounds |
 | `tools/levels/ideas/<idea>.js` | How the finder puts it on a hill, how the check plays without it, how a picture draws it |
 
-The names: `signs`, `uneven`, `shaft`, `mixed`, `ends`, `mouse`, `photos`, `badger`, `two`, `nests`, `bend`, `bed`, `rooms`, `queue`. `uneven` has only words. An animal is not an idea: it is a file with its name in `src/render/figures/` and its moves in `src/render/travel/gaits/<animal>.js`, and that is where the mouse, the badger, the squirrel and the little ones get their shape.
+The names: `signs`, `uneven`, `shaft`, `mixed`, `ends`, `mouse`, `photos`, `badger`, `two`, `nests`, `bend`, `bed`, `rooms`, `queue`. `uneven` has only words. An animal is not an idea: it is a file with its name in `src/render/figures/` (its pose numbers beside it in `<animal>-pose.js`, from which `balls.js` makes its balls) and its moves in `src/render/travel/gaits/<animal>.js`, and that is where the mouse, the badger, the squirrel and the little ones get their shape.
 
 The forms are those of Penguins, adapted. What stays the same for every idea: `name` and `uses(level)`.
 
