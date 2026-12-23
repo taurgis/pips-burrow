@@ -5,8 +5,10 @@
  */
 
 import { Color } from 'three';
-import { createPlace, freeScenery } from './kit.js';
 import { autumn } from './autumn.js';
+import { evening } from './evening.js';
+import { feast } from './feast.js';
+import { createPlace, freeScenery } from './kit.js';
 import { meadow } from './meadow.js';
 import { patch } from './patch.js';
 import { roots } from './roots.js';
@@ -32,8 +34,8 @@ const RECIPES = {
   roots,
   stream,
   autumn,
-  evening: inColours('evening', 0x4d5a8f, 0xf0a983, '#4f8350'),
-  feast: inColours('feast', 0x2f3763, 0x8b6ea8, '#47774f'),
+  evening,
+  feast,
 };
 
 /** @type {Map<string, Place>} */
