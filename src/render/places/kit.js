@@ -16,9 +16,9 @@
  *   cloud     (at, size, detail) => shapes, drawn unlit with the sky
  *   lawn      { far, near, walk }: the colours of the grass
  *
- * What a level of a place gives (`front`) has, besides what contracts.js asks,
- * `update(dt, calm)` for what moves and `tap(plane)` for a finger on something
- * that answers.
+ * What a level of a place gives (`front`) has `update(dt, calm)` for what moves
+ * and `tap(plane)` for a finger on something that answers. `frontSteps` makes a
+ * front ahead, in pieces; the next `front` of that level takes it.
  */
 
 import {
@@ -149,19 +149,28 @@ function perchesOf(layout, dressed, shape, line) {
   return /** @type {[number, number, number][]} */ ([[x, topAt(line, x) + 0.55, -0.55], ...spread]).filter(([, y]) => y > low);
 }
 
-function frontOf(recipe, layout, preset) {
+/** In how many pieces a front is made: it stops after each, so that none takes long on a slow device. */
+const PIECES = 6;
+
+/** The front of a level, made piece by piece. */
+function* making(recipe, layout, preset) {
   const detail = DETAIL[preset];
   const look = lookOf(layout.hill.level, recipe);
   const hour = hourAt(recipe.hours, look.hour);
   const object = new Group();
   object.name = 'front';
   const hill = hillParts(layout, look, preset);
+  yield;
   const dressed = dressParts(layout, recipe, look, hill, preset);
+  yield;
   const ink = preset === 'high';
   const solid = solidMesh([...hill.parts, ...dressed.solid], 'hill', ink);
+  yield;
   const growth = solidMesh([...hill.small, ...dressed.parts], 'growth', false);
+  yield;
   const lamps = createLamps(layout, look, preset);
   const caps = mushrooms(layout, look, preset);
+  yield;
   const { shape, line } = hill;
   const rnd = look.random(23);
   const beside = layout.springs[1][0] + 0.95;
@@ -200,6 +209,17 @@ function frontOf(recipe, layout, preset) {
 export function createPlace(recipe) {
   /** Scenery being made, per quality: what is still to do and what came out. */
   const jobs = new Map();
+  /** A front that is being made ahead: `{ key, make, done }`. */
+  let ahead = null;
+
+  const keyOf = (layout, preset) => `${layout.hill.level.id} ${preset} ${JSON.stringify(layout.spots)}`;
+
+  /** Does the next piece of a front. */
+  const advance = (job) => {
+    if (job.done) return;
+    const { done, value } = job.make.next();
+    if (done) job.done = value;
+  };
 
   function jobFor(preset) {
     let job = jobs.get(preset);
@@ -239,6 +259,17 @@ export function createPlace(recipe) {
       }
       return group;
     },
-    front: (layout, preset) => frontOf(recipe, layout, preset),
+    *frontSteps(layout, preset) {
+      const job = { key: keyOf(layout, preset), make: making(recipe, layout, preset), done: null };
+      ahead = job;
+      for (let i = 0; i < PIECES; i += 1) yield () => advance(job);
+    },
+    front(layout, preset) {
+      const key = keyOf(layout, preset);
+      const job = ahead?.key === key ? ahead : { key, make: making(recipe, layout, preset), done: null };
+      if (job === ahead) ahead = null;
+      while (!job.done) advance(job);
+      return job.done;
+    },
   };
 }

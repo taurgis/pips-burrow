@@ -172,3 +172,20 @@ test('a place is made in steps that together make what build makes', () => {
     freeScenery(made);
   }
 });
+
+test('the front of a level can be made ahead in pieces, and is the same', () => {
+  const place = placeFor('meadow');
+  const layout = layoutFor(SHAPES[5]);
+  const whole = place.front(layout, 'high');
+  let count = 0;
+  for (const step of place.frontSteps(layout, 'high')) {
+    step();
+    count += 1;
+  }
+  const made = place.front(layout, 'high');
+  assert.ok(count >= 5, `${count} pieces`);
+  assert.deepEqual(cost(meshes(made.object), 'high'), cost(meshes(whole.object), 'high'));
+  const again = place.front(layout, 'high');
+  assert.notEqual(again, made, 'a front is handed out once');
+  for (const front of [whole, made, again]) front.dispose();
+});
