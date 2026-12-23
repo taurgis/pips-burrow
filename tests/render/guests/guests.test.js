@@ -209,7 +209,7 @@ test('nothing goes through itself', (t) => {
 
 test('a foot that stands does not slide', (t) => {
   for (const name of MADE) {
-    const { feet = [] } = KINDS[name];
+    const { feet = [], water = [] } = KINDS[name];
     for (const [what, seconds] of whole(name)) {
       const drawn = one(name, 'high');
       // The lowest point of each foot, at rest: the ground it stands on.
@@ -225,7 +225,8 @@ test('a foot that stands does not slide', (t) => {
         const now = drawn.vertices();
         soles.forEach((sole, f) => {
           const v = now[sole];
-          if (!v || v.y > 0.006) {
+          // Over its own water a foot stands on nothing: there it paddles.
+          if (!v || v.y > 0.006 || inPool(water, v)) {
             stands[f] = null;
             return;
           }

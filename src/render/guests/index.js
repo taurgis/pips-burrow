@@ -21,6 +21,7 @@ import { meerkats } from './meerkats.js';
 import { platypus } from './platypus.js';
 import { prairieDog } from './prairieDog.js';
 import { puffin } from './puffin.js';
+import { waterVole } from './waterVole.js';
 import { createRigged, shaping } from './rig.js';
 import { sandMartin } from './sandMartin.js';
 import { vixen } from './vixen.js';
@@ -34,6 +35,7 @@ export const KINDS = {
   bumblebee,
   kingfisher,
   cricket,
+  waterVole,
   sandMartin,
   wombat,
   fennec,
