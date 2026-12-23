@@ -78,15 +78,16 @@ A hill with four full tunnels has far more positions than can be looked at. So t
 | File | |
 | --- | --- |
 | `picture.js` | One picture of a state: where everybody is, which lamps are on. No memory of its own |
-| `frame.js` | One frame: the state is painted, or the plan that plays is sampled, then what a finger holds and the signs are laid over it |
-| `moves.js`, `timeline.js` | A push, a step back, Again. The plan comes from `render/travel/`, worked out a little each frame; the clock does not run past it |
+| `frame.js` | One frame: the state is painted, or the plan that plays is sampled, then what a finger holds is laid over it |
+| `moves.js` | A push, a step back, Again. The plan comes from `render/travel/`, worked out a little each frame; the clock does not run past it |
 | `lean.js` | What a finger on a way in shows, and what `peek` says about it |
 | `targets.js` | Which half of which tunnel, shaft, or who outside is under a finger |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
 | `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen; `things.js` for what the ideas add |
 | `host.js` | Pip as the guide: his moods outside and from inside a tunnel, looking at who comes out |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a tap or a finger that rests |
-| `effects.js`, `prepare.js`, `rehearse.js` | Puffs of earth and confetti; work done ahead; the first level drawn once behind the start screen |
+| `effects.js`, `prepare.js` | Puffs of earth and confetti; work done ahead, and the first level drawn once behind the start screen |
+| `react.js`, `view.js` | A head that shakes or a wave; the camera under the name the tool for places asks for |
 | `cheer.js` | A family that is together, and everybody at the end, each in their own way |
 | `ideas/` | One file for each idea, section 3 |
 | `guard.js` | A part that throws is left out and reported |
@@ -163,7 +164,7 @@ The names: `signs`, `uneven`, `shaft`, `mixed`, `ends`, `mouse`, `photos`, `badg
 
 The forms are those of Penguins, adapted. What stays the same for every idea: `name` and `uses(level)`.
 
-**The idea on the board** (`BoardIdea`). `steps(preset, compile)`: what can be made before a level needs it, in small steps. `props(level, layout, preset)`: things of its own for one level, `{ object, update?(picture, state, dt, calm), refuse?(push), dispose() }`. `turn(turn, story, level)`: its own moments when a push plays. **What a movement leaves behind has to come from the state.** What moves an animal belongs in `render/travel/`, where the gap test sees it. What an idea puts where animals come (a post, a nest, a sign, a bed) gives its blocks to `Layout.solids`.
+**The idea on the board** (`BoardIdea`). `steps(preset, compile)`: what can be made before a level needs it, in small steps. `props(level, layout, preset)`: things of its own for one level, `{ object, update?(picture, state, dt, calm), refuse?(push), dispose() }`. `turn(turn, story, level)`: its own moments when a push plays; `story` has `backwards`, `end` in seconds, `cue(at, cue)` for what is heard and `at(at, run)` for what is done. `picture` is this frame, to read only: `poses`, `springs`, and `hatches` (how far each lid of `Layout.hatches` is open). `compile(object)` gives a step that makes its shaders ready. The exact types stand in `render/scene/ideas/index.js`. **What a movement leaves behind has to come from the state.** What moves an animal belongs in `render/travel/`, where the gap test sees it. What an idea puts where animals come (a post, a nest, a sign, a bed) gives its blocks to `Layout.solids`.
 
 **The idea in the level tools** (`ToolIdea`, `tools/levels/ideas/kit.js`). `from` is the first level that may have it. `uses(level)`. `without(level)`: the level without it, for the rule that every idea counts. `easy(hill, ways)`: what is enough in an easy place. `touches(hill, turn)`: a push where it is seen. `put(bench, R)`: puts it on a hill that the finder is making. `draw(hill, geo)`: what a picture shows for it.
 
