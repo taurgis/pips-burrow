@@ -31,7 +31,7 @@ Two things go differently from the plan's words: **in bed he does not lie flat**
 - Self-overlap was measured only for paws and feet in his head: the one case is the shared "oops" gesture (a paw to his head), the same as in every Pip game.
 
 ## 5. Changes needed in files of others
-- **B1:** `BoardScene.js` still draws Pip at 0.72. Take `PIP_SIZE` (0.66) from `render/travel/gaits/pip.js`: at 0.72 his ears come to 1.07 under a roof of 1.08. Pass the whole pose on, `low` too, as it does now.
+- **B1:** none. Its board takes `PIP_SIZE` (0.66) from `render/travel/gaits/pip.js`; at the 0.72 of before, his ears came to 1.07 under a roof of 1.08.
 - **MW:** `nest` wants `turn` 0; the blanket is the bed's to draw, up to about 0.4 above the floor. `climb` takes its hands from `pose.y` (a hold for each 0.44 of height) and reaches about 0.38 ahead. Pip's gait now: speed 1.9, hop 0.08, stride 0.66.
 - **MV's files:** `body.js` takes Pip's balls from `gaits/pip.js`; `gaits/index.js` has his line. The `low` of `Pose` was added to `contracts.js` in a commit of its own.
 
