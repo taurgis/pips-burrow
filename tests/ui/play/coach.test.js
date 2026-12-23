@@ -179,6 +179,24 @@ test('level 1 shows the hand at once, the child makes the tap, and the hand has 
   assert.equal(at.hand(), null);
 });
 
+test('the hand comes back after a tap on nothing', () => {
+  const browser = installBrowser();
+  const at = visit(1);
+  const finger = (type) => /** @type {any} */ (browser.window).dispatch(type, { pointerId: 1 });
+  finger('pointerdown');
+  // The game takes the hand off the hill under every finger (app/game.js).
+  const shown = at.hands.length;
+  at.wait(3);
+  assert.equal(at.hands.length, shown, 'not under a finger');
+  finger('pointerup');
+  at.wait(1);
+  assert.equal(at.hands.length, shown);
+  at.wait(0.7);
+  assert.deepEqual(at.hand(), { push: { way: 0, side: 0 } });
+  assert.ok(at.hands.length > shown, 'it is put there again');
+  at.coach.stop();
+});
+
 test('level 3 rests the hand on an arrow until the child has looked', () => {
   const at = visit(3);
   assert.deepEqual(at.hand(), { push: { way: 0, side: 0 }, rest: true });
