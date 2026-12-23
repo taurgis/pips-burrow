@@ -156,11 +156,13 @@
  * Where everything of a level is (`layoutOf(hill)` in `shared/layout.js`), so that the place, the
  * travels, the board and the gap test agree. `spots`: the feet of who stands there. `mouths`: for each
  * way the ledge outside its two ends. `outside`: the places on the grass. `springs`: the two mushrooms,
- * their foot on the grass. `solids`: floors, walls and the front of a bend, for the gap test.
+ * their foot on the grass (the cap: `SPRING`). `floors`: the slab of each tunnel, walked on at its top,
+* which the place draws as given; two where a shaft goes through. `solids`: the floors, the roof, the back
+* wall, the grass and the front of a bend, for the gap test.
  * `size`: half of the width of the hill and its height above the grass. `lawn`: the height of the grass.
  */
 /** @typedef {{ hill: Hill, spots: Point[], mouths: [Point, Point][], outside: Point[], springs: [Point, Point],
- *              solids: Block[], size: [number, number], lawn: number }} Layout */
+ *              floors: Block[], solids: Block[], size: [number, number], lawn: number }} Layout */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from level to
