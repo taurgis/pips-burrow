@@ -9,6 +9,7 @@ import { act, peek, pushes, start } from '../../../src/core/rules.js';
 import { crewOf, readLevel } from '../../../src/shared/hill.js';
 import { layoutOf } from '../../../src/shared/layout.js';
 import { EXAMPLES, LEVELS } from '../../../docs/reference/rules/levels.mjs';
+import { reader } from './drawn.js';
 import { chance, FRAME, meant, resolved, run, stage, standing } from './stage.js';
 
 const ALL = [...LEVELS, ...EXAMPLES];
@@ -19,7 +20,10 @@ function open(level) {
   const layout = layoutOf(hill);
   const state = start(hill);
   const made = stage(level, state);
-  return { ...made, hill, layout, crew: crewOf(level), state };
+  const crew = crewOf(level);
+  // The figures as the reader gives them: everybody but Pip, then Pip.
+  const ids = [...crew.keys()].filter((id) => crew[id].animal !== 'pip').concat(crew.findIndex((f) => f.animal === 'pip'));
+  return { ...made, hill, layout, crew, state, ids, read: reader(made.scene, crew) };
 }
 
 /** Everybody is where the state has them, to the millimetre of the world. */
@@ -39,8 +43,17 @@ async function through(board, turn) {
   assert.equal(await resolved(playing), true, 'the push ends within five seconds');
 }
 
-/** Ways whose lean comes from render/travel/: in a shaft nobody leans yet (package MW). */
-const leaning = (made, list) => list.filter((push) => made.hill.ways[push.way].kind !== 'shaft');
+/** A breath moves less than this. */
+const STILL = 0.03;
+
+/** How far each figure's drawing is from how it was, by its number. */
+function changed(made, was) {
+  return made.read().map((figure, i) => [made.ids[i], figure.vertices.reduce((most, v) => Math.max(most,
+    Math.hypot(figure.at[v * 3] - was[i][v * 3], figure.at[v * 3 + 1] - was[i][v * 3 + 1], figure.at[v * 3 + 2] - was[i][v * 3 + 2])), 0)]);
+}
+
+/** The vertices of everybody now, to compare with later. */
+const drawnNow = (made) => made.read().map((figure) => Float64Array.from(figure.at));
 
 /** A push of this state that can be, at random. */
 const some = (list, random) => list[Math.floor(random() * list.length)];
@@ -72,13 +85,17 @@ test('a finger at a random moment of a push is answered at once', async () => {
       run(made.board, random() * 4);
       state = turn.state;
       // The finger lands: what moved is where it was going, and the lean is there in this very call.
-      const next = some(leaning(made, pushes(made.hill, state)), random);
+      const was = drawnNow(made);
+      const next = some(pushes(made.hill, state), random);
       made.board.lean(next, peek(made.hill, state, next));
       assert.equal(await resolved(playing), true);
+      // What was drawn before the lean was mid push: compare with everybody at rest instead.
+      made.board.lean(null);
       made.board.update(FRAME);
-      const places = standing(made.scene, made.crew);
-      const moved = [...meant(made.layout, state, made.crew)].filter(([id, want]) => Math.abs(places.get(id)[0] - want[0]) > 0.01);
-      assert.ok(moved.length > 0, `level ${level.id} push ${i + 1}: somebody leans in the first picture`);
+      was.splice(0, was.length, ...drawnNow(made));
+      made.board.lean(next, peek(made.hill, state, next));
+      made.board.update(FRAME);
+      assert.ok(changed(made, was).some(([, far]) => far > STILL), `level ${level.id} push ${i + 1}: somebody leans in the first picture`);
       made.board.lean(null);
       run(made.board, 0.4);
       at(made, state, `level ${level.id} push ${i + 1}, cut off`);
@@ -149,14 +166,19 @@ test('a finger that holds shows the one who will come out, and lets them stand a
   for (const level of ALL) {
     const made = open(level);
     const { board, hill, state, layout, crew, scene } = made;
-    for (const push of leaning(made, pushes(hill, state))) {
+    run(board, 0.4);
+    for (const push of pushes(hill, state)) {
       const seen = peek(hill, state, push);
+      const was = drawnNow(made);
       board.lean(push, seen);
       run(board, 0.4);
-      const places = standing(scene, crew);
-      const off = [...meant(layout, state, crew)].map(([id, want]) => [id, Math.abs(places.get(id)[0] - want[0])]);
-      const furthest = off.reduce((a, b) => (b[1] > a[1] ? b : a));
-      assert.equal(furthest[0], seen.ok && seen.popped, `level ${level.id} way ${push.way} side ${push.side}`);
+      const said = `level ${level.id} way ${push.way} side ${push.side}`;
+      assert.ok(changed(made, was).find(([id]) => id === (seen.ok && seen.popped))?.[1] > STILL, `${said}: who comes out shows it`);
+      if (hill.ways[push.way].kind === 'tunnel') {
+        const places = standing(scene, crew);
+        const off = [...meant(layout, state, crew)].map(([id, want]) => [id, Math.abs(places.get(id)[0] - want[0])]);
+        assert.equal(off.reduce((a, b) => (b[1] > a[1] ? b : a))[0], seen.ok && seen.popped, `${said}: and stands furthest out`);
+      }
       assert.deepEqual(act(hill, state, push).popped, seen.ok && seen.popped, 'and letting go does just that');
       board.lean(null);
       run(board, 0.4);

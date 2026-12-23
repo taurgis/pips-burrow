@@ -87,7 +87,8 @@ export function createLean() {
       for (const { push, k } of list) {
         for (const [id, leant] of leanOf(layout, push, k, { crew, state })) {
           const still = /** @type {Pose} */ (rest.get(id));
-          if (leant.x === still.x && leant.turn === still.turn) continue;
+          // Who is not in this way stands as before. On a shaft the others move their legs and heads only.
+          if (leant.x === still.x && leant.turn === still.turn && leant.how === still.how && leant.k === still.k) continue;
           const pose = /** @type {Pose} */ (poses.get(id));
           const mine = k > (most.get(id) ?? 0);
           if (mine) most.set(id, k);

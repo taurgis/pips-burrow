@@ -16,8 +16,9 @@
 /** @typedef {import('../../../contracts.js').Pose} Pose */
 
 /**
- * The picture of this frame, to look at and not to change.
- * @typedef {{ poses: ReadonlyMap<number, Pose>, springs: readonly [number, number] }} Picture
+ * The picture of this frame, to look at and not to change. `hatches`: how far each lid of
+ * `Layout.hatches` is open, 0 to 1; the idea of the shaft draws the lids.
+ * @typedef {{ poses: ReadonlyMap<number, Pose>, springs: readonly [number, number], hatches: readonly number[] }} Picture
  */
 
 /**

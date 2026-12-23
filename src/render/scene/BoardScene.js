@@ -73,7 +73,7 @@ export function createBoard(engine, { report } = {}) {
   /** Who waits for the end of a rest. @type {{ left: number, resolve: (v?: unknown) => void }[]} */
   let resting = [];
   /** The picture of the last frame. @type {ReturnType<typeof frameOf>} */
-  let frame = { poses: new Map(), springs: [0, 0] };
+  let frame = { poses: new Map(), springs: [0, 0], hatches: [] };
 
   const stir = (seconds = 0.5) => { stirred = Math.max(stirred, seconds); };
 

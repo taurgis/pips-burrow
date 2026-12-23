@@ -12,7 +12,7 @@ const TALK_S = 2.6;
 /** His middle is about this far above his feet. */
 const CHEST = 0.4;
 /** In these he has his eyes on his own feet. */
-const BUSY = new Set(['go', 'gather', 'leap', 'climb', 'turn', 'ball', 'curl']);
+const BUSY = new Set(['go', 'gather', 'leap', 'climb', 'turn', 'ball', 'curl', 'nest']);
 
 export function createHost() {
   let talk = 0;
