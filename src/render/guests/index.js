@@ -6,11 +6,18 @@
 
 import { Group } from 'three';
 import { DETAIL } from '../engine/geo.js';
+import { aardvark } from './aardvark.js';
+import { beeEater } from './beeEater.js';
 import { bumblebee } from './bumblebee.js';
 import { cricket } from './cricket.js';
+import { fennec } from './fennec.js';
 import { kingfisher } from './kingfisher.js';
-import { sandMartin } from './sandMartin.js';
+import { kiwi } from './kiwi.js';
+import { meerkats } from './meerkats.js';
 import { createRigged, shaping } from './rig.js';
+import { sandMartin } from './sandMartin.js';
+import { vixen } from './vixen.js';
+import { wombat } from './wombat.js';
 
 /** @typedef {import('../../contracts.js').GuestName} GuestName */
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
@@ -21,6 +28,13 @@ export const KINDS = {
   kingfisher,
   cricket,
   sandMartin,
+  wombat,
+  fennec,
+  kiwi,
+  aardvark,
+  beeEater,
+  meerkats,
+  vixen,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */
