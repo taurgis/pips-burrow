@@ -130,8 +130,11 @@ function walkedBack(/** @type {Level} */ solved, /** @type {string} */ startOut,
 /** @returns {Deal | null} null when these dice give no hill that fits what is asked */
 export function deal(/** @type {Ask} */ ask, /** @type {() => number} */ R) {
   const { id, drawing } = ask;
-  const ideas = drawing ? drawing.ideas ?? ask.ideas ?? [] : ask.ideas ?? someIdeas(id, R);
-  const shape = drawing ? drawing.rows.map((/** @type {string} */ row) => row.replace(/[^.]/g, 'x')) : someShape(id, ideas, R);
+  const named = drawing ? drawing.ideas ?? ask.ideas ?? [] : ask.ideas ?? someIdeas(id, R);
+  const shape = drawing ? drawing.rows.map((/** @type {string} */ row) => row.replace(/[^.]/g, 'x')) : someShape(id, named, R);
+  // tunnels drawn with different lengths are short and long, whether or not the drawing says so
+  const uneven = drawing && new Set(shape.map((/** @type {string} */ row) => row.replaceAll('.', '').length)).size > 1;
+  const ideas = uneven && !named.includes('uneven') ? [...named, 'uneven'] : named;
   const bench = /** @type {Bench} */ ({ id, shape, out: PIP, homes: [], spots: [] });
   const given = drawing ? Object.values(DATA).filter((field) => drawing[field] !== undefined) : [];
   for (const field of given) bench[field] = drawing[field];
