@@ -136,7 +136,7 @@
 }
 
 /* Japanese for a child has a space between its phrases: break there, not inside a word. */
-.settings-toggle-label:lang(ja), .settings-head h2:lang(ja), .settings-part .btn:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
+.settings-toggle-label:lang(ja), .settings-head h2:lang(ja), .settings-part button.btn:lang(ja), .settings-grownups small:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 359px) {
   /* "wiederherstellen" and Japanese titles of eight letters stay whole. */
