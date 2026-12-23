@@ -54,7 +54,8 @@ function edgeAt(line, side, y, middle) {
 export function perchOfOwl(info) {
   const { shape, line, look } = info;
   const side = owlSide(look);
-  const y = shape.sides[0].floor + 0.3;
+  // high enough to stay clear of the arrow of the top tunnel
+  const y = shape.sides[0].floor + 0.86;
   const edge = edgeAt(line, side, y + 0.2, shape.middle);
   return { side, from: /** @type {At} */ ([edge - side * 0.2, y - 0.08, -0.73]), feet: /** @type {At} */ ([edge + side * 0.36, y, -0.66]) };
 }
@@ -67,7 +68,7 @@ function heavens(info) {
   const placed = [];
   const put = (outline, colour, x, y, z) => placed.push({ piece: marks.add(outline, colour), at: [x, y, z] });
 
-  const moon = [shape.middle + side * (shape.half + 0.66), shape.roof + 0.3];
+  const moon = [shape.middle + side * (shape.half + 0.46), shape.roof + 0.58];
   const radius = 0.38;
   // 0: full, 1: most of it, 2: half, 3: a crescent; another one from level to level
   const phase = info.layout.hill.level.id % 4;
