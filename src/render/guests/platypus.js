@@ -64,7 +64,7 @@ function trip(t0, slow) {
 const DAY = 18;
 const day = walks(trip(2, 1.35));
 // A tap may find it elsewhere: it is home again before it sets off.
-const TAP = { from: 0.65, slow: 0.95 };
+const TAP = { from: 1.15, slow: 0.885 };
 const tap = walks(trip(TAP.from, TAP.slow));
 const enter = walks([
   { from: 0.2, to: 2, way: [place([1.02, 0.64], -EAST), place(EDGE, -EAST)] },
@@ -121,7 +121,7 @@ function act(p, t) {
   paddling(p, t, tap, TAP.from, TAP.slow);
   p.wag = Math.sin(t * 8) * 0.18 * p.wet;
   p.look += Math.sin(t * 10) * 0.35 * during(0.1, 0.8, t, 0.2);
-  if (t > 6.3) scratching(p, t, 6.4, 7.95);
+  if (t > 6.6) scratching(p, t, 6.7, 7.95);
 }
 
 function arrive(p, t) {

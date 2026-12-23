@@ -183,13 +183,14 @@ function shell(detail) {
   ];
 }
 
-function trunk(detail) {
+/** @param {any[]} dome the shell, made in a step of its own */
+function trunk(detail, dome) {
   return [
     { name: 'root', pivot: [0, 0, 0] },
     {
       name: 'body', in: 'root', pivot: [0, 0.13, 0],
       shapes: [
-        ...shell(detail),
+        ...dome,
         blob({ c: [0, 0.11, -0.01], r: [0.18, 0.045, 0.235], seg: detail.mid }, soft(PLASTRON)),
         // The point of its underside, below its neck.
         blob({ c: [0, 0.095, 0.235], r: [0.05, 0.022, 0.05], seg: detail.tiny }, soft(PLASTRON)),
@@ -255,7 +256,11 @@ export const gopherTortoise = {
     from: [FROM[0], 0, FROM[1]],
     sounds: [[0.4, 'step'], [1.4, 'step'], [2.4, 'step'], [3.8, 'step'], [5.6, 'step'], [7, 'step']],
   },
-  build: (detail) => [() => trunk(detail), () => skull(detail), () => limbs(detail), () => burrow(detail)],
+  build: (detail) => {
+    // The shell is the dearest piece: it has a step to itself.
+    let dome;
+    return [() => { dome = shell(detail); return []; }, () => trunk(detail, dome), () => skull(detail), () => limbs(detail), () => burrow(detail)];
+  },
   moves: () => (bone, { what, t, calm }) => {
     const p = standing();
     if (what === 'act' && t < gopherTortoise.long) act(p, t);

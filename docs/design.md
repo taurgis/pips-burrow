@@ -209,7 +209,7 @@ Pip is one of the animals in the hill and the guide at the same time, in his sca
 | 9 | Platypus | 19 | Meerkats, two of them |
 | 10 | Burrowing owl | 20 | A vixen with two cubs |
 
-Each guest differs in more than its colours: it does something that this species really does. A marmot whistles standing up, a prairie dog jumps up and calls, a sand martin feeds its young, a puffin taps its bill. **The list started from general knowledge.** The guest packages look every species up first and correct it where it is wrong. The order may change until part 1 is live with its guest.
+Each guest differs in more than its colours: it does something that this species really does. A marmot whistles standing up, a prairie dog jumps up and calls, a sand martin feeds its young, a puffin flies out and comes back with little fish across its bill. **The list started from general knowledge.** The guest packages look every species up first and correct it where it is wrong. The order may change until part 1 is live with its guest.
 
 - **Treasures.** Eight clever moments bring something for the hill, the first time only, the rarest first. On the card stands what the child did.
 
