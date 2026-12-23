@@ -1,7 +1,7 @@
 /**
  * @file What is under a finger: a half of a tunnel, an end of a shaft, or somebody
- * outside, and where each of them is (contracts.js, `Target`). The stand-in of
- * package A0; B1 takes it over (docs/plan.md).
+ * outside, and where each of them is (contracts.js, `Target`). A finger never has
+ * to aim: a half is the whole height of its tunnel.
  */
 
 import { TUNNEL } from '../../shared/layout.js';
@@ -11,7 +11,7 @@ import { TUNNEL } from '../../shared/layout.js';
 /** @typedef {import('../../contracts.js').Point} Point */
 
 /** A finger aims at the middle of a figure, not at its feet. */
-const AIM = 0.4;
+export const AIM = 0.4;
 
 /** The half of the way a finger means; a closed end counts for the other one. */
 function open(layout, way, side) {
@@ -62,33 +62,24 @@ export function targetAt(layout, plane, { outside, pip }) {
   return null;
 }
 
-/** The point of the world a finger would tap for a way in. @param {Layout} layout
- *  @param {{ way: number, side: 0|1 }} at @returns {Point} */
-export function wayPoint(layout, { way, side }) {
-  const mouth = layout.mouths[way][side];
-  const { kind, rows } = layout.hill.ways[way];
-  if (kind === 'shaft') return [mouth[0], mouth[1] + AIM, mouth[2]];
-  const row = kind === 'bend' && side ? rows[1] : rows[0];
-  const xs = layout.hill.rows[row].map((spot) => layout.spots[spot][0]);
-  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
-  return [(mouth[0] + middle) / 2, mouth[1] + AIM, 0];
+/**
+ * The point of the world of a way in: where its arrow stands, at its mouth, so
+ * that a marker or a hand there covers nobody's face.
+ * @param {Layout} layout @param {{ way: number, side: 0|1 }} at @returns {Point}
+ */
+export function arrowAt(layout, { way, side }) {
+  const [x, y, z] = layout.mouths[way][side];
+  return [x, y + AIM, z + 0.3];
 }
 
-/** Where the arrow of a way in stands, and which way it points. @param {Layout} layout */
+/** The arrows of the ways in that are open, and which way each points. @param {Layout} layout */
 export function arrowsOf(layout) {
   return layout.hill.ways.flatMap((way, index) => /** @type {const} */ ([0, 1])
     .filter((side) => way.open[side])
     .map((side) => {
-      const [x, y, z] = layout.mouths[index][side];
-      const inward = x < 0 ? /** @type {const} */ ('right') : /** @type {const} */ ('left');
+      const at = arrowAt(layout, { way: index, side });
+      const inward = at[0] < 0 ? /** @type {const} */ ('right') : /** @type {const} */ ('left');
       const down = side ? /** @type {const} */ ('up') : /** @type {const} */ ('down');
-      return {
-        way: index,
-        side,
-        at: /** @type {Point} */ ([x, y + AIM, z + 0.3]),
-        points: way.kind === 'shaft' ? down : inward,
-      };
+      return { way: index, side, at, points: way.kind === 'shaft' ? down : inward };
     }));
 }
-
-export { AIM };

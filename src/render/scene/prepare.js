@@ -1,0 +1,55 @@
+/**
+ * @file What a level needs, made ahead in small steps: the shapes of its animals,
+ * Pip, the scenery of its place and its hill. Nothing of it is shown.
+ */
+
+import { crewOf, readLevel } from '../../shared/hill.js';
+import { layoutOf } from '../../shared/layout.js';
+import { figureSteps } from '../figures/index.js';
+import { pipSteps } from '../pip/Pip.js';
+import { BOARD_IDEAS } from './ideas/index.js';
+
+/** @typedef {import('../../contracts.js').Level} Level */
+/** @typedef {import('../../contracts.js').Place} Place */
+
+/**
+ * @param {Object} deps
+ * @param {import('../../contracts.js').Engine} deps.engine
+ * @param {ReturnType<typeof import('./scenery.js').createScenery>} deps.scenery
+ * @param {ReturnType<typeof import('./cast.js').createCast>} deps.cast
+ * @param {Place} place
+ * @param {Level} [level] without one: only the place
+ * @yields {() => unknown}
+ */
+export function* prepareSteps({ engine, scenery, cast }, place, level) {
+  const { preset } = engine;
+  yield* place.steps?.(preset) ?? [];
+  yield () => scenery.make(place);
+  if (!level) return;
+  const crew = crewOf(level);
+  yield* figureSteps(preset, [...new Set(crew.map((figure) => figure.animal))]);
+  if (!cast.pip) yield* pipSteps(preset);
+  for (const idea of BOARD_IDEAS) {
+    if (idea.uses(level)) yield* idea.steps?.(preset, (object) => () => engine.warm?.(object)) ?? [];
+  }
+  yield* place.frontSteps?.(layoutOf(readLevel(level)), preset) ?? [];
+}
+
+/**
+ * Each kind of drawing of a level once, seen by nobody (engine/warm.js). Only
+ * under a cover: the level is loaded for it.
+ * @param {import('../../contracts.js').Engine} engine
+ * @param {() => void} load
+ * @yields {() => unknown}
+ */
+export function* rehearseSteps(engine, load) {
+  yield load;
+  const meshes = [];
+  engine.scene.traverseVisible((node) => {
+    if (/** @type {any} */ (node).isMesh) meshes.push(node);
+  });
+  // The effects are not on the screen yet and have a material of their own.
+  const effects = engine.scene.getObjectByName('effects');
+  if (effects) meshes.push(effects);
+  for (const mesh of meshes) yield () => engine.warm?.(mesh);
+}

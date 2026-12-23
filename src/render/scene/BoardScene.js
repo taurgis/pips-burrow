@@ -1,193 +1,207 @@
 /**
- * @file The board of a level. A stand-in from package A0 with the whole interface
- * of contracts.js, so that the game can be played before the real one is there.
- * Everybody moves in straight lines, as `render/travel/` says. Package B1 makes
- * the board (docs/plan.md).
+ * @file The board of a level (contracts.js, `Board`). It only connects the parts
+ * in this folder: what is where comes from the state (picture.js) or from a plan
+ * of render/travel/ (moves.js), one frame at a time (frame.js), and the finger,
+ * the party and Pip are laid over it. It knows no rule.
  */
 
 import { Group } from 'three';
-import { rightHomes } from '../../core/rules.js';
 import { crewOf, readLevel } from '../../shared/hill.js';
 import { COLUMN, layoutOf } from '../../shared/layout.js';
-import { createAnimals, createMarks } from '../figures/index.js';
-import { freeScenery } from '../places/index.js';
-import { createPip } from '../pip/Pip.js';
-import { leanOf, planBack, planPush, restOf } from '../travel/index.js';
-import { AIM, arrowsOf, targetAt, wayPoint } from './targets.js';
-import { createView } from './view.js';
-
-/** Seconds until a lean is all the way there, and how long a refusal shakes. */
-const LEAN_S = 0.15;
-const SHAKE_S = 0.5;
-/** Pip is made for a flat floor of another size: this fits him into a tunnel. */
-const PIP_SIZE = 0.72;
+import { createCast } from './cast.js';
+import { createCheer } from './cheer.js';
+import { createEffects } from './effects.js';
+import { createFit } from './fit.js';
+import { frameOf } from './frame.js';
+import { createGuard } from './guard.js';
+import { createHost } from './host.js';
+import { BOARD_IDEAS } from './ideas/index.js';
+import { createLean } from './lean.js';
+import { createMoves } from './moves.js';
+import { lampsBetween, lampsOf } from './picture.js';
+import { prepareSteps, rehearseSteps } from './prepare.js';
+import { createReactions } from './react.js';
+import { createScenery } from './scenery.js';
+import { AIM, arrowAt, targetAt } from './targets.js';
+import { createTeach } from './teach.js';
+import { createThings } from './things.js';
 
 /** @typedef {import('../../contracts.js').Board} Board */
 /** @typedef {import('../../contracts.js').State} State */
-/** @typedef {import('../../contracts.js').Push} Push */
-/** @typedef {(cue: import('../../contracts.js').Cue, detail?: import('../../contracts.js').CueDetail) => void} OnCue */
+/** @typedef {import('../../contracts.js').Turn} Turn */
+/** @typedef {import('./moves.js').OnCue} OnCue */
 
-/** @param {import('../../contracts.js').Engine} engine @returns {Board} */
-export function createBoard(engine) {
+/** Seconds Pip waves at the end of a part, with and without movement. */
+const REST_S = 1.2;
+const REST_CALM_S = 0.3;
+
+/**
+ * @param {import('../../contracts.js').Engine} engine
+ * @param {{ report?: (error: unknown) => void }} [options]
+ * @returns {Board}
+ */
+export function createBoard(engine, { report } = {}) {
   const root = new Group();
   engine.scene.add(root);
-  const marks = createMarks({ preset: engine.preset });
-  const pip = createPip({ preset: engine.preset });
-  const pipHolder = new Group();
-  pipHolder.add(pip.group);
-  pipHolder.scale.setScalar(PIP_SIZE);
-  root.add(marks.object, pipHolder);
-  const view = createView(engine);
+  const guard = createGuard(report);
+  const fit = createFit(engine);
+  const scenery = createScenery(engine, root);
+  const cast = createCast(engine, root);
+  const things = createThings(engine, root);
+  const effects = createEffects(root);
+  const moves = createMoves(guard);
+  const lean = createLean();
+  const reactions = createReactions();
+  const cheer = createCheer();
+  const host = createHost();
+  const teach = createTeach();
 
-  /** What a level is made of on the screen. */
+  /** The level on the screen. @type {{ level: import('../../contracts.js').Level,
+   *  hill: import('../../contracts.js').Hill, layout: import('../../contracts.js').Layout,
+   *  crew: readonly import('../../contracts.js').Figure[] }|null} */
   let made = null;
   /** @type {State|null} */
   let state = null;
-  /** A push or a step back that plays. */
-  let move = null;
-  /** A finger on a way in. */
-  let leaning = null;
-  let shake = null;
-  let pointed = null;
-  let shown = null;
+  /** @type {import('../../contracts.js').Help|null} */
+  let help = null;
   let chosen = 0;
-  let cheering = 0;
   let stirred = 1;
   let calm = false;
+  /** Who waits for the end of a rest. @type {{ left: number, resolve: (v?: unknown) => void }[]} */
+  let resting = [];
+  /** The picture of the last frame. @type {ReturnType<typeof frameOf>} */
+  let frame = { poses: new Map(), springs: [0, 0] };
 
   const stir = (seconds = 0.5) => { stirred = Math.max(stirred, seconds); };
 
-  function drop() {
-    if (!made) return;
-    root.remove(made.scenery, made.front.object, made.animals.object);
-    freeScenery(made.scenery);
-    made.front.dispose();
-    made.animals.dispose();
-    made = null;
+  /** What help points at, as a point for Pip to look at. */
+  function pointedAt() {
+    if (!made || !help || 'back' in help) return null;
+    const way = 'way' in help ? help.way : help.push.way;
+    return arrowAt(made.layout, { way, side: 'push' in help ? help.push.side : 0 });
   }
 
-  function place(id, pose) {
-    if (id !== made.pipId) return made.animals.set(id, pose);
-    const s = 1 / PIP_SIZE;
-    pip.pose?.({ ...pose, x: pose.x * s, y: pose.y * s, z: pose.z * s });
-    made.pipAt = [pose.x, pose.y, pose.z];
-    return undefined;
-  }
-
-  /** The signs: the ways in, who is chosen, what help and the hand point at. */
-  function signs() {
-    const { layout, arrows } = made;
-    const kindOf = ({ way, side }) => {
-      if (leaning && leaning.push.way === way && leaning.push.side === side) return 'on';
-      if (pointed && 'step' in pointed) {
-        if (pointed.step === 1 && pointed.way === way) return 'help';
-        if (pointed.step > 1 && 'push' in pointed && pointed.push.way === way && pointed.push.side === side) return 'help';
-      }
-      return 'soft';
-    };
-    let hand = null;
-    if (shown) {
-      const at = 'push' in shown ? wayPoint(layout, shown.push) : [layout.outside[shown.who][0], layout.lawn + AIM, 1.5];
-      hand = { at: /** @type {[number, number, number]} */ ([at[0], at[1], at[2] + 0.4]), rest: 'push' in shown && shown.rest };
-    }
-    marks.set({
-      arrows: move ? [] : arrows.map((arrow) => ({ at: arrow.at, way: arrow.points, kind: kindOf(arrow) })),
-      ring: !move && state.out.length > 1 ? layout.outside[chosen] : null,
-      hand,
-    });
-  }
-
-  /** How bright each home is: on when right, half when a finger would make it right. */
-  function lamps() {
-    const { hill, front } = made;
-    const right = rightHomes(hill, state);
-    const closing = leaning?.peek?.ok ? leaning.peek.closed : [];
-    front.lamps(hill.homes.map((_, i) => (right.includes(i) ? 1 : closing.includes(i) ? 0.5 : 0)));
-  }
-
-  /** Everybody where they are in this picture. */
+  /** Everybody, the lamps, the mushrooms and the signs, as they are now. */
   function paint() {
-    if (!made) return;
-    const { layout, crew } = made;
-    let poses;
-    let springs = [0, 0];
-    if (move) ({ poses, springs } = move.plan.sample(move.t));
-    else if (leaning) poses = leanOf(layout, leaning.push, leaning.k, { crew, state });
-    else poses = restOf(layout, state, { crew });
-    for (const [id, pose] of poses) {
-      if (cheering > 0 && !calm) place(id, { ...pose, how: 'cheer', k: Math.abs(Math.sin(cheering * 7 + id)) });
-      else if (shake && shake.id === id) place(id, { ...pose, x: pose.x + Math.sin(shake.left * 30) * 0.06 });
-      else place(id, pose);
-    }
-    made.front.press(0, springs[0]);
-    made.front.press(1, springs[1]);
-    lamps();
-    signs();
+    if (!made || !state) return;
+    const { hill, layout, crew } = made;
+    const move = moves.current;
+    frame = frameOf({ layout, crew, state }, { lean, move, guard });
+    const { poses, springs } = frame;
+    guard.safely('cheer', () => cheer.apply(poses));
+    guard.safely('react', () => reactions.apply(poses, calm));
+    guard.safely('host', () => host.apply(poses, {
+      pipId: cast.pipId, popped: move?.turn[move.backwards ? 'came' : 'popped'], pointed: pointedAt(), outside: layout.outside[0],
+    }));
+    guard.safely('cast', () => cast.place(poses));
+    const front = scenery.front;
+    guard.safely('hill', () => {
+      front?.press(0, springs[0]);
+      front?.press(1, springs[1]);
+      front?.lamps(move ? lampsBetween(hill, move.from, move.to, move.t >= move.shoveAt)
+        : lampsOf(hill, state, lean.peek?.ok ? lean.peek.closed : []));
+    });
+    guard.safely('signs', () => things.show({
+      layout, quiet: Boolean(move), held: lean.push, help, outside: state.out.length, chosen,
+      hand: teach.sign(layout),
+    }));
   }
 
   function finish() {
-    if (!move) return;
-    const { resolve } = move;
-    state = move.to;
-    move = null;
+    const done = moves.finish();
+    if (!done || !made) return;
+    state = done.to;
+    if (!done.backwards) cheer.closed(made.hill, state, done.turn.closed);
     paint();
     stir();
-    resolve();
+    done.resolve();
   }
 
-  /** @param {import('../../contracts.js').Turn} turn @param {boolean} backwards @param {OnCue} [onCue] */
-  function run(turn, backwards, onCue = () => {}) {
-    finish();
-    leaning = null;
-    pointed = null;
-    shown = null;
-    const plan = (backwards ? planBack : planPush)(made.layout, turn, { crew: made.crew, calm });
-    return new Promise((resolve) => {
-      move = {
-        plan, t: 0, cues: [...plan.cues], onCue, resolve: () => resolve(undefined),
-        to: backwards ? turn.before : turn.state,
-      };
-      // What the push brought is heard at its end.
-      if (!backwards && turn.closed.length) {
-        move.cues.push({ at: plan.end, cue: 'home', detail: { count: rightHomes(made.hill, turn.state).length } });
-      }
-      else if (!backwards && turn.opened.length) move.cues.push({ at: plan.end, cue: 'open' });
-      stir(plan.end);
+  /** Nothing is held, pointed at or celebrated any more. */
+  function quiet() {
+    lean.clear();
+    reactions.clear();
+    cheer.stop();
+    teach.show(null);
+    help = null;
+  }
+
+  /** Earth flies up where somebody comes out and where they land. @param {Turn} turn */
+  function dust(turn, backwards, onCue) {
+    const { layout } = /** @type {NonNullable<typeof made>} */ (made);
+    const { way, who = 0 } = turn.push;
+    const out = backwards ? turn.push.side : 1 - turn.push.side;
+    return /** @type {OnCue} */ ((cue, detail) => {
+      if (!calm && cue === 'pop') effects.puff(layout.mouths[way][out]);
+      if (!calm && cue === 'land') effects.puff(layout.outside[who]);
+      onCue(cue, detail);
     });
   }
 
-  function load(level, next, at) {
+  /** @param {Turn} turn @param {boolean} backwards @param {OnCue} [onCue] */
+  function run(turn, backwards, onCue = () => {}) {
     finish();
-    drop();
+    if (!made || !state) return Promise.resolve();
+    // Who leaned under the finger sets off from there.
+    const from = lean.active ? lean.poses(made.layout, state, made.crew) : undefined;
+    quiet();
+    const playing = moves.start(made, turn, { backwards, calm, from, onCue: dust(turn, backwards, onCue) });
+    const { level } = made;
+    for (const idea of BOARD_IDEAS) {
+      if (idea.turn && idea.uses(level)) guard.safely(idea.name, () => idea.turn?.(turn, moves.story(), level));
+    }
+    paint();
+    stir(moves.current?.plan.end);
+    return playing;
+  }
+
+  /** @param {import('../../contracts.js').Level} level @param {State} next
+   *  @param {import('../../contracts.js').Place} place */
+  function load(level, next, place) {
+    finish();
+    guard.reset();
+    quiet();
+    effects.clear();
     const hill = readLevel(level);
     const layout = layoutOf(hill);
     const crew = crewOf(level);
-    const scenery = at.build(engine.preset);
-    const front = at.front(layout, engine.preset);
-    const animals = createAnimals(crew, { preset: engine.preset });
-    root.add(scenery, front.object, animals.object);
-    const pipId = crew.findIndex((figure) => figure.animal === 'pip');
-    made = { level, hill, layout, crew, scenery, front, animals, pipId, pipAt: layout.outside[0], arrows: arrowsOf(layout) };
-    pipHolder.visible = pipId >= 0;
+    scenery.show(place, level, layout);
+    cast.load(level, crew);
+    things.load(level, layout);
+    made = { level, hill, layout, crew };
     state = next;
-    leaning = null;
-    shake = null;
-    pointed = null;
-    shown = null;
     chosen = 0;
-    cheering = 0;
-    engine.setBackground(at.sky.low);
-    view.frame(layout);
+    engine.setBackground(place.sky.low);
+    fit.frame(layout);
     paint();
+    cast.update(0);
     stir(1);
   }
+
+  const under = (x, y) => {
+    if (!made || !state) return null;
+    const pip = state.out.indexOf(cast.pipId);
+    return targetAt(made.layout, (z) => fit.toPlane(x, y, z), { outside: state.out.length, pip: pip < 0 ? null : pip });
+  };
+
+  /** A finger on nothing of the game may still find something on the hill that answers. */
+  function touched(event) {
+    if (under(event.clientX, event.clientY)) return;
+    guard.safely('hill', () => {
+      if (scenery.front?.tap?.((z) => fit.toPlane(event.clientX, event.clientY, z))) stir(2);
+    });
+  }
+  engine.canvas.addEventListener?.('pointerdown', touched);
+
+  const deps = { engine, scenery, cast };
 
   return {
     load,
     show(next) {
       finish();
+      quiet();
+      effects.clear();
       state = next;
-      leaning = null;
       paint();
       stir();
     },
@@ -195,72 +209,94 @@ export function createBoard(engine) {
     back: (turn, onCue) => run(turn, true, onCue),
     finish,
     lean(push, peek) {
-      if (push) leaning = { push, peek, k: leaning && leaning.push.way === push.way && leaning.push.side === push.side ? leaning.k : 0 };
-      else leaning = null;
+      if (push) {
+        finish();
+        reactions.clear();
+        cheer.stop();
+      }
+      lean.set(push, peek, calm);
       paint();
       stir();
     },
-    refuse(push) {
+    refuse(push, why) {
+      finish();
+      if (!made || !state) return;
+      lean.set(null);
+      cheer.stop();
       const { spots } = made.hill.ways[push.way];
-      shake = { id: state.spots[push.side ? spots[0] : spots.at(-1)], left: SHAKE_S };
-      leaning = null;
-      stir(SHAKE_S);
+      // The badger would be the one to come out: it looks out of the far end first.
+      const id = why === 'badger' ? state.spots[push.side ? spots[0] : spots[spots.length - 1]]
+        : state.out[why === 'queue' ? 0 : push.who ?? 0];
+      if (why === 'queue') reactions.wave(id);
+      else if (id === cast.pipId && state.out.includes(id)) cast.pip?.setPose('shake');
+      else reactions.no(id, why === 'badger' ? 1 - 2 * push.side : 0);
+      things.refuse(push);
+      paint();
+      stir(1.5);
     },
     choose(who) {
+      if (!made || !state) return;
       if (state.out.length > 1) chosen = who;
-      else pip.perk();
+      const id = state.out[state.out.length > 1 ? who : 0];
+      if (id === cast.pipId) cast.pip?.perk();
+      else reactions.wave(id);
       paint();
-      stir();
+      stir(1);
     },
-    at(x, y) {
-      if (!made) return null;
-      const pipPlace = state.out.indexOf(made.pipId);
-      return targetAt(made.layout, (z) => view.toPlane(x, y, z), { outside: state.out.length, pip: pipPlace < 0 ? null : pipPlace });
-    },
-    help(help) {
-      pointed = help;
+    at: under,
+    help(next) {
+      help = next;
       paint();
-      stir();
+      stir(1.5);
     },
     hand(at) {
-      shown = at;
+      teach.show(at);
       paint();
       stir();
     },
     party() {
-      pip.setPose('cheer');
-      cheering = 2.5;
-      stir(3);
+      if (!made || !state) return;
+      finish();
+      lean.clear();
+      const outside = state.out.includes(cast.pipId);
+      cheer.party(made.crew, { ...state, out: state.out.filter((id) => id !== cast.pipId) });
+      if (outside) cast.pip?.setPose('cheer');
+      const { size, lawn } = made.layout;
+      if (!calm) effects.confetti(size[0], lawn + size[1] + 0.6);
+      stir(6);
     },
     arrive() {
       stir();
-      return Promise.resolve();
+      return fit.arrive(calm);
     },
-    rest: () => Promise.resolve(),
+    rest() {
+      cast.pip?.setPose('wave');
+      stir(REST_S + 0.5);
+      return new Promise((resolve) => { resting.push({ left: calm ? REST_CALM_S : REST_S, resolve }); });
+    },
     screenOf(what) {
-      if (!made) return { x: 0, y: 0 };
+      if (!made || !state) return { x: 0, y: 0 };
       let at;
-      if ('way' in what) at = wayPoint(made.layout, what);
+      if ('way' in what) at = arrowAt(made.layout, what);
       else {
-        const [x, y, z] = 'who' in what ? made.layout.outside[what.who] : made.pipAt;
+        const id = 'who' in what ? state.out[what.who] : cast.pipId;
+        const pose = frame.poses.get(id);
+        const [x, y, z] = pose ? [pose.x, pose.y, pose.z] : made.layout.outside[0];
         at = [x, y + AIM, z];
       }
-      return view.toScreen(at[0], at[1], at[2]);
+      return fit.toScreen(at[0], at[1], at[2]);
     },
     get step() {
-      return made ? view.toScreen(COLUMN, 0, 0).x - view.toScreen(0, 0, 0).x : 0;
+      return made ? fit.toScreen(COLUMN, 0, 0).x - fit.toScreen(0, 0, 0).x : 0;
     },
-    prepare: () => [],
-    ahead: () => [],
-    /** Each mesh of the level drawn once, seen by nobody (engine/warm.js).
-     * @yields {() => unknown} */
-    *rehearse(level, next, at) {
-      yield () => load(level, next, at);
-      for (const mesh of engine.scene.getObjectsByProperty('isMesh', true)) yield () => engine.warm?.(mesh);
-    },
+    prepare: (level, place) => prepareSteps(deps, place, level),
+    ahead: (place, level) => prepareSteps(deps, place, level),
+    rehearse: (level, next, place) => rehearseSteps(engine, () => load(level, next, place)),
     setCalm(next) {
       calm = next;
-      pip.setCalm(next);
+      cast.setCalm(next);
+      if (calm) effects.clear();
+      paint();
       stir();
     },
     setQuality(preset) {
@@ -268,44 +304,48 @@ export function createBoard(engine) {
       stir();
     },
     setInsets(insets) {
-      view.setInsets(insets);
+      fit.setInsets(insets);
       stir();
     },
     pipMood(mood) {
-      pip.setPose(mood);
-      stir();
+      cast.pip?.setPose(mood);
+      host.mood(mood);
+      stir(mood === 'talk' ? 2.6 : 1);
     },
     update(dt) {
       stirred = Math.max(0, stirred - dt);
-      view.check();
-      pip.update(dt);
-      marks.update(dt);
-      if (!made) return;
-      made.animals.update(dt, calm);
-      if (leaning) leaning.k = calm ? 1 : Math.min(1, leaning.k + dt / LEAN_S);
-      if (shake) {
-        shake.left -= dt;
-        if (shake.left <= 0) shake = null;
-      }
-      if (cheering > 0) cheering = Math.max(0, cheering - dt);
-      if (move) {
-        move.t += dt;
-        for (const cue of move.cues.filter((one) => one.at <= move.t)) move.onCue(cue.cue, cue.detail);
-        move.cues = move.cues.filter((one) => one.at > move.t);
-        if (move.t >= move.plan.end) {
-          finish();
-          return;
-        }
-      }
-      paint();
+      fit.step(dt);
+      for (const one of resting) one.left -= dt;
+      for (const one of resting.filter((each) => each.left <= 0)) one.resolve();
+      resting = resting.filter((each) => each.left > 0);
+      if (!made || !state) return;
+      lean.step(dt, calm);
+      reactions.step(dt);
+      cheer.step(dt);
+      host.step(dt);
+      if (moves.step(dt)) finish();
+      else paint();
+      // Set first, then move: what was asked is on the screen in this frame.
+      guard.safely('hill', () => scenery.front?.update?.(dt, calm));
+      guard.safely('cast', () => cast.update(dt));
+      guard.safely('signs', () => things.update(frame, /** @type {State} */ (state), dt, calm));
+      guard.safely('effects', () => effects.update(dt));
     },
-    get lively() { return Boolean(move) || stirred > 0 || cheering > 0 || pip.busy; },
+    get lively() {
+      return Boolean(moves.current) || stirred > 0 || cheer.active || reactions.active || fit.moving
+        || effects.active || Boolean(cast.pip?.busy);
+    },
     get calm() { return calm; },
     stir,
     dispose() {
-      drop();
-      marks.dispose();
-      pip.dispose();
+      finish();
+      engine.canvas.removeEventListener?.('pointerdown', touched);
+      for (const one of resting) one.resolve();
+      resting = [];
+      scenery.dispose();
+      cast.dispose();
+      things.dispose();
+      effects.dispose();
       engine.scene.remove(root);
     },
   };
