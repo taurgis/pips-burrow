@@ -171,10 +171,13 @@
  * level. `front` gives what belongs to one level: the hill with its tunnels, ledges and mushrooms.
  * `lamps`: how bright each home is, 0 to 1. `press`: how far a mushroom is pressed down. `steps`:
  * `build`, in pieces. Nothing of a place ever stands in front of a tunnel or in the way of a traveller.
+ * `update`: what moves on the hill, per picture; at rest in calm motion. `tap`: a finger that is on nothing of
+ * the game; `plane(z)` is the point under it at that depth, and the answer says whether something answers.
  */
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(layout: Layout, preset: QualityPreset): { object: any, lamps(on: number[]): void,
- *                press(side: Side, k: number): void, dispose(): void },
+ *                press(side: Side, k: number): void, dispose(): void,
+ *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean },
  *              sky: { top: number, low: number }, light: { sky: number, ground: number, sun: number },
  *              earth: { front: string, deep: string, grass: string },
  *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
