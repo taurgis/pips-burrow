@@ -4,12 +4,14 @@
  */
 
 import { ease } from './ease.js';
+import { onLadder } from './ladder.js';
 
 /** How far the ears lie back, 0 upright to 1.25 flat. */
 export function earsBack(/** @type {import('../../../contracts.js').How} */ how, k = 0) {
   if (how === 'go') return 0.9 * k;
   if (how === 'gather') return 1.2 * k;
   if (how === 'leap') return 1.15;
+  if (how === 'climb') return 1.2 * k;
   if (how === 'cheer') return 0.6 * k;
   return 0;
 }
@@ -23,6 +25,7 @@ export default Object.freeze({
   hop: 0.14,
   pivot: 0.26,
   root(how, k, { far = 0, twist = 0 } = {}) {
+    if (how === 'climb') return onLadder(k, far, 0.52, 0.195);
     if (how === 'go') {
       const f = far / 0.52;
       const up = Math.max(0, Math.sin(2 * Math.PI * (f - Math.floor(f))));

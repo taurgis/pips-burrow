@@ -15,7 +15,7 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { LEVELS } from '../src/levels/index.js';
 import { REFERENCE, drafts, sized } from './clip/boards.mjs';
 import { good } from './clip/measure.mjs';
-import { checkLevel, plain } from './clip/ways.mjs';
+import { checkLevel } from './clip/ways.mjs';
 
 if (!isMainThread) {
   parentPort.on('message', ({ name, level }) => {
@@ -29,7 +29,7 @@ if (!isMainThread) {
   const jobs = from
     ? named('level', LEVELS.filter((level) => level.id >= from && level.id <= to))
     : [...named('level', LEVELS), ...named('reference', REFERENCE), ...named('draft', drafts()), ...named('hill', sized())];
-  const todo = jobs.filter(({ level }) => plain(level));
+  const todo = jobs;
   const results = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(cpus().length, todo.length) }, () => new Promise((done, fail) => {
@@ -60,6 +60,6 @@ if (!isMainThread) {
   const slowest = results.reduce((a, b) => (a.seconds > b.seconds ? a : b));
   const nearest = results.reduce((a, b) => (a.gap < b.gap ? a : b));
   console.log(`closest: ${nearest.name}, ${nearest.closest[0]?.scenario} at ${nearest.closest[0]?.t.toFixed(2)} s: ${nearest.closest[0]?.who}`);
-  console.log(`${todo.length} levels (${jobs.length - todo.length} with a shaft, bend or two outside left out), smallest gap ${least.toFixed(3)}, deepest ${deepest.toFixed(3)}, slowest ${slowest.name} ${slowest.seconds.toFixed(2)} s, ${bad.length} BAD`);
+  console.log(`${todo.length} levels, smallest gap ${least.toFixed(3)}, deepest ${deepest.toFixed(3)}, slowest ${slowest.name} ${slowest.seconds.toFixed(2)} s, ${bad.length} BAD`);
   process.exit(bad.length ? 1 : 0);
 }

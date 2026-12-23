@@ -1,12 +1,12 @@
 /**
  * @file Where everything of a level is, so that the place, the travels, the board
  * and the gap test agree (docs/architecture.md section 2). Pure facts, in world
- * units: x to the right, y up, z towards the viewer. Ways other than
- * plain tunnels are still rough: the shaft and the bend come with package MW.
+ * units: x to the right, y up, z towards the viewer.
  */
 
 /** @typedef {import('../contracts.js').Point} Point */
 /** @typedef {import('../contracts.js').Block} Block */
+/** @typedef {import('../contracts.js').Hill} Hill */
 
 /** Columns are this far apart, tunnels this far above each other. */
 export const COLUMN = 1.04;
@@ -27,8 +27,19 @@ const BACK_Z = -0.55;
 /** The back wall of the tunnels, and the underside of the roof above the top one. */
 const WALL_Z = -0.62;
 const ROOF = 1.1;
-/** A shaft needs this much of a floor: half of the hole. */
-const HOLE = 0.48;
+const ROOF_THICK = 0.3;
+/** Half of the hole of a shaft, and how thick its lid is. */
+export const HOLE = 0.48;
+const LID = 0.1;
+/** Who climbs the ladder of a shaft stands at this depth; the ladder is behind, against the back wall. */
+export const CLIMB_Z = -0.18;
+/** A bend: where somebody drops down beyond the last places, how far its far wall is, and what is solid. */
+const DROP = 1.15;
+const FAR_WALL = 1.69;
+const COVER_Z = 0.6;
+const WALL_THICK = 0.15;
+/** Nobody outside stands nearer to the gate of a shaft than this, when there is room. */
+const CLEAR_OF_GATE = 1.05;
 
 /** The cap of a mushroom: `top` above the grass, half as wide and as deep; a bounce presses it down by `press`. */
 export const SPRING = Object.freeze({ top: 0.42, halfX: 0.4, halfZ: 0.34, press: 0.12 });
@@ -40,65 +51,150 @@ function holed([from, to], holes) {
   const parts = [];
   let left = from[0];
   for (const x of [...holes].sort((a, b) => a - b)) {
-    if (x - HOLE > left) parts.push([[left, from[1], from[2]], [x - HOLE, to[1], to[2]]]);
+    if (x - HOLE > left) parts.push([[left, from[1], from[2]], [Math.min(x - HOLE, to[0]), to[1], to[2]]]);
     left = Math.max(left, x + HOLE);
   }
   if (to[0] > left) parts.push([[left, from[1], from[2]], [to[0], to[1], to[2]]]);
-  return parts;
+  return parts.filter(([low, high]) => high[0] > low[0]);
 }
 
-/** @param {import('../contracts.js').Hill} hill @returns {import('../contracts.js').Layout} */
+/** The lid over the part of a hole that a block had. @returns {Block|null} */
+function lid([from, to], x, top) {
+  const x0 = Math.max(from[0], x - HOLE);
+  const x1 = Math.min(to[0], x + HOLE);
+  return x1 - x0 > 0.01 ? [[x0, top - LID, BACK_Z], [x1, top, FRONT_Z]] : null;
+}
+
+/** The turns of the bends: a row and the one below it, joined on one side. */
+function turnsOf(/** @type {Hill} */ hill, spots, floor) {
+  const list = [];
+  for (let r = 0; r + 1 < hill.rows.length; r += 1) {
+    const where = hill.level.bends?.[r];
+    if (!where) continue;
+    const side = where === 'right' ? 1 : -1;
+    const ends = [r, r + 1].flatMap((row) => hill.rows[row].map((spot) => side * spots[spot][0]));
+    const outer = side * Math.max(...ends);
+    list.push({
+      rows: /** @type {[number, number]} */ ([r, r + 1]), side: /** @type {1|-1} */ (side),
+      x: outer + side * DROP, wall: outer + side * FAR_WALL, outer, floor: floor(r), below: floor(r + 1),
+    });
+  }
+  return list;
+}
+
+/** Where those outside stand: in the middle, or beside the gate of a shaft so that it can be seen and tapped.
+ *  @param {number} count @param {number[]} gates x of each @param {number} half of the hill */
+function placesOutside(count, gates, half) {
+  const spread = (/** @type {number} */ middle) => Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * 1.2);
+  const room = (/** @type {number[]} */ xs) => Math.min(CLEAR_OF_GATE, ...xs.flatMap((x) => gates.map((gate) => Math.abs(x - gate))));
+  const inside = (/** @type {number[]} */ xs) => xs.every((x) => Math.abs(x) <= Math.max(half - 0.04, 0.6 * (count - 1)));
+  const tries = [0, ...gates.flatMap((gate) => [-1, 1].map((way) => gate + way * (CLEAR_OF_GATE + 0.6 * (count - 1)))),
+    half - 0.04 - 0.6 * (count - 1), -(half - 0.04 - 0.6 * (count - 1))];
+  let best = spread(0);
+  for (const middle of tries.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a)) {
+    const xs = spread(middle);
+    if (inside(xs) && room(xs) > room(best) + 0.001) best = xs;
+  }
+  return best.map((x) => /** @type {Point} */ ([x, LAWN, GRASS_Z]));
+}
+
+/** @param {Hill} hill @returns {import('../contracts.js').Layout} */
 export function layoutOf(hill) {
   const rows = hill.level.rows.length;
   const width = hill.level.rows[0].length;
   const floor = (row) => LOWEST + (rows - 1 - row) * TUNNEL;
   const across = (column) => (column - (width - 1) / 2) * COLUMN;
   const half = (width * COLUMN) / 2;
+  const roofTop = floor(0) + ROOF + ROOF_THICK;
 
   const spots = hill.at.map(([row, column]) => /** @type {Point} */ ([across(column), floor(row), 0]));
-  /** The mouth of a row on one side: beyond its last place. */
-  const ledge = (row, side) => {
+  /** The last place of a row on one side. */
+  const end = (row, side) => {
     const xs = hill.rows[row].map((spot) => spots[spot][0]);
-    const x = side ? Math.max(...xs) + COLUMN / 2 + LEDGE : Math.min(...xs) - COLUMN / 2 - LEDGE;
-    return /** @type {Point} */ ([x, floor(row), 0]);
+    return side ? Math.max(...xs) : Math.min(...xs);
   };
+  /** The mouth of a row on one side: beyond its last place. */
+  const ledge = (row, side) => /** @type {Point} */ (
+    [end(row, side) + (side ? 1 : -1) * (COLUMN / 2 + LEDGE), floor(row), 0]);
+  const gates = (hill.level.shafts ?? []).map(across);
   const mouths = hill.ways.map((way) => {
     if (way.kind === 'shaft') {
       const x = across(way.column);
-      return /** @type {[Point, Point]} */ ([[x, floor(0) + TUNNEL - 0.4, 0], [x, LAWN, GRASS_Z * 0.5]]);
+      // the top: on the hill. The foot: a gate to the grass.
+      return /** @type {[Point, Point]} */ ([[x, roofTop, 0], [x, LAWN, GRASS_Z * 0.5]]);
     }
     if (way.kind === 'bend') {
-      // Both mouths are on the same side, the other one from the first bend.
-      const side = hill.level.bends[way.rows[0]] === 'right' ? 0 : 1;
-      return /** @type {[Point, Point]} */ ([ledge(way.rows[0], side), ledge(way.rows[1], side)]);
+      // Both mouths are away from the turns: the first one of its first row, the last one of its last row.
+      const first = hill.level.bends[way.rows[0]] === 'right' ? 0 : 1;
+      const last = (way.rows[1] - way.rows[0]) % 2 ? first : 1 - first;
+      return /** @type {[Point, Point]} */ ([ledge(way.rows[0], first), ledge(way.rows[1], last)]);
     }
     return /** @type {[Point, Point]} */ ([ledge(way.rows[0], 0), ledge(way.rows[0], 1)]);
   });
+  const turns = turnsOf(hill, spots, floor);
+
+  /** How far a floor goes on one side: a ledge, or cut off where a bend drops, or to the far wall of it. */
+  const edge = (row, side) => {
+    const where = side ? 'right' : 'left';
+    const way = side ? 1 : -1;
+    if (hill.level.bends?.[row] === where) return end(row, side) + way * COLUMN / 2;
+    const above = turns.find((turn) => turn.rows[1] === row && turn.side === way);
+    return above ? above.wall : ledge(row, side)[0] + way * LIP;
+  };
+  /** @type {Block[]} */
+  const wholeFloors = hill.rows.map((_, r) => [[edge(r, 0), floor(r) - SLAB, BACK_Z], [edge(r, 1), floor(r), FRONT_Z]]);
+  // The roof covers the top row, and also wherever a ladder or a bend comes out above it.
+  const over = [edge(0, 0), edge(0, 1), ...gates.flatMap((x) => [x - HOLE - 0.4, x + HOLE + 0.4]),
+    ...turns.filter((turn) => turn.rows[0] === 0).map((turn) => turn.wall + turn.side * WALL_THICK)];
+  /** @type {Block} */
+  const wholeRoof = [[Math.min(...over), floor(0) + ROOF, WALL_Z], [Math.max(...over), roofTop, FRONT_Z]];
+  // A shaft goes straight down, so its hole is in every floor that is in the way.
+  const floors = wholeFloors.flatMap((block) => holed(block, gates));
+  const roof = holed(wholeRoof, gates);
+  const hatches = [wholeRoof, ...wholeFloors].flatMap((block) => gates.map((x) => lid(block, x, block[1][1]))
+    .filter((found) => found !== null));
+
+  /** The front of each bend and its far wall. */
+  const bendSolids = turns.flatMap((turn) => {
+    const from = turn.outer + turn.side * COLUMN / 2;
+    const beyond = turn.wall + turn.side * WALL_THICK;
+    const [low, high] = [turn.below - 0.3, turn.floor + ROOF];
+    return /** @type {Block[]} */ ([
+      [[Math.min(from, beyond), low, FRONT_Z + 0.01], [Math.max(from, beyond), high, COVER_Z]],
+      [[Math.min(turn.wall, beyond), low, WALL_Z], [Math.max(turn.wall, beyond), high, FRONT_Z]],
+    ]);
+  });
+  /** The rails of each ladder, against the back wall, sticking out above the hill. */
+  const ladders = gates.map((x) => /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + 0.05]]));
+  /** What a bed or a nest puts up on its place: a plate against the back wall. Everything else of it is flat. */
+  const plate = (/** @type {number} */ spot, /** @type {number} */ height) => {
+    const [x, y] = spots[spot];
+    return /** @type {Block} */ ([[x - 0.45, y, WALL_Z], [x + 0.45, y + height, WALL_Z + 0.06]]);
+  };
+  const beds = hill.bed === null ? [] : [plate(hill.bed, 0.45)];
+  const nests = !hill.level.nests ? [] : hill.rows.map((row) => plate(row[row.length >> 1], 0.12));
+
   const standing = (hill.level.out ?? 'p').length;
-  const outside = Array.from({ length: standing }, (_, i) => /** @type {Point} */ (
-    [(i - (standing - 1) / 2) * 1.2, LAWN, GRASS_Z]));
-  /** The shaft columns that go through a tunnel, as x. */
-  const holes = (row) => (hill.level.shafts ?? []).filter((column) => hill.at.some(([r, c]) => r === row && c === column))
-    .map(across);
-  const floors = hill.rows.flatMap((_, r) => holed(
-    [[ledge(r, 0)[0] - LIP, floor(r) - SLAB, BACK_Z], [ledge(r, 1)[0] + LIP, floor(r), FRONT_Z]], holes(r)));
-  const roof = holed([[ledge(0, 0)[0] - LIP, floor(0) + ROOF, WALL_Z],
-    [ledge(0, 1)[0] + LIP, floor(0) + ROOF + 0.3, FRONT_Z]], holes(0));
-  const edge = half + MUSHROOM + 2;
+  const reach = Math.max(half + LEDGE, ...turns.map((turn) => Math.abs(turn.wall) + WALL_THICK));
+  const edgeX = Math.max(half + MUSHROOM + 2, reach + 1);
   /** @type {Block} */
-  const wall = [[-edge, LAWN, WALL_Z - 0.15], [edge, floor(0) + ROOF, WALL_Z]];
+  const wall = [[-edgeX, LAWN, WALL_Z - 0.15], [edgeX, floor(0) + ROOF, WALL_Z]];
   /** @type {Block} */
-  const grass = [[-edge, LAWN - 1, WALL_Z], [edge, LAWN, 4]];
-  const solids = [...floors, ...roof, wall, grass];
+  const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
+  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests];
+  // With a shaft somebody climbs out on top, and that has to stay in the picture.
+  const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
   return {
     hill,
     spots,
     mouths,
-    outside,
+    outside: placesOutside(standing, gates, half),
     springs: [[-half - MUSHROOM, LAWN, GRASS_Z], [half + MUSHROOM, LAWN, GRASS_Z]],
     floors,
     solids,
-    size: [half + LEDGE, rows * TUNNEL + 0.1 - LAWN],
+    size: [reach, height],
     lawn: LAWN,
+    hatches,
+    bends: turns.map(({ rows: joined, side, x, wall: far }) => ({ rows: joined, side, x, wall: far })),
   };
 }

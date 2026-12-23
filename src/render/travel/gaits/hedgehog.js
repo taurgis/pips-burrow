@@ -3,6 +3,8 @@
  * and it curls up and comes down the hill as a ball.
  */
 
+import { onLadder } from './ladder.js';
+
 /** @type {import('./index.js').Gait} */
 export default Object.freeze({
   stride: 0.36,
@@ -13,6 +15,7 @@ export default Object.freeze({
   pivot: 0.36,
   rolls: true,
   root(how, k, { far = 0 } = {}) {
+    if (how === 'climb') return onLadder(k, far, 0.36, 0.07);
     if (how === 'go') return { roll: 0.03 * Math.sin(2 * Math.PI * far / 0.36) * k };
     if (how === 'gather') return { sx: 1 + 0.02 * k, sy: 1 - 0.04 * k };
     return null;

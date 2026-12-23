@@ -5,9 +5,10 @@
  * same push from the other side in half the time.
  */
 
+import { hatchesOf } from './hatches.js';
+import { pushStory } from './push.js';
 import { leanOf, low, restOf } from './rest.js';
-import { roughPlan } from './rough.js';
-import { tunnelPush } from './tunnel.js';
+import { crewOf } from '../../shared/hill.js';
 
 export { leanOf, restOf };
 
@@ -25,30 +26,27 @@ const BRISK = 0.5;
 /** Who leaned under a finger takes this long to set off from where they are. */
 const SETTLE_S = 0.15;
 
-/** Who goes through a shaft or a bend, or past another one outside, comes with package MW. */
-const plain = (/** @type {Layout} */ layout, /** @type {Turn} */ turn) => (
-  layout.hill.ways[turn.push.way].kind === 'tunnel' && turn.before.out.length === 1);
-
 /** The pieces of a push as pictures in raw time. */
-function raw(/** @type {Layout} */ layout, /** @type {Turn} */ turn, /** @type {Options} */ { crew = [], calm = false }) {
-  if (!plain(layout, turn)) return roughPlan(layout, turn);
-  const { tracks, cues, bounces } = tunnelPush(layout, turn, { crew, calm });
+function raw(/** @type {Layout} */ layout, /** @type {Turn} */ turn,
+  /** @type {Options} */ { crew = crewOf(layout.hill.level), calm = false }) {
+  const { tracks, cues, bounces, column } = pushStory(layout, turn, { crew, calm });
   const end = Math.max(...[...tracks.values()].map((track) => track.time));
+  const open = column === null ? null : hatchesOf(layout, tracks, column, end);
   return {
     end,
-    cues: cues.sort((a, b) => a.at - b.at),
+    cues,
     /** @param {number} t */
     sample(t) {
       const poses = new Map();
       for (const [id, track] of tracks) {
         const pose = track.sample(t);
-        poses.set(id, { ...pose, low: low(pose.z) });
+        poses.set(id, { ...pose, low: low(layout, pose.y, pose.z) });
       }
       const springs = /** @type {[number, number]} */ ([0, 0]);
       for (const { side, from, to } of bounces) {
         if (t > from && t < to) springs[side] = Math.sin(Math.PI * (t - from) / (to - from));
       }
-      return { poses, springs };
+      return open ? { poses, springs, hatches: open(t) } : { poses, springs };
     },
   };
 }

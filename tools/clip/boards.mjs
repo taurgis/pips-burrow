@@ -6,16 +6,15 @@
 
 import { readFileSync } from 'node:fs';
 import { EXAMPLES, LEVELS as REFERENCE_LEVELS } from '../../docs/reference/rules/levels.mjs';
-import { plain } from './ways.mjs';
 
 const DATA = new URL('../../docs/reference/level-variety/data/', import.meta.url);
 
-export const REFERENCE = [...REFERENCE_LEVELS, ...EXAMPLES].filter(plain);
+export const REFERENCE = [...REFERENCE_LEVELS, ...EXAMPLES];
 
 /** The drafts of both files, numbered on so that no two share a number. */
 export function drafts() {
   return ['levels200.json', 'families200.json'].flatMap((file, f) => JSON.parse(readFileSync(new URL(file, DATA), 'utf8'))
-    .filter(plain).map((level) => ({ ...level, id: level.id + 1000 * (f + 1), plan: [] })));
+    .map((level) => ({ ...level, id: level.id + 1000 * (f + 1), plan: [] })));
 }
 
 /** Fifty hills of every size: two to five tunnels, two to four places, also jutting out. */

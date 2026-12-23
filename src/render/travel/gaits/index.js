@@ -10,6 +10,11 @@
  * `duty` to 1 it swings forward again. `k` 0 to 1 is how much the animal is
  * going; it is below 1 only where it starts and stops.
  *
+ * **On a ladder** ('climb') the animal faces it and tips nose up (ladder.js), and
+ * `far` is the height climbed, counting backwards on the way down, so the same
+ * formula along the length of the body keeps a paw on its rung. `k` is how far
+ * it is onto the ladder.
+ *
  * **A turn on the spot** is 'go' with the same place and another `turn`; `far`
  * goes on a little, so that the feet step round.
  */

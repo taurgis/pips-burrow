@@ -13,7 +13,7 @@ import { crewOf, readLevel } from '../../../src/shared/hill.js';
 import { layoutOf } from '../../../src/shared/layout.js';
 import { partOf } from '../../../src/shared/campaign.js';
 import { createReport, good, measure } from '../../../tools/clip/measure.mjs';
-import { checkLevel, plain } from '../../../tools/clip/ways.mjs';
+import { checkLevel } from '../../../tools/clip/ways.mjs';
 import { REFERENCE } from '../../../tools/clip/boards.mjs';
 
 const said = (report) => `gap ${report.gap.toFixed(3)}, depth ${report.depth.toFixed(3)}: ${report.closest.map((c) => `${c.room.toFixed(3)} ${c.scenario} ${c.who}`).join('; ')}`;
@@ -21,8 +21,8 @@ const said = (report) => `gap ${report.gap.toFixed(3)}, depth ${report.depth.toF
 /** Part 1, and the first level of every other part that is there. */
 const chosen = LEVELS.filter((level, i) => partOf(level.id) === 1 || partOf(LEVELS[i - 1]?.id ?? 0) !== partOf(level.id));
 
-test('nobody touches, in part 1, one level of each part and the plain reference levels', () => {
-  for (const level of [...chosen, ...REFERENCE].filter(plain)) {
+test('nobody touches, in part 1, one level of each part and the reference levels', () => {
+  for (const level of [...chosen, ...REFERENCE]) {
     const report = checkLevel(level, { quick: true });
     assert.ok(good(report), `level ${level.id} ${level.rows}: ${said(report)}`);
   }

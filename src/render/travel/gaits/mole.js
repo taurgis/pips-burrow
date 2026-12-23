@@ -4,6 +4,7 @@
  */
 
 import { ease } from './ease.js';
+import { onLadder } from './ladder.js';
 
 /** @type {import('./index.js').Gait} */
 export default Object.freeze({
@@ -15,6 +16,7 @@ export default Object.freeze({
   pivot: 0.3,
   tumbles: true,
   root(how, k, { far = 0 } = {}) {
+    if (how === 'climb') return onLadder(k, far, 0.4, 0.16);
     if (how === 'go') return { roll: 0.05 * Math.sin(2 * Math.PI * far / 0.4) * k };
     if (how === 'gather') return { sx: 1 + 0.03 * k, sy: 1 - 0.14 * k };
     if (how === 'leap') return { pitch: 0.2 * (-0.5 + 0.92 * ease(k)) * Math.sin(Math.PI * k) };

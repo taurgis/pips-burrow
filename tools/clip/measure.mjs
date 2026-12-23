@@ -79,7 +79,29 @@ function caps(layout, springs) {
 }
 
 export function createReport() {
-  return { gap: Infinity, depth: 0, frames: 0, closest: [] };
+  return { gap: Infinity, depth: 0, over: 0, frames: 0, closest: [] };
+}
+
+/** The lids of the shaft holes as blocks: two halves that slide apart from the middle. */
+function lids(layout, hatches) {
+  return (layout.hatches ?? []).flatMap(([low, high], i) => {
+    const open = hatches?.[i] ?? 0;
+    const middle = (low[0] + high[0]) / 2;
+    const half = ((high[0] - low[0]) / 2) * (1 - open);
+    if (open >= 1) return [];
+    return [
+      [low, [low[0] + half, high[1], high[2]]],
+      [[high[0] - half, low[1], low[2]], high],
+    ].map(([from, to]) => [[Math.min(from[0], middle), from[1], from[2]], to]);
+  });
+}
+
+/** Whoever does not hang on a ladder or fly may not stand over a hole whose lid is open. */
+function floats(layout, hatches, pose) {
+  if (pose.how === 'climb' || pose.how === 'leap' || pose.how === 'ball') return false;
+  return (layout.hatches ?? []).some(([low, high], i) => (hatches?.[i] ?? 0) > 0.5
+    && Math.abs(pose.x - (low[0] + high[0]) / 2) < (high[0] - low[0]) / 2
+    && Math.abs(pose.y - high[1]) < 0.02 && pose.z > low[2] && pose.z < high[2]);
 }
 
 /** Keep the worst few, for whoever has to mend the way. */
@@ -100,14 +122,18 @@ export function measure(report, layout, crew, plan, scenario) {
   const steps = Math.ceil(plan.end * RATE);
   for (let step = 0; step <= steps; step += 1) {
     const t = Math.min(plan.end, step / RATE);
-    const { poses, springs } = plan.sample(t);
+    const { poses, springs, hatches } = plan.sample(t);
     report.frames += 1;
-    const solids = [...layout.solids, ...caps(layout, springs)];
+    const solids = [...layout.solids, ...caps(layout, springs), ...lids(layout, hatches)];
     const moved = new Set();
     for (const [id, pose] of poses) {
       const key = `${pose.x.toFixed(4)} ${pose.y.toFixed(4)} ${pose.z.toFixed(4)} ${pose.turn.toFixed(3)} ${pose.how} ${pose.k.toFixed(3)}`;
       const before = known.get(id);
-      if (before?.key === key && !(springs[0] || springs[1])) continue;
+      if (floats(layout, hatches, pose)) {
+        report.over += 1;
+        note(report, { room: -1, scenario, t, who: `${crew[id].animal} ${id} (${pose.how}) stands over an open hole` });
+      }
+      if (before?.key === key && !(springs[0] || springs[1] || hatches?.some((open) => open > 0 && open < 1))) continue;
       const balls = worldBalls(crew[id].animal, pose);
       known.set(id, { key, balls, round: around(balls), pose });
       moved.add(id);
@@ -146,4 +172,4 @@ export function measure(report, layout, crew, plan, scenario) {
   return report;
 }
 
-export const good = (report) => report.gap > GAP && report.depth <= DEPTH;
+export const good = (report) => report.gap > GAP && report.depth <= DEPTH && report.over === 0;

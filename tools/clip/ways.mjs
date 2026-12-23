@@ -26,11 +26,6 @@ function chance(seed) {
   };
 }
 
-/** Who goes through a shaft or a bend, or past a second one outside, is measured by package MW. */
-export function plain(level) {
-  return !level.shafts?.length && !level.bends?.some(Boolean) && (level.out ?? 'p').length === 1;
-}
-
 /**
  * @param {import('../../src/contracts.js').Level} level
  * @param {{ quick?: boolean }} [options] `quick`: fewer ways, for the tests of the game.
