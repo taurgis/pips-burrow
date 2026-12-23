@@ -1,0 +1,16 @@
+approved levels 196 nearest {"6":24,"7":73,"8":63,"9":15,"10":21} mean 7.67 | within ten: 6.29 | idea sets 40 shapes 25 same look (shape, cast, ideas, place) 13
+  goal {"families":173,"nests":11,"rooms":12} longest run of the same goal 107 | from 101: {"families":76,"nests":11,"rooms":12}
+  moment {"wait":152,"open":34,"chain":8,"turn":2} neighbours the same 121
+  9 or more: 2 4 6 10 11 12 14 16 17 18 20 21 25 41 45 61 64 71 81 84 88 101 121 140 141 152 154 156 158 164 168 174 181 191 194 200
+   easy   3.60 pushes 94.67/96.00 | 4.27 pushes 85.67/100.00 | 4.13 pushes 78.67/88.67 | 3.87 pushes 66.67/96.67
+   think  5.29 pushes 43.57/80.00 | 5.33 pushes 48.33/83.33 | 5.27 pushes 38.67/70.67 | 5.47 pushes 37.33/78.67
+   peak   6.40 pushes 42.00/54.00 | 5.80 pushes 37.00/54.00 | 5.80 pushes 24.00/50.00 | 6.00 pushes 0.00/50.00
+   feast  4.40 pushes 82.00/100.00 | 4.80 pushes 82.00/96.00 | 4.60 pushes 46.00/92.00 | 4.80 pushes 71.00/96.00
+wide levels 196 nearest {"5":1,"6":28,"7":84,"8":64,"9":15,"10":4} mean 7.39 | within ten: 6.05 | idea sets 65 shapes 36 same look (shape, cast, ideas, place) 10
+  goal {"families":132,"mixed":16,"photos":14,"nests":9,"bed":16,"rooms":9} longest run of the same goal 44 | from 101: {"families":54,"mixed":5,"photos":5,"nests":9,"bed":16,"rooms":9}
+  moment {"wait":147,"open":35,"chain":13,"turn":1} neighbours the same 123
+  9 or more: 2 6 14 16 28 41 54 71 73 84 98 104 114 120 124 134 152 154 164
+   easy   4.00 pushes 89.00/96.67 | 3.93 pushes 94.67/96.67 | 4.13 pushes 71.33/94.67 | 4.13 pushes 80.33/100.00
+   think  5.00 pushes 48.57/82.86 | 5.60 pushes 36.67/78.00 | 5.27 pushes 29.00/78.00 | 5.00 pushes 46.00/81.33
+   peak   6.00 pushes 36.00/62.00 | 6.00 pushes 37.00/36.00 | 6.40 pushes 36.00/42.00 | 6.00 pushes 12.00/46.00
+   feast  4.20 pushes 87.00/100.00 | 4.60 pushes 59.00/86.00 | 4.20 pushes 86.00/84.00 | 4.40 pushes 84.00/94.00

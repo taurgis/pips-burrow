@@ -1,0 +1,265 @@
+# Game design
+
+Players are about 7. They play on a phone or tablet, often without reading much. A level takes one to three minutes.
+
+## 1. Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Type of game | Sorting, as in the well-known games with coloured liquids, turned round: you push somebody in at one side, and somebody else comes out at the other. **Every push can be taken back by pushing, so nobody ever gets stuck** |
+| Theme and look | Animals in a hill that is cut open, in 3D, in the soft-toy style of Pip's Pocket Forts |
+| Size | 200 levels in seven places, with ten ideas and four other goals that come one at a time. The first 10 come first, and a child tests them while building goes on |
+| When it goes wrong | It cannot go wrong, only take longer. Step back, without limit. No lives, no clock, no stars, no limit on pushes, no count of them |
+| Nobody passes through anybody | A demand of the owner. Nor does anybody sink into a floor. It is measured for every level (section 7) |
+| Animals | Every animal moves like the real one, with legs of its own, and with a calm version. A demand of the owner |
+| Reward | Something lasting only for a real achievement: a guest for Pip's hill after ten levels, and a treasure for a clever moment |
+| Music | Eight tunes, approved by the owner on 2026-12-23, played by the game's own instruments |
+| Languages | The 16 of the other Pip games: nl, fr, de, en, es, pt, it, pl, tr, id, ru, ar, hi, zh-Hans, ja, ko |
+| Money and data | No ads, tracking, accounts or purchases. Crash reports are off until an adult turns them on |
+
+The owner approved the game plan on 2026-12-23: the rule, the first ten levels, ten ideas, a fourth and a fifth tunnel, 200 levels, the places, the tunes and the rewards. The same evening the owner asked to make sure that there are enough ways to vary, so that it stays fun for so many levels. What that test showed and what came of it is in [research/level-variety.md](research/level-variety.md): **four other goals, a second shaft, more shapes of hills and three more families.** Details below that the plan did not spell out are ours and can still change.
+
+## 2. The game in one picture
+
+![A hill with four tunnels, arrows at both ends, two mushrooms, and Pip outside](pictures/hill.jpg)
+
+1. One animal stands outside on the grass. In the beginning that is Pip.
+2. The child taps the left or the right half of a tunnel. Whoever is outside goes in there.
+3. Everybody in that tunnel moves up one place. At the other end one pops out.
+4. That one stands on the grass now, and is next.
+5. One family in each tunnel and Pip outside: solved.
+
+A finger that stays on an arrow shows what would happen: everybody leans, and the one who would come out looks round the corner. Letting go pushes. Sliding away does nothing.
+
+## 3. Rules
+
+These are exact. [`reference/rules/`](reference/rules/README.md) implements them, and `node docs/reference/rules/check.mjs` runs them.
+
+**The hill.** Tunnels lie above each other. Each has a number of places, and on every place there is somebody. One stands outside, or two (section 4).
+
+**A push.** Somebody outside goes in at one end of a way. Everybody in it moves up one place, and the last one comes out at the other end. A push is not possible when nobody may go in at that end, or when the badger would have to come out. A push that is not possible changes nothing.
+
+**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on.
+
+**Solved** when all homes are right and Pip is outside. Two tunnels may be for the same family.
+
+Nothing else counts: no points, no number of pushes.
+
+### Why these rules
+Measured by a program ([research/fun-and-difficulty.md](research/fun-and-difficulty.md), [research/level-variety.md](research/level-variety.md)):
+- **There is no dead end.** That can be shown without a program: a push from the other side takes a push back, and in a tunnel with one way in, pushing on goes round to where it was. So from a level that can be solved, every position can be solved.
+- **One exception, and it is forbidden:** a badger at the exit of a one-way tunnel closes it for good. 98% of the positions of such a hill were lost. The level check refuses the pair, and any level with a lost position.
+- Pushing at random almost never wins (under 10% from level 4 on), and looking one push ahead wins the easy levels.
+- **More tunnels alone do not make a hill harder.** They give more to look at. Ideas make a child think.
+
+## 4. Later ideas
+
+![Twelve hills, one for each new thing of the approved plan](pictures/ideas.jpg)
+
+Without ideas 200 levels are two thirds twins. So nearly every part brings something, one at a time, first alone and easy. In the picture, above: name sign, short and long, shaft, four tunnels. In the middle: one way, mouse, badger, squirrel. Below: little one, five tunnels, bend, two rooms.
+
+### What changes the hill
+
+| Idea | First level | Level data | Exact rule | How it looks |
+| --- | --- | --- | --- | --- |
+| Name sign | 11 | `signs` | The home is only right for the family of its sign. A tunnel may be without | A small wooden sign under the tunnel with the face of that family. Never a word |
+| Short and long | 21 | the shape of `rows` | Nothing new: the tunnels and the families are not equally large | A hill like stairs, a diamond, or tunnels that jut out |
+| Shaft | 31, two from 101 | `shafts` | A way straight down through all tunnels with a place in that column. In at the top, out at the foot, or the other way round. Homes stay the tunnels | A ladder at the back, a hole at the top of the hill, a small gate at the foot |
+| One way | 51 | `ends` | Nobody can go in at the closed end. Coming out there is fine | A round red sign with a white bar, and no arrow |
+| Mouse | 61 | `*` | Fits in every home | Small, pink ears, waves at everybody |
+| Badger | 81 | `#` | Moves along, but does not fit through the hole: a push that would bring him out cannot be done. Fits in every home, and never leaves the hill | Broad and heavy, fills his place. Shakes his head when somebody tries |
+| Squirrel, two outside | 91 | `s`, `out: 'ps'` | Two stand outside. The child chooses who goes in; who comes out takes that one's place. Solved when Pip and the squirrel are both outside | A ring under the one who is chosen |
+| Little one | 111 | `nests`, a capital | In every tunnel the middle place is a nest, and there the little one of that family has to be, between its parents | A straw nest. The little one is half as big |
+| Bend | 131 | `bends` | Two tunnels are joined at one side: one long way with both mouths at the other side. The homes stay the two tunnels | A round of earth at that side, so that nobody is seen in the turn |
+| Two rooms | 151 | `rooms` | The homes are the left and the right half, over two tunnels together | A post in the middle, two colours of wall with a pattern each |
+
+A fourth tunnel comes at 41 and a fifth at 121.
+
+### What has to come true: other goals
+
+The goal "every family together" would be the only one for 173 of 200 levels. So four others come in between. **A level has at most one of them,** and the goal hangs on a board above the hill as a picture, from the first moment.
+
+| Goal | First level | Level data | Exact rule | How it looks |
+| --- | --- | --- | --- | --- |
+| Sleepover | 46 | `mixed` | Everybody in a tunnel is different: no two of the same family in one tunnel. Pip outside | Pillows in the tunnels. The board shows a row of different faces. The lamps go on when all in a tunnel differ |
+| Photo | 71 | `photos` | One tunnel, or two, has to look exactly like the photo: the same animals in the same order. The other tunnels are free. Pip outside | A photo in a frame hangs under that tunnel, with the faces in order. Who is at the right place gets a light |
+| Pip goes to sleep | 141 | `bed` | Pip ends inside, in his own bed. The others in that tunnel are one family, all other homes are right as always, and somebody else stays outside | A small bed with a paw on the blanket. When he is in it, he yawns and pulls up the blanket |
+| The queue | 161 | `queue` | Two stand outside in line. The front one goes in, whoever comes out joins the end. All families together, Pip and the squirrel outside | A low rope with paw prints, one behind the other. The front one stands ready |
+
+The little one and the two rooms change what a home is, so they never go with one of these four either.
+
+### More families
+
+A family is only a costume: to the rules all are alike. So a late animal never holds up a level; another family stands in for it.
+
+| Family | From level | Lives |
+| --- | --- | --- |
+| Rabbit, mole | 1, 2 | In the hill |
+| Hedgehog | 4 | Under the leaves |
+| Toad | 41 | In the vegetable garden |
+| Otter | 86 | At the stream |
+| Shelduck | 106 | It really [nests in old rabbit burrows](https://en.wikipedia.org/wiki/Common_shelduck) |
+| Bat | 146 | It hangs head down from the ceiling of its place |
+
+At most four families in one level.
+
+**Two ideas in one level at most,** the goal counted. Which go together: [level-plan.md](level-plan.md) section 3. Every idea in a level has to count: without it the level would go another way.
+
+The rules know everything from the first version. The board, the sounds, the words and the help get them one package at a time ([architecture.md](architecture.md) section 3).
+
+## 5. Playing, help and mistakes
+
+**Fingers.**
+- **Hold:** a finger on one half of a tunnel makes everybody in it lean, in the same frame, and the one who would come out looks round the corner. The lamps of a home that would become right glow softly.
+- **Let go** over a way in: the push. A quick tap is the same thing, done quickly.
+- **Slide** to another half and that one leans. Slide away from the hill, and nothing happens when you let go. "Let go, and nothing happens."
+- The left half of a tunnel is the left way in, the right half the right one. On the smallest phone every half is at least 60 px high, and wider than that. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.
+- With two outside a tap on one of them chooses who goes in. With one outside a tap on Pip is the help button, and a tap on somebody else makes them wave.
+- **A finger is answered at once.** If something still moves, everybody is where they belong in that same frame, and the tap counts.
+- One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, nothing is pushed.
+
+| Something that cannot be done | What happens |
+| --- | --- |
+| The badger would have to come out | He is pushed against the edge, looks out and shakes his head. "I don't fit through there!" |
+| A closed end | The sign wobbles. "Only in from the other side." |
+| The second in the queue | The front one puts up a paw. "One at a time!" |
+
+Never a buzzer, a cross or "wrong".
+
+**Step back** takes back one push, without limit, also in the middle of a movement: whoever came out goes back in at that end. It goes quicker than a push. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position.
+
+**Help comes in three steps,** one for each tap on the help button:
+1. This tunnel is where something can be done: it lights up. With two outside also: with that one.
+2. From this side: the arrow lights up.
+3. Pip does it.
+
+After any push of the child the steps start over. Is the child so far from home that no short way is found in time, then the help is a step back. When help comes by itself: [onboarding.md](onboarding.md) section 4.
+
+**Being on the way can be seen.** Lamps in every tunnel that is right, a sound that goes a step up the scale for each of them, and Pip who sees it. A child that opens a finished tunnel again does nothing wrong: sometimes that is the clever way. The lamps go out softly, without a sad sound.
+
+## 6. Seven places
+
+Pip travels from the flower meadow to the party on the hill.
+
+| Place | `place` | Parts | Colour and light | Around the hill | Answers a tap | Tune |
+| --- | --- | --- | --- | --- | --- | --- |
+| Flower meadow | `meadow` | 1-2 | Bright green, blue sky | Butterflies and waving grass | A butterfly sits down on the hill; a flower opens | `meadow` |
+| Vegetable garden | `patch` | 3-5 | Yellow-green, warm sun | Carrots, cabbages, a watering can | The can drips; a snail comes out of a cabbage | `patch` |
+| Tree roots | `roots` | 6-8 | Dark green, light between the leaves | Thick roots, ferns, mushrooms | A fern unrolls; a woodlouse rolls up | `roots` |
+| Stream | `stream` | 9-11 | Blue-green, glittering water | A brook, reeds, dragonflies | A fish jumps; a dragonfly lands on a reed | `stream` |
+| Autumn wood | `autumn` | 12-14 | Orange and gold | Falling leaves behind the hill | A chestnut pops open; a heap of leaves rustles | `autumn` |
+| Evening | `evening` | 15-17 | Purple, small lights from the holes | Moon, stars, fireflies | An owl turns its head; a firefly blinks back | `evening` |
+| Party on the hill | `feast` | 18-20 | Evening sky with garlands | All friends look on | A lantern swings; a friend waves | `feast` |
+
+- **Leaves, light and scenery never come in front of a tunnel.** The animals read equally well everywhere.
+- **The hill is dressed anew for each level.** From a small set of its own, a place puts other flowers, stones, vegetables or mushrooms on and around the hill, and the light moves on a little from its first level to its last. The same level always looks the same.
+- What answers a tap does it once, small and quiet, without a word, a counter or a reward. It is there to be found.
+- What moves takes turns, one at a time, and rests in calm motion.
+
+## 7. How the animals move
+
+**The rule.** Every animal moves the way the real one does, with its own legs, head and tail, and a foot that stands stays where it stands. Never a stiff figure that slides. Look up how it moves, with a source, before making it, and write that in the report. What was found so far: [research/animals.md](research/animals.md).
+
+![Three rows of pictures: a rabbit bounding, a mole that walks and turns head over heels, a hedgehog that curls up and rolls](pictures/animals.jpg)
+
+| Animal | In the tunnel and on the grass | Coming out and down | By itself |
+| --- | --- | --- | --- |
+| Rabbit | Bounds, both hind feet together, ears back | A leap of joy with a twist | Sniffs, turns one ear |
+| Mole | Diagonal legs together, rows with its big hands | Turns round with a somersault | Sniffs with its nose up |
+| Hedgehog | One foot after the other, like a pendulum | Pulls its spines over its nose and rolls down as a ball | Sniffs at the ground |
+| Toad | Walks low over the ground | A small hop down | Its throat goes in and out |
+| Badger | Broad and slow, rolling from side to side | Never comes out | Yawns |
+| Squirrel | Runs in leaps, tail behind as a counterweight | Leaps, tail up | Sits up with its paws together |
+| Mouse | Small quick bounds | A small bound | Washes its whiskers |
+| Otter | Lopes with a round back, tail low | [Slides down on its belly](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) and stands up | Stands up to look round |
+| Shelduck | Waddles, head going along with each step | Flutters down with open wings | Shakes its tail |
+| Bat | [Climbs on its thumbs and feet](https://scienceinsights.org/do-bats-crawl-on-the-ground/) and hangs head down in its place | Lets itself fall, opens its wings and flutters down | Folds and unfolds a wing |
+| Pip | Walks on two legs, arms and tail going along; ducks at the mouth of a tunnel | Leaps down, arms wide | As in every Pip game |
+
+- **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.
+- **In the tunnel the one at the far end goes first,** the next a moment later. A row is never squeezed.
+- **Calm and slow enough to follow.** One push takes about four to five seconds, from going in until the next one stands outside. The owner found the movements of an earlier game too fast, so start on the slow side. A tap ends it at once, so a quick child never waits.
+- In calm motion nobody turns head over heels, twists, rolls or flutters: they walk, and step down.
+- **A family that is together celebrates in its own way,** for a moment, in its place: rabbits thump, moles wave their hands, hedgehogs bristle, toads puff up, otters hold hands, shelducks wag, bats sway.
+
+### Nobody passes through anybody
+- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43. Places are wider than that.
+- Leaps are thrown like a ball: first to the front, then down.
+- With two outside, whoever comes or goes walks round the other one, in front of it.
+- **It is measured, not believed.** The smallest gap between two that can be seen stays above 0, and no foot goes more than 0.02 into a floor, in every level, also away from the shortest way, with a finger that does not wait, and in a step back ([architecture.md](architecture.md) section 2).
+
+## 8. Pip and rewards
+
+Pip is one of the animals in the hill and the guide at the same time, in his scarf. He is never sorted: he is the one who has to be outside again. While he is in a tunnel he goes on talking from there. He never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown.
+
+- **Ordinary level.** Everybody cheers in their own way, a low card with one large Next and a small Again. No prize, no counter.
+- **Pip's hill.** When all ten levels of a part are solved, a guest digs a burrow of its own in Pip's hill. Every guest is a real animal that lives in the ground or in a bank. A tap makes it do something of its own.
+
+| After part | Guest | After part | Guest |
+| --- | --- | --- | --- |
+| 1 | Bumblebee, in an old mouse hole | 11 | Prairie dog |
+| 2 | Kingfisher | 12 | Gopher tortoise |
+| 3 | Field cricket | 13 | Armadillo |
+| 4 | Water vole | 14 | Wombat |
+| 5 | Sand martin | 15 | Fennec fox |
+| 6 | Hamster | 16 | Kiwi |
+| 7 | Marmot | 17 | Aardvark |
+| 8 | Puffin | 18 | Bee-eater |
+| 9 | Platypus | 19 | Meerkats, two of them |
+| 10 | Burrowing owl | 20 | A vixen with two cubs |
+
+Each guest differs in more than its colours: it does something that this species really does. A marmot whistles standing up, a prairie dog jumps up and calls, a sand martin feeds its young, a puffin taps its bill. **The list started from general knowledge.** The guest packages look every species up first and correct it where it is wrong. The order may change until part 1 is live with its guest.
+
+- **Treasures.** Eight clever moments bring something for the hill, the first time only, the rarest first. On the card stands what the child did.
+
+| Treasure | For | Exactly (a thinking level has 2 or 3 dots) |
+| --- | --- | --- |
+| Swing | `shortest` | A level with 3 dots in the fewest pushes there are, without help |
+| Kite | `own` | A thinking level solved without help, with another first push than in Pip's plan |
+| Small bridge | `reopen` | A thinking level without help in which a home that was right was opened, and all was well in the end. Again and Step back do not count |
+| Wind chime | `double` | One push that made two homes right at once, in a thinking level, without help |
+| Telescope | `look` | A thinking level in which a finger looked at two ways in or more before the first push, solved without help |
+| Bunting | `crowd` | A thinking level with 14 animals or more, without Pip making a push |
+| Weathercock | `straight` | A thinking level without a step back and without help |
+| Warm lantern | `onward` | A thinking level solved after at least three times the fewest pushes, without Pip making one |
+
+At most one of all these after a level. A level that was solved before never counts as the first time. **Nothing shows what is still missing:** no empty places, no outlines, no counts. Praise says what the child did, never what the child is, and never that it was nearly right.
+
+## 9. Screens
+
+| Screen | Contents |
+| --- | --- |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the map and Pip's hill. Two columns on a device on its side. Pip stands before a small hill in the light of the place of the next level, with up to three guests; the button for the hill comes with the first guest or treasure. Now and then an animal goes into the hill and comes out again, one at a time. In calm motion nobody passes |
+| Map | One winding path through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, and tapping it shows their levels. A finished part has a light in its hole |
+| Game | Top: Home and the level, and after a long search a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column |
+| Solved | Low card at the edge. The hill stays in view |
+| End of a part | Calm. The guest moves into Pip's hill, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" (the map, after the last part that is live) |
+| End of the journey | The card of the last part to be finished: the whole hill, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more |
+| Pip's hill | The guests and treasures that were earned, each guest in a burrow of its own. Tapping one makes it do something and says what it was for |
+| Settings, grown-ups corner | The same names, order and texts as in the other Pip games |
+
+**Which level is open.** Nobody has to solve a level to go on.
+- A part opens when eight of the ten levels of the part before it are solved.
+- Within a part the first level comes first. After it, a level is open when at most two before it in that part are unsolved.
+- Levels 1 to 4 open one at a time, so that nobody passes over pushing, homes or the third tunnel.
+- A solved level stays open.
+- **Next** goes to the first open unsolved level after the highest one that was solved, else to the first open unsolved one. The card also offers another open level, small. Pip offers it too after a long search.
+
+A play-time limit never stops a level. A break is only a nudge.
+
+## 10. Look and sound
+
+- Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
+- **Families differ in shape and colour:** long ears, big digging hands, spines, a broad mouth, a long low body with a tail, a red bill with a chestnut band, folded wings. In grey and as small as on a 320 px wide phone they can still be told apart, sitting, going and looking round the corner.
+- The camera looks at the hill almost straight, five degrees from above. Whatever the shape of the hill, it fills the space that the buttons leave free.
+- Arrows are round, yellow and near the mouth of each way in. Signs, photos and the board of the goal never cover an animal.
+- **Every home that is right sounds one step higher** than the one before. That follows from the child's own pushes. No fireworks that did not.
+- Every sound tells something: a soft scrape when somebody goes in, a shuffle when the row moves up, a pop at the other end with the weight of who it is, a spring for the mushroom, a chime for the lamps.
+- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
+- Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, confetti, leaves and passers-by. Everybody still walks in and comes out, because that shows what happens.
+
+## 11. The child test
+
+It runs beside the build, as soon as levels 1 to 10 are online. One or two children of about 7, ten minutes, on a real phone or tablet. The adult says nothing about the rules. No photos, recordings or names. The questions: [onboarding.md](onboarding.md) section 7.
+
+Not proven until then: that a child of 7 understands that pushing here brings somebody out there, that it looks before it pushes, and that it finds this fun.

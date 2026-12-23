@@ -1,0 +1,280 @@
+# Architecture
+
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-burrow/`, built from the `develop` branch until the game is finished. It starts as a copy of [Pip's Penguins](https://github.com/taurgis/pips-penguins) (section 6).
+
+## 1. How the parts fit
+
+```mermaid
+flowchart LR
+  Finger["input/"] --> Game["app/game.js"]
+  Levels["levels/ (data)"] --> Session["core/session"]
+  Game -- Push --> Session
+  Session -- Turn --> Game
+  Game --> Board["render/scene (plays the Turn)"]
+  Travel["render/travel (numbers)"] --> Board
+  Game --> Play["ui/play (buttons, coach, card)"]
+  Game --> Audio["audio/"]
+  Game --> State["app/state (the save)"]
+```
+
+A push goes into `core/`, and out comes a **Turn**: everything that this push does, as data. Who goes in, who moves up, who comes out, which homes are right now and which are not any more. The board plays that Turn; the help, the coach, the clever moments and the level tools read it. The picture never decides a rule, and the rules never wait for an animation.
+
+Because the rules are ahead of the picture, a finger is always answered at once: `board.finish()` puts everybody where the state already says they are.
+
+**How everybody moves is worked out as numbers first** (`render/travel/`), and only then drawn. So the test that nobody passes through anybody runs without a screen, over every level and every way of playing.
+
+## 2. Contracts
+
+[`src/contracts.js`](../src/contracts.js) holds the types and what each call means (those of the screens are in [`src/contracts/screens.js`](../src/contracts/screens.js) and named again in `contracts.js`). It was there before any code, and the levels in `reference/rules/levels.mjs` already have its form. `npm run typecheck` checks it and every file in `src/` that names it. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
+
+| Module | Interface |
+| --- | --- |
+| `shared/hill.js` | `readLevel(level)` → `Hill`: spots, ways, homes, bed; `crewOf(level)` → `Figure[]`; `familyOf`. Pure facts, so that the rules and the picture read a level the same way |
+| `shared/layout.js` | `layoutOf(hill)` → `Layout`: where every spot, ledge, mushroom and floor is |
+| `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
+| `shared/guests.js` | `GUESTS`: name, and the part that brings it to Pip's hill |
+| `shared/{play-time,pace,settings}.js` | As in Penguins |
+| `core/push.js` | `pushed(hill, state, push)` → the next `State` or null; `whyNot`; `pushes(hill, state)`; `keyOf(hill, state)` |
+| `core/homes.js` | `isRight(hill, state, home)`: every goal of design.md section 4; `rightHomes`, `isWon` |
+| `core/rules.js` | `start(hill)` → `State`, `peek`, `act(hill, state, push)` → `Turn`, and the names above again |
+| `core/solver.js` | `createStudy(hill)` → `{ from(state), run(ms): boolean, plan(): Push[]\|null, far: boolean }`. Searches from both ends, goes on where it stopped, and gives up at a fixed number of positions (`far`) |
+| `core/session.js` | `createSession(level)` → `Session` |
+| `core/help.js` | `nextHelp(hill, state, plan, step)` → `Help` |
+| `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
+| `levels/index.js` | `LEVELS`, in order and without a gap |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/travel/index.js` | `planPush(layout, turn, { crew, t0, calm, from, brisk })` → `TravelPlan`; `planBack`: a step back as a push from the other side; `leanOf(layout, push, k, { crew, state })` → the poses under a finger; `restOf(layout, state, { crew })` → where everybody stands. `pushSteps` and `backSteps` are the same in small steps. `body.js`: the balls of each animal in each `how`. No Three.js |
+| `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
+| `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included |
+| `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
+| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same files as in the other Pip games, and `walk.js` of this game's own |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons |
+| `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill` |
+| `ui/home/hill.js`, `ui/play/part-end.js` | The screen of Pip's hill; the cards of a finished part and of a treasure |
+| `input/HoldInput.js` | `createHoldInput(canvas, handlers)` → `HoldInput` |
+| `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points |
+| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins |
+
+### Who is who
+To the rules two rabbits are the same: `keyOf` looks at who is what, so the study stays small. To the picture they are not. `crewOf(level)` numbers everybody at the start, first those in the hill in the order of the spots, then who is outside. `State.spots` and `State.out` hold those numbers. No spot is ever empty and nobody is ever lost.
+
+A `Push` names a way and a side, never an animal. Ways are numbered: tunnels and bends from the top down, then the shafts from the left. A bend is one way, so the row below it has no number of its own.
+
+### Thinking
+A hill with four full tunnels has far more positions than can be looked at. So the study searches from the child's position and from all solved hills at the same time, and they meet in the middle. Measured on the 196 drafts: half a millisecond in the middle case, up to 0.2 s for a level from its start, up to 0.4 s after forty pushes at random, on the build machine. One in twenty was not found within 60,000 positions after forty pushes.
+
+- `Session.look(ms)` is called with 4 ms a frame and works on the shortest way from where the child is. The start of the level needs no search: its plan is in the data.
+- After each push of the child the study first tries what it knows: on the plan it goes on, off the plan it can always go back the way it came.
+- **When nothing short is found within the limit, `help()` is `{ back: true }`.** A step back is always possible and always right.
+- There is no "hopeless" in this game, and no code for it. The level check proves it for each level.
+
+### The board
+`render/scene/BoardScene.js` only connects. Each of these is a part of its own:
+
+| File | |
+| --- | --- |
+| `picture.js` | One picture of a state: where everybody is, which lamps are on. No memory of its own |
+| `frame.js` | One frame: the state is painted, or the plan that plays is sampled, then what a finger holds and the signs are laid over it |
+| `moves.js`, `timeline.js` | A push, a step back, Again. The plan comes from `render/travel/`, worked out a little each frame; the clock does not run past it |
+| `lean.js` | What a finger on a way in shows, and what `peek` says about it |
+| `targets.js` | Which half of which tunnel, shaft, or who outside is under a finger |
+| `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
+| `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen; `things.js` for what the ideas add |
+| `host.js` | Pip as the guide: his moods outside and from inside a tunnel, looking at who comes out |
+| `help.js`, `teach.js` | The three steps of help; the hand that shows a tap or a finger that rests |
+| `effects.js`, `prepare.js`, `rehearse.js` | Puffs of earth and confetti; work done ahead; the first level drawn once behind the start screen |
+| `cheer.js` | A family that is together, and everybody at the end, each in their own way |
+| `ideas/` | One file for each idea, section 3 |
+| `guard.js` | A part that throws is left out and reported |
+
+The picture is built once a frame, in `update`, from the state. So ending a movement early is only dropping what lies over it.
+
+### Nobody passes through anybody
+The demand of the owner, solved in numbers before it is drawn.
+
+**World.** x to the right, y up, z towards the viewer. Columns 1.04 apart, tunnels 1.46. Everybody in a tunnel is at z 0, everybody on the grass at z 1.2, the grass 1.42 under the middle of the lowest wall. A ledge sticks out 0.62 beyond the last place. The mushrooms are 0.8 outside the widest tunnel. These numbers are of the sketch, and `shared/layout.js` is the only place that has them.
+
+- **In.** Across the grass to a mushroom, up on it, a bounce, a leap to the front and then up on to the ledge, and in.
+- **Along.** The one at the far end goes first, the next 0.11 s later. A step or a bound for each piece of ground: `Pose.far` is the ground that was covered, and the feet follow from it, so that a foot that stands stays where it stands.
+- **Out.** A leap to the front, then down on the mushroom, a bounce, to the free place on the grass.
+- **A shaft** is climbed up or down on the ladder at the back; at its foot there is a gate to the grass, at its top the way to a mushroom. **A bend** goes behind a round of earth. **With two outside** whoever walks takes a bow to the front round the other one.
+- **A step back** is the same push from the other side, played in about half the time, and it does not mind a closed end.
+
+**The gap test** (`tests/render/travel/`, `tools/clip.mjs`). Each animal is a string of balls for each `how`, taken from the drawn shape, and F1's own test keeps every drawn vertex within 0.03 of them. Measured 25 times a second:
+
+| | Has to stay |
+| --- | --- |
+| Two that can be seen, Pip too, going, leaping, leaning, cheering | above 0 |
+| Somebody and a floor, a wall, the front of a bend, a post, a mushroom, the grass | not deeper than 0.02, a foot that rolls |
+
+It runs over: the plan of every level; **every push that is possible at the start of a level; ten random ways of eight pushes that leave the plan**; a finger that ends a movement at any moment and pushes again; a finger that holds, slides on and lets go; a step back, also in the middle of a push; Again; calm motion. The sketch reached 0.010 between animals and 0.020 in a floor, and did not look at mushrooms, at the front of a bend, or at pushes away from the shortest way. This test does.
+
+`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference and the drafts, in parallel processes. It runs in the checks on GitHub from the first day it exists, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes.
+
+Scenery keeps out of the way, with a test for each place: nothing that a place makes comes in front of a tunnel, a ledge, a mushroom or the grass between them.
+
+### The save
+Key `pip-burrow.v1`, with `pip-burrow.v1.backup`.
+
+| Field | |
+| --- | --- |
+| `solved: number[]` | Level numbers. The map, the next level and the guests follow from it and are not stored |
+| `feats: string[]` | Clever moments, in the order they were earned |
+| `newest: Earned \| null` | What was earned last |
+| `help: { [idea]: number }` | How often an idea went well without help, 0 to 9 ([onboarding.md](onboarding.md) section 4) |
+| `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
+
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
+- **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
+- **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum.
+- **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version.
+- A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
+
+### Only what moves is drawn
+While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, because somebody always sniffs or looks about, and in calm motion only when something changed (`shared/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
+
+### A guest
+Somebody who lives in Pip's hill is a kind in `render/guests/`: a file of its own and one line in `KINDS` in `index.js`. `rig.js` glues its parts into one skinned mesh and its ink line, so a guest costs two calls (one on Battery saver) and casts no shadow. With its ink line at most 5,600 triangles on High, 3,600 on Balanced and 1,300 on Battery saver. `guestSteps` makes it in small steps. Its pose follows from the time alone. `tests/render/guests/` holds every kind to the same rules: the budget, no jump from one picture to the next, nothing into the ground or into its own body, still in calm motion. In Pip's hill each guest has a box: the most it covers standing, acting and moving in. On the screen no two boxes overlap, with a test on the meshes.
+
+## 3. An idea
+
+**The rules of all ideas and goals are in `core/` from the first version,** and so are the ways of everybody through a shaft, a bend and past a second one outside in `render/travel/` once MV and MW are done. A level without the field behaves as if they were not there.
+
+**Everything else of one idea is in files with its name, and one line in each `index.js`:**
+
+| Folder | What goes there |
+| --- | --- |
+| `src/render/scene/ideas/<idea>.js` | What the board shows for it: a `BoardIdea` |
+| `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea` |
+| `src/audio/ideas/<idea>.js` | Its sounds |
+| `tools/levels/ideas/<idea>.js` | How the finder puts it on a hill, how the check plays without it, how a picture draws it |
+
+The names: `signs`, `uneven`, `shaft`, `mixed`, `ends`, `mouse`, `photos`, `badger`, `two`, `nests`, `bend`, `bed`, `rooms`, `queue`. `uneven` has only words. An animal is not an idea: it is a file with its name in `src/render/figures/` and its moves in `src/render/travel/gaits/<animal>.js`, and that is where the mouse, the badger, the squirrel and the little ones get their shape.
+
+The forms are those of Penguins, adapted. What stays the same for every idea: `name` and `uses(level)`.
+
+**The idea on the board** (`BoardIdea`). `steps(preset, compile)`: what can be made before a level needs it, in small steps. `props(level, layout, preset)`: things of its own for one level, `{ object, update?(picture, state, dt, calm), refuse?(push), dispose() }`. `turn(turn, story, level)`: its own moments when a push plays. **What a movement leaves behind has to come from the state.** What moves an animal belongs in `render/travel/`, where the gap test sees it. What an idea puts where animals come (a post, a nest, a sign, a bed) gives its blocks to `Layout.solids`.
+
+**The idea in the level tools** (`ToolIdea`). `part` is the part that brings it. `uses(level)`. `without(level)`: the same level without it, for the rule that every idea counts. `put(board, R)`: puts it on a hill that the finder is making. `draw(level, geo, state)`: what a picture shows for it.
+
+**Pip's words for an idea** (`CoachIdea`). `name` is the same as a level's `lesson.idea`. `messages` holds its own texts. `say` and `win` for the level that brings it, `held` for what a finger sees (only while the idea is fresh), `turned` for after a push, `refused` for what cannot be done, `help` for the words with a step of help, `waiting` for a child that waits. Each gives `{ key }` from its own messages, or null to leave it to the common words.
+
+**A goal** is an idea that also gives the board above the hill its picture (`goal(level)` in `BoardIdea`), and tells in its own words what is still to be done.
+
+## 4. Folders and import rules
+
+Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<same folder>/` and belong to the same owner.
+
+```text
+src/contracts.js        the types, with contracts/screens.js
+src/main.js             under 200 lines: makes the parts and connects them
+src/app/                game, touch, level-stage, place-ahead, guard, state, menus, loop, warm-up
+src/core/               push, homes, rules, solver, session, help, feats
+src/levels/             part-01.js to part-20.js, ten levels each, and index.js
+src/shared/             facts that more than one part needs: hill, layout, campaign, guests
+src/render/{engine,pip,figures,travel,guests,places,scene,stage}/
+src/input/  src/audio/  src/platform/  src/i18n/
+src/ui/{base,play,home,settings,prompts}/
+tools/                  levels, clip, brand, licences, lint rules, meters
+docs/reference/         tested rules, the tunes, the first sketch, level drafts
+```
+
+Checked by a test from A0:
+- `core/` and `levels/` import only themselves and `shared/`. `shared/` and `i18n/` import only themselves. `core/`, `levels/`, `shared/` and `render/travel/` use no DOM, no Three.js and no `Math.random()`.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- Only `main.js` and `app/` import everything.
+- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- No file in `src/` is longer than 400 lines.
+
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+
+**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+
+**Browser tests** find buttons through `data-key`, never through text or class names.
+
+## 5. Budgets
+
+The floor is Safari/iOS 15 on an iPad Air 2.
+
+| Quality | Draw calls | Triangles per frame | Pixel ratio | Shadows, ink lines |
+| --- | --- | --- | --- | --- |
+| High | 80 | 200,000 | up to 2 | both |
+| Balanced | 60 | 100,000 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on animals and Pip only |
+| Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | neither |
+
+The counts include the shadow and ink passes, for the fullest moment: 18 animals, two ideas, Pip and the place's own scenery. How to share them:
+
+| Part | Calls at most (High) | Triangles at most (High) |
+| --- | --- | --- |
+| Place: sky, land behind, scenery | 14 | 40,000 |
+| The hill: walls, tunnels, ledges, lamps, mushrooms, dressing | 12 | 30,000 |
+| Animals, all of them | 12 | 75,000 |
+| Arrows, ring, hand, puffs, confetti | 8 | 6,000 |
+| Ideas, both together | 12 | 12,000 |
+| Pip | 8 | 14,000 |
+| Kept free | 14 | 23,000 |
+
+Half of the triangles on Balanced, a fifth on Battery saver.
+
+- **The sketch is more than six times too heavy:** 529 calls and 556,000 triangles with five tunnels, because each animal is a dozen meshes and each ledge three. So this is measured first, not last: F1 shows 18 animals within budget before it draws a second pose, and G1 a hill of five tunnels.
+- **One drawing for all animals of a level,** as Penguins does it for its penguins: one skinned mesh that is put together from the crew when the level is made, with a handful of bones for each animal, one ink line and one shadow. At most 1,300 triangles an animal on High, 700 on Balanced, 400 on Battery saver. No geometry changes while they move.
+- **The hill is one drawing** with its colours in the vertices, lamps and arrows apart because they change.
+- **Leaves, light and mist** are painted behind the hill. No layer over the whole screen. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
+- **One guest acts at a time** in Pip's hill; the others go about their day.
+
+**Quality "Auto"** as in Penguins: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.
+
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once (`Engine.warm`, `Board.rehearse`): the first drawing of each kind of mesh and the shader programs of the shadows are what made the first level of the earlier games stutter. What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): **that one level only**. The scenery of every place seen is kept.
+
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap.
+
+**Fingers.** Every half of a tunnel is at least 60 px high and 100 px wide, also with five tunnels on 320x568. Home and the buttons at the bottom are at least 52 px, nothing under 44.
+
+**Hill on the screen.** An animal is at least 34 px wide on 320x568 with five tunnels, and 48 px on 390x844 with three. On its side the buttons are at the sides, so that the hill gets the height; on a tablet too.
+
+## 6. Where code comes from
+
+**A0 copies Penguins** at the newest commit of its branch `develop`, or of `main` once that game is finished, with everything in it, and then takes out what belongs to that game. The list below was made at `42a3ca0` (2026-12-23). **Write the commit in the report.** `npm run deadcode` finds what is left over. Read that repository, never push to it.
+
+| From Penguins | Use |
+| --- | --- |
+| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over three runners, and the gap test over its own |
+| `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/{campaign,guests,pace,play-time,settings}.js`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
+| `src/app/` | All of it, without what has to do with a level that can be lost and with Pip walking round a floe |
+| `src/audio/` | The engine as it is; other tunes, themes and effects |
+| `src/render/pip/` | As it is, scarf only. The shared files stay the same in every Pip game; walking is a file of its own |
+| `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas, passers-by; the island as an example for Pip's hill |
+| `src/render/scene/` | The method: picture, frame, timeline, guard, fit, prepare, rehearse, ideas |
+| `src/render/figures/{penguins,skeleton,motion,surface,marks}.js` | The method: many figures in one skinned drawing, with bones for each and three levels of detail |
+| `src/render/swim/`, `tools/clip.mjs`, `tools/clip/` | The method: a plan with `sample(t)`, balls, the closest pairs, parallel runs. Nothing of the swimming itself |
+| `src/render/guests/{rig,shapes,index}.js`, `src/render/places/{kit,shapes,anchors}.js`, `tools/{gallery,places,guests,sounds}.html`, `tools/levels*`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
+| `src/core/`, `src/levels/`, `src/render/water/`, the penguins themselves | Not. `src/core/feats.js` shows the form of the clever moments, `src/core/solver.js` how to think in small pieces of time |
+
+Everything that was repaired late in the other games is in that copy already: the first level that opens without a hitch, buttons in Safari before 26, whole Korean words, French spaces without a lookbehind, `storageWorks()`. Do not take it out while adapting.
+
+`reference/prototype/` is the first sketch of this game's own look and movement. It is not something to merge.
+
+## 7. Traps already found
+
+- **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
+- **Manifest.** `id: '/pips-burrow/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
+- **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
+- **Buttons in Safari before 26** do not stretch what is in them. Look at every button with a picture in WebKit.
+- **iOS 15 does not know a lookbehind in a regular expression.** One in a text helper breaks every text. `compat-lint` refuses it.
+- **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used. Without a voice the switch says something else.
+- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
+- **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
+- **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
+- **Skinned meshes lie to a test** until `updateMatrixWorld(true)` has run: `getVertexPosition` is wrong before that.
+- **Hopping up floor by floor** went through the ledges in the sketch. That is what the mushrooms are for.
+- **A spring in a turned model.** Squash and stretch scale the root: do it after the pose, or a foot leaves the floor.
+- **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu: a finger that holds still is the heart of this game. Test it on a real iPhone as soon as there is one.
+- **A swipe from the edge** of an iPhone is the browser's own "back". Keep the arrows at least 16 px from the sides.
+- **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
+- **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
+- **Words taken from another game.** A test looks for names of Penguins that were left over: floe, hat, swim, colony. It may not forbid words that this game uses itself.
