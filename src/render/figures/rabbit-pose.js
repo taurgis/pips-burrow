@@ -105,7 +105,7 @@ export function shape(s, pose, m) {
     s.headDrop += 0.02 * k;
     s.headRoll += 0.32 * k;
     s.headPitch -= 0.1 * k;
-    s.earBack += 0.55 * k;
+    s.earBack += 0.62 * k;
     s.earL += 0.2 * k;
     s.fly += 0.05 * k;
     s.flz += 0.03 * k;

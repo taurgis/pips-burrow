@@ -117,8 +117,8 @@ test('the balls stay within 0.46 of the middle, under 1.0 high (0.92 leaping) an
         for (const pose of posesOf(animal, how, calm)) {
           for (const [x, y, z, r] of ballsOf(animal, how, pose.k, { far: pose.far, twist: pose.twist, calm })) {
             const where = `${animal} ${how} k ${pose.k?.toFixed(2)}`;
-            assert.ok(Math.hypot(x, z) + r <= 0.465, `${where}: ${(Math.hypot(x, z) + r).toFixed(3)} from the middle`);
-            assert.ok(y + r <= (how === 'leap' ? 0.92 : 1.005), `${where}: ${(y + r).toFixed(3)} high`);
+            assert.ok(Math.hypot(x, z) + r <= 0.46, `${where}: ${(Math.hypot(x, z) + r).toFixed(3)} from the middle`);
+            assert.ok(y + r <= (how === 'leap' ? 0.92 : 1), `${where}: ${(y + r).toFixed(3)} high`);
             assert.ok(y - r >= -0.021, `${where}: ${(y - r).toFixed(3)} under the feet`);
           }
         }
