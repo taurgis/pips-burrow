@@ -46,7 +46,9 @@ F1's report found this and it was given to this package. How far a paw that is o
 | Turning on the spot | 0.44 | 0.17 to 0.52 (Pip 0.20) | 0.014 | 0.025 |
 | One pose going over into another | 0.13 | 0.06 to 0.15 | 0.050 | 0.233 |
 
-The "before" column is from a first version of the measure that sorted the moments a little differently. What changed: a turn on the spot is a little hop, walking goes at one pace with a short start and stop and never fades `k`, nobody turns while standing on a mushroom, and PW changed Pip's walk.
+The "before" column is from a first version of the measure that sorted the moments a little differently. What changed: a turn on the spot is a little hop, walking goes at one pace with a short start and stop and never fades `k`, nobody turns while standing on a mushroom, and PW changed Pip's walk. The turn to the child at the end of a push now takes about 0.2 s where it took 0.1 s, because a hop that quick read as a snap. No push got longer by it.
+
+**A second measure still says 0.44 while turning.** It takes a paw as standing from the step of its gait, not from its height, so it counts the paws of a hop. In its worst case (level 61 of the reference, the first push, a mole turning to the front) all four paws are 0.04 to 0.11 above the floor in the middle of the turn, and while a paw is on the floor it moves at most 0.01. Looked at in a row of close pictures. A measure of this has to go by height, as `paws.test.js` does.
 
 `tests/render/travel/paws.test.js` follows the drawn feet of all eleven animals through `planPush`, normal and calm, and fails on a slide or a jump. **0.02 is not reached** in these places, and the test holds them where they are:
 

@@ -43,11 +43,14 @@ export function getUp(/** @type {Story} */ story, /** @type {number} */ id) {
   if (track.now.how === 'nest') track.hold(GET_UP, 'nest', (u) => 1 - u);
 }
 
+/** Turning to the child at the end has all the time it wants: nobody waits for it, and a quicker hop reads as a snap. */
+const SLOWLY = 1.8;
+
 /** Arrived at a place: look at the child, and Pip in his bed lies down. */
 export function arrive(/** @type {Story} */ story, /** @type {number} */ id, /** @type {Stop} */ stop) {
   const track = story.track(id);
   if (track.now.how === 'climb') letGo(story, id);
-  track.turn(0);
+  track.turn(0, turnSeconds(track.now.turn, 0) * SLOWLY);
   if (stop.bed && story.animal(id) === 'pip') {
     story.cue(track.time, 'bed', { animal: 'pip' });
     track.hold(LIE, 'nest', (u) => u);
