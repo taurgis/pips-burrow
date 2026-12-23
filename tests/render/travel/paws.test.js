@@ -35,7 +35,7 @@ const CHANGING = 0.35;
  */
 const LIMITS = {
   animal: { walking: 0.02, changing: 0.055 },
-  pip: { walking: 0.03, changing: 0.24 },
+  pip: { walking: 0.03, changing: 0.04 },
 };
 /** The furthest a joint may go in one picture beyond its animal, on to a ladder or off it, or into bed:
  *  a quarter turn of the whole body in the sixth of a second that a quickened push leaves for it. */

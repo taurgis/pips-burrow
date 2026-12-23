@@ -48,7 +48,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
 | `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included |
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
-| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same files as in the other Pip games, and of this game's own `walk.js` (him in each `how`) and `extras.js` (legs with knees) |
+| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same files as in the other Pip games, and of this game's own `walk.js` (him in each `how`), `extras.js` (legs with knees) and `shape.js` (the shared shape fitted to them) |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. Who passes there is a push of a small level of its own (`LEVEL` in `render/stage/layout.js`), played by `core/` and moved by `render/travel/` |
 | `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill` |

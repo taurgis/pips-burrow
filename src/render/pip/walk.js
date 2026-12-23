@@ -13,7 +13,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { duck, PIP_SIZE, PIP_UNIT, pipSheet } from '../travel/gaits/pip.js';
 import { ease } from '../travel/gaits/ease.js';
 import { moveExtras } from './extras.js';
-import { BONES, SIZE } from './pipModel.js';
+import { SIZE } from './pipModel.js';
 
 /** @typedef {import('../../contracts.js').Pose} Pose */
 
@@ -67,33 +67,6 @@ const skull = new Matrix4();
 const inverse = new Matrix4();
 const euler = new Euler();
 const scale = new Vector3();
-
-/**
- * The shared shape, fitted to this game's legs (extras.js). The stub of a hind
- * leg, stretched from hips to foot, is tucked away inside the haunch, and each
- * haunch hangs on a bone of its own. Sitting, he looks exactly as before.
- */
-export function fitShape(geometry) {
-  const { position, skinIndex, skinWeight } = geometry.attributes;
-  const bone = (name) => BONES.findIndex((entry) => entry.name === name);
-  const hips = bone('hips');
-  const feet = [bone('footL'), bone('footR')];
-  const haunches = [bone('haunchL'), bone('haunchR')];
-  for (let i = 0; i < position.count; i++) {
-    if (skinIndex.getX(i) !== hips) continue;
-    const other = skinIndex.getY(i);
-    if (feet.includes(other)) {
-      const side = other === feet[0] ? 1 : -1;
-      position.setXYZ(i, side * 0.11 * SIZE, 0.11 * SIZE, -0.02 * SIZE);
-      skinWeight.setXY(i, 1, 0);
-    } else if (other === hips) {
-      // Only the haunches hang on the hips alone.
-      const haunch = haunches[position.getX(i) > 0 ? 0 : 1];
-      skinIndex.setXY(i, haunch, haunch);
-    }
-  }
-  return geometry;
-}
 
 /** Where his chest and head are now, in the space of his skin. */
 function measure(bones) {
@@ -265,6 +238,8 @@ export function createWalk(fox, group) {
   let farWas = 0;
   let turnWas = 0;
   let spin = 0;
+  /** How high each foot is lifted over the floor on its way to where a new pose wants it. */
+  const hop = [0, 0];
   /** Not posed yet: the first pose is simply there. */
   let fresh = true;
 
@@ -289,6 +264,7 @@ export function createWalk(fox, group) {
       how = name;
     }
     asked = next;
+    for (let i = 0; i < 2; i++) hop[i] = Math.max(0, hop[i] - dt * 0.4);
     if (!rest) {
       shown = next;
       return;
@@ -297,8 +273,12 @@ export function createWalk(fox, group) {
     const b = ease(since / BLEND);
     shown = { ...next };
     for (const key of Object.keys(next)) shown[key] += rest[key] * (1 - b);
-    // A foot that has to move elsewhere is picked up, not dragged.
-    for (const [, f] of FEET) shown[`${f}y`] += Math.min(0.04, Math.hypot(rest[`${f}x`], rest[`${f}z`]) * 0.5) * Math.sin(Math.PI * b);
+    // A foot that has to move elsewhere is picked up at once, not dragged.
+    FEET.forEach(([, f], i) => {
+      // Up quickly, down as the foot arrives.
+      const up = Math.sin(Math.PI * (b < 0.5 ? Math.min(0.5, Math.sqrt(b)) : b));
+      hop[i] = Math.max(hop[i], Math.min(0.04, Math.hypot(rest[`${f}x`], rest[`${f}z`]) * 0.5) * up);
+    });
     if (b >= 1) rest = null;
   }
 
@@ -340,11 +320,11 @@ export function createWalk(fox, group) {
     if (s.lids >= 0.3) lids.scale.set(1, Math.max(lids.scale.x > 0.5 ? lids.scale.y : 0, Math.min(1, s.lids)), 1);
     const open = Math.min(1.35, Math.max(mouth.scale.x > 0.5 ? mouth.scale.y : 0, s.mouth));
     if (open >= 0.04) mouth.scale.set(0.75 + 0.25 * open, open, 1);
-    for (const [name, f] of FEET) {
+    for (const [i, [name, f]] of FEET.entries()) {
       const foot = bones[name];
       foot.position.set(
         mix(foot.position.x, s[`${f}x`] * SIZE, w),
-        mix(foot.position.y, s[`${f}y`] * SIZE, w) + spin * SPIN_LIFT * SIZE,
+        mix(foot.position.y, s[`${f}y`] * SIZE, w) + (spin * SPIN_LIFT + hop[i]) * SIZE,
         mix(foot.position.z, s[`${f}z`] * SIZE, w),
       );
       foot.rotation.x = mix(foot.rotation.x, s[`${f}p`], w);

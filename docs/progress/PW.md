@@ -3,7 +3,7 @@
 ## 1. Status
 Status: done
 
-Pip goes through the hill on two legs with knees. He walks, ducks under a roof with his ears back, gathers, leaps, peeks, climbs, claps, and goes to bed with a yawn. The figure, the springs and the gestures that all Pip games share are unchanged: what is new stands in `render/pip/walk.js`, `render/pip/extras.js` (legs) and `render/travel/gaits/pip.js` (the numbers and his balls).
+Pip goes through the hill on two legs with knees. He walks, ducks under a roof with his ears back, gathers, leaps, peeks, climbs, claps, and goes to bed with a yawn. The figure, the springs and the gestures that all Pip games share are unchanged: what is new stands in `render/pip/walk.js`, `render/pip/extras.js` (legs) and `render/travel/gaits/pip.js` (the numbers and his balls). `render/pip/shape.js` fits the shared shape to the legs.
 
 Two things go differently from the plan's words: **in bed he does not lie flat** (a flat Pip does not fit his room), he sits down small with his head to one side; and **where he only sits in the open he reaches further than 0.43**, because that is the figure of every Pip game, left as it is.
 
@@ -11,7 +11,7 @@ Two things go differently from the plan's words: **in bed he does not lie flat**
 
 | Line | How it was checked |
 | --- | --- |
-| No foot that slides | `tests/render/pip/walk.test.js`: walking, a standing foot moves at most 0.02, under a roof and without, in calm motion, and when a board draws him at 0.72; setting off, turning on the spot and hurrying, at most 0.04. A push turns him round in a tenth of a second, so he hops round, both feet just off the floor, and does not twist on them. Over real pushes (ten levels, 60 and 30 pictures a second, calm too) no foot on the floor travels more than 0.04 |
+| No foot that slides | `tests/render/pip/walk.test.js`: walking, a standing foot moves at most 0.02, under a roof and without, in calm motion, and when a board draws him at 0.72; setting off, turning on the spot and hurrying, at most 0.04. A push turns him round in a tenth of a second, so he hops round, both feet just off the floor, and does not twist on them. Setting off from a stand he picks the foot up at once. Over real pushes (`tests/render/travel/paws.test.js`) a standing foot of his moves 0.025 walking and 0.039 changing pose |
 | No jump between poses, or between a pose and a mood | Same file: a walk through every `how`, 60 pictures a second. Without a mood no vertex (lids and mouth aside) moves more than 0.17 from one picture to the next; with moods at most 0.3, where the shared figure's own quickest mood moves 0.34 |
 | Within his balls (0.43) for every `how` and every mood in a tunnel | Same file: every drawn vertex within 0.03, for eight `how`s from start to end, and eight moods while standing, walking and peeking, with `low` 0 and 1. Under a roof nothing above 1.0, in a leap nothing above 0.92, nothing below the floor by more than 0.02. Not the sitting figure in the open (above), and not moods during the other `how`s |
 | In budget | `tests/render/pip/pip.test.js` holds; the legs are the only new parts |

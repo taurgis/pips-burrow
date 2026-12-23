@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { PIP_DETAIL } from '../../../src/render/engine/geo.js';
 import { createPip, pipSteps } from '../../../src/render/pip/Pip.js';
 import { pipGeometry } from '../../../src/render/pip/pipModel.js';
-import { fitShape } from '../../../src/render/pip/walk.js';
+import { fitShape } from '../../../src/render/pip/shape.js';
 
 /** @type {(import('../../../src/contracts.js').PipMood|null)[]} */
 const MOODS = [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake'];

@@ -9,7 +9,8 @@ import { Group, Vector3 } from 'three';
 import { PIP_DETAIL } from '../engine/geo.js';
 import { createPip as createFox } from './Fox.js';
 import { pipGeometry, pipShapes } from './pipModel.js';
-import { createWalk, fitShape } from './walk.js';
+import { fitShape } from './shape.js';
+import { createWalk } from './walk.js';
 
 /** The camera looks straight at him, so his chin stays nearly level. */
 const CHIN = -0.03;
