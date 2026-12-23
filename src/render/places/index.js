@@ -1,10 +1,8 @@
 /**
  * @file The seven places of the journey, one line each. A place is a recipe for
- * `kit.js`. Until package G2 to G4 makes its own, a place looks like the meadow
- * in other colours.
+ * `kit.js`.
  */
 
-import { Color } from 'three';
 import { autumn } from './autumn.js';
 import { evening } from './evening.js';
 import { feast } from './feast.js';
@@ -16,17 +14,6 @@ import { stream } from './stream.js';
 
 /** @typedef {import('../../contracts.js').Place} Place */
 /** @typedef {import('../../contracts.js').PlaceName} PlaceName */
-
-/** The meadow in other colours: sky above and below, and the lawn. */
-function inColours(name, top, low, lawn) {
-  return {
-    ...meadow,
-    name,
-    sky: { top, low },
-    hours: meadow.hours.map((hour) => ({ ...hour, top: new Color(top), low: new Color(low) })),
-    lawn: { far: lawn, near: new Color(lawn).multiplyScalar(0.8), walk: new Color(lawn).multiplyScalar(1.1) },
-  };
-}
 
 const RECIPES = {
   meadow,

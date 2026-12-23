@@ -103,7 +103,7 @@ function covered(camera, list, meshList) {
 
 for (const preset of /** @type {const} */ (['high', 'saver'])) {
   test(`nothing of the place lies over a tunnel, a ledge, a mushroom or the grass (${preset})`, () => {
-    for (const name of ['meadow', 'patch', 'roots', 'stream', 'autumn']) clearOf(name, preset);
+    for (const name of ['meadow', 'patch', 'roots', 'stream', 'autumn', 'evening', 'feast']) clearOf(name, preset);
   });
 }
 
@@ -137,8 +137,9 @@ function tapAround(front, lawn, top) {
 }
 
 // The leaping trout, the dragonflies, the falling leaves, the heap and the chestnut, the snail, the
-// drip, the woodlouse and the fern, all the way through.
-for (const name of ['patch', 'roots', 'stream', 'autumn']) {
+// drip, the woodlouse, the fern, the owl, the fireflies, the small birds and the lanterns, all the
+// way through.
+for (const name of ['patch', 'roots', 'stream', 'autumn', 'evening', 'feast']) {
   test(`nothing that moves at the ${name} ever lies over a tunnel, a ledge, a mushroom or the grass`, () => {
     // Every seventh shape of hill, fifteen seconds with a finger on everything, five pictures a second.
     for (const level of SHAPES.filter((_, i) => i % 7 === 0)) {

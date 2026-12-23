@@ -52,6 +52,17 @@ A real fox eats most of these. Here Pip is their friend, as in every Pip game, a
 - What bends backwards in a bird's leg is its ankle. The game draws it so.
 - **Our own choice:** the open wings are shorter and swept further back than real ones, so that the duck stays within 0.46 of its middle.
 
+## Who is up in the evening and at the party (package G4)
+
+Drawn flat, in the two places of parts 15 to 20. A real owl, firefly or small bird does these things by itself now and then, and once when a finger asks.
+
+| Animal | What was found | Source | In the game |
+| --- | --- | --- | --- |
+| Tawny owl | The eyes cannot turn, so the whole head does; it goes round much further than ours. Owls bob their heads to judge how far a thing is | [bobbing](https://www.audubon.org/magazine/why-do-owls-bob-their-heads), [the neck](https://pmc.ncbi.nlm.nih.gov/articles/PMC8934767) | Sits still; blinks, bobs, looks round with its head alone and comes back |
+| Firefly | The male dips and climbs while it shines, in the shape of a J, every five to seven seconds; a female in the grass answers one to two seconds later. This is the common eastern firefly of America, the best described one; the glow-worm of Europe does not flash | [species](https://en.wikipedia.org/wiki/Photinus_pyralis) | One flies at a time and makes the J; one in the grass answers a finger after about a second |
+| Dunnock | Waves by lifting one wing or both and holding it; flicks its wings and shuffles low along | [display](https://www.discoverwildlife.com/animal-facts/birds/understand-bird-breeding-displays), [by behaviour](https://ociweb.bto.org/sites/default/files/identifying_birds_by_behaviour_by_dominic_couzens.pdf) | Lifts its near wing and holds it; shuffles with one foot after the other; flicks |
+| Robin | Bobs on its perch | [by behaviour](https://ociweb.bto.org/sites/default/files/identifying_birds_by_behaviour_by_dominic_couzens.pdf) | Bobs and hops, its feet on the perch |
+
 ## Kept apart
 
 What worked in the sketch. The numbers in the game are in [architecture.md](../architecture.md) section 2.
