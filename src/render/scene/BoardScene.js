@@ -148,7 +148,9 @@ export function createBoard(engine) {
         to: backwards ? turn.before : turn.state,
       };
       // What the push brought is heard at its end.
-      if (!backwards && turn.closed.length) move.cues.push({ at: plan.end, cue: 'home', detail: { count: turn.closed.length } });
+      if (!backwards && turn.closed.length) {
+        move.cues.push({ at: plan.end, cue: 'home', detail: { count: rightHomes(made.hill, turn.state).length } });
+      }
       else if (!backwards && turn.opened.length) move.cues.push({ at: plan.end, cue: 'open' });
       stir(plan.end);
     });
