@@ -190,11 +190,13 @@
  *   rolling, `far` as for 'go' · 'turn' its own way to turn round, such as a mole's somersault ·
  *   'climb' up or down a shaft · 'nest' lying down · 'cheer'
  * `twist`: -1 to 1, the joy of a rabbit that is free. `look`: the point it turns its head to.
+ * `low`: 0 to 1, how much of a roof there is over it: 1 inside the hill, 0 or left out in the open. Pip
+ * ducks by it, folds his ears back and keeps his paws in; MV sets it for him, B1 passes it on.
  * Nothing sticks out of the balls of `render/travel/body.js` (give or take 0.03): the gap test measures those.
  */
 /** @typedef {'stand'|'go'|'gather'|'leap'|'peek'|'curl'|'ball'|'turn'|'climb'|'nest'|'cheer'} How */
 /** @typedef {{ x: number, y: number, z: number, turn: number, how: How, k: number, far?: number,
- *              tilt?: [number, number], twist?: number, look?: Point }} Pose */
+ *              tilt?: [number, number], twist?: number, look?: Point, low?: number }} Pose */
 
 /**
  * A push as numbers (`render/travel/index.js`): `planPush(layout, turn, { crew, t0, calm, from, brisk })`. `end`:
