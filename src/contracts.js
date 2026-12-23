@@ -173,11 +173,13 @@
  * `build`, in pieces. Nothing of a place ever stands in front of a tunnel or in the way of a traveller.
  * `update`: what moves on the hill, per picture; at rest in calm motion. `tap`: a finger that is on nothing of
  * the game; `plane(z)` is the point under it at that depth, and the answer says whether something answers.
+ * `frontSteps`: the `front` of a level made ahead, in pieces; the next `front` of that level takes it.
  */
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(layout: Layout, preset: QualityPreset): { object: any, lamps(on: number[]): void,
  *                press(side: Side, k: number): void, dispose(): void,
  *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean },
+ *              frontSteps?(layout: Layout, preset: QualityPreset): Iterable<() => unknown>,
  *              sky: { top: number, low: number }, light: { sky: number, ground: number, sun: number },
  *              earth: { front: string, deep: string, grass: string },
  *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
