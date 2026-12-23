@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guests of Pip's hill</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfe9f2; font: 13px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; }
+  body.grey canvas { filter: grayscale(1); }
+  nav { position: fixed; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 3px 7px; border: 2px solid #173f45; border-radius: 8px; background: #fffbf1; color: inherit; text-decoration: none; }
+  body.bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav></nav>
+<canvas id="scene"></canvas>
+<script type="module">
+// Run with `npm run dev` and open /tools/guests.html.
+// ?who=bumblebee,hamster (all of them when left out)  &what=live|act|arrive  &q=high|balanced|saver
+// &grey  &calm  &bare (no links)  &t=seconds (stands still there)  &moments=0,1,2,3 (one guest,
+// that many times side by side)  &per=4 (in a row)  &yaw=0.6 (seen from the side)  &record (only
+// window.step(seconds) moves it on)  &steps (how long each step of the making takes, in window.steps)
+import { Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createGuest, guestSteps, KINDS } from '../src/render/guests/index.js';
+import { GUESTS } from '../src/shared/guests.js';
+
+const query = new URLSearchParams(location.search);
+const made = GUESTS.map(({ name }) => name).filter((name) => KINDS[name]);
+const who = query.get('who')?.split(',') ?? made;
+const what = query.get('what') ?? 'live';
+const calm = query.has('calm');
+const moments = query.get('moments')?.split(',').map(Number) ?? null;
+const still = query.has('t') ? Number(query.get('t')) : null;
+const preset = query.get('q') ?? 'high';
+const yaw = Number(query.get('yaw') ?? 0);
+document.body.classList.toggle('grey', query.has('grey'));
+document.body.classList.toggle('bare', query.has('bare'));
+for (const [label, search] of [['All', ''], ['All, grey', '?grey'], ['Calm', '?calm'], ['Tap', '?what=act'], ['Arriving', '?what=arrive'], ...made.map((name) => [name, `?who=${name}`]), ...made.map((name) => [`${name}: tap`, `?who=${name}&what=act`])]) {
+  document.querySelector('nav').append(Object.assign(document.createElement('a'), { href: search || '?', textContent: label }));
+}
+
+const engine = createEngine(document.getElementById('scene'), { quality: preset });
+engine.setBackground(0xcfe9f2);
+
+const places = moments ? moments.map(() => who[0]) : who;
+const [gap, deep] = [2.2, 2.4];
+const perRow = Number(query.get('per') ?? 0) || Math.max(1, Math.min(places.length, Math.ceil(Math.sqrt(places.length * (innerWidth / innerHeight)))));
+const rows = Math.ceil(places.length / perRow);
+const spot = (i) => [((i % perRow) - (perRow - 1) / 2) * gap, (Math.floor(i / perRow) - (rows - 1) / 2) * deep];
+
+const grass = new Mesh(new PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0x9fcf74, roughness: 1 }));
+grass.receiveShadow = true;
+engine.scene.add(grass);
+
+const guests = places.map((name, i) => {
+  if (query.has('steps')) {
+    window.steps ??= [];
+    for (const step of guestSteps(name, preset)) {
+      const from = performance.now();
+      step();
+      window.steps.push([name, Math.round(performance.now() - from)]);
+    }
+  }
+  const guest = createGuest(name, { preset });
+  const [x, z] = spot(i);
+  guest.object.position.set(x, 0, z);
+  guest.object.rotation.y = yaw;
+  engine.scene.add(guest.object);
+  return guest;
+});
+
+/** The camera looks down a little, as at the hill, so that all of them fit. */
+function look() {
+  const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
+  const down = 0.3;
+  const distance = Math.max((perRow * gap + 0.2) / (engine.width / engine.height), rows * 1.9) / (2 * tan);
+  engine.camera.position.set(0, 0.45 + Math.sin(down) * distance, Math.cos(down) * distance);
+  engine.camera.lookAt(0, 0.45, 0);
+}
+look();
+
+function draw(t) {
+  guests.forEach((guest, i) => {
+    const at = moments ? moments[i] : t;
+    // A tap and an arrival go on into its day when they are done.
+    const long = what === 'act' ? guest.long : what === 'arrive' ? guest.arrive.long : Infinity;
+    if (at < long) guest.pose(what, at, calm);
+    else guest.pose('live', at, calm);
+  });
+}
+
+let t = 0;
+function step(dt, seen = true) {
+  t += dt;
+  draw(t);
+  if (seen) engine.render(true);
+}
+window.addEventListener('resize', () => {
+  engine.resize();
+  look();
+});
+if (query.has('record')) {
+  window.step = step;
+  step(0);
+} else if (still !== null || moments) {
+  draw(0);
+  for (let i = 0; i < (still ?? 0) * 60; i += 1) step(1 / 60, false);
+  step(0);
+} else {
+  let before = performance.now();
+  const loop = (now) => {
+    step(Math.min(0.05, (now - before) / 1000));
+    before = now;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+window.info = () => ({ made, long: Object.fromEntries(guests.map((g, i) => [places[i], [g.long, g.arrive.long]])) });
+window.ready = true;
+</script>
+</body>
+</html>
