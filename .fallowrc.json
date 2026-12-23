@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  // Starting points besides index.html -> src/main.js.
+  "entry": [
+    "public/unsupported.js",
+    "vite.config.js",
+    "tests/**/*.{js,mjs}",
+    "tools/**/*.{js,mjs}",
+    "src/contracts.js"
+  ],
+  "ignorePatterns": ["docs/**"],
+  // Only until the copies from Penguins are in (A0's second push).
+  "ignoreDependencies": ["three", "@fontsource-variable/bricolage-grotesque", "@sentry/browser"],
+  "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],
+  "rules": {
+    "circular-dependencies": "error",
+    "unresolved-imports": "error",
+    "unused-files": "warn",
+    "unused-exports": "warn",
+    "unused-class-members": "warn",
+    "unlisted-dependencies": "warn",
+    "unlisted-binaries": "off",
+    "duplicate-exports": "warn"
+  }
+}
