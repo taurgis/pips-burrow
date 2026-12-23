@@ -1,0 +1,12 @@
+/* Where the keyboard is. Over the board, under the screens' dialogs. */
+.tap-mark {
+  position: fixed;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--ink), inset 0 0 0 3px var(--ink);
+  pointer-events: none;
+}

@@ -63,9 +63,11 @@ test('the check itself notices a breach', () => {
   assert.deepEqual(importsOf("if ('from' in move) rings[move.from].visible = true;"), []);
 });
 
-test('core/, levels/ and shared/ use no DOM and no Math.random()', () => {
-  const wrong = ['src/core', 'src/levels', 'src/shared'].flatMap((folder) => filesIn(folder, ['.js']))
-    .filter((file) => /\b(document|window|navigator|localStorage)\s*[.[]|Math\.random/.test(source(file)));
+test('core/, levels/, shared/ and render/travel/ use no DOM, no Three.js and no Math.random()', () => {
+  const folders = ['src/core', 'src/levels', 'src/shared', 'src/render/travel'];
+  const wrong = folders.flatMap((folder) => filesIn(folder, ['.js']))
+    .filter((file) => /\b(document|window|navigator|localStorage)\s*[.[]|Math\.random/.test(source(file))
+      || importsOf(source(file)).some((specifier) => specifier.startsWith('three')));
   assert.deepEqual(wrong, []);
 });
 

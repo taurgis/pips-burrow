@@ -1,9 +1,162 @@
 /**
- * @file Wiring only: build every module and connect the screens. A0's first
- * push: there is nothing to connect yet.
+ * @file Wiring only: build every module and connect the screens.
  */
 
 import './polyfills.js';
+import './ui/base/index.css';
+import { createAudio } from './audio/index.js';
+import { createReader } from './audio/read-aloud.js';
+import { getLocale } from './i18n/index.js';
+import { LEVELS } from './levels/index.js';
+import { createBackNavigation } from './platform/back-navigation.js';
+import { createInstall } from './platform/install.js';
+import { registerPwa } from './platform/pwa.js';
+import { createStage } from './render/stage/StageView.js';
+import { onSystemCalm } from './ui/base/calm.js';
+import { isDialogOpen } from './ui/base/dialog.js';
+import { watchButtons } from './app/button-sound.js';
+import { createLevelStage } from './app/level-stage.js';
+import { createLoop } from './app/loop.js';
+import { createMenus } from './app/menus.js';
+import { createPlayTime } from './app/play-time.js';
+import { watchContext } from './app/recovery.js';
+import { showStartupError } from './app/startup-error.js';
+import { createState } from './app/state.js';
+import { attachTestHook } from './app/test-hook.js';
+
+/** The warm-up waits for the figures of the start screen, but not longer than this. */
+const SETTLE_MS = 6000;
+
+function boot() {
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
+  const root = document.getElementById('ui-root');
+  // First: the browser offers to install early, and only once.
+  const install = createInstall();
+  let pwa = null;
+  let playing = false;
+  let leaveLevel = () => {};
+  let state = null;
+
+  const audio = createAudio();
+  const reader = createReader({
+    getLocale,
+    isEnabled: () => state.save.readAloud,
+    isMuted: () => state.save.muted,
+  });
+  const parts = { audio, board: null };
+  const back = createBackNavigation();
+  const playTime = createPlayTime(() => state);
+
+  const level = createLevelStage({
+    canvas, levels: LEVELS, parts,
+    state: () => state,
+    game: {
+      root, audio, reader,
+      restNow: () => playTime.levelDone(),
+      onMoreTime: (granted) => menus.moreTime(granted),
+      onHome: () => leaveGame(),
+      onMap: () => leaveGame('map'),
+      showPart: (parent, part, everyone) => menus.showPart(parent, part, everyone),
+    },
+  });
+
+  const loop = createLoop({
+    motion: () => level.stage?.board ?? {},
+    board(dt, lively) {
+      if (!playing) return;
+      level.stage.board.update(dt);
+      level.engine.render(lively);
+    },
+    always(dt) {
+      level.stage?.game.update(dt);
+      if (playing && level.stage.game.running && playTime.add(dt)) level.stage.game.timeUp();
+    },
+    onHidden: () => audio.suspend(),
+    onVisible: () => audio.resume(),
+  });
+
+  const menus = createMenus({
+    root, back, reader, install, levels: LEVELS, createStage,
+    onSettled: () => level.warm(),
+    onForget: () => level.stage?.game.forget(),
+    state: () => state,
+    playing: () => playing,
+    onPlay(levelId) {
+      const ready = level.open();
+      if (!ready) return;
+      playing = true;
+      loop.cover('home', false);
+      ready.input.setEnabled(true);
+      leaveLevel = back.push('level', () => leaveGame());
+      ready.game.start(levelId);
+    },
+    onUpdate: () => pwa?.applyUpdate(),
+    sfx: (name, detail) => audio.sfx(name, detail),
+  });
+  // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
+  watchButtons(document, () => audio.sfx('button', { keep: true }));
+
+  /** @param {'start'|'map'} [name] */
+  function showHome(name) {
+    playing = false;
+    level.stage?.input.setEnabled(false);
+    loop.cover('home', true);
+    audio.scene('menu');
+    menus.showHome(name);
+  }
+
+  /** From a level to the start screen or the map, by a button or the device's back. */
+  function leaveGame(to) {
+    leaveLevel();
+    playTime.store();
+    level.stage.game.close();
+    showHome(to);
+  }
+
+  state = createState(parts, { onApplied: menus.applied, onCrash: menus.crashed });
+  watchContext(canvas, {
+    onLost: () => loop.cover('lost', true),
+    // Three.js uploads models and materials again by itself.
+    onRestored: () => {
+      loop.cover('lost', false);
+      level.stage?.board.stir();
+    },
+  });
+  window.addEventListener('resize', () => {
+    level.engine?.resize();
+    level.stage?.game.relayout();
+  });
+  window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+  window.addEventListener('keydown', () => audio.unlock(), { once: true });
+  onSystemCalm(() => state.apply());
+
+  state.apply();
+  showHome();
+  loop.start();
+  // It fades away, except with calm motion (index.html, ui/base/base.css).
+  document.getElementById('loading')?.classList.add('is-done');
+  // Should the start screen never say that it is done, the level is prepared all the same.
+  window.setTimeout(level.warm, SETTLE_MS);
+  attachTestHook({
+    screenOf: (what) => level.stage.board.screenOf(what),
+    busy: () => Boolean(level.stage?.game.busy),
+    level: () => level.stage?.game.levelId ?? null,
+    drawn: () => ({ ...level.openEngine().renderer.info.render, quality: level.openEngine().preset }),
+  });
+
+  // A reload would lose the level, or what a grown-up is typing in a dialog.
+  registerPwa({ canApply: () => !playing && !isDialogOpen(), onUpdateReady: menus.updateReady })
+    .then((registered) => {
+      pwa = registered;
+    })
+    .catch((error) => console.warn('No offline support this time', error));
+}
 
 // public/unsupported.js sets the flag on a browser that cannot run the game.
-if (!window.__PIP_UNSUPPORTED__) document.getElementById('loading')?.classList.add('is-done');
+if (!window.__PIP_UNSUPPORTED__) {
+  try {
+    boot();
+  } catch (error) {
+    showStartupError(error);
+  }
+}

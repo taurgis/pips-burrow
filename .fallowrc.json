@@ -9,8 +9,6 @@
     "src/contracts.js"
   ],
   "ignorePatterns": ["docs/**"],
-  // Only until the copies from Penguins are in (A0's second push).
-  "ignoreDependencies": ["three", "@fontsource-variable/bricolage-grotesque", "@sentry/browser"],
   "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],
   "rules": {
     "circular-dependencies": "error",
