@@ -1,0 +1,94 @@
+/* The card after a level: low on an upright screen, else beside the board. The
+ * board is asked to stay clear of it (index.js, `covers`). */
+.play-card {
+  position: absolute;
+  bottom: max(var(--space-2), var(--safe-bottom));
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  max-width: 440px;
+  max-height: calc(100% - 16px);
+  margin: 0 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  /* The buttons work from the first frame of the pop. */
+  animation: play-pop 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+@keyframes play-pop { from { transform: scale(0.8); opacity: 0.3; } }
+.play-card > * { flex: none; max-width: 100%; }
+.play-card h2 { font-size: 24px; overflow-wrap: break-word; }
+/* A Japanese card title breaks between phrases only. */
+:root:lang(ja) .play-card h2,
+:root:lang(ja) .play-added { word-break: keep-all; overflow-wrap: break-word; }
+
+/* The guest at the end of a part. Nothing is there until something is drawn. The
+ * canvas of ui/home lies absolutely in it, so it has to be the one it counts from. */
+/* It has its height before the canvas is in it, so that the card asks the board for the right room. */
+.play-picture { position: relative; width: 100%; height: 130px; }
+.play-picture canvas { display: block; width: 100%; height: 100%; }
+
+.play-line { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; }
+.play-card .play-line-text { min-width: 0; overflow-wrap: break-word; }
+.play-line--read {
+  min-height: var(--button-small);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.play-line--read .play-icon { width: 22px; height: 22px; }
+.play-rest .play-icon:first-child { width: 32px; height: 32px; }
+.play-added { overflow-wrap: break-word; }
+
+/* One large Next, with a small Again and, when there is one, the other open level. */
+.play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-2); }
+.play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: 4px; font-family: var(--display); line-height: 1.1; }
+/* Never narrower than its longest word: the row wraps before a word is cut. */
+.play-card .play-choices .play-small { flex: 0 0 76px; min-width: min-content; min-height: var(--button); font-size: 13px; }
+.play-card .play-choices .play-main { flex: 1 1 100px; min-width: min-content; max-width: 220px; font-size: 21px; }
+@media (max-width: 359px) {
+  .play-card .play-choices .play-small { flex-basis: 66px; }
+  /* The Russian word for "level" is long: it gets the room not to be cut. */
+  :root:lang(ru) .play-card .play-choices .play-small { flex-basis: 76px; }
+}
+/* For a grown-up: smaller than what is for the child. */
+.play-card .play-more { gap: var(--space-1); padding-left: var(--space-2); padding-right: var(--space-2); font-size: 16px; }
+
+/* A wide screen: the card stands beside the board and is narrow. Next gets a row
+ * of its own, the small ones share the one below. */
+@media (orientation: landscape) {
+  .play-card { left: auto; width: 196px; margin: 0; }
+  .play--left .play-card { left: max(var(--space-2), var(--safe-left)); right: auto; }
+  .play-card .play-choices .play-main { order: -1; flex-basis: 100%; max-width: none; }
+  .play-card .play-choices .play-small { flex: 1 1 0; }
+}
+/* A phone on its side is low: the picture gets less, the buttons stay in view. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-picture { height: 96px; }
+}
+
+/* A tablet has room for larger words and buttons. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .play-card { gap: var(--space-2); padding: var(--space-3); font-size: 22px; }
+  .play-card h2 { font-size: 36px; }
+  .play-card .btn { font-size: 24px; }
+  .play-card .play-choices .play-small { flex-basis: 100px; font-size: 17px; }
+  .play-card .play-choices .play-main { min-height: 92px; font-size: 26px; }
+  .play-card .play-more { font-size: 20px; }
+  .play-picture { height: 200px; }
+}
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+  .play-card { width: 272px; }
+  .play-card h2 { font-size: 30px; }
+  .play-card .play-choices .play-small { flex-basis: 0; }
+}

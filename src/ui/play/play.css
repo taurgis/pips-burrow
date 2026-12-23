@@ -1,60 +1,209 @@
-/** The stand-in of the play screen (package U1 replaces it). */
-
-#ui-root > .play {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+/* The screen lies over the board and takes no finger itself, only its buttons. */
+#ui-root > .play { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.play button, .play .card { pointer-events: auto; }
+.play-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+.play-face { flex: none; width: 36px; height: 48px; }
+:root[dir="rtl"] .play-icon--undo, :root[dir="rtl"] .play-icon--next, :root[dir="rtl"] .play-icon--chevronNext { transform: scaleX(-1); }
+.play-word { min-width: 0; overflow-wrap: break-word; }
+/* Japanese for a child has spaces between its phrases: break there, not inside a word. */
+:root:lang(ja) .play-word, :root:lang(ja) .play-line-text { word-break: keep-all; }
 
-.play .btn,
-.play .card {
-  pointer-events: auto;
-}
-
-.play-top,
-.play-bar {
+.play-top {
+  position: absolute;
+  top: max(var(--space-2), var(--safe-top));
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
   display: flex;
-  gap: 0.75rem;
   align-items: center;
-  padding: 0.75rem;
+  gap: var(--space-2);
 }
+.play-top .play-home { flex: none; min-width: 52px; min-height: 52px; }
+.play-label { flex: none; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; white-space: nowrap; }
+.play-top .play-offer {
+  flex: 0 1 auto;
+  min-width: 52px;
+  min-height: 52px;
+  margin-inline-start: auto;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.1;
+}
+.play-offer .play-icon { width: 22px; height: 22px; }
 
+/* Again, Step back and Help, with Help under the right thumb. */
 .play-bar {
-  justify-content: flex-end;
-}
-
-.play-bottom {
+  position: absolute;
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  bottom: max(var(--space-2), var(--safe-bottom));
   display: flex;
-  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-3);
 }
+/* A hand is not a language: the order stays the same from right to left, and
+ * turns round for a left-handed child. */
+:root[dir="rtl"] .play-bar, .play--left .play-bar { flex-direction: row-reverse; }
+:root[dir="rtl"] .play--left .play-bar { flex-direction: row; }
+/* The drawing above the word: a child finds the button by its drawing. */
+.play-bar .btn { flex-direction: column; gap: 2px; padding: var(--space-1); font-family: var(--display); line-height: 1.1; }
+/* Never narrower than its longest word, so that a long language keeps it whole. */
+.play-bar .play-again { flex: 0 1 88px; min-width: min-content; min-height: 64px; font-size: 14px; }
+.play-bar .play-undo { position: relative; flex: 0 1 112px; min-width: min-content; min-height: 72px; font-size: 15px; }
+.play-bar .play-help { flex: 0 1 96px; min-width: min-content; min-height: 80px; font-size: 15px; }
+/* Not of use yet: it keeps its place, so that Help is always where it was. */
+.play .play-away { visibility: hidden; }
 
+/* What wants to be seen has a ring, which also stands still in calm motion, and
+ * stays where it is under a finger. */
+.play .btn.is-glowing {
+  background: var(--sun);
+  box-shadow: 0 4px 0 var(--ink), 0 0 0 5px var(--sun);
+  animation: play-ring 0.8s ease-in-out infinite alternate;
+}
+@keyframes play-ring { to { box-shadow: 0 4px 0 var(--ink), 0 0 0 10px var(--sun); } }
+
+/* Pip's words: under the top row, over the sky above the hill. */
 .play-bubble {
   position: absolute;
-  left: 1rem;
-  right: 1rem;
-  top: calc(var(--safe-top) + 4.5rem);
-  margin: 0 auto;
-  max-width: 22rem;
-  padding: var(--space-3);
-  text-align: center;
-}
-
-.play-title {
-  padding: var(--space-2) var(--space-3);
-}
-
-.play-card {
-  padding: var(--space-3);
-  align-self: center;
+  top: calc(max(var(--space-2), var(--safe-top)) + 62px);
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  align-items: stretch;
-  margin-bottom: 1rem;
-  width: min(20rem, calc(100% - 2rem));
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: -webkit-max-content;
+  width: max-content;
+  max-width: min(22rem, calc(100% - 2 * var(--space-2)));
+  min-height: var(--button-small);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-3);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: var(--line);
   text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.play-bubble .play-line-text { min-width: 0; overflow-wrap: break-word; }
+.play-speaker { width: 22px; height: 22px; }
+
+/* A tall hill leaves no sky: on an upright screen Pip's words then take the top
+ * row beside Home, over the level number, and never lie on a tunnel. On a wide
+ * screen they stand in the column at the side (below). */
+@media (orientation: portrait), (min-height: 501px) and (max-aspect-ratio: 5/4) {
+  .play--tall .play-bubble {
+    top: max(var(--space-2), var(--safe-top));
+    left: calc(max(var(--space-2), var(--safe-left)) + 60px);
+    width: auto;
+    max-width: none;
+    min-height: 52px;
+    margin: 0;
+  }
+  :root[dir="rtl"] .play--tall .play-bubble {
+    left: max(var(--space-2), var(--safe-left));
+    right: calc(max(var(--space-2), var(--safe-right)) + 60px);
+  }
+}
+
+@media (max-width: 359px) {
+  .play-label { padding-left: var(--space-2); padding-right: var(--space-2); font-size: 17px; }
+  .play-top .play-offer { font-size: 13px; }
+  .play-bar { gap: var(--space-2); }
+  .play-bar .play-undo { flex-basis: 100px; font-size: 14px; }
+  .play-bubble { font-size: 15px; }
+}
+
+/* A tablet has room for larger words and buttons. */
+@media (min-width: 700px) and (min-height: 600px) {
+  /* The room the buttons take, which the camera keeps free (ui/base/layout.js). */
+  :root { --hud-top: 92px; --hud-bottom: 112px; }
+  .play-label { font-size: 28px; }
+  .play-top .play-home, .play-top .play-offer { min-width: var(--button); min-height: var(--button); }
+  .play-top .play-icon { width: 34px; height: 34px; }
+  .play-top .play-offer { font-size: 20px; }
+  .play-bar { gap: var(--space-4); }
+  .play-bar .play-again { flex-basis: 120px; min-height: 80px; font-size: 18px; }
+  .play-bar .play-undo { flex-basis: 160px; min-height: 88px; font-size: 20px; }
+  .play-bar .play-help { flex-basis: 132px; min-height: 100px; font-size: 20px; }
+  .play-bar .play-icon { width: 36px; height: 36px; }
+  .play-face { width: 46px; height: 62px; }
+  .play-bubble { top: calc(max(var(--space-2), var(--safe-top)) + 80px); max-width: 30rem; padding: var(--space-2) var(--space-3); font-size: 24px; }
+  .play-speaker { width: 30px; height: 30px; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  .play--tall .play-bubble { top: max(var(--space-2), var(--safe-top)); left: calc(max(var(--space-2), var(--safe-left)) + 76px); }
+  :root[dir="rtl"] .play--tall .play-bubble {
+    left: max(var(--space-2), var(--safe-left));
+    right: calc(max(var(--space-2), var(--safe-right)) + 76px);
+  }
+}
+
+/* A phone or tablet on its side: the buttons go to the sides, so the board gets
+ * the height. Pip's words go under Home, in the column without buttons. */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  :root { --hud-top: 26px; --hud-bottom: 4px; --hud-side: 124px; }
+  .play-top {
+    right: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .play-label { padding-left: var(--space-2); padding-right: var(--space-2); font-size: 17px; }
+  .play-top .play-offer { flex: none; width: 100%; margin: 0; flex-direction: column; gap: 0; }
+  .play-bar,
+  :root[dir="rtl"] .play-bar,
+  .play--left .play-bar,
+  :root[dir="rtl"] .play--left .play-bar {
+    left: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+  .play-bar .btn { flex: none; width: 100%; min-width: 0; }
+  .play-bubble {
+    top: auto;
+    right: auto;
+    bottom: max(var(--space-2), var(--safe-bottom));
+    flex-direction: column;
+    gap: var(--space-1);
+    width: calc(var(--hud-side) - var(--space-2));
+    max-width: none;
+    margin: 0;
+    padding: var(--space-1);
+    font-size: 15px;
+  }
+  /* Left and right are sides of the hand here, not of the language. */
+  :root[dir="rtl"] .play-top { align-items: flex-end; }
+  .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
+  .play--left .play-bar,
+  :root[dir="rtl"] .play--left .play-bar { right: auto; left: max(var(--space-2), var(--safe-left)); }
+  .play--left .play-bubble { left: auto; right: max(var(--space-2), var(--safe-right)); }
+  :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
+}
+
+/* A phone on its side has nothing above the hill but the two columns beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --hud-top: 4px; }
+}
+
+/* A tablet on its side: wider columns for its larger buttons. */
+@media (min-width: 700px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  :root { --hud-side: 188px; }
+  .play-label { font-size: 28px; }
+  .play-bubble { font-size: 20px; }
 }
