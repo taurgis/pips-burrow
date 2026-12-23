@@ -137,7 +137,7 @@ test('nobody goes into the ground, but into its own water', () => {
     for (const [what, seconds] of whole(name)) {
       film(name, what, seconds, (_, now, at, { own, part }) => {
         now.forEach((v, i) => {
-          if (v && own[i] && v.y < -0.03 && !inPool(water, v)) assert.fail(`${name}, ${what} at ${at.toFixed(2)}: ${part[i]} at ${v.y.toFixed(3)}`);
+          if (v && own[i] && v.y < -0.03 && !inPool(water, v)) assert.fail(`${name}, ${what} at ${at.toFixed(2)}: ${part[i]} at ${v.toArray().map((n) => n.toFixed(2))}`);
         });
       }, 1 / 30);
     }

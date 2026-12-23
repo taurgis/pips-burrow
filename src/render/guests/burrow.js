@@ -119,7 +119,8 @@ export function bank(earth, detail, colours = {}) {
     const flat = (z) => lift(feet, z).map(([x, , d]) => [x, 0.006, d]);
     details.push(strip(flat(front), flat(end), false, within));
   }
-  if (rim) {
+  // Battery saver does without the edges.
+  if (rim && detail.level) {
     const path = lift(inner, front + 0.004);
     details.push(tube({
       path: closed ? [...path, path[0]] : path, steps: count * (closed ? 2 : 1), sides: 4,
@@ -162,10 +163,9 @@ export function pool({ x, z, rx, rz }, detail, colour = '#5fa9d6') {
     const a = (i / n) * Math.PI * 2;
     return [x + Math.cos(a) * rx * k, 0.012, z - Math.sin(a) * rz * k];
   });
-  return [
-    cap(rim(1), [x, 0.012, z], true, true, colour),
-    tube({ path: [...rim(1.02), rim(1.02)[0]], steps: n, sides: 4, radius: () => 0.022, color: (t, theta, out) => out.set('#a9d7ee') }),
-  ];
+  const water = cap(rim(1), [x, 0.012, z], true, true, colour);
+  if (!detail.level) return [water];
+  return [water, tube({ path: [...rim(1.02), rim(1.02)[0]], steps: n, sides: 4, radius: () => 0.022, color: (t, theta, out) => out.set('#a9d7ee') })];
 }
 
 /** How far the point lies from the edges of a polyline. */

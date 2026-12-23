@@ -28,7 +28,7 @@ const LEGS = ['1', '2', '3'].flatMap((n, i) => [['L', 1], ['R', -1]].map(([side,
 
 /** @type {import('./burrow.js').Earth} */
 const HOME = {
-  outline: dome(-0.32, 0.56, 0.72), hole: { x: -0.3, y: 0, wide: 0.27, high: 0.43 },
+  outline: dome(-0.3, 0.47, 0.72), hole: { x: -0.29, y: 0, wide: 0.27, high: 0.43 },
   front: -0.02, deep: 0.78, tunnel: 0.48, taper: 0.62,
 };
 
@@ -230,9 +230,9 @@ function mouseHole(detail) {
   const { shapes, details } = bank(HOME, detail, { face: '#b98a5e', top: '#86b462' });
   return [{
     name: 'home', pivot: [0, 0, 0],
-    shapes: [...shapes, ...tuft([-0.62, 0.42, -0.06], 0.09, detail), ...tuft([0.02, 0.48, -0.1], 0.07, detail),
-      ...tuft([-0.3, 0.63, -0.14], 0.08, detail), ...flower([0.68, 0, 0.02], 0.085, detail, '#e98ac0'),
-      ...flower([0.86, 0, 0.18], 0.06, detail, '#f4a6d0')],
+    shapes: [...shapes, ...tuft([-0.6, 0.52, -0.05], 0.09, detail), ...tuft([0.02, 0.5, -0.06], 0.08, detail),
+      ...tuft([-0.32, 0.71, -0.1], 0.09, detail), ...flower([0.34, 0, -0.04], 0.085, detail, '#e98ac0'),
+      ...flower([0.5, 0, 0.14], 0.06, detail, '#f4a6d0')],
     details,
   }];
 }

@@ -188,8 +188,8 @@ export function createRigged(kind, shape) {
   function blend(t) {
     if (since === null) return;
     const home = bones[root];
-    // Somebody who is far off takes longer, so that nobody shoots across.
-    if (!over) over = Math.max(BLEND_S, from[root].at.distanceTo(home.position) / HOP_SPEED * 1.5);
+    // Somebody who is far off, or faces another way, takes longer.
+    if (!over) over = Math.max(BLEND_S, from[root].at.distanceTo(home.position) / HOP_SPEED * 1.5, from[root].turn.angleTo(home.quaternion) * 0.3);
     const k = smooth((t - since) / over);
     if (t < since || k >= 1) {
       since = null;
