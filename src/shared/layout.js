@@ -82,14 +82,17 @@ function turnsOf(/** @type {Hill} */ hill, spots, floor) {
   return list;
 }
 
+/** Those outside stay this far inside the edge of the hill: somebody on a mushroom cap needs the room. */
+const BY_CAP = 0.16;
+
 /** Where those outside stand: in the middle, or beside the gate of a shaft so that it can be seen and tapped.
  *  @param {number} count @param {number[]} gates x of each @param {number} half of the hill */
 function placesOutside(count, gates, half) {
   const spread = (/** @type {number} */ middle) => Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * 1.2);
   const room = (/** @type {number[]} */ xs) => Math.min(CLEAR_OF_GATE, ...xs.flatMap((x) => gates.map((gate) => Math.abs(x - gate))));
-  const inside = (/** @type {number[]} */ xs) => xs.every((x) => Math.abs(x) <= Math.max(half - 0.04, 0.6 * (count - 1)));
+  const inside = (/** @type {number[]} */ xs) => xs.every((x) => Math.abs(x) <= Math.max(half - BY_CAP, 0.6 * (count - 1)));
   const tries = [0, ...gates.flatMap((gate) => [-1, 1].map((way) => gate + way * (CLEAR_OF_GATE + 0.6 * (count - 1)))),
-    half - 0.04 - 0.6 * (count - 1), -(half - 0.04 - 0.6 * (count - 1))];
+    half - BY_CAP - 0.6 * (count - 1), -(half - BY_CAP - 0.6 * (count - 1))];
   let best = spread(0);
   for (const middle of tries.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a)) {
     const xs = spread(middle);
@@ -166,10 +169,12 @@ export function layoutOf(hill) {
   });
   /** The rails of each ladder, thin and flat against the back wall, sticking out above the hill. */
   const ladders = gates.map((x) => /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + 0.02]]));
-  /** What a bed or a nest puts up on its place: a plate against the back wall. Everything else of it is flat. */
+  /** What a bed or a nest puts up on its place: a plate against the back wall. Everything else of it is
+   *  flat. Where a ladder passes, the plate is as thin as the ladder. */
   const plate = (/** @type {number} */ spot, /** @type {number} */ height) => {
     const [x, y] = spots[spot];
-    return /** @type {Block} */ ([[x - 0.45, y, WALL_Z], [x + 0.45, y + height, WALL_Z + 0.06]]);
+    const thick = gates.includes(x) ? 0.02 : 0.06;
+    return /** @type {Block} */ ([[x - 0.45, y, WALL_Z], [x + 0.45, y + height, WALL_Z + thick]]);
   };
   const beds = hill.bed === null ? [] : [plate(hill.bed, 0.45)];
   const nests = !hill.level.nests ? [] : hill.rows.map((row) => plate(row[row.length >> 1], 0.12));

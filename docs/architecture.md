@@ -101,10 +101,12 @@ The demand of the owner, solved in numbers before it is drawn.
 - **In.** Across the grass to a mushroom, up on it, a bounce, a leap to the front and then up on to the ledge, and in.
 - **Along.** The one at the far end goes first, the next 0.11 s later. A step or a bound for each piece of ground: `Pose.far` is the ground that was covered, and the feet follow from it, so that a foot that stands stays where it stands.
 - **Out.** A leap to the front, then down on the mushroom, a bounce, to the free place on the grass.
-- **A shaft** is climbed up or down on the ladder at the back; at its foot there is a gate to the grass, at its top the way to a mushroom. **A bend** goes behind a round of earth. **With two outside** whoever walks takes a bow to the front round the other one.
+- **A shaft** is climbed up or down on the ladder at the back; at its foot there is a gate to the grass, at its top the way to a mushroom. Whoever is in it takes hold first, so that all climb in step. Every hole in a floor or in the roof has a lid (`Layout.hatches`) that slides open while somebody climbs through (`sample(t).hatches`, 0 shut to 1 open), so nobody stands over an open hole. Where somebody stands before the gate, the way goes under the lowest floor first and along behind them.
+- **A bend** goes behind a round of earth (`Layout.bends`): walk to the edge, hop down or up a row, walk on.
+- **With two outside** whoever walks takes a bow to the front round the other one. Their places keep clear of a gate and of the mushrooms. **In a queue** the other one moves up as soon as the front one has gone.
 - **A step back** is the same push from the other side, played in half the time, and it does not mind a closed end. It starts from rest: a push that still moves is finished first. `from` is only for poses near to where somebody stands, such as a lean.
 - **Time.** A push takes at most 5 seconds; one that would take longer is played a little quicker.
-- **A tunnel push** is in `travel/tunnel.js`, built from pieces (`track.js`). The shaft, the bend and two outside still move in straight lines (`rough.js`).
+- **A push** is told in `travel/push.js`, with the ways on the grass in `grass.js` and one place on in `legs.js`, built from pieces (`track.js`). Walking goes at one pace with a short start and stop, so that whoever has far to go is not walked into. A turn on the spot is a little hop and nobody turns while standing on a mushroom, so that no paw is dragged round; `tests/render/travel/paws.test.js` follows the feet through pushes.
 - **Gaits** (`travel/gaits/<animal>.js`): stride, feet, speed, hop, and how the whole body moves in a pose. The figures draw with these numbers and `body.js` moves the balls with them.
 
 **The gap test** (`tests/render/travel/`, `tools/clip.mjs`). Each animal is a string of balls for each `how`, taken from the drawn shape, and F1's own test keeps every drawn vertex within 0.03 of them. Measured 25 times a second:
@@ -116,7 +118,7 @@ The demand of the owner, solved in numbers before it is drawn.
 
 It runs over: the plan of every level; **every push that is possible at the start of a level; ten random ways of eight pushes that leave the plan**; a finger that leans, and a push from there; a step back; calm motion. A finger that ends a movement, a step back in the middle of one and Again all go to rest first (`Board.finish`), so they are pushes from rest. A finger that slides from one lean to another is blended by the board, which measures that itself (B1). The sketch reached 0.010 between animals and 0.020 in a floor, and did not look at mushrooms, at the front of a bend, or at pushes away from the shortest way. This test does.
 
-`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference, the drafts and made-up hills of every size, in parallel processes; until MW is done it leaves out those with a shaft, a bend or two outside. It runs in the checks on GitHub, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes.
+`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference, the drafts and made-up hills of every size, in parallel processes, also with every kind of way. It runs in the checks on GitHub, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes.
 
 Scenery keeps out of the way, with a test for each place: nothing that a place makes comes in front of a tunnel, a ledge, a mushroom or the grass between them.
 

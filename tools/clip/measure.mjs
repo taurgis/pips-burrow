@@ -14,12 +14,27 @@ export const DEPTH = 0.02;
 /** Between two that can be seen there has to be more than this. Never less. */
 export const GAP = 0;
 
+const standing = new Map();
+
+/** `ballsOf`, kept for who stands or peeks: that asks for much work, and for the same balls again and
+ *  again. Where somebody is makes no difference to them. */
+function shapeOf(animal, pose) {
+  if (pose.how !== 'stand' && pose.how !== 'peek') return ballsOf(animal, pose.how, pose.k, pose);
+  const key = `${animal} ${pose.how} ${pose.k} ${pose.far} ${pose.low} ${pose.twist}`;
+  let balls = standing.get(key);
+  if (!balls) {
+    balls = ballsOf(animal, pose.how, pose.k, pose);
+    standing.set(key, balls);
+  }
+  return balls;
+}
+
 /** Balls of the figure frame in the world: tilt and turn (order YXZ), then the place. */
 export function worldBalls(animal, pose) {
   const [pitch, roll] = pose.tilt ?? [0, 0];
   const [sy, cy] = [Math.sin(pose.turn), Math.cos(pose.turn)];
   const [sp, cp, sr, cr] = [Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
-  const balls = ballsOf(animal, pose.how, pose.k, pose);
+  const balls = shapeOf(animal, pose);
   const out = new Float64Array(balls.length * 4);
   balls.forEach(([x, y, z, r], i) => {
     const rx = x * cr - y * sr;
@@ -44,16 +59,25 @@ function around(balls) {
     z += balls[i + 2] / n;
   }
   let radius = 0;
-  for (let i = 0; i < balls.length; i += 4) radius = Math.max(radius, Math.hypot(balls[i] - x, balls[i + 1] - y, balls[i + 2] - z) + balls[i + 3]);
+  for (let i = 0; i < balls.length; i += 4) radius = Math.max(radius, length(balls[i] - x, balls[i + 1] - y, balls[i + 2] - z) + balls[i + 3]);
   return { x, y, z, radius };
 }
 
-/** The room between two strings of balls; below 0 they are in each other. */
-export function between(a, b) {
+/** A distance. Math.hypot is many times slower, and this is most of the work of the test. */
+const length = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+
+/**
+ * The room between two strings of balls; below 0 they are in each other. `round`
+ * is the sphere round the second one: a ball that is further from it than the
+ * least room so far cannot make that smaller.
+ */
+export function between(a, b, round = around(b)) {
   let least = Infinity;
   for (let i = 0; i < a.length; i += 4) {
+    const [x, y, z, r] = [a[i], a[i + 1], a[i + 2], a[i + 3]];
+    if (length(x - round.x, y - round.y, z - round.z) - r - round.radius >= least) continue;
     for (let j = 0; j < b.length; j += 4) {
-      const gap = Math.hypot(a[i] - b[j], a[i + 1] - b[j + 1], a[i + 2] - b[j + 2]) - a[i + 3] - b[j + 3];
+      const gap = length(x - b[j], y - b[j + 1], z - b[j + 2]) - r - b[j + 3];
       if (gap < least) least = gap;
     }
   }
@@ -65,8 +89,7 @@ export function into(x, y, z, r, [[x0, y0, z0], [x1, y1, z1]]) {
   const dx = Math.max(x0 - x, 0, x - x1);
   const dy = Math.max(y0 - y, 0, y - y1);
   const dz = Math.max(z0 - z, 0, z - z1);
-  const outside = Math.hypot(dx, dy, dz);
-  if (outside > 0) return r - outside;
+  if (dx > 0 || dy > 0 || dz > 0) return r - length(dx, dy, dz);
   return r + Math.min(x - x0, x1 - x, y - y0, y1 - y, z - z0, z1 - z);
 }
 
@@ -146,8 +169,8 @@ export function measure(report, layout, crew, plan, scenario) {
         if (!moved.has(a) && !moved.has(b)) continue;
         const { round: p } = one;
         const { round: q } = other;
-        if (Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - p.radius - q.radius > Math.min(report.gap, 0.3)) continue;
-        const room = between(one.balls, other.balls);
+        if (length(p.x - q.x, p.y - q.y, p.z - q.z) - p.radius - q.radius > Math.min(report.gap, 0.3)) continue;
+        const room = between(one.balls, other.balls, q);
         if (room < report.gap) report.gap = room;
         if (room <= GAP || room <= (report.closest.at(-1)?.room ?? Infinity)) {
           note(report, { room, scenario, t, who: `${crew[a].animal} ${a} (${one.pose.how}) and ${crew[b].animal} ${b} (${other.pose.how})` });

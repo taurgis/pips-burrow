@@ -18,8 +18,23 @@ const TURN_HOP = 0.07;
 /** A turn of a quarter takes this long, and no turn is shorter. */
 export const TURN = 0.14;
 
-/** Up to full quickly at the start, down quickly at the end. */
-const going = (/** @type {number} */ u) => Math.min(1, Math.min(u, 1 - u) * 7);
+/** Seconds to get going, and to stop again. */
+const RAMP = 0.22;
+
+/**
+ * How much of its way somebody has gone, walking or climbing: quickly up to one
+ * pace, and at that pace until it slows down. So whoever has far to go sets off
+ * as briskly as whoever has one place to go, and the next in the row never walks
+ * into it.
+ * @param {number} u 0 to 1 @param {number} seconds how long the whole way takes
+ */
+function paced(u, seconds) {
+  const ramp = Math.min(0.5, RAMP / seconds);
+  const pace = 1 / (1 - ramp);
+  if (u < ramp) return (pace * u * u) / (2 * ramp);
+  if (u > 1 - ramp) return 1 - (pace * (1 - u) * (1 - u)) / (2 * ramp);
+  return pace * (u - ramp / 2);
+}
 
 /** A leap is thrown like a ball, and first out, then down: out to the front, or with `along` 'x' out to
  *  the side. The way up is the same line the other way round, so nobody touches a ledge. `hop`: how far
@@ -80,23 +95,27 @@ export function createTrack(start) {
       const change = difference(base.turn, heading);
       if (Math.abs(change) < 0.01) return;
       const hop = TURN_HOP * Math.min(1, Math.abs(change) / (Math.PI / 2));
-      add(seconds, (u) => ({ ...base, how: 'go', k: going(u), turn: base.turn + change * ease(u), y: base.y + hop * Math.sin(Math.PI * u), far: base.far + Math.abs(change) * ROUND_ON_SPOT * ease(u) }));
+      add(seconds, (u) => ({ ...base, how: 'go', k: 1, turn: base.turn + change * ease(u), y: base.y + hop * Math.sin(Math.PI * u), far: base.far + Math.abs(change) * ROUND_ON_SPOT * ease(u) }));
     },
-    /** On its feet to a point; `how` 'ball' rolls instead. @param {Point} to @param {number} seconds @param {How} [how] */
+    /** On its feet to a point; `how` 'ball' rolls instead. It goes all out from the first step to the
+     *  last: the figure lifts its paws into the walk and out of it, where a smaller `k` would drag them.
+     *  @param {Point} to @param {number} seconds @param {How} [how] */
     walk(to, seconds, how = 'go') {
       const base = now;
       const [dx, dy, dz] = [to[0] - base.x, to[1] - base.y, to[2] - base.z];
       const length = Math.hypot(dx, dy, dz);
       add(seconds, (u) => {
-        const e = ease(u);
-        return { ...base, how, k: how === 'go' ? going(u) : 1, x: base.x + dx * e, y: base.y + dy * e, z: base.z + dz * e, far: base.far + length * e };
+        const e = paced(u, seconds);
+        return { ...base, how, k: 1, x: base.x + dx * e, y: base.y + dy * e, z: base.z + dz * e, far: base.far + length * e };
       });
     },
     /** @param {Point} to @param {number} seconds @param {{ hop: number, how?: How, twist?: number, spin?: number,
-     *  along?: 'x'|'z' }} options `spin`: ground that a rolling ball would cover meanwhile. */
-    leap(to, seconds, { hop, how = 'leap', twist = 0, spin = 0, along = 'z' }) {
+     *  along?: 'x'|'z', face?: number }} options `spin`: ground that a rolling ball would cover meanwhile.
+     *  `face`: the heading that it turns to in the air. */
+    leap(to, seconds, { hop, how = 'leap', twist = 0, spin = 0, along = 'z', face }) {
       const base = now;
-      add(seconds, (u) => ({ ...base, ...thrown(base, to, hop, u, along), how, k: u, twist, far: base.far + spin * u }));
+      const change = face === undefined ? 0 : difference(base.turn, face);
+      add(seconds, (u) => ({ ...base, ...thrown(base, to, hop, u, along), how, k: u, twist, turn: base.turn + change * ease(u), far: base.far + spin * u }));
     },
     /** Take hold of a ladder (`to` 1) or let go of it (0), moving to the depth `z` meanwhile. The animal
      *  faces the ladder already. @param {0|1} to @param {number} z @param {number} seconds */
@@ -107,7 +126,10 @@ export function createTrack(start) {
     /** Up or down the ladder: `far` is the height climbed, down counts backwards. @param {number} y */
     climb(y, /** @type {number} */ seconds) {
       const base = now;
-      add(seconds, (u) => ({ ...base, how: 'climb', k: 1, y: base.y + (y - base.y) * ease(u), far: base.far + (y - base.y) * ease(u) }));
+      add(seconds, (u) => {
+        const e = paced(u, seconds);
+        return { ...base, how: 'climb', k: 1, y: base.y + (y - base.y) * e, far: base.far + (y - base.y) * e };
+      });
     },
     /** @param {number} t @returns {Pose} */
     sample(t) {

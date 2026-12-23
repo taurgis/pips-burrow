@@ -75,17 +75,16 @@ export function stroll(story, id, track, [x, z], others, how = 'go') {
   }
 }
 
-/** A springy mushroom takes the weight and throws on. */
+/** A springy mushroom takes the weight and throws on. Nobody turns on it, which would drag its paws round. */
 function bounce(/** @type {Story} */ story, /** @type {number} */ id, /** @type {0|1} */ side,
-  /** @type {number} */ turnTo, /** @type {'gather'|'ball'} */ how) {
+  /** @type {'gather'|'ball'} */ how) {
   const track = story.track(id);
   const from = track.time;
   const base = track.now;
   story.bounces.push({ side, from, to: from + BOUNCE });
   story.cue(from, 'bounce', { animal: story.animal(id), side });
-  const change = Math.atan2(Math.sin(turnTo - base.turn), Math.cos(turnTo - base.turn));
   track.hold(BOUNCE, how, (u) => (how === 'ball' ? 1 : Math.sin(u * Math.PI)), (u) => ({
-    y: base.y - SPRING.press * Math.sin(u * Math.PI), turn: base.turn + change * u,
+    y: base.y - SPRING.press * Math.sin(u * Math.PI),
   }));
 }
 
@@ -112,8 +111,8 @@ export function up(/** @type {Story} */ story, /** @type {number} */ id, /** @ty
   track.hold(GATHER, 'gather', (u) => Math.sin(u * Math.PI));
   track.leap(cap, HOP, { hop: ONTO });
   const gone = track.time;
-  bounce(story, id, side, toward(cap[0], mouth[0]), 'gather');
-  track.leap(mouth, upSeconds(mouth[1] - track.now.y), { hop: gaitOf(story.animal(id)).hop });
+  bounce(story, id, side, 'gather');
+  track.leap(mouth, upSeconds(mouth[1] - track.now.y), { hop: gaitOf(story.animal(id)).hop, face: toward(cap[0], mouth[0]) });
   return gone;
 }
 
@@ -135,8 +134,8 @@ export function down(story, id, side, place, others) {
     track.hold(CURL, 'curl', (u) => u);
     story.cue(track.time, 'pop', { animal: story.animal(id) });
     track.leap(cap, drop, { hop: gait.hop, how: 'ball', spin: 1.6 });
-    bounce(story, id, side, home, 'ball');
-    track.leap(landing, HOP, { hop: ONTO, how: 'ball', spin: 0.8 });
+    bounce(story, id, side, 'ball');
+    track.leap(landing, HOP, { hop: ONTO, how: 'ball', spin: 0.8, face: home });
     story.cue(track.time, 'land', { animal: story.animal(id) });
     story.cue(track.time, 'roll', { animal: story.animal(id) });
     stroll(story, id, track, [place[0], place[2]], others, 'ball');
@@ -148,8 +147,8 @@ export function down(story, id, side, place, others) {
   story.cue(track.time, 'pop', { animal: story.animal(id) });
   const twist = !story.calm && story.animal(id) === 'rabbit' ? (side ? 1 : -1) : 0;
   track.leap(cap, drop, { hop: gait.hop, twist });
-  bounce(story, id, side, inFront ? 0 : home, 'gather');
-  track.leap(landing, HOP, { hop: ONTO });
+  bounce(story, id, side, 'gather');
+  track.leap(landing, HOP, { hop: ONTO, face: inFront ? 0 : home });
   story.cue(track.time, 'land', { animal: story.animal(id) });
   stroll(story, id, track, [place[0], place[2]], others);
   settle(story, id);

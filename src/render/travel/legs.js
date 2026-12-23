@@ -13,7 +13,7 @@ import { turnSeconds } from './track.js';
 /** @typedef {{ at: Point, row: number, bed?: boolean }} Stop */
 
 /** Seconds: taking hold of a ladder or letting go, and lying down or getting up. */
-const HANG = 0.26;
+const HANG = 0.34;
 const LIE = 0.45;
 export const GET_UP = 0.35;
 /** Height of a ladder in a second. */

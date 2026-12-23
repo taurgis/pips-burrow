@@ -73,7 +73,6 @@ export function pushStory(layout, turn, { crew, calm }) {
 
   const place = (/** @type {number} */ i) => layout.outside[i];
   const stops = stopsOf(layout, turn);
-  const from = before.out.indexOf(came);
   const to = state.out.indexOf(popped);
   /** Who stays on the grass, where they stand before and after. */
   const others = before.out.filter((id) => id !== came);
@@ -128,7 +127,6 @@ export function pushStory(layout, turn, { crew, calm }) {
   });
 
   // ---- out ----
-  const comer = story.track(popped);
   const free = place(to);
   if (story.shaft && !push.side) {
     letGo(story, popped);

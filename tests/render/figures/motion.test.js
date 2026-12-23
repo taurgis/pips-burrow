@@ -145,7 +145,8 @@ function steps(one, poses, calm) {
 
 test('a pose goes into any other without a jump', (t) => {
   // Each pose as it begins and ends: k 0 where the movement starts from rest, k 1 where it is held.
-  const ends = HOWS.map((how) => at(how, { k: ['curl', 'peek', 'nest', 'climb', 'gather'].includes(how) ? 1 : 0 }));
+  // A ladder is taken and left at k 0 (tests/render/travel/paws.test.js follows the game through it).
+  const ends = HOWS.map((how) => at(how, { k: ['curl', 'peek', 'nest', 'gather'].includes(how) ? 1 : 0 }));
   for (const animal of MADE) {
     let worst = { much: 0, what: '' };
     for (const from of ends) {

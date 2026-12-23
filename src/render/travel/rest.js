@@ -51,7 +51,7 @@ export function leanOf(layout, push, k, { crew = crewOf(layout.hill.level), stat
     const last = i === spots.length - 1;
     if (pose.how === 'nest' && !last) return;
     if (way.kind === 'shaft') {
-      poses.set(id, last ? { ...pose, how: 'peek', k, look: [...mouth] } : { ...pose, how: 'gather', k: 0.35 * k });
+      poses.set(id, last ? { ...pose, how: 'peek', k, look: [...mouth] } : { ...pose, how: 'gather', k: 0.6 * k });
       return;
     }
     // towards the next place; at the end of a row of a bend, towards its turn
