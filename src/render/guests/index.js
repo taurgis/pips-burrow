@@ -7,6 +7,7 @@
 import { Group } from 'three';
 import { DETAIL } from '../engine/geo.js';
 import { bumblebee } from './bumblebee.js';
+import { cricket } from './cricket.js';
 import { kingfisher } from './kingfisher.js';
 import { sandMartin } from './sandMartin.js';
 import { createRigged, shaping } from './rig.js';
@@ -18,6 +19,7 @@ import { createRigged, shaping } from './rig.js';
 export const KINDS = {
   bumblebee,
   kingfisher,
+  cricket,
   sandMartin,
 };
 

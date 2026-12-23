@@ -156,16 +156,19 @@ export function flower([x, y, z], size, detail, petals, heart = '#f4b72f') {
   ];
 }
 
-/** A flat pool on the ground, as an ellipse. @param {{ x: number, z: number, rx: number, rz: number }} pool */
-export function pool({ x, z, rx, rz }, detail, colour = '#5fa9d6') {
+/**
+ * A flat ellipse on the ground: a pool, or with other colours and no `edge` a
+ * cleared patch of earth. @param {{ x: number, z: number, rx: number, rz: number }} pool
+ */
+export function pool({ x, z, rx, rz }, detail, colour = '#5fa9d6', edge = '#a9d7ee') {
   const n = detail.sides + 8;
   const rim = (k) => Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2;
     return [x + Math.cos(a) * rx * k, 0.012, z - Math.sin(a) * rz * k];
   });
   const water = cap(rim(1), [x, 0.012, z], true, true, colour);
-  if (!detail.level) return [water];
-  return [water, tube({ path: [...rim(1.02), rim(1.02)[0]], steps: n, sides: 4, radius: () => 0.022, color: (t, theta, out) => out.set('#a9d7ee') })];
+  if (!detail.level || !edge) return [water];
+  return [water, tube({ path: [...rim(1.02), rim(1.02)[0]], steps: n, sides: 4, radius: () => 0.022, color: (t, theta, out) => out.set(edge) })];
 }
 
 /** How far the point lies from the edges of a polyline. */
