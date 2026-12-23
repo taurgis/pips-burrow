@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { PIP_DETAIL } from '../../../src/render/engine/geo.js';
 import { createPip, pipSteps } from '../../../src/render/pip/Pip.js';
 import { pipGeometry } from '../../../src/render/pip/pipModel.js';
+import { fitShape } from '../../../src/render/pip/walk.js';
 
 /** @type {(import('../../../src/contracts.js').PipMood|null)[]} */
 const MOODS = [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake'];
@@ -178,7 +179,7 @@ test('made in steps he is the same, and he takes what the steps made', () => {
     const steps = pipSteps(preset);
     for (const step of steps) step();
     const made = part(createPip({ preset }), 'pip').geometry;
-    const whole = pipGeometry(PIP_DETAIL[preset]);
+    const whole = fitShape(pipGeometry(PIP_DETAIL[preset]));
     assert.equal(made.userData.line, whole.userData.line);
     for (const name of Object.keys(whole.attributes)) {
       assert.deepEqual(made.attributes[name].array, whole.attributes[name].array, `${preset} ${name}`);

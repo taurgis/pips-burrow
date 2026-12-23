@@ -1,13 +1,15 @@
 /**
  * @file Pip as this game uses him: the fox of Fox.js, in his scarf, with the
- * moods of the contract. Fox.js and what it imports are the same in every Pip
- * game; change those there first.
+ * moods of the contract, and on his way through the hill (walk.js). Fox.js and
+ * what it imports are the same in every Pip game, but for extras.js, which holds
+ * what only this game's Pip has; change the others there first.
  */
 
 import { Group, Vector3 } from 'three';
 import { PIP_DETAIL } from '../engine/geo.js';
 import { createPip as createFox } from './Fox.js';
-import { pipShapes } from './pipModel.js';
+import { pipGeometry, pipShapes } from './pipModel.js';
+import { createWalk, fitShape } from './walk.js';
 
 /** The camera looks straight at him, so his chin stays nearly level. */
 const CHIN = -0.03;
@@ -36,11 +38,13 @@ export function pipSteps(preset = 'balanced') {
 
 /** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
 export function createPip({ preset = 'balanced', seed } = {}) {
-  const fox = createFox({ preset, seed, chin: CHIN, geometry: ahead.get(preset) });
+  const geometry = fitShape(ahead.get(preset) ?? pipGeometry(PIP_DETAIL[preset]));
+  const fox = createFox({ preset, seed, chin: CHIN, geometry });
   ahead.delete(preset);
   // The caller places `group`; inside it he hops.
   const group = new Group();
   group.add(fox.group);
+  const walk = createWalk(fox, group);
   const spot = new Vector3();
 
   let calm = false;
@@ -65,7 +69,7 @@ export function createPip({ preset = 'balanced', seed } = {}) {
     /** The gesture he is in, a pose of gestures.js. Not `pose`, which moves him in this game. */
     get gesture() { return fox.pose; },
     /** He needs every frame now: a leap or the start of a pose. */
-    get busy() { return fox.busy; },
+    get busy() { return fox.busy || walk.moving; },
     get landed() { return fox.landed; },
     /** @param {import('../../contracts.js').PipMood|null} mood null is sitting as usual */
     setPose(mood) {
@@ -93,26 +97,26 @@ export function createPip({ preset = 'balanced', seed } = {}) {
     /** Look at a point of the world, and point there. @param {[number, number, number]|null} at */
     look(at) { fox.look(at && spot.set(...at)); },
     /**
-     * Where he is and which way he faces, while he moves through the hill; null
-     * gives him back to his moods. A stand-in: package PW makes him walk, duck and
-     * leap (walk.js, docs/plan.md).
+     * Where he is and how he moves through the hill; null gives him back to his
+     * moods. A mood goes on in his face while he walks.
      * @param {import('../../contracts.js').Pose|null} at
      */
     pose(at) {
-      if (!at) return;
-      group.position.set(at.x, at.y, at.z);
-      group.rotation.y = at.turn;
+      walk.set(at);
+      if (at?.look) fox.look(group.parent ? group.parent.localToWorld(spot.set(...at.look)) : spot.set(...at.look));
     },
     setCalm(next) {
       calm = Boolean(next);
       if (calm) ending = false;
       fox.setCalm(calm);
+      walk.setCalm(calm);
     },
     /** @param {number} dt in seconds */
     update(dt) {
       held += dt;
       if ((ending && fox.landed >= owed) || held >= (LASTS[fox.pose] ?? Infinity)) take(rest);
       fox.update(dt);
+      walk.update(dt);
     },
     dispose() {
       fox.dispose();

@@ -16,6 +16,7 @@
 
 import hedgehog from './hedgehog.js';
 import mole from './mole.js';
+import pip from './pip.js';
 import rabbit from './rabbit.js';
 
 /** @typedef {import('../../../contracts.js').How} How */
@@ -44,7 +45,7 @@ const OTHER = Object.freeze({
 });
 
 /** @type {Partial<Record<Animal, Gait>>} */
-const GAITS = { hedgehog, mole, rabbit };
+const GAITS = { hedgehog, mole, pip, rabbit };
 
 /** @param {Animal} animal @returns {Gait} */
 export const gaitOf = (animal) => GAITS[animal] ?? OTHER;

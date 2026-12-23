@@ -11,6 +11,7 @@
  */
 
 import { gaitOf } from './gaits/index.js';
+import { pipBalls } from './gaits/pip.js';
 import { earsBack } from './gaits/rabbit.js';
 
 /** @typedef {import('../../contracts.js').Balls} Balls */
@@ -56,11 +57,8 @@ function hedgehog(how, k) {
   return how === 'ball' || (how === 'curl' && k >= 0.75) ? ROLLED : HEDGEHOG;
 }
 
-/** A first guess for the fox, until the package of his walk measures him. @type {Balls} */
-const PIP = [[0, 0.3, 0, 0.26], [0, 0.7, 0.05, 0.27], [0, 0.25, -0.3, 0.13], ...both(0.1, 0.07, 0.08, 0.07)];
-
 /** @type {Partial<Record<import('../../contracts.js').Animal, Balls | ((how: How, k: number, more: More) => Balls)>>} */
-const SHAPES = { rabbit, mole: MOLE, hedgehog, pip: PIP };
+const SHAPES = { rabbit, mole: MOLE, hedgehog, pip: pipBalls };
 
 /** The balls after the body has moved as a whole: squash about the feet, then turn about the pivot, then lift. */
 function moved(/** @type {Balls} */ balls, /** @type {import('./gaits/index.js').Root} */ root, /** @type {number} */ pivot) {

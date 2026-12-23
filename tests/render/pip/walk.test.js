@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ballsOf } from '../../../src/render/travel/body.js';
+import gait, { PIP_SIZE } from '../../../src/render/travel/gaits/pip.js';
+import { everyPose, posedPip } from '../../helpers/pip-pose.js';
+
+/**
+ * Where he has no roof and only sits (also at the start of a peek), he is the
+ * figure of all Pip games, whose tail and waving arm reach further than his balls.
+ */
+const sits = (how, pose, label) => !pose.low
+  && (how === 'stand' || how === 'cheer' || (how === 'peek' && pose.k < 0.9) || /cheer|oops|shake|point|wave|talk|tired/.test(label));
+
+test('in every pose and mood he stays inside his balls, under the roof and above the floor', () => {
+  let out = [0.03, ''];
+  let low = [-0.02, ''];
+  let high = ['', 0];
+  everyPose((vertices, label, how, pose) => {
+    if (sits(how, pose, label)) return;
+    const balls = ballsOf('pip', how, pose.k, pose);
+    const roof = how === 'leap' ? 0.92 : pose.low ? 1 : Infinity;
+    for (const v of vertices) {
+      let gap = Infinity;
+      for (const [x, y, z, r] of balls) gap = Math.min(gap, Math.hypot(v.x - x, v.y - y, v.z - z) - r);
+      if (gap > out[0]) out = [gap, label];
+      if (v.y < low[0]) low = [v.y, label];
+      if (v.y > roof && v.y - roof > high[1]) high = [label, v.y - roof];
+    }
+  });
+  assert.equal(out[1], '', `${out[0].toFixed(3)} outside his balls`);
+  assert.equal(low[1], '', `${low[0].toFixed(3)} below the floor`);
+  assert.equal(high[0], '', `${high[1].toFixed(3)} through the roof`);
+});
+
+test('his balls stay within his room', () => {
+  for (const low of [0, 1]) {
+    for (const how of /** @type {const} */ (['stand', 'go', 'leap'])) {
+      for (const [x, y, z, r] of ballsOf('pip', how, 0, { low })) {
+        assert.ok(Math.hypot(x, z) + r <= 0.431, `${how}: ball ${x} ${y} ${z} ${r} reaches out`);
+        assert.ok(y - r >= -0.021, `${how}: ball ${x} ${y} ${z} ${r} in the floor`);
+        if (low) assert.ok(y + r <= 1.006, `${how}: ball ${x} ${y} ${z} ${r} in the roof`);
+      }
+    }
+  }
+});
+
+test('walking, the foot he stands on does not slide, also when a board draws him larger', () => {
+  for (const [size, low, calm] of [[PIP_SIZE, 1, false], [PIP_SIZE, 0, false], [PIP_SIZE, 1, true], [0.72, 1, false]]) {
+    const made = posedPip({ size, calm });
+    const stride = gait.stride;
+    const step = (far) => made.step({ how: 'go', k: 1, low, far, z: far });
+    let far = 0;
+    for (let i = 0; i < 60; i++) step(far += 0.02);
+    let worst = 0;
+    const stood = { L: null, R: null };
+    for (let i = 0; i < 200; i++) {
+      step(far += 0.014);
+      for (const side of /** @type {const} */ (['L', 'R'])) {
+        const round = ((far * PIP_SIZE) / size / stride + gait.phase[side]) % 1;
+        const down = round > 0.02 && round < gait.duty - 0.02;
+        const { z } = made.bone(`foot${side}`);
+        if (!down) stood[side] = null;
+        else {
+          stood[side] ??= z;
+          worst = Math.max(worst, Math.abs(z - stood[side]));
+        }
+      }
+    }
+    assert.ok(worst <= 0.02, `size ${size}, low ${low}, calm ${calm}: a foot slides ${worst.toFixed(3)}`);
+    made.dispose();
+  }
+});
+
+/** A walk through the hill and to bed, with a mood now and then: [seconds, pose, mood]. */
+const JOURNEY = [
+  [0.6, { how: 'stand', low: 0 }], [1.2, { how: 'go', k: 1, low: 0 }], [0.6, { how: 'go', k: 1, low: 1 }],
+  [0.5, { how: 'stand', low: 1 }], [0.6, { how: 'stand', low: 1 }, 'wave'], [0.6, { how: 'go', k: 0.6, low: 1 }, 'talk'],
+  [0.5, { how: 'peek', k: 1, low: 1 }], [0.5, { how: 'peek', k: 1, low: 1 }, 'point'], [0.4, { how: 'gather', k: 1, low: 1 }],
+  [0.5, { how: 'leap', k: 0, low: 1, sweep: true }], [0.4, { how: 'gather', k: 0.8, low: 0 }], [0.5, { how: 'stand', low: 0 }, 'tired'],
+  [0.8, { how: 'climb', k: 1, low: 0, rise: 0.5 }], [1.6, { how: 'nest', k: 0, low: 0, sweep: true }],
+  [0.6, { how: 'cheer', k: 1, low: 1 }, 'cheer'], [0.6, { how: 'stand', low: 0 }],
+];
+
+function journey(calm, moods, see) {
+  const made = posedPip({ calm });
+  let far = 0;
+  let low = 0;
+  for (const [seconds, { sweep, rise, ...pose }, mood = null] of /** @type {any[]} */ (JOURNEY)) {
+    made.pip.setPose(moods ? mood : null);
+    const frames = Math.round(seconds * 60);
+    for (let i = 0; i < frames; i++) {
+      if (pose.how === 'go') far += gait.speed / 60;
+      // The roof comes over him as he walks in, not all at once.
+      low += Math.sign(pose.low - low) * Math.min(Math.abs(pose.low - low), 3 / 60);
+      made.step({ ...pose, low, far, k: sweep ? (i + 1) / frames : pose.k, y: rise ? (rise * (i + 1)) / frames : 0 });
+      see(made, pose);
+    }
+  }
+  made.dispose();
+}
+
+test('from pose to pose and from pose to mood he never jumps', () => {
+  // A picture apart, at 60 a second. His walk alone moves a shin or a paw 0.14 at most. A mood throws a paw
+  // further: the figure of all Pip games does that by 0.34 at its quickest, so a mood may not add to it.
+  for (const [calm, moods, most] of [[false, false, 0.15], [true, false, 0.15], [false, true, 0.3], [true, true, 0.3]]) {
+    let was = null;
+    let worst = [0, ''];
+    let frame = 0;
+    journey(calm, moods, (made, pose) => {
+      const up = made.pip.group.position.y * PIP_SIZE;
+      // His lids and mouth open and shut at once, as they always do.
+      const now = made.vertices().filter((_, i) => i % 3 === 0 && !/lids|mouth/.test(made.boneOf(i)));
+      for (const v of now) v.y -= up;
+      now.forEach((v, i) => {
+        const moved = was ? v.distanceTo(was[i]) : 0;
+        if (moved > worst[0]) worst = [moved, `${pose.how} low ${pose.low} at frame ${frame}`];
+      });
+      was = now;
+      frame++;
+    });
+    assert.ok(worst[0] <= most, `calm ${calm}, moods ${moods}: ${worst[0].toFixed(3)} in one frame at ${worst[1]}`);
+  }
+});
+
+test('in calm motion a still pose is left with no more than a breath', () => {
+  for (const how of /** @type {const} */ (['stand', 'gather', 'peek', 'nest', 'climb'])) {
+    const made = posedPip({ calm: true });
+    const pose = { how, k: 1, low: 1 };
+    made.step(pose, 2);
+    const first = made.vertices();
+    let worst = 0;
+    for (let i = 0; i < 20; i++) {
+      made.step(pose, 0.5);
+      made.vertices().forEach((v, j) => { worst = Math.max(worst, v.distanceTo(first[j])); });
+    }
+    assert.ok(worst <= 0.03, `${how}: moves ${worst.toFixed(3)}`);
+    made.dispose();
+  }
+});
