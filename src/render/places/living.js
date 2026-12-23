@@ -5,7 +5,7 @@
  * Things take turns, one at a time: a butterfly flies to another flower, one
  * slowly opens its wings where it sits, or a gust goes through the grass. In
  * calm motion everything rests. A tap is answered once: a bud opens, or a
- * butterfly comes to sit where the finger was.
+ * butterfly comes to sit where the finger was. `butterfly.js` draws them.
  *
  * A butterfly moves as the real ones do (sources in docs/progress/G1.md): it
  * bounces along, its body dipping as the wings come up, and at rest it holds
@@ -15,6 +15,7 @@
  */
 
 import { DoubleSide, Mesh, MeshBasicMaterial } from 'three';
+import { KINDS, makeButterfly, paintButterfly, rim } from './butterfly.js';
 import { between, sheet, write } from './shapes.js';
 
 /** @typedef {[number, number, number]} At */
@@ -23,70 +24,7 @@ const BEAT = 4.5;
 const SPEED = 0.85;
 const OPEN_S = 1.6;
 const STAYS_S = 9;
-
-/** The outline of a right wing, x outward and y to the head. */
-const FORE = [[0.012, 0.01], [0.07, 0.135], [0.165, 0.19], [0.205, 0.115], [0.15, 0.03]];
-const HIND = [[0.012, 0.005], [0.15, 0.012], [0.158, -0.075], [0.085, -0.135], [0.018, -0.082]];
-const SPOT = Array.from({ length: 7 }, (_, i) => [0.13 + Math.cos(i * 0.9) * 0.032, 0.105 + Math.sin(i * 0.9) * 0.032]);
-const PUPIL = SPOT.map(([x, y]) => [0.13 + (x - 0.13) * 0.45, 0.105 + (y - 0.105) * 0.45]);
 const INK = '#3b2a2f';
-
-const KINDS = [
-  { wing: '#ffe44d', hind: '#f5d52b', spot: '#e8952c', pupil: null, opens: false, size: 1.35 },
-  { wing: '#c6462c', hind: '#a93a2a', spot: '#f6e27a', pupil: '#3c62c4', opens: true, size: 1.45 },
-  { wing: '#ffffff', hind: '#eef0fa', spot: '#57505e', pupil: null, opens: true, size: 1.15 },
-];
-
-/** A little bigger than the outline, so that it can be seen against anything. */
-const rim = (outline) => {
-  const cx = outline.reduce((sum, [x]) => sum + x, 0) / outline.length;
-  const cy = outline.reduce((sum, [, y]) => sum + y, 0) / outline.length;
-  return outline.map(([x, y]) => [x + Math.sign(x - cx) * 0.014, y + Math.sign(y - cy) * 0.014]);
-};
-
-function makeButterfly(marks, kind) {
-  const wings = [];
-  for (const side of [1, -1]) {
-    for (const [outline, colour, back] of [[FORE, kind.wing, 0], [HIND, kind.hind, 1]]) {
-      wings.push({ side, piece: marks.add(rim(outline), INK), lift: -0.004 - back * 0.001 });
-      wings.push({ side, piece: marks.add(outline, colour), lift: back * 0.001 });
-    }
-    wings.push({ side, piece: marks.add(SPOT, kind.spot), lift: 0.006 });
-    if (kind.pupil) wings.push({ side, piece: marks.add(PUPIL, kind.pupil), lift: 0.009 });
-  }
-  const body = marks.add([[-0.02, 0.05], [0, 0.085], [0.02, 0.05], [0.014, -0.07], [0, -0.1], [-0.014, -0.07]], INK);
-  const feelers = [-1, 1].map((side) => marks.add([[0, 0.07], [side * 0.05, 0.155], [side * 0.066, 0.162], [side * 0.052, 0.17], [side * 0.008, 0.09]], INK));
-  const legs = marks.add([[-0.04, -0.07], [-0.05, -0.12], [-0.035, -0.122], [-0.022, -0.075], [0.022, -0.075], [0.035, -0.122], [0.05, -0.12], [0.04, -0.07]], INK);
-  return { wings, body, feelers, legs };
-}
-
-/**
- * Writes one butterfly. `shut` 0: seen from above, flying or sunning, the wings
- * raised by `angle`. `shut` 1: sitting, seen from the side, the two wings closed
- * above its back as one.
- */
-function paintButterfly(array, parts, { at, size, angle, shut, facing, tilt }) {
-  const [ox, oy, oz] = at;
-  const open = 1 - shut;
-  // Where a point of the drawing lands: turned with the body, then put in place.
-  const world = (x, y, z) => {
-    const roll = tilt * open + (-1.25 * facing) * shut;
-    const [c, s] = [Math.cos(roll), Math.sin(roll)];
-    return [ox + (x * c - y * s) * size, oy + (x * s + y * c) * size, oz + z * size];
-  };
-  for (const { side, piece, lift } of parts.wings) {
-    write(array, piece, (x, y) => {
-      const spread = x * Math.cos(angle) * side;
-      const raised = x * Math.sin(angle) * 0.9;
-      // Closed: both wings stand up from the back, the far one just behind.
-      const folded = x * facing;
-      return world(spread * open + folded * shut, y, raised * open + lift + side * 0.004 * shut);
-    });
-  }
-  write(array, parts.body, (x, y) => world(x, y, 0.02));
-  parts.feelers.forEach((piece) => write(array, piece, (x, y) => world(x * open + (x * 0.4 + 0.02 * facing) * shut, y, 0.02)));
-  write(array, parts.legs, (x, y) => world(x * (0.5 + 0.5 * shut), -0.07 + (y + 0.07) * shut, 0.01));
-}
 
 /** A bud: a stem, and petals that go from a closed drop to an open flower. */
 function makeBud(marks, colour) {
@@ -149,7 +87,8 @@ export function createLiving({ perches, buds, grass, blade, top, rnd }) {
   const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   const mesh = new Mesh(geometry, material);
   mesh.name = 'living';
-  const array = geometry.attributes.position.array;
+  const array = /** @type {Float32Array} */ (geometry.attributes.position.array);
+  const sheetOf = { array, colours: /** @type {Float32Array} */ (geometry.attributes.color.array) };
 
   let clock = 0;
   let wait = 2;
@@ -224,6 +163,7 @@ export function createLiving({ perches, buds, grass, blade, top, rnd }) {
   }
 
   function paint() {
+    let turned = false;
     for (const fly of flies) {
       const { flight, sun, kind, parts, facing } = fly;
       if (flight) {
@@ -242,14 +182,16 @@ export function createLiving({ perches, buds, grass, blade, top, rnd }) {
         ]);
         flight.now = at;
         const shut = Math.max(0, 1 - flight.t * 4, (k - 0.92) / 0.08);
-        paintButterfly(array, parts, { at, size: kind.size, angle: 0.55 + Math.sin(phase) * 0.75, shut, facing, tilt: -facing * 0.35 });
+        turned = paintButterfly(sheetOf, parts, { at, size: kind.size, angle: 0.55 + Math.sin(phase) * 0.75, shut, facing, tilt: -facing * 0.35 }) || turned;
       } else {
         const bask = sun ? Math.sin(Math.min(1, sun.t / sun.long) * Math.PI) : 0;
         const [x, y, z] = perches[fly.perch];
-        paintButterfly(array, parts, {
-          at: [x, y + 0.1 * kind.size, z + 0.03], size: kind.size, angle: 0.15 + (1 - bask) * 0.9,
-          shut: 1 - Math.min(1, bask * 1.6), facing, tilt: 0,
-        });
+        const shut = 1 - Math.min(1, bask * 1.6);
+        turned = paintButterfly(sheetOf, parts, {
+          // It stands on the flower, and its open wings lie a little higher.
+          at: [x, y + (0.06 + 0.04 * (1 - shut)) * kind.size, z + 0.03], size: kind.size,
+          angle: 0.15 + (1 - bask) * 0.9, shut, facing, tilt: 0,
+        }) || turned;
       }
     }
     for (const bud of flowers) paintBud(array, bud.parts, bud.at, bud.k);
@@ -258,6 +200,7 @@ export function createLiving({ perches, buds, grass, blade, top, rnd }) {
       write(array, piece, (x, y) => [root[0] + x + (lean * y + bend * y * y), root[1] + y * height, root[2]]);
     }
     geometry.attributes.position.needsUpdate = true;
+    if (turned) geometry.attributes.color.needsUpdate = true;
     dirty = false;
   }
 

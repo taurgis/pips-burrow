@@ -218,7 +218,10 @@ function floor([from, to], look, rnd, detail) {
   return { parts, small };
 }
 
-/** The roof of the top tunnel, block for block as the travels know it (`layout.solids`). */
+/**
+ * The roof of the top tunnel, within the block the travels know (`layout.solids`):
+ * a lintel of darker earth, without the light top of a ledge, since nobody stands there.
+ */
 function roof(layout, rows, look, detail) {
   const { earth } = look.colours;
   const coarse = slab(detail);
@@ -226,12 +229,11 @@ function roof(layout, rows, look, detail) {
   // Narrower than the block it lies in, so that the top of each hill keeps its own shape.
   return layout.solids.filter(([low]) => low[1] >= from).map(([low, high]) => (
     [[Math.max(low[0], rows[0].left - 0.34), low[1], low[2]], [Math.min(high[0], rows[0].right + 0.34), high[1], high[2]]]
-  )).filter(([low, high]) => high[0] > low[0]).flatMap(([[x0, y0, z0], [x1, , z1]]) => [
-    plate(roundRect(x0, y0, x1, y0 + 0.2, 0.09, coarse), { z0, z1: z1 - 0.04, bevel: 0.04, detail: coarse }, {
-      dark: blend(earth.floor, '#3b2416', 0.35), light: earth.floor,
-    }),
-    plate(roundRect(x0 + 0.06, y0 + 0.14, x1 - 0.06, y0 + 0.24, 0.05, coarse), { z0, z1, bevel: 0.03, detail: coarse }, earth.top),
-  ]);
+  )).filter(([low, high]) => high[0] > low[0]).map(([[x0, y0, z0], [x1, , z1]]) => (
+    plate(roundRect(x0, y0, x1, y0 + 0.19, 0.09, coarse), { z0, z1: z1 - 0.12, bevel: 0.04, detail: coarse }, {
+      dark: blend(earth.frame, '#3b2416', 0.4), light: blend(earth.frame, earth.floor, 0.3),
+    })
+  ));
 }
 
 /**
