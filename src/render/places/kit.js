@@ -15,6 +15,17 @@
  *   farMarks  [(side, x, detail) => shapes]: one more thing far off, at side * x
  *   cloud     (at, size, detail) => shapes, drawn unlit with the sky
  *   lawn      { far, near, walk }: the colours of the grass
+ *   grows     optional: (info) => { parts, solid }, what else stands on and
+ *             around the hill. `parts` join the small growth, `solid` the hill
+ *             with its ink line, so neither costs a drawing.
+ *   living    optional: (info) => { mesh, update, tap, dispose }, what moves and
+ *             answers a finger here, instead of the butterflies of `living.js`.
+ *             `mesh` may be a group.
+ *
+ * `info`: `layout`, `look`, `preset`, the mound (`shape`) and its top (`line`,
+ * for `topAt`), `lawn`, `landmarkX`, `buds`, `perches`, `top` (a finger above it
+ * is on the top of the hill) and `rnd`, numbers of this level. `living` also
+ * gets `grass` and `blade`, as `createLiving` does.
  *
  * What a level of a place gives (`front`) has `update(dt, calm)` for what moves
  * and `tap(plane)` for a finger on something that answers. `frontSteps` makes a
@@ -150,7 +161,7 @@ function perchesOf(layout, dressed, shape, line) {
 }
 
 /** In how many pieces a front is made: it stops after each, so that none takes long on a slow device. */
-const PIECES = 6;
+const PIECES = 7;
 
 /** The front of a level, made piece by piece. */
 function* making(recipe, layout, preset) {
@@ -163,20 +174,25 @@ function* making(recipe, layout, preset) {
   yield;
   const dressed = dressParts(layout, recipe, look, hill, preset);
   yield;
-  const ink = preset === 'high';
-  const solid = solidMesh([...hill.parts, ...dressed.solid], 'hill', ink);
+  const { shape, line } = hill;
+  const info = {
+    layout, look, preset, shape, line, lawn: layout.lawn, landmarkX: dressed.landmarkX, buds: dressed.buds,
+    perches: perchesOf(layout, dressed, shape, line), top: rowsOf(layout)[0].floor + HEADROOM + 0.2,
+  };
+  const own = recipe.grows?.({ ...info, rnd: look.random(29) });
   yield;
-  const growth = solidMesh([...hill.small, ...dressed.parts], 'growth', false);
+  const ink = preset === 'high';
+  const solid = solidMesh([...hill.parts, ...dressed.solid, ...(own?.solid ?? [])], 'hill', ink);
+  yield;
+  const growth = solidMesh([...hill.small, ...dressed.parts, ...(own?.parts ?? [])], 'growth', false);
   yield;
   const lamps = createLamps(layout, look, preset);
   const caps = mushrooms(layout, look, preset);
   yield;
-  const { shape, line } = hill;
   const rnd = look.random(23);
   const beside = layout.springs[1][0] + 0.95;
-  const living = createLiving({
-    perches: perchesOf(layout, dressed, shape, line),
-    buds: dressed.buds,
+  const living = (recipe.living ?? createLiving)({
+    ...info,
     grass: /** @type {[number, number, number][]} */ ([
       ...[-0.6, 0.35].map((share) => {
         const x = shape.middle + share * shape.half;
@@ -185,7 +201,6 @@ function* making(recipe, layout, preset) {
       [-beside - 0.5, layout.lawn, 0.3], [beside + 0.3, layout.lawn, 0.9],
     ]),
     blade: look.colours.grass.blade.light,
-    top: rowsOf(layout)[0].floor + HEADROOM + 0.2,
     rnd,
   });
   object.add(skyOf(recipe, look, hour, detail), farOf(recipe, look, shape.half, detail), solid, growth, lamps.mesh, caps.mesh, living.mesh);
