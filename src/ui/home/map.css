@@ -1,0 +1,81 @@
+/* The map: a winding path past the hills, the first part at the bottom. */
+.home.home--map, .home.home--hill { overflow: hidden; gap: var(--space-2); }
+.home > .home-field { flex: 1 1 0; width: 100%; max-width: 640px; min-height: 0; overflow-x: hidden; overflow-y: auto; border: var(--edge); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+/* Upward. With little to show it stands on the floor. */
+.home-way { display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 100%; }
+.home-stretch {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+  /* Little flowers and tufts in the grass of the place. */
+  background:
+    radial-gradient(5px 5px at 30% 50%, rgba(255, 251, 241, 0.6) 96%, transparent) 0 0 / 130px 90px,
+    radial-gradient(4px 4px at 65% 50%, rgba(255, 226, 122, 0.55) 96%, transparent) 50px 40px / 110px 76px,
+    linear-gradient(var(--grass), var(--grass));
+}
+/* The last stretch reaches the top, the first stands on the bottom. */
+.home-stretch:last-child { flex-grow: 1; }
+/* Each place lies as a hill over the one before it. */
+.home-stretch::before, .home-stretch::after { content: ''; position: absolute; bottom: -14px; height: 28px; border-radius: 50%; background: var(--grass); }
+.home-stretch::before { left: -12%; width: 70%; }
+.home-stretch::after { right: -16%; width: 60%; }
+.home-stretch:first-child::before, .home-stretch:first-child::after { display: none; }
+.home-row { position: relative; z-index: 1; flex: none; height: 116px; }
+.home-path { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + 1px); }
+/* Flat ends: a see-through stroke that overlaps itself would show a disc at every join. */
+.home-path-edge { stroke: rgba(23, 63, 69, 0.3); stroke-width: 32px; stroke-linecap: butt; }
+.home-path-sand { stroke: #e3c492; stroke-width: 24px; }
+.home-path-middle { stroke: #8a5a3b; stroke-width: 6px; stroke-linecap: round; stroke-dasharray: 1 15; }
+.home-path.is-lit .home-path-sand { stroke: #fff0c4; }
+.home-path.is-lit .home-path-middle { stroke: #e8772f; stroke-width: 8px; stroke-linecap: butt; stroke-dasharray: none; }
+
+/* A little hill with a hole, its range below it. */
+.home-spot { position: absolute; top: 50%; width: 88px; height: 100px; margin: -50px 0 0 -44px; }
+.home-spot .btn { flex-direction: column; gap: 0; width: 88px; min-width: 88px; height: 100px; padding: var(--space-1) 0 0; font-family: var(--display); font-size: 16px; }
+.home-hole { flex: none; width: 60px; height: 60px; }
+.home-stop.btn.is-done { background: var(--sun); }
+.home-stop.btn.is-here { border-width: 5px; }
+.home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
+@keyframes home-glow { to { transform: scale(1.07); } }
+/* Pip waits beside the hill he is at. */
+.home-pip { position: absolute; top: 50%; width: 76px; height: 78px; margin-top: -40px; pointer-events: none; }
+.home-pip--right { margin-left: 46px; }
+.home-pip--left { margin-left: -122px; }
+.home-pip .brand-emblem { width: 76px; height: 78px; }
+
+/* What grows along the path. */
+.home-grows--left, .home-grows--right { position: absolute; top: 34px; }
+.home-grows--left { left: 4%; }
+.home-grows--right { right: 4%; }
+
+/* The levels of one part. */
+.home-inside { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-3); background: linear-gradient(var(--grass), var(--grass)); }
+/* In the middle when it fits, from the top when it does not. */
+.home-inside > :first-child { margin-top: auto; }
+.home-inside > :last-child { margin-bottom: auto; }
+.home-inside > * { flex: none; }
+.home-grows--top { width: 72px; height: 72px; }
+.home-inside .home-range { padding: 0 var(--space-3); border: var(--edge); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 24px; font-weight: 800; }
+.home-levels { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-2); max-width: 480px; }
+.home-levels .btn { flex-direction: column; gap: 0; width: 80px; min-width: 80px; height: 88px; padding: 0; font-family: var(--display); font-size: 28px; }
+.home-lantern { flex: none; width: 36px; height: 36px; }
+.home-levels .btn.is-done { background: var(--mint); }
+.home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .home > .home-field { max-width: 760px; }
+  .home-row { height: 140px; }
+  .home-grows--left, .home-grows--right { width: 72px; height: 72px; }
+  .home-grows--top { width: 110px; height: 110px; }
+  .home-levels { max-width: 640px; gap: var(--space-4); }
+  .home-levels .btn { width: 104px; min-width: 104px; height: 112px; font-size: 38px; }
+  .home-levels .btn.is-open { font-size: 48px; }
+  .home-lantern { width: 46px; height: 46px; }
+}
+
+/* A phone on its side: the ten levels of a part in one look, without the sign. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home-inside { gap: var(--space-2); padding: var(--space-2); }
+  .home-inside .home-grows--top { display: none; }
+}

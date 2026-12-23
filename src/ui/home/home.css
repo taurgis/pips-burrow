@@ -1,29 +1,168 @@
-/** The stand-in of the start screen and the map (package H1 replaces it). */
-
+/* The start screen, and what the map and Pip's hill share with it. */
 .home {
-  position: fixed;
-  inset: 0;
-  overflow-y: auto;
-  padding: calc(var(--safe-top) + 1rem) calc(var(--safe-right) + 1rem)
-    calc(var(--safe-bottom) + 1rem) calc(var(--safe-left) + 1rem);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  background: var(--room);
-}
-
-.home h1 {
-  margin: 0;
+  gap: var(--space-3);
+  padding:
+    max(var(--space-3), var(--safe-top))
+    max(var(--space-3), var(--safe-right))
+    max(var(--space-3), var(--safe-bottom))
+    max(var(--space-3), var(--safe-left));
+  overflow-x: hidden;
+  overflow-y: auto;
   color: var(--on-room);
+  background: var(--room);
   text-align: center;
 }
+.home > * { flex: none; }
+.home h1 { font-size: 40px; font-weight: 800; line-height: 1.1; }
+.home span { min-width: 0; word-break: break-word; }
+.home-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.home-icon--play { fill: currentColor; }
+:root[dir="rtl"] .home-icon--back { transform: scaleX(-1); }
+.home-sign { flex: none; width: 44px; height: 44px; }
+.home-grows { flex: none; width: 48px; height: 48px; }
 
-.home-row {
+/* The light of each place: the sky high up and low down, and its grass. The
+ * start screen draws them in the canvas (render/stage/backdrop.js); these show
+ * without it. */
+.home-at--meadow { --high: #9fd6f2; --low: #d8f0f7; --grass: #7cbf4f; }
+.home-at--patch { --high: #a8d8ef; --low: #fbeed2; --grass: #8ab846; }
+.home-at--roots { --high: #93c6d6; --low: #dcefe4; --grass: #5f9e52; }
+.home-at--stream { --high: #8fd0ee; --low: #d6f2f4; --grass: #6bb76b; }
+.home-at--autumn { --high: #b9cfe0; --low: #f7e2c4; --grass: #b59a3e; }
+.home-at--evening { --high: #4d5a8f; --low: #f0a983; --grass: #4f8350; }
+.home-at--feast { --high: #2f3763; --low: #8b6ea8; --grass: #47774f; }
+
+.home--start { background: linear-gradient(var(--high), var(--low) 56%, var(--grass) 56%); overflow: hidden; }
+.home--start > * { position: relative; }
+/* Where Pip and the little hill are drawn: the whole screen, under everything
+   that can be tapped. It takes no tap itself. */
+.home--start > .home-open { position: absolute; top: 0; left: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.home-top, .home-title, .home-actions, .home-stage { z-index: 2; }
+
+/* The language at the start of the top row, sound and settings at its end. */
+.home-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); width: 100%; }
+.home-tools { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); min-width: 0; }
+.home-top .btn { flex: none; min-width: 56px; min-height: 56px; padding: 0 var(--space-2); font-size: 16px; }
+/* The question takes the room that is left, on two lines if it has to. */
+.home-top .home-sound.is-asking { flex: 0 1 auto; min-width: 0; padding-top: 2px; padding-bottom: 2px; line-height: 1.15; background: var(--sun); }
+.home-sound.is-asking .home-icon { animation: home-wiggle 1.8s ease-in-out infinite; }
+.home-lang-name { display: none; }
+@keyframes home-wiggle {
+  0%, 55%, 100% { transform: rotate(0); }
+  65% { transform: rotate(-12deg); }
+  75% { transform: rotate(10deg); }
+  85% { transform: rotate(-6deg); }
+}
+
+.home h1.home-title { width: 100%; }
+
+/* Pip and the hill take what is left. */
+.home > .home-stage { position: relative; flex: 1 1 0; width: 100%; max-width: 520px; max-height: 420px; min-height: 0; }
+.home-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: manipulation; }
+.home--start .home-stage { cursor: pointer; touch-action: manipulation; }
+
+/* The top row stays at the top; the rest stands in the middle of what is left. */
+.home--start > .home-top { margin-bottom: auto; }
+.home--start > .home-actions { margin-bottom: auto; }
+.home-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; max-width: 440px; }
+.home .btn--primary { gap: var(--space-2); min-width: 240px; min-height: 92px; font-size: 32px; }
+.home .btn--primary .home-icon { width: 36px; height: 36px; }
+.home-play-text { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.home-play-level { display: flex; align-items: center; gap: var(--space-1); font-size: 18px; }
+.home-play-level .home-grows { width: 26px; height: 26px; }
+.home-places { display: flex; justify-content: center; gap: var(--space-3); width: 100%; max-width: 320px; }
+/* A button of one word does not break that word. */
+.home-places .btn { flex: 0 1 152px; flex-direction: column; gap: 2px; min-width: min-content; min-height: 76px; padding: var(--space-1); font-family: var(--display); }
+.home-update { padding: var(--space-1) var(--space-2); font-size: 16px; }
+.home-update .home-icon { width: 22px; height: 22px; }
+
+/* Map and hill: the back button and the name of the screen. */
+.home-head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  max-width: 24rem;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 900px;
+}
+.home .home-head h1 { flex: 1 1 auto; min-width: 0; font-size: clamp(22px, 6.4vw, 28px); word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
+/* The same width on the other side keeps the name in the middle. */
+.home-head::after { content: ''; flex: none; width: var(--button); }
+.home-back { flex: none; padding: 0; }
+
+@media (max-width: 359px) {
+  .home h1 { font-size: 32px; }
+  .home .home-head h1 { font-size: 22px; }
+  .home .btn--primary { min-width: 200px; min-height: 80px; }
+  .home { padding-left: max(var(--space-2), var(--safe-left)); padding-right: max(var(--space-2), var(--safe-right)); }
+  .home-top, .home-tools { gap: var(--space-1); }
+  .home-top .btn { gap: 4px; padding-left: var(--space-1); padding-right: var(--space-1); }
+}
+
+/* On its side, on a phone or a tablet: Pip on the left over the full height, the
+   name and the buttons on the right, the top row in the two upper corners. */
+@media (orientation: landscape) {
+  .home--start {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+  }
+  .home--start > .home-top { display: contents; }
+  .home--start .home-lang { position: relative; z-index: 3; grid-column: 1; grid-row: 1; justify-self: start; }
+  .home--start .home-tools { position: relative; z-index: 3; grid-column: 2; grid-row: 1; justify-self: end; }
+  .home--start > .home-stage { grid-column: 1; grid-row: 2 / -1; align-self: stretch; max-height: none; }
+  .home--start > .home-title { grid-column: 2; grid-row: 3; }
+  .home--start > .home-actions { grid-column: 2; grid-row: 4; margin: 0; }
+}
+
+/* A phone on its side: less room from top to bottom. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home { gap: var(--space-2); padding-top: max(var(--space-2), var(--safe-top)); padding-bottom: max(var(--space-2), var(--safe-bottom)); }
+  .home h1 { font-size: 30px; }
+  .home .home-head h1 { font-size: 24px; }
+  .home--start { row-gap: var(--space-1); }
+  .home--start .home-actions { gap: var(--space-2); }
+  .home .btn--primary { min-height: 80px; }
+  .home-places .btn { min-height: 68px; }
+  .home-sign { width: 36px; height: 36px; }
+}
+
+/* A tablet has room for larger pictures and buttons. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .home h1 { font-size: 60px; }
+  .home .home-head h1 { font-size: 40px; }
+  .home > .home-stage { max-width: 640px; max-height: 540px; }
+  .home-top .btn { min-width: 64px; min-height: 64px; padding-left: var(--space-3); padding-right: var(--space-3); font-size: 19px; }
+  .home-top .home-icon { width: 32px; height: 32px; }
+  .home-lang-name { display: inline; }
+  .home-play-level { font-size: 24px; }
+  .home-play-level .home-grows { width: 34px; height: 34px; }
+  .home-actions { gap: var(--space-4); max-width: 520px; }
+  .home .btn--primary { min-width: 320px; min-height: 116px; font-size: 42px; }
+  .home-places { gap: var(--space-4); max-width: 420px; }
+  .home-places .btn { flex-basis: 196px; min-height: 100px; font-size: 22px; }
+  .home-sign { width: 52px; height: 52px; }
+}
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+  .home--start > .home-stage { max-width: none; max-height: none; }
+  .home--start .home-actions { gap: var(--space-4); }
 }

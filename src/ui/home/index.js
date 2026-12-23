@@ -1,131 +1,107 @@
 /**
- * @file The screens before a level: start, map and Pip's hill. A stand-in from
- * package A0: plain buttons on the colour of the earth. Package H1 makes the
- * screens, the figures behind them included (docs/plan.md).
+ * @file The screens before a level: start, map and, from package R1 on, Pip's
+ * hill. The map and the hill lie on the device's back button, which leads to the
+ * start screen.
  */
 
 import './home.css';
 import { registerMessages, t } from '../../i18n/index.js';
-import { isOpen, LEVELS_PER_PART, nextLevel, partOf } from '../../shared/campaign.js';
 import { isDialogOpen } from '../base/dialog.js';
 import { el } from '../base/dom.js';
-import '../base/hill-words.js';
+import { icon } from '../base/icons.js';
+import { createHillScreen } from './hill.js';
+import { createMap } from './map.js';
 import messages from './messages.js';
+import { createStageHost } from './stage.js';
+import { createStart } from './start.js';
 
 registerMessages('home', messages);
 
 /** @typedef {'start'|'map'|'hill'} ScreenName */
 
-/** Something lives in Pip's hill: a part is finished or a treasure is earned. */
-function hasHill({ solved, feats }) {
-  const finished = (id) => solved.filter((other) => partOf(other) === partOf(id)).length === LEVELS_PER_PART;
-  return feats.length > 0 || solved.some(finished);
-}
-
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
+ * @param {{ hill?: import('./hill.js').HillScreen|null }} [screens] a test passes its own hill
  */
-export function createHome(root, callbacks) {
-  let node = null;
+export function createHome(root, callbacks, { hill = createHillScreen } = {}) {
+  const stage = createStageHost(callbacks.createStage, callbacks.onSettled);
+  let screen = null;
   /** @type {ScreenName|null} */
   let showing = null;
   let leaveLayer = null;
-  let settled = false;
 
-  const button = (key, text, onClick, extra = 'btn--small') => el('button', {
-    class: `btn ${extra}`, 'data-key': key, text,
-    onClick: () => {
-      callbacks.onSfx('button');
-      onClick();
-    },
-  });
+  function clear() {
+    screen?.close?.();
+    stage.stop();
+    screen?.node.remove();
+    screen = null;
+    showing = null;
+  }
 
   function leave() {
     leaveLayer?.();
     leaveLayer = null;
   }
 
-  function start(state) {
-    const next = nextLevel(state.solved, state.levels.length);
-    const play = button('play', `${t('home.play')} · ${t('home.level', { level: next })}`,
-      () => callbacks.onPlay(next), '');
-    const sound = button('sound', t(state.muted ? 'home.soundOff' : 'home.soundOn'), () => {
-      callbacks.onSound(!state.muted);
-      draw();
-    });
-    const row = [
-      button('map', t('home.map'), () => open('map')),
-      ...(hasHill(state) ? [button('hill', t('hill.title'), () => open('hill'))] : []),
-      button('language', t('home.language'), callbacks.onLanguage),
-      sound,
-      button('settings', t('home.settings'), callbacks.onSettings),
-    ];
-    if (state.updateReady) row.push(button('update', t('home.update'), callbacks.onUpdate));
-    return { children: [el('h1', { text: t('home.title') }), play, el('div', { class: 'home-row' }, row)], focus: play };
+  function backButton(from) {
+    return el('button', {
+      class: 'btn home-back', 'data-key': 'back', 'aria-label': t('home.back'),
+      // A screen with a page of its own goes back to itself first.
+      onClick: () => {
+        callbacks.onSfx('button');
+        if (!screen.back?.()) open('start', from);
+      },
+    }, [icon('back', 'home')]);
   }
 
-  function inside(name, state) {
-    const back = button('back', t('home.back'), () => open('start'));
-    if (name === 'hill') {
-      const count = Math.floor(state.solved.length / LEVELS_PER_PART);
-      return { children: [back, el('div', { class: 'card', text: t('home.guests', { count }) })], focus: back };
-    }
-    const levels = state.levels.filter(({ id }) => isOpen(id, state.solved))
-      .map(({ id }) => button(`level-${id}`, t('home.level', { level: id }), () => callbacks.onPlay(id)));
-    return { children: [back, el('div', { class: 'home-row' }, levels)], focus: back };
-  }
-
-  function draw() {
-    if (!node) return;
-    const state = callbacks.getState();
-    const { children, focus } = showing === 'start' ? start(state) : inside(showing, state);
-    node.replaceChildren(...children);
-    // Behind a dialog the focus stays where it is.
-    if (!isDialogOpen()) focus.focus({ preventScroll: true });
-  }
-
-  function clear() {
-    node?.remove();
-    node = null;
-    showing = null;
-  }
-
-  /** @param {ScreenName} [name] */
-  function open(name = 'start') {
+  /** @param {ScreenName} [name] @param {ScreenName|null} [from] the screen that was left */
+  function open(name = 'start', from = null) {
+    // Without a screen for the hill there is only the start screen to show.
+    if (name === 'hill' && !hill) name = 'start';
     clear();
     if (name === 'start') leave();
     else if (!leaveLayer) {
       leaveLayer = callbacks.onLayer(name, () => {
         leaveLayer = null;
-        open('start');
+        open('start', name);
       });
     }
-    node = el('div', { class: 'home' });
-    root.append(node);
+
+    if (name === 'map') screen = createMap({ callbacks, back: backButton(name) });
+    else if (name === 'hill') screen = hill({ callbacks, back: backButton(name), stage });
+    else screen = createStart({ callbacks, go: open, hasHill: Boolean(hill), stage, from });
+    root.append(screen.node);
     showing = name;
-    draw();
-    // No figures to wait for yet.
-    if (!settled) {
-      settled = true;
-      window.setTimeout(() => callbacks.onSettled?.());
-    }
+    const focus = screen.draw();
+    // The map has no figures of its own: nothing to wait for.
+    if (name === 'map') stage.none();
+    // Behind a dialog the focus stays where it is.
+    if (!isDialogOpen()) focus.focus({ preventScroll: true });
   }
 
   return {
     open,
     /**
-     * The picture on a card: none yet.
-     * @param {HTMLElement} _parent
-     * @param {(view: import('../../contracts.js').StageView) => void} _setup
-     * @param {string} [_quality]
-     * @returns {() => void}
+     * The picture on the card at the end of a part, in the one canvas of these
+     * screens: nothing until there is a hill to show.
+     * @param {HTMLElement} parent already on the page
+     * @param {(view: import('../../contracts.js').StageView) => void} setup
+     * @param {'auto'|import('../../contracts.js').QualityPreset} [quality]
+     * @returns {() => void} takes it away
      */
-    picture: (_parent, _setup, _quality) => () => {},
-    refresh: draw,
+    picture(parent, setup, quality) {
+      if (!hill) return () => {};
+      stage.mount(parent, setup, quality);
+      return () => stage.stop();
+    },
+    /** Draw again, after a choice or a new save. Where the child is on the other screens stays. */
+    refresh() {
+      if (showing === 'start') open('start');
+    },
     close() {
-      clear();
       leave();
+      clear();
     },
   };
 }
