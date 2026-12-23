@@ -1,0 +1,62 @@
+# ON: first levels and the coach
+
+## 1. Status
+
+Status: done. No child has played these levels.
+
+Levels 1 to 10 are in `src/levels/part-01.js`, and `src/levels/index.js` takes them from there, so they are in the game before D1. The coach is `src/ui/play/coach*.js`; the form for the words of a later idea is `CoachIdea` in `src/ui/play/ideas/index.js`. `render/scene/teach.js` needed no change: B1 made the board lean under a resting hand.
+
+The levels are the ten of `reference/rules/levels.mjs`, unchanged.
+
+## 2. "Done when"
+
+| Line | How it was checked |
+| --- | --- |
+| `npm run levels check` passes for part 1 | It does. `npm run clip 1-10`: 0 bad, smallest gap 0.114, deepest 0.019 |
+| Every line of onboarding.md section 6 has a test | `tests/ui/play/coach-levels.test.js` (level 1 from either side, one push ahead, level 7), `tests/levels/parts.test.js` (the whole check), the last test of `coach.test.js` (length and words in nl and en) |
+| Every row of section 4 has a test | `tests/ui/play/coach.test.js`, on real levels and a real session |
+| A child that succeeds hears less, one that wanders gets the next step, step 3 never comes unasked | Same file. Also in the browser: idle gave step 1 and step 2, three taps on Help gave steps 1 to 3 |
+| With sound off and nothing read, levels 1 to 4 can be understood from the picture | Judged from screenshots at 375x667 and 1024x768, see below. **Only my own judgment** |
+
+All ten levels were played in the built game at both sizes by following their plans.
+
+**Why levels 1 to 4 can be followed without reading.**
+- Level 1: a hand taps the arrow. One rabbit goes in, the row moves up, one pops out and stands on the grass. Twice, and Pip is out with both lamps lit.
+- Level 2: Pip stands outside, the two families are mixed. When a tunnel is right its lamps go on, with confetti at the end. **Before the first tunnel is right, nothing in the picture says that families belong together.** Only the end of the level before hints at it.
+- Level 3: the hand rests on an arrow and the one at the far end looks round the corner.
+- Level 4: nothing new, one more tunnel.
+
+The child test has to tell whether the second point is enough.
+
+## 3. Lessons
+
+- **Show first, then say:** remarks come when the picture of a push has come to rest.
+- **Help a step at a time:** by itself never further than step 2.
+- **A line for a child who waits:** a `CoachIdea` gives `waiting`, with a hand. In part 1 the steps of help do this.
+- **The hand comes back after a tap on nothing:** after 1.5 s.
+- **Yellow ring:** the signs are F1's and solid.
+- **No "stuck":** no word for it; far from home Pip offers a step back.
+- **Pip outside and all homes right are two things:** "Ik zit nog binnen!" when only Pip is in the way. In level 1 he says it after the first push.
+
+## 4. Not checked
+
+- A child. A real phone or tablet, iOS 15, a real Safari, sound and reading aloud by ear.
+- The look reminder, the offer of another level and "to and fro" were tested in Node only.
+- Lines of later animals (toad to badger) have never been on a screen.
+
+## 5. Changes in, or needed in, files of others
+
+Changed, each a few lines:
+- **D1:** `src/levels/index.js` points at `part-01.js`, `stub.js` is gone, and the table of shared files says so.
+- **U1:** `tests/ui/play/` gives the screen a whole `Turn` (`harness.js`, `card.test.js`), because the coach reads it.
+- **A0:** `coach-messages.js` is in the list of Dutch and English files of `tests/i18n/i18n.test.js`.
+
+Needed:
+- **R1 or D1:** the card after level 10 has an empty space where the guest should move into the hill. Pip's hill does not exist yet.
+- **B1, U1:** at 375x667 the bubble covers the roof and part of the top tunnel of a hill of three tunnels.
+- **D1:** the card after level 10 has no `replay` button; a test through all ten has to expect the part card there.
+- **TR:** `coach-messages.js` is Dutch and English.
+
+## 6. For the other Pip games
+
+Counting a finger as looking only after half a second keeps a tap from setting off the words for looking.

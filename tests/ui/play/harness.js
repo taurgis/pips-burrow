@@ -21,7 +21,11 @@ export const result = (extra = {}) => ({ isNew: true, last: false, rest: null, e
 
 export const state = (extra = {}) => ({ canUndo: true, right: 0, homes: 2, ...extra });
 
-export const turn = /** @type {any} */ ({ closed: [], opened: [] });
+/** A push that brings nothing, on the level above: what the game would say about it. */
+export const turn = /** @type {any} */ ({
+  push: { way: 0, side: 0 }, popped: 0, came: 4, closed: [], opened: [], won: false,
+  state: { spots: [4, 0, 2, 3], out: [1] },
+});
 
 /**
  * @param {{ read?: boolean, silenced?: boolean, leftHanded?: boolean, skip?: () => boolean, coach?: any,

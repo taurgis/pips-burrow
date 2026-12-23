@@ -60,7 +60,7 @@ While playing, and only while the idea is fresh (section 4):
 | A finger rests on a way in | Dan komt de mol eruit. · *Then the mole comes out.* (with the name of who it is) |
 | It slides away | Laat maar los. Er gebeurt niets. · *Just let go. Nothing happens.* |
 | A tunnel is right | Alle mollen samen! · *All the moles together!* (with the family; two at once: Twee tunnels in één keer! · *Two tunnels in one go!*) |
-| All homes are right and somebody else is outside | Ik zit nog binnen! · *I'm still inside!* |
+| Only Pip is in the way: every tunnel is right, and his would be without him | Ik zit nog binnen! · *I'm still inside!* |
 | Pip is outside again, and it is not solved | Ik ben buiten. Wie zit er nog verkeerd? · *I'm out. Who is still in the wrong place?* |
 | A finished tunnel is opened | Even storen mag. · *It's fine to disturb them for a moment.* |
 
@@ -96,6 +96,8 @@ The save keeps a number from 0 to 9 for each idea: how often it went well withou
 | The same two pushes to and fro, twice | The child is playing with the pop, and that is fine. Nothing happens for ten pushes |
 | Nobody touches the screen | A fresh idea: step 1 after 8 seconds, step 2 after 16 more. A known idea: only step 1, after 30. Before the first push of level 1 the hand comes at once |
 | A tap on the help button | The next step, always |
+
+**The two hands.** Level 1: the tap is shown until the first push. Level 3: the resting finger stays on the arrow of the next push of the plan until the child has rested a finger once, and who would come out looks round the corner under it. A finger that stays half a second is a look, a shorter one is a tap.
 
 Any step of help counts as help, also one that came by itself. An open menu, a finger on the glass and something that still moves are not silence. On a level that is won by the push, Pip skips the remark about it.
 

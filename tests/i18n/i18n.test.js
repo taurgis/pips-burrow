@@ -76,7 +76,7 @@ const holes = (text) => [...new Set((typeof text === 'string' ? text : Object.va
 
 // The play screen, the start screen and Pip’s hill are Dutch and English until package TR (docs/plan.md).
 const COME_LATER = [
-  'src/ui/play/messages.js', 'src/ui/home/messages.js', 'src/ui/base/hill-messages.js',
+  'src/ui/play/messages.js', 'src/ui/play/coach-messages.js', 'src/ui/home/messages.js', 'src/ui/base/hill-messages.js',
 ];
 
 test('every text is there in every language of its file, with nothing extra', async () => {

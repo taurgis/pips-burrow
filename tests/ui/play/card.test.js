@@ -1,7 +1,7 @@
 /** The card after a level (docs/design.md sections 8 and 9). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { level, open, result, state } from './harness.js';
+import { level, open, result, state, turn } from './harness.js';
 
 /** A level on the screen, solved with this. */
 function solved(extra = {}, options = {}) {
@@ -40,7 +40,7 @@ test('another open level is offered small', () => {
 test('the card stays while a tap ends the party, and the offer goes with it', () => {
   const at = open();
   at.ui.start(level(7), false, true);
-  for (let push = 0; push < 14; push += 1) at.ui.turned(/** @type {any} */ ({}), false);
+  for (let push = 0; push < 14; push += 1) at.ui.turned(turn, false);
   at.ui.partying(true);
   at.ui.solved(result());
   at.ui.partying(false);
