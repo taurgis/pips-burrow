@@ -144,6 +144,19 @@ function turf(detail) {
 
 function place(detail) {
   const { shapes, details } = bank(BANK, detail, { face: '#b5825a', top: '#8db562', within: '#4b3527', rim: '#a9744c' });
+  return [{
+    name: 'home', pivot: [0, 0, 0],
+    shapes: [...shapes, ...tuft([-0.5, 1.0, -0.11], 0.1, detail), ...tuft([-0.3, 1.06, -0.11], 0.08, detail), ...tuft([-0.06, 1.07, -0.11], 0.09, detail), ...turf(detail)],
+    details: [
+      ...details,
+      // A darker layer of earth and a few stones, so that it is a bank.
+      ...(detail.level ? [[-0.5, 0.33, 0.1], [-0.2, 0.3, 0.19], [-0.45, 0.93, 0.06], [-0.05, 0.86, 0.045]] : []).map(([x, y, r]) => blob({ c: [x, y, -0.102], r: [r, r * 0.3, 0.008], seg: detail.tiny }, soft('#9a6a46'))),
+    ],
+  }];
+}
+
+/** Its branch, the water with its reeds, and what flies about. */
+function waterside(detail) {
   const branch = tube({
     path: [[-0.02, 0.4, -0.1], [0.18, 0.46, 0.04], [0.34, 0.478, 0.15], [0.54, 0.5, 0.27]], steps: detail.level ? 7 : 4, sides: 5,
     radius: (t) => 0.03 - 0.012 * t, color: (t, theta, out) => out.set('#7c5a3a'),
@@ -155,15 +168,7 @@ function place(detail) {
   const drop = (name) => ({ name, pivot: [0, 0, 0], details: [blob({ c: [0, 0, 0], r: [0.025, 0.032, 0.025], seg: detail.tiny }, soft('#bfe4f7'))] });
   const crumb = (name) => ({ name, pivot: [0, 0, 0], details: [blob({ c: [0, 0, 0], r: [0.022, 0.018, 0.022], seg: detail.tiny }, soft('#a87a52'))] });
   return [
-    {
-      name: 'home', pivot: [0, 0, 0],
-      shapes: [...shapes, branch, ...tuft([-0.5, 1.0, -0.11], 0.1, detail), ...tuft([-0.3, 1.06, -0.11], 0.08, detail), ...tuft([-0.06, 1.07, -0.11], 0.09, detail), ...turf(detail), ...reed(0.85, 0.34, 0.44), ...reed(0.93, 0.52, 0.3)],
-      details: [
-        ...details, ...pool(POOL, detail),
-        // A darker layer of earth and a few stones, so that it is a bank.
-        ...(detail.level ? [[-0.5, 0.33, 0.1], [-0.2, 0.3, 0.19], [-0.45, 0.93, 0.06], [-0.05, 0.86, 0.045]] : []).map(([x, y, r]) => blob({ c: [x, y, -0.102], r: [r, r * 0.3, 0.008], seg: detail.tiny }, soft('#9a6a46'))),
-      ],
-    },
+    { name: 'water', pivot: [0, 0, 0], shapes: [branch, ...reed(0.85, 0.34, 0.44), ...reed(0.93, 0.52, 0.3)], details: pool(POOL, detail) },
     ...[0, 1, 2, 3, 4, 5].map((i) => drop(`drop${i}`)),
     ...[0, 1, 2].map((i) => crumb(`crumb${i}`)),
   ];
@@ -178,7 +183,7 @@ export const kingfisher = {
     from: [ARRIVE[0][1], ARRIVE[0][2], ARRIVE[0][3]],
     sounds: [[0.2, 'flutter'], [1.5, 'chirp'], [2.1, 'dig'], [3.2, 'flutter'], [4.2, 'chirp']],
   },
-  build: (detail) => [() => trunk(look, detail), () => [...limbs(look, detail), fish(detail)], () => place(detail)],
+  build: (detail) => [() => trunk(look, detail), () => [...limbs(look, detail), fish(detail)], () => place(detail), () => waterside(detail)],
   moves: () => (bone, { what, t, calm }) => {
     const p = standing(PERCH, REST_TURN);
     const doing = (what === 'act' && t < kingfisher.long) || (what === 'arrive' && t < kingfisher.arrive.long) ? what : 'live';

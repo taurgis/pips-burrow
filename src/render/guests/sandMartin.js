@@ -212,7 +212,8 @@ export const sandMartin = {
   build: (detail) => [
     () => trunk(look, detail),
     () => [...limbs(look, detail), { name: 'catch', in: 'head', pivot: BILL_BASE, details: gnat([0, BILL_BASE[1] - 0.004, BILL_BASE[2] + 0.06], detail) }],
-    () => [cliff(detail), ...chick(CHICKS[0], 0, detail), ...chick(CHICKS[1], 1, detail),
+    () => [cliff(detail)],
+    () => [...chick(CHICKS[0], 0, detail), ...chick(CHICKS[1], 1, detail),
       { name: 'midge', pivot: [0, 0, 0], details: gnat([0, 0, 0], detail) },
       // Battery saver does without the falling sand.
       ...[0, 1, 2].map((i) => ({ name: `crumb${i}`, pivot: [0, 0, 0], details: detail.level ? [blob({ c: [0, 0, 0], r: [0.022, 0.018, 0.022], seg: detail.tiny }, soft('#e3c48b'))] : [] })),
