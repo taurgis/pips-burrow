@@ -8,7 +8,7 @@ import { placeOf } from '../../src/shared/campaign.js';
 import { FROM, TUNNELS_FROM, broughtAt, pairFault } from './form.js';
 import { TOOL_IDEAS, ideaNamed, toolIdeasOf } from './ideas/index.js';
 import { pick, shuffled, int } from './rng.js';
-import { JUST, ROLES, dotsOf, isThinking, roleOf } from './roles.js';
+import { JUST, ROLES, dotsOf, isEasy, isThinking, roleOf } from './roles.js';
 
 /** @typedef {import('../../src/contracts.js').Level} Level */
 /** @typedef {import('./ideas/kit.js').Bench} Bench */
@@ -23,6 +23,13 @@ const DATA = { signs: 'signs', shaft: 'shafts', mixed: 'mixed', ends: 'ends', ph
 /** Ideas in the order in which they are put on: the later ones need what the earlier ones made. */
 const BEFORE_FILL = ['shape', 'way', 'home'];
 const AFTER_FILL = ['crew', 'sign'];
+
+/**
+ * Three ideas change what has to come true so much that a hill with Pip outside at the start is too
+ * hard for a first level, and with two rooms for any easy one. There Pip may start inside, as in
+ * level 1 (level-plan.md section 4).
+ */
+const PIP_INSIDE = ['nests', 'rooms', 'queue'];
 
 /** The ideas for a number, when nobody names them: the new one alone, else up to two that go together. */
 function someIdeas(/** @type {number} */ id, /** @type {() => number} */ R) {
@@ -54,7 +61,8 @@ function someShape(/** @type {number} */ id, /** @type {string[]} */ ideas, /** 
   return Array.from({ length: tunnels }, () => (offsets && R() < 0.5 ? `.${'x'.repeat(length)}`.slice(0, 4) : `${'x'.repeat(length)}${offsets ? '.' : ''}`));
 }
 
-/** Who may live here, and how many of them: two to four families, each at least once. */
+/** Who may live here, and how many of them: two to four families, each at least once. In the first
+ *  level of the little ones also one, so that nothing but the little one is out of place. */
 function families(/** @type {Bench} */ bench, /** @type {import('../../src/contracts.js').Home[]} */ homes, /** @type {string | undefined} */ only, /** @type {() => number} */ R) {
   const known = [...(only ?? Object.keys(FROM).filter((letter) => 'rmhtodb'.includes(letter) && FROM[/** @type {'r'} */ (letter)] <= bench.id))];
   const longest = Math.max(...homes.map((home) => home.spots.length));
@@ -62,7 +70,7 @@ function families(/** @type {Bench} */ bench, /** @type {import('../../src/contr
     const cast = shuffled(known, R).slice(0, Math.max(longest, pick([3, 4], R)));
     return cast.length >= longest ? homes.map((home) => shuffled(cast, R).slice(0, home.spots.length)) : null;
   }
-  const count = Math.min(known.length, homes.length, only ? known.length : pick([2, 3, 3, 4], R));
+  const count = Math.min(known.length, homes.length, only ? known.length : pick(bench.nests && roleOf(bench.id) === 'show' ? [1, 2] : [2, 3, 3, 4], R));
   const cast = shuffled(known, R).slice(0, count);
   const given = shuffled([...cast, ...Array.from({ length: homes.length - cast.length }, () => pick(cast, R))], R);
   return homes.map((home, h) => home.spots.map(() => given[h]));
@@ -148,7 +156,8 @@ export function deal(/** @type {Ask} */ ask, /** @type {() => number} */ R) {
   // only matters when anybody may stand outside
   const open = ideas.includes('two') && isThinking(roleOf(id)) && R() < 0.8;
   const usual = open ? '??' : [...PIP, ...solvedOut.slice(1).map(() => 's')].join('');
-  const startOut = drawing?.out ?? (bench.queue ? bench.out : usual);
+  const inside = isEasy(roleOf(id)) && ideas.some((name) => PIP_INSIDE.includes(name)) && (roleOf(id) === 'show' || R() < 0.5);
+  const startOut = drawing?.out ?? (inside ? bench.out.replace(/./g, '?') : bench.queue ? bench.out : usual);
   const template = drawing ? drawing.rows : bench.shape.map((row) => row.replace(/x/g, '?'));
   const flat = [...template.join(''), ...startOut].filter((c) => c !== '.');
   if (flat.length !== bench.spots.length + solvedOut.length) return null;

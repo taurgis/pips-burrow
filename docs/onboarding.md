@@ -101,7 +101,7 @@ Any step of help counts as help, also one that came by itself. An open menu, a f
 
 ## 5. Later ideas, taught the same way
 
-First level of a part, a small hill, that idea alone, no other new thing. The first or second push shows the idea by itself. The help for that idea starts at 0.
+First level of a part, a small hill, that idea alone, no other new thing. For the three that change most what has to come true (little one, rooms, queue) Pip starts inside, as in level 1; the hills are in [level-plan.md](level-plan.md) section 4. The first or second push shows the idea by itself. The help for that idea starts at 0.
 
 | Idea | What the first level shows | Pip says at the start | When solved |
 | --- | --- | --- | --- |
@@ -118,12 +118,12 @@ First level of a part, a small hill, that idea alone, no other new thing. The fi
 | Badger | One push that he stops, one that he goes along with | Das past niet door het gat. · *Badger doesn't fit through the hole.* | Das zit lekker. · *Badger is comfy.* |
 | Squirrel | The squirrel goes in for Pip and comes out again | Wie van ons gaat erin? · *Which of us goes in?* | Allebei weer buiten! · *Both of us out again!* |
 | Two shafts | Left goes down, right goes up | Twee schachten! Welke neem je? · *Two shafts! Which one?* | Op en neer, dat ging goed! · *Up and down, well done!* |
-| Little one | One little one has to move one place | Het kleintje slaapt in het nest. · *The little one sleeps in the nest.* | Slaap lekker, kleintje. · *Sleep well, little one.* |
+| Little one | Pip is inside, all are rabbits, and two little ones each have to move one place, into the nest | Het kleintje slaapt in het nest. · *The little one sleeps in the nest.* | Slaap lekker, kleintje. · *Sleep well, little one.* |
 | Fifth tunnel | The highest hill, and two tunnels for the same family | Zo hoog was hij nog nooit! · *It's never been this high!* | Tot in de top! · *Right to the top!* |
 | Bend | Somebody goes in above and somebody comes out below, on the same side | Boven erin, onder eruit! · *In at the top, out below!* | Mooi de bocht om! · *Nicely round the bend!* |
 | Pip goes to sleep | Pip goes in and stops in his bed | Ik ben moe. Duw me naar bed! · *I'm tired. Push me to bed!* | Welterusten… · *Good night…* |
-| Two rooms | One has to go from left to right | Hier wonen ze links en rechts. · *Here they live left and right.* | Elke kamer vol! · *Each room is full!* |
-| The queue | Pip goes in, the squirrel after him | Netjes op je beurt! · *Take turns, please!* | Iedereen is aan de beurt geweest! · *Everybody had a turn!* |
+| Two rooms | Pip is inside. The upper row is right already and shows how; below everybody slides from left to right | Hier wonen ze links en rechts. · *Here they live left and right.* | Elke kamer vol! · *Each room is full!* |
+| The queue | Pip and the squirrel are inside. The two in line go home one after the other, and let them out | Netjes op je beurt! · *Take turns, please!* | Iedereen is aan de beurt geweest! · *Everybody had a turn!* |
 
 What cannot be done, each time: Das: Zo pas ik er niet door! · *I don't fit through there!* A closed end: Hier kan je er niet in. · *No way in here.* The queue: Eentje tegelijk! · *One at a time!*
 

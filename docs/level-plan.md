@@ -89,6 +89,18 @@ Part 1 has its own order ([onboarding.md](onboarding.md) section 2).
 | 9 | Peak | The hardest of the ten | 5-7 | at most 60%, 20 to 75% | 3 |
 | 10 | Feast | A full, high hill, and everybody can do it | 4-5 | 80% or 90% | 1 |
 
+**Pip may start inside, as in level 1.** `out` then names who stands outside. It makes a hill two pushes long that would take four with Pip outside, because the last push is the one that brings him out. Three ideas change what has to come true so much that their first level needs this:
+
+| Level | Hill | What a child sees | Left to do after a wrong push |
+| --- | --- | --- | --- |
+| 111 Little one | `Rrr` `Rrp`, a rabbit outside | Only rabbits, so nothing is out of place but the two little ones, each beside its nest. The rabbit goes in on their side and each slides into its nest. From below first, all rabbits are together and Pip is out, and yet the upper lamp stays dark: that is the lesson | 3 pushes |
+| 151 Two rooms | `rrmm` `mmpr`, a rabbit outside | The upper row shows how it has to be: rabbits left, moles right. Below, two pushes from the left slide everybody over, and Pip is out | 1 to 3 |
+| 161 The queue | `rrs` `mmp`, a mole and a rabbit in line | Each in turn goes home and lets a friend out | 1 to 4 |
+
+All three pass the check as a show, without an exception; 151 and 161 are won every time also by a player who looks one push ahead. For 111 that number is low (12%) because that player sees families and no nests; looking two ahead it always wins. **They are a proposal:** a level package may choose other animals or a mirrored hill, but keeps them this small. An easy level after them, for example: 112 `Rrr` `Rrp` `Mmr`, a mole outside, three little ones and three nests; 152 `tptt` `thhh`, a hedgehog outside.
+
+Later levels start with Pip outside again wherever that is easy enough, so that it stays plain where he has to be.
+
 **Kinds of moment.** The three thinking levels and the peak of a part each have another one, and never the same as the thinking level before.
 
 | Name | The child has to see |
@@ -141,7 +153,7 @@ With none of these, or when some way has none, it is `chain`; when every way has
 **What the tools found**, and a level package has to know:
 - **The mouse** counts in a think or peak place only where it could stand for one of two families, so give it uneven tunnels or a sleepover. With tunnels of one length it always is the animal that is missing.
 - **Two outside** hardly ever make the way shorter when one of them is Pip or the squirrel. In a think or peak place, let two animals stand outside and put Pip and the squirrel in the hill. `find` does that by itself.
-- **The first level with the little ones (111) and with two rooms (151) cannot be a show** by the numbers of section 4. With up to three pushes none of them is easy enough; with four the little ones can be, but then the same pushes solve the hill without them, and the rooms still are not. (Looked at in full: two or three tunnels of three places, and the two rooms.) Somebody has to decide: a wider range for these two, or another first level. The queue (161) is a show with four pushes and an `excuse`.
+- **With the little ones, two rooms and the queue, easy means that Pip starts inside** (section 4). With Pip outside at the start no hill of two families in two rooms is easy up to five pushes, so in no easy place, and a first level with little ones (111) or a queue (161) needs four pushes or more. With Pip inside there are shows of two pushes for all three. `find` lets Pip start inside there by itself; a drawing says it with `out`.
 
 Starts that read at once: one stranger in every tunnel; everybody mirrored; all moles in the middle column; two families that have changed homes; a tunnel that is right already and lies in the way; the smallest tunnel full of the largest family; one lonely toad at the top; a chessboard.
 

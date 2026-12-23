@@ -28,6 +28,17 @@ test('a find passes the check and uses what was asked', async () => {
   }
 });
 
+test('the first level of the little ones, the rooms and the queue is a show like any other', async () => {
+  for (const [id, idea] of /** @type {[number, string][]} */ ([[111, 'nests'], [151, 'rooms'], [161, 'queue']])) {
+    const { found } = await find({ id, ideas: [idea] }, { others: [], seconds: 600, workers: 2 });
+    assert.equal(found.length, 1, idea);
+    const { level } = /** @type {any} */ (found[0].result);
+    assert.deepEqual(failed(check([level])).flatMap(report), []);
+    assert.equal(level.excuse, undefined);
+    assert.ok(level.rows.join('').includes('p'), 'Pip starts inside');
+  }
+});
+
 test('around keeps who is decided', async () => {
   const drawing = { id: 27, rows: ['.rh.', '?mm?', '?r??'], ideas: ['uneven'] };
   const { found } = await find({ id: 27, drawing }, { others: [], seconds: 600, workers: 2 });
