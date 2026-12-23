@@ -97,6 +97,21 @@ export function sharedTests(recipe, spots) {
     }
   });
 
+  test(`in grey, a lamp of the ${name} that is on is told apart from one that is off`, () => {
+    for (const level of levelsOf(name).filter((_, i) => i % 7 === 0)) {
+      const { layout, front } = hill(name, level);
+      const lamps = meshes(front.object).find((mesh) => mesh.name === 'lamps');
+      const { color } = lamps.geometry.attributes;
+      const off = color.array.slice();
+      front.lamps(layout.hill.homes.map(() => 1));
+      const changed = [];
+      for (let i = 0; i < color.array.length; i += 3) if (color.array[i] !== off[i]) changed.push(i);
+      const lum = (colours) => changed.reduce((sum, i) => sum + 0.2126 * colours[i] + 0.7152 * colours[i + 1] + 0.0722 * colours[i + 2], 0) / changed.length;
+      assert.ok((lum(color.array) + 0.05) / (lum(off) + 0.05) >= 2.5, `level ${level.id}`);
+      front.dispose();
+    }
+  });
+
   test(`the ${name} is made in pieces that together make what is made at once`, () => {
     const place = placeFor(name);
     for (const preset of PRESETS) {
