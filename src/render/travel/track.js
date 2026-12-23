@@ -13,6 +13,8 @@ import { ease } from './gaits/ease.js';
 
 /** A foot lifts and sets down again when it turns on the spot: this much ground for one radian. */
 const ROUND_ON_SPOT = 0.2;
+/** A turn is a little hop, and fastest while the paws are up, so that none slides over the floor. */
+const TURN_HOP = 0.07;
 /** A turn of a quarter takes this long, and no turn is shorter. */
 export const TURN = 0.14;
 
@@ -77,7 +79,8 @@ export function createTrack(start) {
       const base = now;
       const change = difference(base.turn, heading);
       if (Math.abs(change) < 0.01) return;
-      add(seconds, (u) => ({ ...base, how: 'go', k: going(u), turn: base.turn + change * ease(u), far: base.far + Math.abs(change) * ROUND_ON_SPOT * ease(u) }));
+      const hop = TURN_HOP * Math.min(1, Math.abs(change) / (Math.PI / 2));
+      add(seconds, (u) => ({ ...base, how: 'go', k: going(u), turn: base.turn + change * ease(u), y: base.y + hop * Math.sin(Math.PI * u), far: base.far + Math.abs(change) * ROUND_ON_SPOT * ease(u) }));
     },
     /** On its feet to a point; `how` 'ball' rolls instead. @param {Point} to @param {number} seconds @param {How} [how] */
     walk(to, seconds, how = 'go') {

@@ -164,8 +164,8 @@ export function layoutOf(hill) {
       [[Math.min(turn.wall, beyond), low, WALL_Z], [Math.max(turn.wall, beyond), high, FRONT_Z]],
     ]);
   });
-  /** The rails of each ladder, against the back wall, sticking out above the hill. */
-  const ladders = gates.map((x) => /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + 0.05]]));
+  /** The rails of each ladder, thin and flat against the back wall, sticking out above the hill. */
+  const ladders = gates.map((x) => /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + 0.02]]));
   /** What a bed or a nest puts up on its place: a plate against the back wall. Everything else of it is flat. */
   const plate = (/** @type {number} */ spot, /** @type {number} */ height) => {
     const [x, y] = spots[spot];
