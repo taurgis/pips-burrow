@@ -164,7 +164,8 @@
  * `size`: half of the width of the hill and its height above the grass. `lawn`: the height of the grass.
  */
 /** @typedef {{ hill: Hill, spots: Point[], mouths: [Point, Point][], outside: Point[], springs: [Point, Point],
- *              floors: Block[], solids: Block[], size: [number, number], lawn: number }} Layout */
+ *              floors: Block[], solids: Block[], size: [number, number], lawn: number, hatches?: Block[],
+ *              bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from level to
@@ -210,11 +211,12 @@
 /**
  * A push as numbers (`render/travel/index.js`): `planPush(layout, turn, { crew, t0, calm, from, brisk })`. `end`:
  * when everything rests. `cues`: what can be heard, and when. `sample(t)`: the pose of everybody who
- * moves at that moment, by the number of the figure, and how far each mushroom is pressed. The board only
- * draws it, and the gap test measures it without a screen.
+ * moves at that moment, by the number of the figure, how far each mushroom is pressed, and how far each
+ * lid of `Layout.hatches` is slid open (0 shut, 1 open; left out: all shut). The board only draws it, and
+ * the gap test measures it without a screen.
  */
 /** @typedef {{ end: number, cues: { at: number, cue: Cue, detail?: CueDetail }[],
- *              sample(t: number): { poses: Map<number, Pose>, springs: [number, number] } }} TravelPlan */
+ *              sample(t: number): { poses: Map<number, Pose>, springs: [number, number], hatches?: number[] } }} TravelPlan */
 
 /**
  * All animals of a level in one drawing (`render/figures/index.js`): `createAnimals(crew, { preset })`.
