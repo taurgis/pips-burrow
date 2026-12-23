@@ -34,11 +34,11 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 | 9 | 81-90 | `stream` | Badger (81), the otter (86) | Mouse, shaft, short and long | 84, 88 |
 | 10 | 91-100 | `stream` | Squirrel, two outside (91) | Badger, shaft, mouse | 94, 98 |
 | 11 | 101-110 | `stream` | Two shafts (101), the shelduck (106) | Two outside, badger, one way | 104, 108 |
-| 12 | 111-120 | `autumn` | Little one in the middle (111) | Mouse, signs, one way | 111-113, 115, 117, 119; photo 114 |
+| 12 | 111-120 | `autumn` | Little one in the middle (111) | Mouse, signs, one way | 111-113, 117, 119; photo 114 |
 | 13 | 121-130 | `autumn` | A fifth tunnel (121) | Shafts, short and long, signs, badger | 124, 128 |
 | 14 | 131-140 | `autumn` | Bend (131) | Badger, mouse, two outside | 134, 138 |
 | 15 | 141-150 | `evening` | **Pip goes to sleep (141)**, the bat (146) | Shaft, short and long, one way | 141-143, 145, 147, 149; sleepover 148 |
-| 16 | 151-160 | `evening` | Two rooms (151) | Mouse, badger | 151-153, 155, 157, 159; bed 154 |
+| 16 | 151-160 | `evening` | Two rooms (151) | Mouse, badger | 151, 152, 155, 157, 159; bed 154 |
 | 17 | 161-170 | `evening` | **The queue (161)** | Shaft, one way, short and long | 161-163, 165, 167; photo 164, sleepover 168 |
 | 18 | 171-180 | `feast` | | Everything, two at a time | five of the ten |
 | 19 | 181-190 | `feast` | | The same | five of the ten |
@@ -132,7 +132,7 @@ With none of these, or when some way has none, it is `chain`; when every way has
 4. **Every idea in it counts.** Without it the shortest way is another: another number of pushes or other good first pushes. In easy places it is enough for signs that they say which of two families goes where, for a mouse that it stays where it first gets, and for two outside that they are there. Who goes in does not make a first push another one: Pip and the squirrel are the same to the rules.
 5. **It is in the range of its role** (section 4).
 6. **It is not too alike.** At most eight of the ten features of [research/level-variety.md](research/level-variety.md) section 3 in common with any other level, at most seven with one that is nearer than ten levels. Never the same shape, families, ideas and place together, nor the same hill mirrored or with other families in the same places.
-7. **No two levels in a row** with the same shape of hill and the same number of families, or with the same goal and the same kind of moment and the same role.
+7. **No two levels in a row** with the same shape of hill and the same number of families, or with the same goal and the same kind of moment and the same role. Two rooms always have the same shape and two families, so 152 may follow 151; after that 153 is about something else.
 8. **It fits.** Two to five tunnels, two to four places each, on at most four columns; five tunnels on at most three places each. With nests an uneven number of places, with rooms four places and two tunnels. At most four families and 18 animals.
 9. **At most two ideas,** the goal counted, and only pairs that section 3 allows.
 10. **The goals come often enough** (section 2), looked at over all levels together.
@@ -154,6 +154,7 @@ With none of these, or when some way has none, it is `chain`; when every way has
 - **The mouse** counts in a think or peak place only where it could stand for one of two families, so give it uneven tunnels or a sleepover. With tunnels of one length it always is the animal that is missing.
 - **Two outside** hardly ever make the way shorter when one of them is Pip or the squirrel. In a think or peak place, let two animals stand outside and put Pip and the squirrel in the hill. `find` does that by itself.
 - **With the little ones, two rooms and the queue, easy means that Pip starts inside** (section 4). With Pip outside at the start no hill of two families in two rooms is easy up to five pushes, so in no easy place, and a first level with little ones (111) or a queue (161) needs four pushes or more. With Pip inside there are shows of two pushes for all three. `find` lets Pip start inside there by itself; a drawing says it with `out`.
+- **A thinking level with little ones is rare:** two tunnels, five or six pushes, just over half of the tries won looking two ahead. Name signs help. Give `find` its whole minute and a few seeds. That is why part 12 has three of them and not four. The five levels with rooms of part 16 were found together within a minute; with a badger or a mouse they stay different.
 
 Starts that read at once: one stranger in every tunnel; everybody mirrored; all moles in the middle column; two families that have changed homes; a tunnel that is right already and lies in the way; the smallest tunnel full of the largest family; one lonely toad at the top; a chessboard.
 

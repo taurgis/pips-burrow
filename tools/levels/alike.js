@@ -113,7 +113,9 @@ export function pairFaults(/** @type {Seen} */ one, /** @type {Seen} */ other) {
   if (one.look === other.look) faults.push({ rule: 'alike', text: `the same shape, families, ideas and place as level ${other.id}`, miss: 2 });
   if (one.picture === other.picture) faults.push({ rule: 'alike', text: `the hill of level ${other.id}, mirrored or with other families`, miss: 3 });
   if (apart === 1) {
-    if (one.shape === other.shape && one.families === other.families) faults.push({ rule: 'neighbour', text: `the shape and the number of families of level ${other.id}, next to it`, miss: 1 });
+    // two rooms are always two tunnels of four with two families, so there the shape cannot differ
+    const rooms = one.goal === 'rooms' && other.goal === 'rooms';
+    if (!rooms && one.shape === other.shape && one.families === other.families) faults.push({ rule: 'neighbour', text: `the shape and the number of families of level ${other.id}, next to it`, miss: 1 });
     if (one.goal === other.goal && one.moment === other.moment && one.role === other.role) faults.push({ rule: 'neighbour', text: `the goal, moment and role of level ${other.id}, next to it`, miss: 1 });
   }
   return faults;
