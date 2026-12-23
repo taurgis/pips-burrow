@@ -18,8 +18,8 @@ export function drafts() {
     .filter(plain).map((level) => ({ ...level, id: level.id + 1000 * (f + 1), plan: [] })));
 }
 
-/** Hills of two to five tunnels, two to four places, also jutting out, with whoever may live in them. */
-export function sized(each = 5) {
+/** Fifty hills of every size: two to five tunnels, two to four places, also jutting out. */
+export function sized(each = 50) {
   const letters = 'rmh';
   const list = [];
   let seed = 1;
