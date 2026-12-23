@@ -52,8 +52,8 @@ const stroll = walks([
 ]);
 /** At a tap: to the litter, probe, and home again. */
 const forage = walks([
-  { from: 0.2, to: 1.5, way: [place(SPOT, FACE), place(DIG, 1)] },
-  { from: 5.4, to: 7.6, way: [place(DIG, 1), place([0.4, 0.55], -1.4), place(SPOT, FACE - ROUND)] },
+  { from: 1, to: 2.3, way: [place(SPOT, FACE), place(DIG, 1)] },
+  { from: 5.6, to: 7.7, way: [place(DIG, 1), place([0.4, 0.55], -1.4), place(SPOT, FACE - ROUND)] },
 ]);
 /** Coming home: it walks up sniffing, looks into its burrow and takes its place. */
 const home = walks([
@@ -102,21 +102,23 @@ function live(p, t, calm) {
 }
 
 function act(p, t) {
-  if (t < 1.6 || t >= 5.4) walk(p, forage(t));
+  if (t < 2.4 || t >= 5.6) walk(p, forage(t));
   else Object.assign(p, { x: DIG[0], z: DIG[1], turn: 1 });
   p.eyes = blink(t, 3.7);
-  // Sniff, and in it goes: deep, rocking it to widen the hole.
-  const deep = during(1.5, 3.9, t, 0.55);
+  // First it stands and sniffs, the tip of its bill in the air.
+  p.nod -= (0.3 + Math.sin(t * 19) * 0.04) * during(0.15, 1.1, t, 0.3);
+  // In it goes: deep, rocking it to widen the hole.
+  const deep = during(2.2, 4.4, t, 0.5);
   p.pitch += 0.38 * deep;
-  p.nod += 0.72 * deep + Math.sin(t * 9) * 0.05 * during(2.1, 3.3, t, 0.3);
-  p.roll += Math.sin(t * 6.5) * 0.09 * during(2.1, 3.3, t, 0.3);
+  p.nod += 0.72 * deep + Math.sin(t * 9) * 0.05 * during(2.7, 3.8, t, 0.3);
+  p.roll += Math.sin(t * 6.5) * 0.09 * during(2.7, 3.8, t, 0.3);
   p.sink += 0.02 * deep;
   // Out comes a worm, and down it goes.
-  p.worm = ease(3.3, 3.7, t) * (1 - ease(4.35, 4.75, t));
-  const toss = during(3.9, 4.9, t, 0.35);
+  p.worm = ease(3.9, 4.3, t) * (1 - ease(4.9, 5.25, t));
+  const toss = during(4.45, 5.35, t, 0.35);
   p.nod -= 0.75 * toss;
   p.pitch -= 0.12 * toss;
-  p.look += Math.sin(t * 31) * 0.16 * during(4.7, 5.3, t, 0.12);
+  p.look += Math.sin(t * 31) * 0.16 * during(5.2, 5.65, t, 0.12);
 }
 
 function arrive(p, t) {
@@ -239,7 +241,7 @@ function log(detail) {
 /** @type {import('./rig.js').Kind} */
 export const kiwi = {
   long: 7.8,
-  sounds: [[0.4, 'step'], [1, 'step'], [1.8, 'dig'], [3.4, 'hop'], [4.8, 'call'], [6.2, 'step']],
+  sounds: [[1.2, 'step'], [1.8, 'step'], [2.7, 'dig'], [3.9, 'hop'], [5.3, 'call'], [6.4, 'step']],
   arrive: {
     long: 8,
     from: [1.5, 0, 0.4],
