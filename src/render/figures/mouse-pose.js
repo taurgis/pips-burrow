@@ -176,6 +176,10 @@ export function shape(s, pose, m) {
     // It goes up the ladder as it goes over the floor: the gait tips all of it, nose up, and its paws with it.
     s.carry = k;
     walk(s, gait, LIFT, pose.far ?? 0, k);
+    // The long tail hangs to one side, curled, clear of the floor under the ladder.
+    s.tailPitch += 0.5 * k;
+    s.tailYaw += 1.1 * k;
+    s.tipYaw += 0.9 * k;
   } else if (how === 'nest') {
     s.bob -= 0.05 * k;
     s.squash += 0.1 * k;

@@ -4,6 +4,7 @@
  */
 
 import { ease } from './ease.js';
+import { onLadder } from './ladder.js';
 
 const STRIDE = 0.42;
 
@@ -16,6 +17,7 @@ export default Object.freeze({
   hop: 0.13,
   pivot: 0.17,
   root(how, k, { far = 0 } = {}) {
+    if (how === 'climb') return onLadder(k, far, STRIDE, 0.165);
     if (how === 'go') {
       const f = far / STRIDE;
       const up = Math.max(0, Math.sin(2 * Math.PI * (f - Math.floor(f))));
