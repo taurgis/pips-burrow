@@ -6,6 +6,7 @@
  */
 
 import { Group } from 'three';
+import { peek as peekOf } from '../../core/rules.js';
 import { crewOf, readLevel } from '../../shared/hill.js';
 import { COLUMN, layoutOf } from '../../shared/layout.js';
 import { createCast } from './cast.js';
@@ -67,6 +68,8 @@ export function createBoard(engine, { report } = {}) {
   let chosen = 0;
   let stirred = 1;
   let calm = false;
+  /** The lean on the screen is the one a resting hand shows, not a finger's. */
+  let handLeans = false;
   /** Who waits for the end of a rest. @type {{ left: number, resolve: (v?: unknown) => void }[]} */
   let resting = [];
   /** The picture of the last frame. @type {ReturnType<typeof frameOf>} */
@@ -119,6 +122,7 @@ export function createBoard(engine, { report } = {}) {
 
   /** Nothing is held, pointed at or celebrated any more. */
   function quiet() {
+    handLeans = false;
     lean.clear();
     reactions.clear();
     cheer.stop();
@@ -214,6 +218,7 @@ export function createBoard(engine, { report } = {}) {
         reactions.clear();
         cheer.stop();
       }
+      handLeans = false;
       lean.set(push, peek, calm);
       paint();
       stir();
@@ -249,8 +254,16 @@ export function createBoard(engine, { report } = {}) {
       paint();
       stir(1.5);
     },
+    /** A hand that rests shows what a finger that rests would: everybody leans. */
     hand(at) {
       teach.show(at);
+      const rests = at && 'push' in at && at.rest && made && state ? at.push : null;
+      if (rests && made && state) {
+        finish();
+        cheer.stop();
+        lean.set(rests, peekOf(made.hill, state, rests), calm);
+      } else if (handLeans) lean.set(null, undefined, calm);
+      handLeans = Boolean(rests);
       paint();
       stir();
     },

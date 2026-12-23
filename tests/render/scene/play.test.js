@@ -165,3 +165,21 @@ test('a finger that holds shows the one who will come out, and lets them stand a
     board.dispose();
   }
 });
+
+test('a hand that rests leans as a finger does, until it goes', () => {
+  const made = open(LEVELS[2]);
+  const { board, state, layout, crew, scene } = made;
+  const [push] = LEVELS[2].plan;
+  board.hand({ push, rest: true });
+  run(board, 0.4);
+  const places = standing(scene, crew);
+  assert.ok([...meant(layout, state, crew)].some(([id, want]) => Math.abs(places.get(id)[0] - want[0]) > 0.1), 'somebody looks round the corner');
+  board.hand(null);
+  run(board, 0.4);
+  at(made, state, 'the hand is gone');
+  // A hand that only taps leans nobody.
+  board.hand({ push });
+  run(board, 0.4);
+  at(made, state, 'a tapping hand');
+  board.dispose();
+});
