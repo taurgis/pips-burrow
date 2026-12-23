@@ -11,6 +11,7 @@
 | `tools/places.mjs` | What each of the 200 places asks for |
 | `tools/gen.mjs` | Makes drafts: `node gen.mjs 0 4 wide`, and the same with 1, 2, 3 |
 | `tools/alike.mjs` | Chooses and compares: `node alike.mjs wide` |
+| `tools/own.mjs` | Shakes hills that a child could make, and measures how far they are from solved: `node own.mjs 1000` |
 | `tools/try.mjs` | Measures ideas: `node try.mjs bed` |
 
 A draft is a level as in `src/contracts.js`, with `ideas`, `pushes`, `sees1` and `sees2` (wins looking one and two ahead, in percent) and `moment`. That last one uses short names: `wait` is `park` in the level plan, `open` is `reopen`, `turn` is `side`.

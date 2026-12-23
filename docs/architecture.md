@@ -125,6 +125,7 @@ Key `pip-burrow.v1`, with `pip-burrow.v1.backup`.
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9 ([onboarding.md](onboarding.md) section 4) |
+| `hills: (OwnHill \| null)[]` | Six places for hills of the child's own (package OH): the solved rows, one extra, the place, and the last mix. Two tabs: for each place the hill that was changed last |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.

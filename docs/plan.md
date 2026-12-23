@@ -32,7 +32,7 @@ flowchart LR
   I & T1 --> L[L1-L7 Levels 11-200]
   D1 & K --> R1[R1 Pip's hill]
   D1 & L & G --> V[V1-V3 Go live]
-  V & R1 --> TR[TR Languages] --> Z1[Z1 Release check]
+  V & R1 --> OH[OH Own hill] --> TR[TR Languages] --> Z1[Z1 Release check]
 ```
 
 A package can start when what it needs is done. "Done" means that `docs/progress/XX.md` on `develop` says `Status: done` and the checks on `develop` are green. The waves are only a way to read it; nobody waits for a whole wave.
@@ -58,8 +58,9 @@ A package can start when what it needs is done. "Done" means that `docs/progress
 | | R1 | D1, K1 |
 | 6 | L2 to L7 | T1, ON and the ideas of their parts (section 5). L7 last |
 | 7 | V1, then V2, then V3 | V1: D1, G2, L1, L2. V2: V1, G2, G3, L3, L4. V3: V2, G3, G4, L5, L6, L7 |
-| 8 | TR | R1, K2, K3, V3 |
-| 9 | Z1, then X1 and the move to `main` | Everything. X1 needs the owner |
+| 8 | OH | R1, V3 |
+| 9 | TR | OH, K2, K3 |
+| 10 | Z1, then X1 and the move to `main` | Everything. X1 needs the owner |
 
 **The shortest way to a playable game:** A0 and C1, then G1, F1, PW, MV, T1 and U1, then B1, then ON and D1. When threads are scarce, these go first, with A2, H1 and S1 beside them.
 
@@ -69,10 +70,10 @@ Most files have one owner for good: the package that lists them. These few chang
 | File | Owners, in order |
 | --- | --- |
 | `package.json`, lock file, `vite.config.js`, workflow, lint settings | A0, D1, BR, TR, Z1. MV may add the script `clip` and its job in the workflow |
-| `src/main.js`, `index.html` | A0, D1, R1, BR, Z1 |
-| `src/contracts.js`, `src/contracts/` | A0, D1, R1, Z1. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
-| `src/app/` | A0, D1, R1, V1, V2, V3, Z1. `state.js`, `merge-saves.js`, `preferences.js`, `play-time.js`: S1 first, then D1 and R1 |
-| `src/levels/index.js`, `tests/e2e/` | A0, D1, V1, V2, V3, Z1 |
+| `src/main.js`, `index.html` | A0, D1, R1, BR, OH, Z1 |
+| `src/contracts.js`, `src/contracts/` | A0, D1, R1, OH, Z1. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
+| `src/app/` | A0, D1, R1, V1, V2, V3, OH, Z1. `state.js`, `merge-saves.js`, `preferences.js`, `play-time.js`: S1 first, then D1 and R1 |
+| `src/levels/index.js`, `tests/e2e/` | A0, D1, V1, V2, V3, OH, Z1 |
 | `src/shared/hill.js` | C1. `src/shared/layout.js`: MV, then MW. A0 makes a first version of both |
 | `src/render/travel/` | MV, then MW. `gaits/<animal>.js` and the balls of an animal in `body.js`: MV for rabbit, mole and hedgehog, PW for Pip, F2 to F4 for theirs |
 | `src/shared/guests.js` | A0 with all names; K1 to K3 correct their own |
@@ -83,7 +84,7 @@ Most files have one owner for good: the package that lists them. These few chang
 
 > Build package **XX** of Pip's Burrow in the repository `taurgis/pips-burrow`. Check out the branch `develop`; `main` does not hold the plan. Read `CLAUDE.md` first, then package XX in `docs/plan.md`, the sections it names, the lines for XX in `docs/lessons.md`, and the reports in `docs/progress/` of the packages it needs. Work only in the files that package owns. Do not open a pull request: push to `develop` with the steps in `CLAUDE.md`. End your commit messages with the `Co-Authored-By:` line and nothing after it: no `Claude-Session:` line. When your change makes a line in `docs/` untrue, correct it in the same push. Finish with your report in `docs/progress/XX.md`, which goes through the "Done when" list.
 
-**Every package that touches an animal** (F1 to F4, PW, MV, MW, B1, all I, all K, G2 to G4, R1) also gets the owner's demand in so many words: animals that move correctly, and no clipping. Look up first, measure, and look at rows of pictures of the movement.
+**Every package that touches an animal** (F1 to F4, PW, MV, MW, B1, all I, all K, G2 to G4, R1, OH) also gets the owner's demand in so many words: animals that move correctly, and no clipping. Look up first, measure, and look at rows of pictures of the movement.
 
 ## 2. Foundation (wave 1)
 
@@ -308,8 +309,19 @@ An adult plays on a real phone or tablet and then lets a child play, following `
 **Build.** The name as a drawing with a hole and somebody looking out of it, in the style of the other games. Icon: Pip's face from the front, looking out of a round hole, on one flat colour that no other Pip game uses. These are taken: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`. **Show the owner two or three icons and wait for the choice.**
 **Done when.** The icon is clear at 48 px and in a round cut, and cannot be mistaken for that of another Pip game. Launch pictures for iOS. All pictures come out of one command.
 
+### OH A hill of one's own
+**Needs.** V3, R1. The owner chose this as the last thing to be built, after the 200 levels. **Files.** `src/core/own-hill.js`, `src/app/make*.js`, `src/ui/make/`, `src/render/scene/doors.js`; of `src/app/`, `src/ui/{home,play}/` and `src/render/travel/` only what an own hill needs.
+**Read.** design.md section 9 ("A hill of one's own"), `docs/progress/F6b.md` in Pip's Wind-Ups and its `src/ui/make/` and `src/app/make.js`, for the tray, the six places and the lessons. [`tools/own.mjs`](reference/level-variety/README.md) for the shaking.
+**Build.**
+1. `core/own-hill.js`: a made hill becomes a `Level`, and `shake(hill, times, seed)` makes pushes from the solved position until it is as far away as asked, with Pip outside. In pieces of 4 ms, because one in a thousand takes longer than 0.1 s. When nothing fits, the nearest that was found.
+2. The screens: My hills with six places, the maker on the real board, and the ordinary play screen with its own title and card. All of it by touch and by keyboard, with a button over each tunnel for a screen reader.
+3. A family that moves in walks in, one after the other, by the movement that exists. The doors are one mesh, and nobody moves behind them: when they open, everybody stands where they belong.
+4. The save field, with its lines in `sanitize()`, `merge-saves.js` and `resetProgress()`, and in the question before starting again.
+
+**Done when.** 3,000 hills made at random: each with two families can be shaken, is not solved, has Pip outside and can be solved. **The gap test runs over 200 of them,** with every family and every extra, moving in included. An own hill leaves `solved`, `feats`, `help` and Pip's place in the journey as they were, with a test. Made, shaken, played, changed, kept over a reload and emptied in a browser test. The fullest hill (four tunnels of four) is within budget. Everything fits at 320x568 and 667x375 in German and Arabic.
+
 ### TR Sixteen languages
-**Needs.** R1, K2, K3, V3, so that texts no longer move. **Files.** All `messages*.js` and the texts in `ui/play/ideas/`.
+**Needs.** OH, K2, K3, so that texts no longer move. **Files.** All `messages*.js` and the texts in `ui/play/ideas/`.
 **Read.** `docs/research/languages.md` in Pip's Pocket Forts, sections 5 to 7, and the report TR of Penguins or Starfish.
 **Build.** The languages that are missing for every text, from the situation and not word for word, with a short word list (hill, tunnel, push, family, at home, sleepover, photo, shaft, Pip, and the names of all animals and guests, which have a common name in most languages: look those up). French and German keep a child's tone.
 **Done when.** From now on a test refuses a missing or extra key in any language. Screenshots of play, solved and settings in German, Arabic, Hindi, Korean and Japanese at 320x568 and 375x667 without cut-off text or broken words. The report says which languages no native speaker has read.
@@ -335,6 +347,7 @@ The page is built like that of Wind-Ups, from what the build really does. It nee
 ## 7. If something slips
 
 - The child test needs only A0, C1, A2, G1, F1, PW, MV, T1, U1, H1, S1, B1, ON and D1.
+- OH may be left out without anything else changing. Then TR follows R1 and V3.
 - BR, R1, the guests and the languages can come later without holding up a level.
 - **If the gap test does not get green in MV or MW,** the way gets longer, the pace slower or the animal smaller, not the test weaker. A push that walks a longer way is fine; one that goes through somebody is not.
 - If an animal is late, another family stands in. If a guest is late, the end of its part is shown with Pip alone, and the guest is there at the next visit.
