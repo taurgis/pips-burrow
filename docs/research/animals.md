@@ -11,8 +11,8 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 | Badger | Broad, flat feet, close to the ground | [tracks](https://pioneerbushcraft.org/?p=2026) | Rolls from side to side, and never comes out. The rolling is our own choice, without a source: look further |
 | Red squirrel | A row of leaps, the tail as a counterweight | [movement](https://www.wildlifeonline.me.uk/animals/article/squirrel-behaviour-locomotion) | Leaps with the tail behind; freezes and looks |
 | Wood mouse | Bounces, with small quick jumps | [species](https://www.wildlifeonline.me.uk/animals/species/wood-mouse) | Small quick bounds; washes its whiskers |
-| Otter | Runs a few steps with a high back and then slides on its belly, on ice, snow and mud | [run and slide](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) | Lopes with its tail low, slides down the hill on its belly |
-| Shelduck | Nests in old rabbit burrows. White, green head, chestnut band, red bill | [species](https://en.wikipedia.org/wiki/Common_shelduck) | Waddles, the head going along with each step, and flutters down. Look further for the walk |
+| Otter | Lopes: the back arches as the hind feet come up to the front ones, the tail off the ground. Runs a few steps and then slides on its belly, on snow, mud, grass and sand | [gaits](https://crowspath.org/natural-history/wildlife/gaits/), [slides](https://wdfw.wa.gov/sites/default/files/publications/00626/wdfw00626.pdf), [run and slide](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) | Lopes with a round back and its tail low, slides down the hill on its belly, stands up to look round, wags its tail |
+| Shelduck | Goose-like, walks quickly on fairly long pink legs. A duck's walk swings the body over one stiff leg and then the other; ducks do not nod their heads as pigeons do. Nests in old rabbit burrows. White, dark green head, chestnut band, red bill with a knob | [species](https://en.wikipedia.org/wiki/Common_shelduck), [build](https://www.oiseaux-birds.com/card-common-shelduck.html), [duck walk](https://journals.biologists.com/jeb/article/211/23/3744/17969/Compass-gait-mechanics-account-for-top-walking), [head bobbing](https://reinhold-necker.de/Head%20bobbing%20print.pdf), [tail shake](https://web.stanford.edu/group/stanfordbirds/text/essays/Duck_Displays.html) | Waddles with its head going along, flutters down with open wings, sits with its legs folded under it, shakes its tail |
 | Bat | On the ground it goes on its wrists and hind feet, wings folded; few kinds are good at it | [crawling](https://scienceinsights.org/do-bats-crawl-on-the-ground/) | Crawls on its wrists, hangs head down from the ceiling of its place, lets itself fall and flutters down |
 | Pip, a fox | Trots with its hind feet beside its front feet | [side trot](https://toknowtheland.com/blog/a-side-trot-on-my-driveway) | The figure of the other Pip games walks on two legs, and ducks at the mouth of a tunnel. The trot is not used (more below) |
 
@@ -30,6 +30,19 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 - **Resting:** [foxes rest curled up](https://www.wildlifeonline.me.uk/animals/article/red-fox-dens-earths-resting-sites), to one side or the other. In bed he sits down small, head to one side, his tail round his feet. That the tail goes round the feet has no source.
 
 A real fox eats most of these. Here Pip is their friend, as in every Pip game, and nobody is ever afraid of him.
+
+**Checked when the otter was drawn (package F3):**
+
+- [Tracking notes](https://www.georgialifetraces.com/2015/12/23/tracking-that-is-otterly-delightful/) on the lope: one hind foot passes a front foot and the other comes down beside it. In a [bound](https://uh.app/lib/en/Eurasian-Otter_sounds_and_tracks) the hind feet land beside or ahead of the front ones. The game keeps the order, front then hind, a little apart.
+- **The slide** is a ride down the hill in the game. A real otter pushes off on level ground as well; here it only slides where the way goes down.
+- **Holding hands** is known of [sea otters that sleep](https://a-z-animals.com/blog/why-do-otters-hold-hands/), not of river otters that stand. The design asks for it as the family's feast. They stand up and reach out their paws; they do not touch, for nobody in the game touches anybody.
+
+**Checked when the shelduck was drawn (package F3):**
+
+- No study of how a shelduck walks was found. What the game shows is the walk of ducks: [the body vaults over a stiff leg](https://journals.biologists.com/jeb/article/211/23/3744/17969/Compass-gait-mechanics-account-for-top-walking), and they stay slow. Geese [waddle with much movement from side to side](https://www.sciencedirect.com/science/article/abs/pii/S109564331000036X), and so does this one: it rolls over the foot that stands.
+- **The head goes along with the body** and does not stay behind and jump forward: [most ducks and geese do not bob](https://reinhold-necker.de/Head%20bobbing%20print.pdf).
+- What bends backwards in a bird's leg is its ankle. The game draws it so.
+- **Our own choice:** the open wings are shorter and swept further back than real ones, so that the duck stays within 0.46 of its middle.
 
 ## Kept apart
 

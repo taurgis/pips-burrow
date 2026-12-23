@@ -12,8 +12,10 @@ import {
   alone, HOWS, outside, posesOf,
 } from './measure.js';
 
-const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog']);
+const MADE = /** @type {const} */ (['rabbit', 'mole', 'hedgehog', 'otter', 'shelduck']);
 const FEET = /** @type {const} */ (['fl', 'fr', 'hl', 'hr']);
+/** The shelduck goes on two legs. */
+const feetOf = (animal) => (animal === 'shelduck' ? ['l', 'r'] : FEET);
 const at = (how, more) => /** @type {import('../../../src/contracts.js').Pose} */ ({
   x: 0, y: 0, z: 0, turn: 0, how, k: 1, ...more,
 });
@@ -29,7 +31,7 @@ test('a foot that stands stays where it is, within 0.02', (t) => {
     let worst = 0;
     let stands = 0;
     for (const calm of [false, true]) {
-      for (const foot of FEET) {
+      for (const foot of feetOf(animal)) {
         const phase = gait.phase[foot.toUpperCase()];
         /** @type {number[]|null} */
         let planted = null;
@@ -68,7 +70,7 @@ test('while somebody goes, its legs, head and tail all move', () => {
       const pose = at('go', { far: (i / 24) * stride });
       one.drawing.set(0, pose);
       const vertices = one.read(pose);
-      for (const joint of ['leg_fl', 'leg_fr', 'leg_hl', 'leg_hr', 'head', animal === 'hedgehog' ? 'body' : 'tail']) {
+      for (const joint of [...feetOf(animal).map((foot) => `leg_${foot}`), 'head', animal === 'hedgehog' ? 'body' : 'tail']) {
         const place = middle(vertices, joint);
         const box = seen.get(joint) ?? [place, place];
         seen.set(joint, [box[0].map((v, n) => Math.min(v, place[n])), box[1].map((v, n) => Math.max(v, place[n]))]);

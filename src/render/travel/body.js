@@ -11,9 +11,12 @@
  */
 
 import { quadBalls } from '../figures/balls.js';
+import { chainBalls } from '../figures/chain.js';
 import * as hedgehogPose from '../figures/hedgehog-pose.js';
 import * as molePose from '../figures/mole-pose.js';
+import * as otterPose from '../figures/otter-pose.js';
 import * as rabbitPose from '../figures/rabbit-pose.js';
+import { shelduckBalls } from '../figures/shelduck-balls.js';
 import { gaitOf } from './gaits/index.js';
 import { pipBalls } from './gaits/pip.js';
 
@@ -58,8 +61,31 @@ const hedgehog = quadBalls('hedgehog', hedgehogPose, {
   looks: [-0.8, -0.4, 0, 0.4, 0.8].flatMap((headYaw) => [{ headYaw }, { headYaw, headPitch: 0.34, headDrop: 0.035 }]),
 });
 
+/* The otter has a back that arches and a tail of three joints. It also stands up while it waits. */
+const otter = chainBalls('otter', otterPose, {
+  body: [[0, 0.232, 0.07, 0.148]],
+  head: [[0, 0.34, 0.165, 0.12], [0, 0.44, 0.232, 0.142], [0, 0.41, 0.335, 0.09], [0.098, 0.4, 0.36, 0.056], [-0.098, 0.4, 0.36, 0.056]],
+  ear: [[0.124, 0.515, 0.2, 0.046]],
+  front: [[0, 0.03, 0.02, 0.064]],
+  hind: [[0, 0.03, 0.02, 0.075]],
+  leg: 0.06,
+  looks: [-0.8, -0.4, 0, 0.4, 0.8].map((headYaw) => ({ headYaw })),
+}, {
+  mid: [[0, 0.218, -0.035, 0.14]],
+  rump: [[0, 0.212, -0.135, 0.145]],
+  tail: [[0.005, 0.175, -0.24, 0.09], [0.025, 0.15, -0.286, 0.085]],
+  tail2: [[0.035, 0.122, -0.305, 0.07], [0.068, 0.095, -0.34, 0.065]],
+  tail3: [[0.095, 0.068, -0.338, 0.05], [0.142, 0.058, -0.328, 0.044]],
+}, [
+  ...[0.4, 0.7, 1].map((u) => (/** @type {Record<string, number>} */ s) => otterPose.standUp(s, u)),
+  // The wag of its tail.
+  ...[-0.2, 0.2].map((by) => (/** @type {Record<string, number>} */ s) => { s.sway += by; }),
+]);
+
 /** @type {Partial<Record<import('../../contracts.js').Animal, Balls | ((how: How, k: number, more: More) => Balls)>>} */
-const SHAPES = { rabbit, mole, hedgehog, pip: pipBalls };
+const SHAPES = {
+  rabbit, mole, hedgehog, pip: pipBalls, otter, shelduck: shelduckBalls,
+};
 
 /** The balls after the body has moved as a whole: squash about the feet, then turn about the pivot, then lift. */
 function moved(/** @type {Balls} */ balls, /** @type {import('./gaits/index.js').Root} */ root, /** @type {number} */ pivot) {
