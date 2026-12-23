@@ -128,17 +128,22 @@ export function shape(s, pose, m) {
     s.earBack += 0.5 * k;
     s.eyes *= 1 - 0.85 * k;
   } else if (how === 'cheer') {
-    // Two heavy stamps of the front feet and a nod.
-    const whole = arch(0, 1, k);
-    s.headPitch -= 0.18 * whole;
-    s.pitch -= 0.06 * whole;
+    // It rears up, comes down with a heavy thud and nods: seen at one glance.
+    const up = ease(0, 0.32, k) * (1 - ease(0.52, 0.66, k));
+    s.pitch -= 0.36 * up;
+    s.bob += 0.04 * up;
+    s.headPitch -= 0.12 * up;
+    s.fly += 0.12 * up;
+    s.fry += 0.12 * up;
+    s.tailPitch += 0.3 * up;
+    s.headPitch += 0.32 * arch(0.7, 1, k);
     if (!m.calm) {
-      const beat = Math.sin(k * Math.PI * 4);
-      s.fly += 0.13 * Math.max(0, beat) * whole;
-      s.fry += 0.13 * Math.max(0, -beat) * whole;
-      s.roll += 0.07 * beat * whole;
-      s.headPitch += 0.16 * Math.abs(beat) * whole;
-      s.tailYaw += 0.5 * Math.sin(k * Math.PI * 8) * whole;
+      s.squash -= 0.06 * arch(0.63, 0.82, k);
+      // The paws paddle while it stands up.
+      const beat = Math.sin(k * Math.PI * 12) * 0.035 * up;
+      s.fly += beat;
+      s.fry -= beat;
+      s.earBack += 0.3 * arch(0.63, 0.82, k);
     }
   }
   blink(s, m);
