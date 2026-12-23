@@ -20,8 +20,9 @@
  * - `moves(rig)`: gives `(bone, moment)`, which places the bones, at rest each
  *   time, from the moment alone. `moment.what` is 'live', 'act' or 'arrive'.
  * What the tests hold it to: `earth` (its home, see burrow.js), `water` (where
- * it may be under the ground), `clear` (what of it stays out of what) and `feet`
- * (the bones that may not slide).
+ * it may be under the ground), `clear` (what of it stays out of what), `feet`
+ * (the bones that may not slide) and `living` (who else is alive there, not
+ * under `root`: young ones in a hole).
  */
 
 import {
@@ -42,7 +43,7 @@ import { actorInk, plainMaterial } from '../engine/materials.js';
  *              earth?: import('./burrow.js').Earth[],
  *              water?: { x: number, z: number, rx: number, rz: number }[],
  *              clear?: { parts: string[], of: string, c: number[], r: number[], slack?: number }[],
- *              feet?: string[] }} Kind */
+ *              feet?: string[], living?: string[] }} Kind */
 
 /** Seconds in which the last pose goes over into the next thing a guest does, at least. */
 export const BLEND_S = 0.3;

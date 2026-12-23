@@ -8,6 +8,7 @@ import { Group } from 'three';
 import { DETAIL } from '../engine/geo.js';
 import { bumblebee } from './bumblebee.js';
 import { kingfisher } from './kingfisher.js';
+import { sandMartin } from './sandMartin.js';
 import { createRigged, shaping } from './rig.js';
 
 /** @typedef {import('../../contracts.js').GuestName} GuestName */
@@ -17,6 +18,7 @@ import { createRigged, shaping } from './rig.js';
 export const KINDS = {
   bumblebee,
   kingfisher,
+  sandMartin,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */

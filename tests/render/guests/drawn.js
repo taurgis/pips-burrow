@@ -13,10 +13,11 @@ export function one(name, preset = 'saver') {
   const count = mesh.geometry.getAttribute('position').count;
   /** For each vertex, the part it hangs on. */
   const part = Array.from({ length: count }, (_, i) => skeleton.bones[index.getX(i)].name);
-  /** For each vertex, whether it is the animal and not its home. */
+  const living = ['root', ...(KINDS[name].living ?? [])];
+  /** For each vertex, whether it is somebody alive and not the home. */
   const own = Array.from({ length: count }, (_, i) => {
     let at = skeleton.bones[index.getX(i)];
-    while (at && at.name !== 'root') at = at.parent;
+    while (at && !living.includes(at.name)) at = at.parent;
     return Boolean(at);
   });
   /** Every vertex, or null where its bone has shrunk it to nothing. */
