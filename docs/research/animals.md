@@ -8,13 +8,13 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 | Mole | Diagonal legs together. Turns round in its tunnel with a somersault, and runs backwards as well | [gait](https://pmc.ncbi.nlm.nih.gov/articles/PMC6832175), [habits](https://betterplaneteducation.org.uk/factsheets/mole-mole-habits) | Rows with its hands; a somersault before it sits |
 | Hedgehog | Walks one foot after the other. Curls up: spines over the face, nose down, a ring of muscle closes | [walk](https://sicb.org/?p=28291), [curl](https://www.wildlifeonline.me.uk/animals/article/european-hedgehog-size-appearance) | Walks, curls, falls as a ball, rolls, uncurls |
 | Toad | Goes by short hops, front feet land first (summary only) | [hopping](https://ui.adsabs.harvard.edu/abs/2015FuEco..29.1308R) | Walks low, hops down; the throat moves at rest |
-| Badger | Broad, flat feet, close to the ground | [tracks](https://pioneerbushcraft.org/?p=2026) | Rolls from side to side. That is our own choice, without a source: look further |
+| Badger | Broad, flat feet, close to the ground | [tracks](https://pioneerbushcraft.org/?p=2026) | Rolls from side to side, and never comes out. The rolling is our own choice, without a source: look further |
 | Red squirrel | A row of leaps, the tail as a counterweight | [movement](https://www.wildlifeonline.me.uk/animals/article/squirrel-behaviour-locomotion) | Leaps with the tail behind; freezes and looks |
 | Wood mouse | Bounces, with small quick jumps | [species](https://www.wildlifeonline.me.uk/animals/species/wood-mouse) | Small quick bounds; washes its whiskers |
-| Otter | Runs a few steps with a high back and then slides on its belly, on ice, snow and mud | [run and slide](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) | Lopes over the grass, slides through the tunnel |
-| Shelduck | Nests in old rabbit burrows. White, green head, chestnut band, red bill | [species](https://en.wikipedia.org/wiki/Common_shelduck) | Waddles, head steady and body rolling; a flap when it comes out. Look further for the walk |
-| Bat | On the ground it goes on its wrists and hind feet, wings folded; few kinds are good at it | [crawling](https://scienceinsights.org/do-bats-crawl-on-the-ground/) | Crawls on its wrists, flutters outside, folds its wings before it goes in. It sits upright like everybody else |
-| Pip, a fox | Trots with its hind feet beside its front feet | [side trot](https://toknowtheland.com/blog/a-side-trot-on-my-driveway) | The figure of the other Pip games, on four feet in the tunnel |
+| Otter | Runs a few steps with a high back and then slides on its belly, on ice, snow and mud | [run and slide](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) | Lopes with its tail low, slides down the hill on its belly |
+| Shelduck | Nests in old rabbit burrows. White, green head, chestnut band, red bill | [species](https://en.wikipedia.org/wiki/Common_shelduck) | Waddles, the head going along with each step, and flutters down. Look further for the walk |
+| Bat | On the ground it goes on its wrists and hind feet, wings folded; few kinds are good at it | [crawling](https://scienceinsights.org/do-bats-crawl-on-the-ground/) | Crawls on its wrists, hangs head down from the ceiling of its place, lets itself fall and flutters down |
+| Pip, a fox | Trots with its hind feet beside its front feet | [side trot](https://toknowtheland.com/blog/a-side-trot-on-my-driveway) | The figure of the other Pip games walks on two legs, and ducks at the mouth of a tunnel. The trot is not used |
 
 A real fox eats most of these. Here Pip is their friend, as in every Pip game, and nobody is ever afraid of him.
 
