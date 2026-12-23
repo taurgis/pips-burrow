@@ -64,13 +64,15 @@
  *
  * `plan`: a shortest way; the checker proves it. `role` is the place in the rhythm of ten, `dots` how
  * much thinking it asks (docs/level-plan.md). `excuse`: why the level may fall just outside the range of
- * its role; the level check reads it and the game does not.
+ * its role. `moment`: the maker names the kind of thinking when it is one that cannot be read from the
+ * shortest ways, who fits or carrier. The level check reads these two and the game does not.
  */
 /** @typedef {{ id: number, place: PlaceName, rows: string[], out?: string,
  *              ends?: ('>'|'<'|'')[], shafts?: number[], bends?: ('right'|'left'|'')[],
  *              signs?: string, mixed?: true, photos?: string[], nests?: true, rooms?: true,
  *              bed?: [number, number], queue?: true,
- *              plan: Push[], role: Role, dots: 1|2|3, lesson?: Lesson, excuse?: string }} Level */
+ *              plan: Push[], role: Role, dots: 1|2|3, lesson?: Lesson, excuse?: string,
+ *              moment?: 'fits'|'carrier' }} Level */
 
 /* ---------------------------------------------------------------- the rules */
 
