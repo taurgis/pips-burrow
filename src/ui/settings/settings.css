@@ -65,6 +65,7 @@
   word-break: break-word;
 }
 .settings-toggle[aria-checked="true"] .settings-pill { background: var(--ink); color: var(--paper); }
+.settings-switch .settings-pill { word-break: normal; }
 
 .settings-languages { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .settings-tile {
@@ -105,7 +106,9 @@
 }
 
 .settings-choices { display: flex; flex-wrap: wrap; gap: 4px; }
-.settings-choices--pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+/* A column is as wide as its longest word, so that none is split. */
+.settings-choices--pairs { display: grid; grid-template-columns: repeat(2, minmax(min-content, 1fr)); gap: var(--space-2); }
+.settings-choices--pairs .settings-choice { word-break: normal; }
 .settings-choice { flex: 1 1 auto; min-width: var(--button-small); padding: var(--space-1) 1px; font-size: 15px; word-break: break-word; }
 .settings-choice[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
@@ -133,11 +136,12 @@
 }
 
 /* Japanese for a child has a space between its phrases: break there, not inside a word. */
-.settings-toggle-label:lang(ja), .settings-head h2:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
+.settings-toggle-label:lang(ja), .settings-head h2:lang(ja), .settings-part .btn:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
 
 @media (max-width: 359px) {
   /* "wiederherstellen" and Japanese titles of eight letters stay whole. */
   .settings-head h2 { font-size: 18px; }
+  :root:lang(ko) .settings-tile small { font-size: 11px; }
   /* The longest of the four qualities still fits on one line. */
   .settings-choices--pairs .settings-choice { font-size: 13px; }
   /* The long words ("leworęcznych") stay whole. */
