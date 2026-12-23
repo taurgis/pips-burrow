@@ -42,8 +42,8 @@ export function extraParts(d) {
     const hip = [s * HIP[0], HIP[1], HIP[2]];
     const knee = [s * KNEE[0], KNEE[1], KNEE[2]];
     return [
-      [`thigh${side}`, [piece(d, hip, 0.044, FUR)]],
-      [`shin${side}`, [piece(d, knee, 0.034, SOCK)]],
+      [`thigh${side}`, [piece(d, hip, 0.055, FUR)]],
+      [`shin${side}`, [piece(d, knee, 0.04, SOCK)]],
     ];
   });
 }

@@ -100,9 +100,10 @@ function journey(calm, moods, see) {
 }
 
 test('from pose to pose and from pose to mood he never jumps', () => {
-  // A picture apart, at 60 a second. His walk alone moves a shin or a paw 0.14 at most. A mood throws a paw
+  // A picture apart, at 60 a second. Without a mood a shin or a paw moves 0.16 at most (also when one of
+  // his own little habits lifts an arm just as he takes hold of a ladder). A mood throws a paw
   // further: the figure of all Pip games does that by 0.34 at its quickest, so a mood may not add to it.
-  for (const [calm, moods, most] of [[false, false, 0.15], [true, false, 0.15], [false, true, 0.3], [true, true, 0.3]]) {
+  for (const [calm, moods, most] of [[false, false, 0.17], [true, false, 0.17], [false, true, 0.3], [true, true, 0.3]]) {
     let was = null;
     let worst = [0, ''];
     let frame = 0;

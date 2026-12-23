@@ -18,7 +18,7 @@ import { BONES, SIZE } from './pipModel.js';
 /** @typedef {import('../../contracts.js').Pose} Pose */
 
 /** Seconds in which one pose turns into another. */
-const BLEND = 0.3;
+const BLEND = 0.34;
 /** The lowest the middle of a paw may be. */
 const PAW_FLOOR = 0.072;
 /** How far from his middle a paw and the tip of his nose may come, in model units. */
