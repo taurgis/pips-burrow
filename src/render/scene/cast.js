@@ -11,6 +11,13 @@ import { PIP_SIZE } from '../travel/gaits/pip.js';
 /** @typedef {import('../../contracts.js').Pose} Pose */
 
 /**
+ * Sitting in the open, the tail of the figure that all Pip games share lies up to
+ * 0.05 under his feet. On the grass he stands this much higher, so that nothing
+ * of him is more than a hair in the lawn.
+ */
+export const PIP_LIFT = 0.03;
+
+/**
  * @param {import('../../contracts.js').Engine} engine
  * @param {any} root
  */
@@ -24,6 +31,7 @@ export function createCast(engine, root) {
   let looking = false;
   let calm = false;
   const holder = new Group();
+  holder.name = 'pip holder';
   holder.scale.setScalar(PIP_SIZE);
   root.add(holder);
 
@@ -36,8 +44,9 @@ export function createCast(engine, root) {
     // A look that is over is let go, or he would stare at the same place for ever.
     if (looking && !look) pip.look(null);
     looking = Boolean(look);
+    const lift = PIP_LIFT * (1 - (pose.low ?? 0));
     pip.pose({
-      ...rest, x: his(pose.x), y: his(pose.y), z: his(pose.z),
+      ...rest, x: his(pose.x), y: his(pose.y + lift), z: his(pose.z),
       ...(look ? { look: [his(look[0]), his(look[1]), his(look[2])] } : {}),
     });
   }
