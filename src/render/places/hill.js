@@ -238,13 +238,16 @@ function roof(layout, rows, look, detail) {
 
 /**
  * Everything of the hill that never moves, as shapes, and the outline of its top.
- * `parts` get an ink line, `small` are too small for one.
+ * `parts` get an ink line, `small` are too small for one. It stops once, after
+ * the mound, so that neither half takes long on a slow device.
+ * @yields {void} once
  * @param {Layout} layout @param {Look} look @param {import('../../contracts.js').QualityPreset} preset
  */
-export function hillParts(layout, look, preset) {
+export function* hillParts(layout, look, preset) {
   const detail = DETAIL[preset];
   const shape = moundOf(layout, look);
   const { parts, small, line } = mound(layout, look, shape, detail);
+  yield;
   const rows = rowsOf(layout);
   for (const row of rows) parts.push(...slot(row, look, detail));
   const rnd = look.random(5);

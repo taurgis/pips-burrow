@@ -161,16 +161,19 @@ function perchesOf(layout, dressed, shape, line) {
 }
 
 /** In how many pieces a front is made: it stops after each, so that none takes long on a slow device. */
-const PIECES = 7;
+const PIECES = 8;
 
-/** The front of a level, made piece by piece. */
+/**
+ * The front of a level, made piece by piece.
+ * @yields {void} between two pieces
+ */
 function* making(recipe, layout, preset) {
   const detail = DETAIL[preset];
   const look = lookOf(layout.hill.level, recipe);
   const hour = hourAt(recipe.hours, look.hour);
   const object = new Group();
   object.name = 'front';
-  const hill = hillParts(layout, look, preset);
+  const hill = yield* hillParts(layout, look, preset);
   yield;
   const dressed = dressParts(layout, recipe, look, hill, preset);
   yield;

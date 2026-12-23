@@ -101,8 +101,9 @@ export function stick(from, to, radius, spec, detail, top = radius) {
   const dz = to[2] - from[2];
   const length = Math.hypot(dx, dy, dz);
   const geometry = cyl({ c: [0, length / 2, 0], r: radius, top, len: length, sides: Math.max(3, detail.sides >> 1) }, spec);
-  geometry.rotateX(Math.atan2(dz, dy));
-  geometry.rotateZ(Math.atan2(-dx, Math.hypot(dy, dz)));
+  // Tipped out of the upright plane first, then turned within it: right for every way it can point.
+  geometry.rotateX(Math.atan2(dz, Math.hypot(dx, dy)));
+  geometry.rotateZ(Math.atan2(-dx, dy));
   geometry.translate(...from);
   return geometry;
 }
