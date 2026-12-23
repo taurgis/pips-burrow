@@ -7,13 +7,17 @@
 import { Group } from 'three';
 import { DETAIL } from '../engine/geo.js';
 import { aardvark } from './aardvark.js';
+import { armadillo } from './armadillo.js';
 import { beeEater } from './beeEater.js';
 import { bumblebee } from './bumblebee.js';
 import { cricket } from './cricket.js';
 import { fennec } from './fennec.js';
+import { gopherTortoise } from './gopherTortoise.js';
 import { kingfisher } from './kingfisher.js';
 import { kiwi } from './kiwi.js';
+import { marmot } from './marmot.js';
 import { meerkats } from './meerkats.js';
+import { prairieDog } from './prairieDog.js';
 import { createRigged, shaping } from './rig.js';
 import { sandMartin } from './sandMartin.js';
 import { vixen } from './vixen.js';
@@ -35,6 +39,10 @@ export const KINDS = {
   beeEater,
   meerkats,
   vixen,
+  marmot,
+  prairieDog,
+  armadillo,
+  gopherTortoise,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */
