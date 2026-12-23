@@ -10,16 +10,17 @@
 
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from 'three';
 import { INK } from '../../shared/colors.js';
+import { levelAt, PARTS } from '../../shared/campaign.js';
 import { crewOf, readLevel } from '../../shared/hill.js';
 import { layoutOf } from '../../shared/layout.js';
 import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { createAnimals } from '../figures/index.js';
 import { createPip, pipSteps } from '../pip/Pip.js';
-import { placeFor } from '../places/index.js';
+import { freeScenery, placeFor } from '../places/index.js';
 import { createBackdrop } from './backdrop.js';
 import { createCompany } from './beside.js';
-import { fitCamera } from './camera.js';
+import { fitCamera, pointAt } from './camera.js';
 import { LEVEL, WATCHER, sceneBox } from './layout.js';
 import { ARRIVE_S, arrive, oneByOne, pop } from './making.js';
 import { createVisitors } from './visitors.js';
@@ -55,6 +56,8 @@ export function createStageScene({ random = Math.random, guest } = {}) {
   let dirty = true;
   let jumping = 0;
   let watching = false;
+  /** @type {[number, number]|null} where a finger was last asked about */
+  let touched = null;
   /** @type {(() => unknown)[]} what is still to be made */
   const queue = [];
   /** The hill of each place that was shown. @type {Map<string, any>} */
@@ -107,7 +110,9 @@ export function createStageScene({ random = Math.random, guest } = {}) {
     const place = placeFor(name);
     const object = new Group();
     const scenery = place.build(preset);
-    const front = place.front(layout, preset);
+    // Each place dresses the small hill as it does the first level it has.
+    const level = { ...hill.level, place: name, id: levelAt(PARTS.indexOf(name) + 1, 1) };
+    const front = place.front({ ...layout, hill: { ...hill, level } }, preset);
     front.lamps(hill.homes.map(() => 0));
     object.add(scenery, front.object);
     Object.assign(set, thing(object), { place, scenery, front });
@@ -200,6 +205,8 @@ export function createStageScene({ random = Math.random, guest } = {}) {
   function live(dt) {
     if (pip?.since != null) pip.figure.update(dt);
     company.live(dt);
+    // What moves on the hill itself, such as a butterfly.
+    if (hillReady()) current().front.update?.(dt, false);
     if (cast?.since != null) {
       // Only when everybody is there: nobody passes while something is still made.
       if (settled()) cast.visitors.update(dt);
@@ -250,12 +257,20 @@ export function createStageScene({ random = Math.random, guest } = {}) {
       write();
     },
     /** The guest under a finger. @param {number} x @param {number} y in the canvas */
-    at: (x, y) => company.at(camera, size, x, y),
-    /** A guest does its own thing; without a key Pip jumps. Nothing moves in calm motion. */
+    at(x, y) {
+      touched = [x, y];
+      return company.at(camera, size, x, y);
+    },
+    /** A guest does its own thing. Without a key: something on the hill answers the
+     *  finger that asked `at` last, else Pip jumps. Nothing moves in calm motion. */
     act(key) {
+      const finger = touched;
+      touched = null;
       if (calm) return;
       if (key) company.act(key);
-      else if (pip?.since != null) {
+      else if (finger && hillReady() && current().front.tap?.(pointAt(camera, size, ...finger))) {
+        // The hill answered.
+      } else if (pip?.since != null) {
         jumping = JUMP_S;
         pip.figure.setPose('cheer');
       }
@@ -273,6 +288,7 @@ export function createStageScene({ random = Math.random, guest } = {}) {
         cast?.visitors?.stop();
         cast?.animals?.update(0, true);
         company.still();
+        current()?.front?.update?.(0, true);
         if (watching) pip.figure.look(null);
         watching = false;
         for (const item of items()) if (item?.since != null) item.since = ARRIVE_S;
@@ -309,7 +325,7 @@ export function createStageScene({ random = Math.random, guest } = {}) {
       company.dispose();
       for (const set of sets.values()) {
         set.front?.dispose();
-        set.scenery?.traverse((node) => node.geometry?.dispose());
+        freeScenery(set.scenery);
       }
       sets.clear();
       pip = null;

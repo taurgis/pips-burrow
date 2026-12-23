@@ -79,3 +79,18 @@ export function onCanvas(camera, canvas, x, y, z) {
   point.set(x, y, z).project(camera);
   return { x: ((point.x + 1) / 2) * canvas.width, y: ((1 - point.y) / 2) * canvas.height };
 }
+
+/**
+ * The other way round: the point of the world under a finger, at a given depth.
+ * @param {import('three').PerspectiveCamera} camera
+ * @param {{ width: number, height: number }} canvas
+ * @param {number} x @param {number} y in CSS pixels of the canvas
+ * @returns {(z: number) => [number, number]}
+ */
+export function pointAt(camera, canvas, x, y) {
+  return (z) => {
+    point.set((x / canvas.width) * 2 - 1, 1 - (y / canvas.height) * 2, 0.5).unproject(camera).sub(camera.position);
+    const far = (z - camera.position.z) / point.z;
+    return [camera.position.x + point.x * far, camera.position.y + point.y * far];
+  };
+}

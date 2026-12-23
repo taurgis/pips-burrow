@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three';
 import { act, start } from '../../../src/core/rules.js';
-import { cornersOf, onCanvas } from '../../../src/render/stage/camera.js';
+import { cornersOf, onCanvas, pointAt } from '../../../src/render/stage/camera.js';
 import { LEVEL, WATCHER, WATCHER_REACH, SLOTS, sceneBox } from '../../../src/render/stage/layout.js';
 import { createStageScene } from '../../../src/render/stage/stageScene.js';
 import { FIRST_S, QUIET_S } from '../../../src/render/stage/visitors.js';
@@ -202,6 +202,9 @@ test('a tap finds a guest, who then does its own thing; a tap elsewhere is for P
   const at = onCanvas(view.camera, { width: 375, height: 667 }, slot.x, layout.lawn + slot.tall / 2, slot.z);
   assert.equal(view.at(at.x, at.y), 'marmot');
   assert.equal(view.at(20, 20), null);
+  // The finger is found again in the world, for what answers on the hill.
+  const [x, y] = pointAt(view.camera, { width: 375, height: 667 }, at.x, at.y)(slot.z);
+  assert.ok(Math.abs(x - slot.x) < 0.01 && Math.abs(y - (layout.lawn + slot.tall / 2)) < 0.01);
   view.act('marmot');
   posed.length = 0;
   view.update(STEP);

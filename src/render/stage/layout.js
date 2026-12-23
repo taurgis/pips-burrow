@@ -39,10 +39,12 @@ export const SLOTS = Object.freeze([
 const MARGIN = 0.22;
 /** A mushroom reaches this far from its foot. */
 const CAP = 0.36;
+/** What grows on top of a hill, such as a flower or a butterfly, reaches this far above it. */
+const CROWN = 0.8;
 
 /**
- * What has to be seen in Pip's part of the screen: the hill with its mushrooms,
- * Pip and whoever sits beside him.
+ * What has to be seen in Pip's part of the screen: the hill with its mushrooms
+ * and what grows on it, Pip and whoever sits beside him.
  * @param {import('../../contracts.js').Layout} layout of `LEVEL`
  * @param {number} [guests] how many sit beside him
  * @returns {{ x: number, low: number, high: number, front: number }} from -x to x, from
@@ -54,5 +56,5 @@ export function sceneBox(layout, guests = 0) {
     layout.size[0], Math.abs(layout.springs[0][0]) + CAP, layout.springs[1][0] + CAP,
     Math.abs(WATCHER.x) + WATCHER_REACH.side * WATCHER.size, ...beside,
   ) + MARGIN;
-  return { x, low: layout.lawn - 0.15, high: layout.lawn + layout.size[1] + 0.15, front: WATCHER.z + 0.3 };
+  return { x, low: layout.lawn - 0.15, high: layout.lawn + layout.size[1] + CROWN, front: WATCHER.z + 0.3 };
 }
