@@ -22,6 +22,8 @@ The tunes come from tracks generated with Google Flow Music (AI), and were arran
 3. Take the tests from `tests/`.
 4. `themeForScene` here is a stand-in. Write the real one.
 
+Built in by package A2 as `src/audio/`. `tests/instruments.test.js` and `tests/music.test.js` here are for an older engine than the one that was copied, so `tests/audio/` took those two from Pip's Penguins.
+
 ## Known
 
 - Loudness on the mix of the earlier games, 24 s, three seeds: -20.9 to -23.0 LUFS. The aim is -21 to -25, so `stream` is 0.1 too loud. `level` in `themes.js` sets it.

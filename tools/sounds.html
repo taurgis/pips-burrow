@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sounds of Pip's Burrow</title>
+  <style>
+    body { margin: 0; padding: 16px; max-width: 640px; font: 16px/1.4 system-ui, sans-serif; background: #2f4a2a; color: #fff6dc; }
+    h2 { margin: 20px 0 8px; font-size: 18px; }
+    button, input[type="text"] { min-height: 48px; margin: 0 6px 6px 0; padding: 0 16px; font: inherit; border: 2px solid #fff6dc; border-radius: 12px; background: #3f6236; color: inherit; }
+    button[aria-pressed="true"] { background: #fff6dc; color: #26401f; }
+    input[type="text"] { width: min(100%, 22em); box-sizing: border-box; }
+    label { display: block; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Sounds of Pip's Burrow</h1>
+  <p>For adults, during development only (<code>npm run dev</code>, then open <code>tools/sounds.html</code>). Everything is made by code; there are no recordings.</p>
+
+  <h2>Music</h2>
+  <div id="themes"></div>
+
+  <h2>Instruments of the music</h2>
+  <p>Each built instrument low, middle and high, at the game's default volume. "Before" is the live voice it takes over from, which also plays while a note is not built yet.</p>
+  <div id="instruments"></div>
+
+  <h2>Moments of a level</h2>
+  <p>Effects in the order and at about the pace of the board.</p>
+  <div id="moments"></div>
+
+  <h2>Effects</h2>
+  <div id="effects"></div>
+
+  <h2>Volume</h2>
+  <label>Everything <input type="range" id="master" min="0" max="1" step="0.1"></label>
+  <label>Music <input type="range" id="music" min="0" max="1" step="0.1"></label>
+  <label>Effects <input type="range" id="sfx" min="0" max="1" step="0.1"></label>
+
+  <h2>Pip and read-aloud</h2>
+  <input type="text" id="line" value="Elke familie wil een eigen tunnel.">
+  <div id="pip"></div>
+  <label>Language of the device voice <select id="locale"></select></label>
+
+  <script type="module">
+    import { createAudio } from '../src/audio/index.js';
+    import { createReader } from '../src/audio/read-aloud.js';
+    import { SOUND_NAMES, soundOf } from '../src/audio/effects.js';
+    import { LOCALE_IDS } from '../src/i18n/index.js';
+    import { renderNote } from '../src/audio/music/instruments.js';
+    import { INSTRUMENT_OF } from '../src/audio/music/bank.js';
+    import { playVoice } from '../src/audio/music/voices.js';
+    import { midiToFrequency } from '../src/audio/music/theory.js';
+    import { buildGraph, busGains } from '../src/audio/mixer.js';
+    import { DEFAULT_VOLUMES } from '../src/shared/settings.js';
+
+    const byId = (id) => document.getElementById(id);
+    const audio = createAudio();
+    const reader = createReader({ getLocale: () => byId('locale').value, isEnabled: () => true });
+    let muted = true;
+    audio.setMuted(true);
+
+    function button(parent, text, onClick) {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.textContent = text;
+      node.addEventListener('click', () => {
+        audio.unlock();
+        onClick(node);
+      });
+      byId(parent).append(node);
+      return node;
+    }
+
+    function sound(on) {
+      muted = !on;
+      audio.setMuted(muted);
+    }
+
+    const themes = [['off', null], ...['menu', 'meadow', 'patch', 'roots', 'stream', 'autumn', 'evening', 'feast'].map((name) => [name, name])];
+    const themeButtons = themes.map(([label, scene]) => button('themes', label, (node) => {
+      for (const other of themeButtons) other.setAttribute('aria-pressed', String(other === node));
+      if (scene !== null) audio.scene(scene);
+      audio.setVolumes({ music: scene === null ? 0 : Number(byId('music').value) });
+      sound(true);
+    }));
+
+    // The instruments play through their own copy of the game's mix.
+    const NOTES = {
+      kalimba: [57, 72, 88], marimba: [57, 72, 88], celesta: [60, 76, 90], felt: [48, 64, 79], pizz: [55, 70, 86],
+      bass: [36, 45, 55], flute: [60, 72, 84], clarinet: [55, 64, 76], organ: [60, 72, 84], pad: [48, 58, 70], brush: [60], wood: [60],
+    };
+    let bench = null;
+    function mix() {
+      if (!bench) {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const graph = buildGraph(ctx);
+        const gains = busGains(DEFAULT_VOLUMES);
+        for (const bus of ['master', 'music', 'sfx']) graph[bus].gain.value = gains[bus];
+        bench = { ctx, graph };
+      }
+      bench.ctx.resume();
+      return bench;
+    }
+
+    function note(name, midi) {
+      const { ctx, graph } = mix();
+      const { data, sampleRate, loop } = renderNote(name, midi);
+      const buffer = ctx.createBuffer(1, data.length, sampleRate);
+      buffer.getChannelData(0).set(data);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      if (loop) {
+        source.loop = true;
+        [source.loopStart, source.loopEnd] = loop;
+      }
+      const gain = ctx.createGain();
+      gain.gain.value = 0.4;
+      source.connect(gain);
+      gain.connect(graph.musicIn);
+      source.start();
+      if (loop) source.stop(ctx.currentTime + 2);
+    }
+
+    for (const [name, notes] of Object.entries(NOTES)) {
+      const row = document.createElement('div');
+      row.id = `instrument-${name}`;
+      byId('instruments').append(row);
+      const heights = notes.length === 1 ? [''] : [' low', ' middle', ' high'];
+      notes.forEach((midi, i) => button(row.id, name + heights[i], () => note(name, midi)));
+      const voice = Object.keys(INSTRUMENT_OF).find((key) => INSTRUMENT_OF[key] === name);
+      if (voice) {
+        button(row.id, `${name} before`, () => {
+          const { ctx, graph } = mix();
+          playVoice(ctx, voice, graph.musicIn, midiToFrequency(notes[Math.floor(notes.length / 2)]), ctx.currentTime, 1.2, 0.4);
+        });
+      }
+    }
+
+    /** Sound on for an effect, without starting music that nobody asked for. */
+    function effectsOnly() {
+      if (muted) {
+        audio.setVolumes({ music: 0 });
+        sound(true);
+      }
+    }
+
+    /** A sound that changes with its detail has a button for each form. */
+    for (const name of SOUND_NAMES) {
+      for (const detail of soundOf(name).forms ?? [{}]) {
+        const label = [name, ...Object.entries(detail).map(([key, value]) => `${key} ${value}`)].join(' ');
+        button('effects', label, () => {
+          effectsOnly();
+          audio.sfx(name, detail);
+        });
+      }
+    }
+
+    /** Each step: seconds from the start, the effect and what it is asked with. */
+    const push = (at, animal) => [
+      [at, 'bounce'], [at + 0.75, 'in'], [at + 1.35, 'shove'], [at + 2.1, 'pop', { animal }],
+      [at + 2.65, 'bounce'], [at + 3.5, 'land', { animal }],
+    ];
+    const MOMENTS = {
+      'look, then push': [[0, 'lean'], ...push(1.2, 'rabbit')],
+      'a hedgehog curls and rolls down': [[0, 'bounce'], [0.8, 'in'], [1.4, 'shove'], [2.2, 'pop', { animal: 'hedgehog' }], [2.8, 'roll'], [3.9, 'land', { animal: 'hedgehog' }]],
+      'a mole turns in the tunnel': [...push(0, 'mole'), [1.35, 'turn']],
+      'a home is right, then another': [...push(0, 'mole'), [4, 'home', { count: 1 }], ...push(5.6, 'rabbit'), [9.6, 'home', { count: 2 }]],
+      'five homes in a row': [1, 2, 3, 4, 5].map((count) => [(count - 1) * 1.1, 'home', { count }]),
+      'a home opens again': [...push(0, 'mole'), [3.9, 'open']],
+      'a push that cannot be done, then a step back': [[0, 'lean'], [0.8, 'no'], [2, 'undo']],
+      'everybody at home': [...push(0, 'pip'), [4, 'home', { count: 3 }], [4.9, 'solved']],
+      'a guest moves in': [[0, 'hill'], [2.2, 'guest-step'], [2.5, 'guest-step'], [3, 'guest-hop'], [3.6, 'guest-call'], [4.6, 'guest-dig']],
+    };
+    for (const [label, steps] of Object.entries(MOMENTS)) {
+      button('moments', label, () => {
+        effectsOnly();
+        for (const [after, name, detail] of steps) setTimeout(() => audio.sfx(name, detail), after * 1000);
+      });
+    }
+
+    // The sliders start where the game's do.
+    for (const id of ['master', 'music', 'sfx']) {
+      byId(id).value = DEFAULT_VOLUMES[id];
+      byId(id).addEventListener('input', (event) => audio.setVolumes({ [id]: Number(event.target.value) }));
+    }
+
+    for (const mood of ['talk', 'cheer', 'point', 'oops', 'tired']) {
+      button('pip', `Pip: ${mood}`, () => {
+        effectsOnly();
+        audio.pipSay(byId('line').value, mood);
+      });
+    }
+    button('pip', 'read aloud', () => reader.speak(byId('line').value));
+
+    for (const id of LOCALE_IDS) byId('locale').append(new Option(id, id, id === 'nl', id === 'nl'));
+  </script>
+</body>
+</html>

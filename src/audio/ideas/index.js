@@ -1,0 +1,9 @@
+/**
+ * @file The sounds that belong to an idea, one file each. A file exports its sounds by name, in the
+ * form of `audio/sounds/board.js`, with everything the tests and the meter need. A new idea adds its
+ * own two lines here and nothing anywhere else: `import shaft from './shaft.js';` and `shaft,` in
+ * the list. Its names leave `STILL_TO_COME` in `tests/audio/effects.test.js`.
+ */
+
+/** @type {ReadonlyArray<Record<string, object>>} */
+export const IDEA_SOUNDS = Object.freeze([]);
