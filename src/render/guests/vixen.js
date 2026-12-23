@@ -9,7 +9,7 @@
 import { blob, DETAIL, soft, surfaceZ } from '../engine/geo.js';
 import { bank, dome, flower, tuft } from './burrow.js';
 import { walker } from './gait.js';
-import { fourLegs, legParts, pawsOf, poseLegs, turned } from './paws.js';
+import { fourLegs, legParts, pawsOf, poseLegs, turned, unhurried } from './paws.js';
 import { eye, limb } from './shapes.js';
 import { arch, blink, clamp, during, ease, mix, track } from './tween.js';
 
@@ -365,6 +365,7 @@ export const vixen = {
     applyHer(bone, v);
     applyCub(bone, 'a', a);
     applyCub(bone, 'b', b);
+    unhurried(bone, [['her', v, { at: SPOT, turn: FACE }], ['a', a, CUBS.a], ['b', b, CUBS.b]]);
   },
   earth: [HOME],
   clear: [
