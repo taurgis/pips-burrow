@@ -47,7 +47,7 @@ Nothing else counts: no points, no number of pushes.
 
 ### Why these rules
 Measured by a program ([research/fun-and-difficulty.md](research/fun-and-difficulty.md), [research/level-variety.md](research/level-variety.md)):
-- **There is no dead end.** That can be shown without a program: a push from the other side takes a push back, and in a tunnel with one way in, pushing on goes round to where it was. So from a level that can be solved, every position can be solved.
+- **There is no dead end.** That can be shown without a program: a push from the other side takes a push back, and in a tunnel with one way in, pushing on goes round to where it was. In a queue the other side does not take a push back, but there too pushing on in the same way goes round. So from a level that can be solved, every position can be solved. (A badger in a queue falls outside this argument; none of 600 random small hills with both lost a position, and the level check looks.)
 - **One exception, and it is forbidden:** a badger at the exit of a one-way tunnel closes it for good. 98% of the positions of such a hill were lost. The level check refuses the pair, and any level with a lost position.
 - Pushing at random almost never wins (under 10% from level 4 on), and looking one push ahead wins the easy levels.
 - **More tunnels alone do not make a hill harder.** They give more to look at. Ideas make a child think.

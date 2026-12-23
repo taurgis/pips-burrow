@@ -36,8 +36,9 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/{play-time,pace,settings}.js` | As in Penguins |
 | `core/push.js` | `pushed(hill, state, push)` → the next `State` or null; `whyNot`; `pushes(hill, state)`; `keyOf(hill, state)` |
 | `core/homes.js` | `isRight(hill, state, home)`: every goal of design.md section 4; `rightHomes`, `isWon` |
-| `core/rules.js` | `start(hill)` → `State`, `peek`, `act(hill, state, push)` → `Turn`, and the names above again |
+| `core/rules.js` | `start(hill)` → `State`, `peek`, `act(hill, state, push)` → `Turn` (the push has to be possible), and the names above again |
 | `core/solver.js` | `createStudy(hill)` → `{ from(state), run(ms): boolean, plan(): Push[]\|null, far: boolean }`. Searches from both ends, goes on where it stopped, and gives up at a fixed number of positions (`far`) |
+| `core/graph.js` | `graph(hill, from?, cap?)` → every position of a small hill, how far each is, how many are lost; null when there are too many. For the level tools and tests |
 | `core/session.js` | `createSession(level)` → `Session` |
 | `core/help.js` | `nextHelp(hill, state, plan, step)` → `Help` |
 | `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
@@ -64,10 +65,10 @@ To the rules two rabbits are the same: `keyOf` looks at who is what, so the stud
 A `Push` names a way and a side, never an animal. Ways are numbered: tunnels and bends from the top down, then the shafts from the left. A bend is one way, so the row below it has no number of its own.
 
 ### Thinking
-A hill with four full tunnels has far more positions than can be looked at. So the study searches from the child's position and from all solved hills at the same time, and they meet in the middle. Measured on the 196 drafts: half a millisecond in the middle case, up to 0.2 s for a level from its start, up to 0.4 s after forty pushes at random, on the build machine. One in twenty was not found within 60,000 positions after forty pushes.
+A hill with four full tunnels has far more positions than can be looked at. So the study searches from the child's position and from all solved hills at the same time, and they meet in the middle. Measured on the 392 drafts with the game's own search, on the build machine: 1 ms on average and 60 ms at most from the start of a level; after forty pushes at random a level took up to 0.14 s, and in about one in seventeen Pip had to say "step back" on the way (the search keeps at most 60,000 positions). The solved hills are made by `core/goals.js`; with more than 20,000 of them the search only walks forward.
 
 - `Session.look(ms)` is called with 4 ms a frame and works on the shortest way from where the child is. The start of the level needs no search: its plan is in the data.
-- After each push of the child the study first tries what it knows: on the plan it goes on, off the plan it can always go back the way it came.
+- On the plan, or on a way that was found, the next push needs no search. A push off it starts a new search; Step back returns to what was known there.
 - **When nothing short is found within the limit, `help()` is `{ back: true }`.** A step back is always possible and always right.
 - There is no "hopeless" in this game, and no code for it. The level check proves it for each level.
 
@@ -173,7 +174,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
 src/app/                game, touch, level-stage, place-ahead, guard, state, menus, loop, warm-up
-src/core/               push, homes, rules, solver, session, help, feats
+src/core/               push, homes, rules, solver, goals, graph, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: hill, layout, campaign, guests
 src/render/{engine,pip,figures,travel,guests,places,scene,stage}/

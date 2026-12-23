@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as ref from '../../docs/reference/rules/rules.mjs';
 import { readLevel } from '../../src/shared/hill.js';
-import { codeOf } from '../../src/core/push.js';
+import { codeOf, codesAfter, codesBefore } from '../../src/core/push.js';
 import { act, isWon, keyOf, peek, pushed, pushes, rightHomes, start, whyNot } from '../../src/core/rules.js';
 
 const asCode = (s) => s.in + s.out;
@@ -55,6 +55,16 @@ export function compare(level, most = 400) {
       }
     }
     assert.deepEqual(pushes(hill, state), possible, say);
+    // the search moves letters instead of figures: forward the same, and back again from each
+    const taken = [];
+    const here = codeOf(hill, state);
+    const after = codesAfter(hill, here, taken);
+    assert.deepEqual(taken, possible.map((push) => (state.out.length > 1 ? push : { way: push.way, side: push.side })), say);
+    after.forEach((code, n) => {
+      assert.equal(code, codeOf(hill, pushed(hill, state, taken[n])), say);
+      assert.ok(codesBefore(hill, code).includes(here), `${say}: no way back from ${code} to ${here}`);
+    });
+    for (const before of codesBefore(hill, here)) assert.ok(codesAfter(hill, before).includes(here), `${say}: ${before} does not lead to ${here}`);
   }
   return { positions: list.length, all };
 }
