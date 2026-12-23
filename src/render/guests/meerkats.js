@@ -9,7 +9,7 @@
 import { blob, soft, surfaceZ } from '../engine/geo.js';
 import { bank, dome } from './burrow.js';
 import { walker } from './gait.js';
-import { crumbs, fourLegs, legParts, pawsOf, poseLegs, spray, turned } from './paws.js';
+import { crumbs, fourLegs, legParts, pawsOf, poseLegs, spray, turned, unhurried } from './paws.js';
 import { banded, eye, limb } from './shapes.js';
 import { blink, during, ease, mix, track } from './tween.js';
 
@@ -36,7 +36,7 @@ const BIG = 1.18;
 /** Where each of the two has its place, and how it faces there. */
 const A = { at: [0.66, 0.24], turn: -0.55 };
 const B = { at: [0.08, 0.38], turn: 0.2 };
-const DOOR = [-0.45, 0.1];
+const DOOR = [-0.45, 0.13];
 const AWAY = -Math.PI;
 
 const walks = (list) => walker({
@@ -255,6 +255,7 @@ export const meerkats = {
     else live(a, b, what === 'live' ? t : 0, calm);
     set(bone, 'a', a);
     set(bone, 'b', b);
+    unhurried(bone, [['a', a, A], ['b', b, B]]);
     // Sand flies behind whoever digs.
     for (const [tag, p] of [['a', a], ['b', b]]) {
       const [s, c] = [Math.sin(p.turn), Math.cos(p.turn)];

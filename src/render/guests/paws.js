@@ -87,6 +87,22 @@ export function turned(point, pivot, [x, y, z], move = [0, 0, 0]) {
   return [v.x + pivot[0] + move[0], v.y + pivot[1] + move[1], v.z + pivot[2] + move[2]];
 }
 
+/**
+ * For a guest of several, each a bone under the root. The rig gives a tap's going
+ * over more time the further the root has to go, so the root stands for whoever
+ * is furthest from its place or turned furthest from it, and everybody is set
+ * back by as much. Nobody is moved, and nobody hurries. Call it last.
+ * @param {[string, { x: number, y?: number, z: number, turn: number }, { at: number[], turn: number }][]} all
+ */
+export function unhurried(bone, all) {
+  const far = Math.max(...all.map(([, p, { at, turn }]) => {
+    const off = Math.atan2(Math.sin(p.turn - turn), Math.cos(p.turn - turn));
+    return Math.hypot(p.x - at[0], p.y ?? 0, p.z - at[1]) + Math.abs(off) * 0.3;
+  }));
+  bone.root.position.x = far;
+  for (const [name] of all) bone[name].position.x -= far;
+}
+
 /** A few crumbs of earth. They belong to nobody, so they may fall where they like. */
 export function crumbs(name, count, size, colour, detail) {
   return Array.from({ length: count }, (_, i) => ({
