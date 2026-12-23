@@ -132,17 +132,23 @@ function ballsFor(plan, spec, s, headOnly = false) {
 /** Whether one ball says hardly anything that another does not. */
 const within = ([x, y, z, r], [ax, ay, az, ar]) => Math.hypot(x - ax, y - ay, z - az) + r <= ar + 0.015;
 
+/** How many answers are kept: the gap test asks for the same one again and again. */
+const KEPT = 2000;
+
 /**
- * The balls of an animal in any pose, as body.js asks for them.
+ * The balls of an animal in any pose, as body.js asks for them. The list may be
+ * the same one as last time: read it, do not change it.
  * @param {import('../../contracts.js').Animal} animal @param {Posed} posed @param {Spec} spec
  */
 export function quadBalls(animal, posed, spec) {
   const rest = neutralOf(posed.plan);
+  /** @type {Map<string, Balls>} */
+  const kept = new Map();
   /**
    * @param {import('../../contracts.js').How} how @param {number} k
    * @param {{ far?: number, twist?: number, calm?: boolean }} [more]
    */
-  return (how, k, { far = 0, twist = 0, calm = false } = {}) => {
+  const make = (how, k, { far = 0, twist = 0, calm = false } = {}) => {
     const s = { ...rest };
     const pose = {
       x: 0, y: 0, z: 0, turn: 0, how, k: clamp01(k), far, twist,
@@ -162,6 +168,16 @@ export function quadBalls(animal, posed, spec) {
       for (const ball of ballsFor(posed.plan, spec, also, true)) {
         if (!balls.some((other) => within(ball, other))) balls.push(ball);
       }
+    }
+    return balls;
+  };
+  return (/** @type {Parameters<typeof make>} */ ...[how, k, more = {}]) => {
+    const key = `${how} ${k} ${more.far ?? 0} ${more.twist ?? 0} ${Boolean(more.calm)}`;
+    let balls = kept.get(key);
+    if (!balls) {
+      balls = make(how, k, more);
+      if (kept.size >= KEPT) kept.clear();
+      kept.set(key, balls);
     }
     return balls;
   };
