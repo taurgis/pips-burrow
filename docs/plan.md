@@ -73,7 +73,8 @@ Most files have one owner for good: the package that lists them. These few chang
 | `src/main.js`, `index.html` | A0, D1, R1, BR, OH, Z1 |
 | `src/contracts.js`, `src/contracts/` | A0, D1, R1, OH, Z1. Everybody may add an **optional** field or fill in the type of their own module, in a small commit of its own that names the packages it affects |
 | `src/app/` | A0, D1, R1, V1, V2, V3, OH, Z1. `state.js`, `merge-saves.js`, `preferences.js`, `play-time.js`: S1 first, then D1 and R1 |
-| `src/levels/index.js`, `tests/e2e/` | A0, D1, V1, V2, V3, OH, Z1 |
+| `src/levels/index.js` | A0, ON (part 1 goes live), D1, V1, V2, V3, OH, Z1 |
+| `tests/e2e/` | A0, D1, V1, V2, V3, OH, Z1 |
 | `src/shared/hill.js` | C1. `src/shared/layout.js`: MV, then MW. A0 makes a first version of both |
 | `src/render/travel/` | MV, then MW. `gaits/<animal>.js` and the balls of an animal in `body.js`: MV for rabbit, mole and hedgehog, PW for Pip, F2 to F4 for theirs |
 | `src/shared/guests.js` | A0 with all names; K1 to K3 correct their own |
