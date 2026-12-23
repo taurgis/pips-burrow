@@ -103,23 +103,59 @@ function covered(camera, list, meshList) {
 
 for (const preset of /** @type {const} */ (['high', 'saver'])) {
   test(`nothing of the place lies over a tunnel, a ledge, a mushroom or the grass (${preset})`, () => {
-    const place = placeFor('meadow');
-    const scenery = place.build(preset);
-    SHAPES.forEach((level, n) => {
-      // Levels of the same shape look different: each shape is seen with three of them.
-      for (const id of [level.id, level.id + 1 + (n % 7), level.id + 13]) {
-        const layout = layoutFor({ ...level, id: ((id - 1) % 200) + 1 });
-        const front = place.front(layout, preset);
-        front.press(0, 0);
-        const list = points(layout);
-        for (const [width, height] of SCREENS) {
-          assert.equal(covered(cameraFor(layout, width, height), list, meshes(scenery, front.object)), null,
-            `level ${id} (${level.rows.join(' ')}) at ${width}x${height}`);
-        }
-        front.dispose();
+    for (const name of ['meadow', 'stream', 'autumn']) clearOf(name, preset);
+  });
+}
+
+function clearOf(name, preset) {
+  const place = placeFor(name);
+  const scenery = place.build(preset);
+  SHAPES.forEach((level, n) => {
+    // Levels of the same shape look different: each shape is seen with three of them.
+    for (const id of [level.id, level.id + 1 + (n % 7), level.id + 13]) {
+      const layout = layoutFor({ ...level, id: ((id - 1) % 200) + 1 });
+      const front = place.front(layout, preset);
+      front.press(0, 0);
+      const list = points(layout);
+      for (const [width, height] of SCREENS) {
+        assert.equal(covered(cameraFor(layout, width, height), list, meshes(scenery, front.object)), null,
+          `${name} level ${id} (${level.rows.join(' ')}) at ${width}x${height}`);
       }
-    });
-    freeScenery(scenery);
+      front.dispose();
+    }
+  });
+  freeScenery(scenery);
+}
+
+/** Taps all over the ground and the top, so that whatever answers a finger does. */
+function tapAround(front, lawn, top) {
+  for (let x = -2.5; x <= 2.5; x += 0.5) {
+    front.tap((z) => [x, lawn + (4.2 - z) * 0.15]);
+    front.tap(() => [x, lawn + 0.2]);
+    front.tap(() => [x, top]);
+  }
+}
+
+// The leaping trout, the dragonflies, the falling leaves, the heap and the chestnut, all the way through.
+for (const name of ['stream', 'autumn']) {
+  test(`nothing that moves at the ${name} ever lies over a tunnel, a ledge, a mushroom or the grass`, () => {
+    // Every seventh shape of hill, fifteen seconds with a finger on everything, five pictures a second.
+    for (const level of SHAPES.filter((_, i) => i % 7 === 0)) {
+      const layout = layoutFor(level);
+      const front = placeFor(name).front(layout, 'high');
+      const living = meshes(front.object).find((mesh) => mesh.name === 'living');
+      const list = points(layout);
+      const cameras = SCREENS.map(([width, height]) => cameraFor(layout, width, height));
+      for (let i = 0; i < 30 * 15; i += 1) {
+        if (i % 90 === 0) tapAround(front, layout.lawn, layout.lawn + layout.size[1] + 0.3);
+        front.update(1 / 30);
+        if (i % 6) continue;
+        for (const camera of cameras) {
+          assert.equal(covered(camera, list, [living]), null, `level ${level.id} (${level.rows.join(' ')}) after ${(i / 30).toFixed(1)} s`);
+        }
+      }
+      front.dispose();
+    }
   });
 }
 

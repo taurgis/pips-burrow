@@ -6,7 +6,9 @@
 
 import { Color } from 'three';
 import { createPlace, freeScenery } from './kit.js';
+import { autumn } from './autumn.js';
 import { meadow } from './meadow.js';
+import { stream } from './stream.js';
 
 /** @typedef {import('../../contracts.js').Place} Place */
 /** @typedef {import('../../contracts.js').PlaceName} PlaceName */
@@ -26,8 +28,8 @@ const RECIPES = {
   meadow,
   patch: inColours('patch', 0xa8d8ef, 0xfbeed2, '#8ab846'),
   roots: inColours('roots', 0x93c6d6, 0xdcefe4, '#5f9e52'),
-  stream: inColours('stream', 0x8fd0ee, 0xd6f2f4, '#6bb76b'),
-  autumn: inColours('autumn', 0xb9cfe0, 0xf7e2c4, '#b59a3e'),
+  stream,
+  autumn,
   evening: inColours('evening', 0x4d5a8f, 0xf0a983, '#4f8350'),
   feast: inColours('feast', 0x2f3763, 0x8b6ea8, '#47774f'),
 };
