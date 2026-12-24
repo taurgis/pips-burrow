@@ -12,15 +12,15 @@ import { bank, tuft } from './burrow.js';
 import { feetOf, leg, legParts, onBody, pawAt, pawsOf, setLeg } from './four-legs.js';
 import { walker } from './gait.js';
 import { eye } from './shapes.js';
-import { arch, blink, during, ease } from './tween.js';
+import { arch, blink, during, ease, mix } from './tween.js';
 
 const SAND = '#cf9d63';
 const BELLY = '#f5e2b8';
 const DARK = '#2c2420';
 
 const LEGS = [
-  leg('FL', [0.065, 0.175, 0.09], [0.085, 0, 0.13], 0, 0.035),
-  leg('FR', [-0.065, 0.175, 0.09], [-0.085, 0, 0.13], 0.5, 0.035),
+  leg('FL', [0.082, 0.152, 0.066], [0.085, 0, 0.13], 0, 0.035),
+  leg('FR', [-0.082, 0.152, 0.066], [-0.085, 0, 0.13], 0.5, 0.035),
   leg('HL', [0.075, 0.165, -0.09], [0.095, 0, -0.1], 0.5, 0.035),
   leg('HR', [-0.075, 0.165, -0.09], [-0.095, 0, -0.1], 0, 0.035),
 ];
@@ -77,7 +77,7 @@ function live(p, t, calm) {
   // Down on all fours while it is away from its watch.
   p.sit = 1 - during(3.3, 11.4, day, 0.8);
   // Watching, it turns its head from side to side; eating, its head is down.
-  p.look = (Math.sin(t * 1.3) * 0.5 + Math.sin(t * 2.9) * 0.15) * p.sit;
+  p.look = (Math.sin(t * 1.3) * 0.37 + Math.sin(t * 2.9) * 0.11) * p.sit;
   const graze = during(5.8, 8.6, day, 0.4);
   p.head = 0.55 * graze;
   p.jaw = graze * (0.5 + 0.5 * Math.sin(t * 11)) * 0.25;
@@ -133,9 +133,13 @@ function apply(bone, p) {
     if (front) {
       // Folded before its chest; in the jump-yip up over its head.
       const chest = onBody(body, HIPS, [sign * 0.055, 0.045, 0.13]);
-      const high = [sign * 0.18, chest[1] + 0.15, chest[2] - 0.035];
-      const at = pawAt(spec, out, p.sit, pawAt({ foot: chest }, undefined, Math.min(1, p.up), high));
-      setLeg(bone, spec, onBody(body, HIPS, spec.hip), at, 1.1 * p.sit - 2 * p.up);
+      const high = [sign * 0.2, chest[1] + 0.15, chest[2] - 0.02];
+      const up = Math.min(1, p.up);
+      // Out to the sides first and then up, past its head and not through it.
+      const [wide, tall] = [ease(0, 0.55, up), ease(0.3, 1, up)];
+      const held = [mix(chest[0], high[0], wide), mix(chest[1], high[1], tall), mix(chest[2], high[2], wide)];
+      const shoulder = onBody(body, HIPS, [spec.hip[0] + sign * 0.02 * wide, spec.hip[1], spec.hip[2]]);
+      setLeg(bone, spec, shoulder, pawAt(spec, out, p.sit, held), 1.1 * p.sit - 2 * p.up, up);
     } else {
       setLeg(bone, spec, [spec.hip[0], spec.hip[1] + p.bob + rise, spec.hip[2]], pawAt(spec, out));
     }

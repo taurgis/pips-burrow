@@ -44,6 +44,26 @@ export function legParts(legs, detail, { fur, paw = fur, thick, size: [sx, sy, s
 }
 
 const point = new Vector3();
+const build = new Vector3();
+const way = new Vector3();
+
+/**
+ * A leg that reaches far keeps its own thickness: `reach` grows it all round.
+ * `thin` from 0, as `reach` left it, to 1, only longer. It is stretched up and
+ * down, as it was built; its two ends stay where they are.
+ */
+function slim(bone, { hip, foot, ankle }, thin) {
+  build.set(foot[0] - hip[0], ankle - hip[1], foot[2] - hip[2]);
+  const long = build.length() * bone.scale.x;
+  const round = mix(bone.scale.x, 1, thin);
+  const x = build.x * round;
+  const z = build.z * round;
+  const down = Math.sqrt(Math.max(0, long * long - x * x - z * z)) / Math.abs(build.y);
+  way.set(0, 0, 1).set(x, build.y * down, z).normalize();
+  build.multiplyScalar(bone.scale.x).applyQuaternion(bone.quaternion).normalize();
+  bone.quaternion.setFromUnitVectors(way, build);
+  bone.scale.set(round, down, round);
+}
 
 /** Where a point of the body, as it was built, is now, in the frame of the root.
  *  @param {any} body its bone, already placed @param {number[]} pivot of the body @param {number[]} at */
@@ -67,10 +87,13 @@ export function pawAt({ foot }, out = [0, 0, 0], lifted = 0, held = foot) {
 }
 
 /** Put a leg from its hip to its paw. @param {Record<string, any>} bone @param {Leg} spec
- *  @param {number[]} hip @param {number[]} at the sole @param {number} [tilt] toes down */
-export function setLeg(bone, spec, hip, at, tilt = 0) {
+ *  @param {number[]} hip @param {number[]} at the sole @param {number} [tilt] toes down
+ *  @param {number} [thin] 0 to 1, for a leg that reaches far (see `slim`) */
+export function setLeg(bone, spec, hip, at, tilt = 0, thin = 0) {
   const paw = bone[`paw${spec.key}`];
   paw.position.set(at[0], at[1], at[2]);
   paw.rotation.x = tilt;
-  reach(bone[`leg${spec.key}`], spec.hip, [spec.foot[0], spec.ankle, spec.foot[2]], hip, [at[0], at[1] + spec.ankle, at[2]]);
+  const long = bone[`leg${spec.key}`];
+  reach(long, spec.hip, [spec.foot[0], spec.ankle, spec.foot[2]], hip, [at[0], at[1] + spec.ankle, at[2]]);
+  if (thin) slim(long, spec, thin);
 }
