@@ -31,8 +31,10 @@ const length = (path, from, to, [steps, sides]) => tube({
   path, steps, sides, radius: (t) => from + (to - from) * t, color: (t, a, out) => out.set(SKIN),
 });
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In three lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', soft3([0, 0.18, -0.11], [0.15, 0.148, 0.152], seg.rump, FUR, belly)),
@@ -41,29 +43,34 @@ function parts(preset) {
     part('head', soft3([0, 0.246, 0.228], [0.068, 0.056, 0.074], seg.snout, WHITE)),
     part('nose', flat([0, 0.252, 0.3], [0.028, 0.024, 0.02], seg.nose, PINK)),
     ...eyes([0.064, 0.298, 0.218], [0.032, 0.038, 0.025], seg.eye, seg.glint),
+  ];
+  yield list;
+  const fine = [
     part('tail', length([[0, 0.17, -0.22], [0, 0.1, -0.31], [0, 0.085, -0.355]], 0.021, 0.017, seg.tail)),
     part('tail2', length([[0, 0.085, -0.355], [0, 0.11, -0.405], [0, 0.19, -0.415], [0.015, 0.25, -0.39]], 0.017, 0.01, seg.tail)),
   ];
   for (const side of [-1, 1]) {
     const ear = side > 0 ? 'earL' : 'earR';
-    list.push(part(ear, soft3([0.11 * side, 0.392, 0.085], [0.084, 0.086, 0.022], seg.ear, FUR, null, [0, 0.22 * side, -0.1 * side])));
-    list.push(part(ear, flat([0.11 * side, 0.388, 0.106], [0.06, 0.062, 0.01], seg.inner, PINK, [0, 0.22 * side, -0.1 * side]), false));
+    fine.push(part(ear, soft3([0.11 * side, 0.392, 0.085], [0.084, 0.086, 0.022], seg.ear, FUR, null, [0, 0.22 * side, -0.1 * side])));
+    fine.push(part(ear, flat([0.11 * side, 0.388, 0.106], [0.06, 0.062, 0.01], seg.inner, PINK, [0, 0.22 * side, -0.1 * side]), false));
     for (let i = 0; i < seg.whiskers; i += 1) {
       const tip = [0.15 * side, 0.262 - i * 0.027, 0.235];
-      list.push(part('nose', tube({
+      fine.push(part('nose', tube({
         path: [[0.03 * side, 0.245 - i * 0.008, 0.28], [0.095 * side, 0.258 - i * 0.02, 0.27], tip],
         steps: 3, sides: 3, radius: () => 0.0035, color: (t, a, out) => out.set(INK),
       }), false));
     }
   }
+  yield fine;
+  const feet = [];
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const hind = foot[0] === 'h';
     const [x, , z] = plan.paws[foot];
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.04 : 0.032, seg.leg, FUR));
-    list.push(part(`paw_${foot}`, flat([x, 0.022, z + (hind ? 0.035 : 0.01)], hind ? [0.035, 0.022, 0.082] : [0.032, 0.024, 0.042], seg.paw, SKIN)));
-    if (hind && seg.thigh) list.push(part('body', soft3([x * 0.95, 0.15, -0.11], [0.062, 0.085, 0.092], seg.thigh, FUR), false));
+    feet.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.04 : 0.032, seg.leg, FUR));
+    feet.push(part(`paw_${foot}`, flat([x, 0.022, z + (hind ? 0.035 : 0.01)], hind ? [0.035, 0.022, 0.082] : [0.032, 0.024, 0.042], seg.paw, SKIN)));
+    if (hind && seg.thigh) feet.push(part('body', soft3([x * 0.95, 0.15, -0.11], [0.062, 0.085, 0.092], seg.thigh, FUR), false));
   }
-  return list;
+  yield feet;
 }
 
 /** Everything of a four-legged animal, then the far half of the tail. */

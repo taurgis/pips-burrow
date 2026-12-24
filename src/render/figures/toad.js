@@ -41,8 +41,10 @@ const STRETCHED = new Vector3(0.45, 0.04, -0.89).normalize();
 const pale = [{ color: BELLY, w: (x, y, z) => Math.min(1, Math.max(0, (0.19 - y) * 12) + Math.max(0, z - 0.02) * Math.max(0, 0.23 - y) * 40) }];
 const chin = [{ color: BELLY, w: (x, y, z) => Math.min(1, Math.max(0, (0.235 - y) * 20) * Math.max(0, (z - 0.14) * 10)) }];
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In three lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const mouth = tube({
     path: [[-0.175, 0.265, 0.205], [-0.1, 0.238, 0.29], [0, 0.232, 0.32], [0.1, 0.238, 0.29], [0.175, 0.265, 0.205]],
@@ -54,37 +56,41 @@ function parts(preset) {
     part('throat', flat([0, 0.195, 0.19], [0.135, 0.075, 0.11], seg.throat, BELLY), false),
     part('head', mouth, false),
   ];
+  yield list;
+  const fine = [];
   for (const side of [-1, 1]) {
-    list.push(part('head', soft3([0.11 * side, 0.373, 0.175], [0.078, 0.066, 0.075], seg.bump, SKIN)));
-    list.push(part('eyes', flat([0.115 * side, 0.39, 0.228], [0.048, 0.05, 0.034], seg.iris, IRIS)));
+    fine.push(part('head', soft3([0.11 * side, 0.373, 0.175], [0.078, 0.066, 0.075], seg.bump, SKIN)));
+    fine.push(part('eyes', flat([0.115 * side, 0.39, 0.228], [0.048, 0.05, 0.034], seg.iris, IRIS)));
     // A toad's pupil lies flat.
-    list.push(part('eyes', flat([0.117 * side, 0.388, 0.26], [0.032, 0.022, 0.012], seg.pupil, PUPIL), false));
-    if (seg.glint) list.push(part('eyes', flat([0.105 * side, 0.403, 0.269], [0.011, 0.01, 0.008], seg.glint, '#ffffff'), false));
+    fine.push(part('eyes', flat([0.117 * side, 0.388, 0.26], [0.032, 0.022, 0.012], seg.pupil, PUPIL), false));
+    if (seg.glint) fine.push(part('eyes', flat([0.105 * side, 0.403, 0.269], [0.011, 0.01, 0.008], seg.glint, '#ffffff'), false));
     // The long swelling behind each eye.
-    if (seg.gland) list.push(part('body', flat([0.15 * side, 0.335, 0.01], [0.058, 0.045, 0.1], seg.gland, DARK, [-0.25, 0.25 * side, 0]), false));
-    if (seg.dot) list.push(part('nose', flat([0.035 * side, 0.305, 0.3], [0.01, 0.009, 0.008], seg.dot, PUPIL), false));
+    if (seg.gland) fine.push(part('body', flat([0.15 * side, 0.335, 0.01], [0.058, 0.045, 0.1], seg.gland, DARK, [-0.25, 0.25 * side, 0]), false));
+    if (seg.dot) fine.push(part('nose', flat([0.035 * side, 0.305, 0.3], [0.01, 0.009, 0.008], seg.dot, PUPIL), false));
     const thigh = side > 0 ? 'thigh_l' : 'thigh_r';
-    list.push(part(thigh, soft3([0.19 * side, 0.142, -0.095], [0.078, 0.076, 0.118], seg.thigh, LEG, null, [-0.2, 0.36 * side, 0])));
+    fine.push(part(thigh, soft3([0.19 * side, 0.142, -0.095], [0.078, 0.076, 0.118], seg.thigh, LEG, null, [-0.2, 0.36 * side, 0])));
   }
   for (const [i, at] of WARTS.slice(0, seg.warts).entries()) {
-    list.push(part('body', flat(/** @type {[number, number, number]} */ (at), [0.026, 0.017, 0.026], [4, 2], i % 3 ? WART : DARK), false));
+    fine.push(part('body', flat(/** @type {[number, number, number]} */ (at), [0.026, 0.017, 0.026], [4, 2], i % 3 ? WART : DARK), false));
   }
+  yield fine;
+  const feet = [];
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const front = foot[0] === 'f';
     const [x, , z] = plan.paws[foot];
     const side = Math.sign(x);
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), front ? 0.05 : 0.048, seg.leg, front ? SKIN : LEG));
+    feet.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), front ? 0.05 : 0.048, seg.leg, front ? SKIN : LEG));
     // A toad stands with its hands turned in and its long hind feet turned out.
     const turned = (front ? -0.55 : 0.45) * side;
     const [sx, cz] = [Math.sin(turned), Math.cos(turned)];
     const long = front ? 0.052 : 0.09;
-    list.push(part(`paw_${foot}`, flat([x + sx * 0.012, 0.024, z + cz * 0.012], [front ? 0.05 : 0.042, 0.024, long], seg.paw, front ? SKIN : LEG, [0, turned, 0])));
+    feet.push(part(`paw_${foot}`, flat([x + sx * 0.012, 0.024, z + cz * 0.012], [front ? 0.05 : 0.042, 0.024, long], seg.paw, front ? SKIN : LEG, [0, turned, 0])));
     for (let i = 0; i < seg.toes; i += 1) {
       const a = turned + ((i - (seg.toes - 1) / 2) * 0.6);
-      list.push(part(`paw_${foot}`, flat([x + sx * 0.012 + Math.sin(a) * long, 0.018, z + cz * 0.012 + Math.cos(a) * long], [0.016, 0.017, 0.032], seg.toe, WART, [0, a, 0]), false));
+      feet.push(part(`paw_${foot}`, flat([x + sx * 0.012 + Math.sin(a) * long, 0.018, z + cz * 0.012 + Math.cos(a) * long], [0.016, 0.017, 0.032], seg.toe, WART, [0, a, 0]), false));
     }
   }
-  return list;
+  yield feet;
 }
 
 const from = new Vector3();

@@ -79,8 +79,10 @@ function stripe(side, [along, across]) {
   return paint(geometry, BLACK);
 }
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In three lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', soft3([0, 0.3, -0.1], [0.28, 0.218, 0.29], seg.body, GREY, belly, [-0.06, 0, 0])),
@@ -90,28 +92,32 @@ function parts(preset) {
     part('jaw', flat([0, 0.243, 0.315], [0.064, 0.028, 0.085], seg.jaw, BLACK)),
     part('tail', flat([0, 0.33, -0.385], [0.058, 0.055, 0.056], seg.tail, WHITE)),
   ];
+  yield list;
+  const fine = [];
   for (const side of [-1, 1]) {
-    list.push(part('head', stripe(side, seg.stripe), false));
+    fine.push(part('head', stripe(side, seg.stripe), false));
     const ear = side > 0 ? 'earL' : 'earR';
-    list.push(part(ear, flat([0.115 * side, 0.465, 0.15], [0.052, 0.052, 0.028], seg.ear, BLACK)));
-    if (seg.tip) list.push(part(ear, flat([0.12 * side, 0.492, 0.155], [0.032, 0.024, 0.022], seg.tip, WHITE), false));
+    fine.push(part(ear, flat([0.115 * side, 0.465, 0.15], [0.052, 0.052, 0.028], seg.ear, BLACK)));
+    if (seg.tip) fine.push(part(ear, flat([0.12 * side, 0.492, 0.155], [0.032, 0.024, 0.022], seg.tip, WHITE), false));
     // A pale ring, so that a dark eye shows in a black stripe.
-    list.push(part('eyes', flat([0.092 * side, 0.392, 0.333], [0.033, 0.034, 0.016], seg.eye, WHITE), false));
-    list.push(part('eyes', flat([0.092 * side, 0.39, 0.345], [0.022, 0.025, 0.015], seg.eye, '#14151c'), false));
-    if (seg.glint) list.push(part('eyes', flat([0.086 * side, 0.4, 0.36], [0.008, 0.008, 0.006], seg.glint, '#ffffff'), false));
+    fine.push(part('eyes', flat([0.092 * side, 0.392, 0.333], [0.033, 0.034, 0.016], seg.eye, WHITE), false));
+    fine.push(part('eyes', flat([0.092 * side, 0.39, 0.345], [0.022, 0.025, 0.015], seg.eye, '#14151c'), false));
+    if (seg.glint) fine.push(part('eyes', flat([0.086 * side, 0.4, 0.36], [0.008, 0.008, 0.006], seg.glint, '#ffffff'), false));
   }
+  yield fine;
+  const feet = [];
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const [x, , z] = plan.paws[foot];
     const front = foot[0] === 'f';
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.072, seg.leg, BLACK));
-    list.push(part(`paw_${foot}`, flat([x, 0.033, z + 0.014], [0.068, 0.033, 0.082], seg.paw, BLACK)));
+    feet.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.072, seg.leg, BLACK));
+    feet.push(part(`paw_${foot}`, flat([x, 0.033, z + 0.014], [0.068, 0.033, 0.082], seg.paw, BLACK)));
     if (!front) continue;
     for (let i = 0; i < seg.claws; i += 1) {
       const across = (i - (seg.claws - 1) / 2) * 0.042;
-      list.push(part(`paw_${foot}`, flat([x + across, 0.02, z + 0.092], [0.012, 0.014, 0.026], [4, 2], CLAW), false));
+      feet.push(part(`paw_${foot}`, flat([x + across, 0.02, z + 0.092], [0.012, 0.014, 0.026], [4, 2], CLAW), false));
     }
   }
-  return list;
+  yield feet;
 }
 
 /** Everything of a four-legged animal, then the mouth. */
