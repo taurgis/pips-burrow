@@ -61,7 +61,7 @@
  *  `chosen`: somebody else of the two outside is to go in. `turned` after the picture of a push, for what
  *  Pip says about it. `refused`: a push that is not possible, and why. `partying`: everybody cheers, the
  *  buttons make room. `covers`: what a card takes of the screen that the board must stay clear of. In
- *  `solved`, `last`: nothing comes after this level. `more`: but the journey goes on in a later version.
+ *  `solved`, `last`: nothing comes after this level.
  *  `other`: another open level. `own` at a start: a hill of one's own, with this heading instead of a
  *  level number, every button, and no coach for new ideas; `own` in `solved`: its own card. */
 /** @typedef {{
@@ -69,7 +69,7 @@
  *   sync(state: { canUndo: boolean, right: number, homes: number }): void,
  *   held(peek: Peek | null): void, chosen(who: 0|1): void, turned(turn: Turn, seenBefore: boolean): void,
  *   refused(why: Why): void, partying(on: boolean): void,
- *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean,
+ *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null,
  *                   own?: true }): void,
  *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: ScreenPoint): void, hold(held: boolean): void, covers(): Partial<Insets> | null,
