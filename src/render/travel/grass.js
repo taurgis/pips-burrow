@@ -35,6 +35,21 @@ const QUARTER = Math.PI / 2;
 export const upSeconds = (/** @type {number} */ height) => 0.34 + 0.15 * Math.sqrt(Math.abs(height));
 export const downSeconds = (/** @type {number} */ height) => 0.4 + 0.17 * Math.sqrt(Math.abs(height));
 
+/** It bends its legs before a jump. Who has a `crouch` of its own goes down and stays down until it is off.
+ *  Also used behind the earth of a bend (legs.js). */
+export function crouch(/** @type {Story} */ story, /** @type {number} */ id) {
+  const { crouch: own } = gaitOf(story.animal(id));
+  const bend = own ? (/** @type {number} */ u) => Math.sin((Math.PI / 2) * Math.min(1, u * 1.4))
+    : (/** @type {number} */ u) => Math.sin(u * Math.PI);
+  story.track(id).hold(own ?? GATHER, 'gather', bend);
+}
+
+/** After a jump the legs take the weight: quickly down and slowly up again. */
+export function touchDown(/** @type {Story} */ story, /** @type {number} */ id) {
+  const { land } = gaitOf(story.animal(id));
+  if (land) story.track(id).hold(land, 'gather', (u) => Math.sin(Math.PI * Math.sqrt(u)));
+}
+
 /** Left or right of the middle: the side of the hill, and the mushroom there. */
 export const sideOf = (/** @type {number} */ x) => /** @type {0|1} */ (x > 0.01 ? 1 : 0);
 /** The heading of somebody who goes towards `x` from `from`. */
@@ -108,11 +123,12 @@ export function up(/** @type {Story} */ story, /** @type {number} */ id, /** @ty
   const { cap, foot, inFront } = mushroom(story.layout, side, others);
   stroll(story, id, track, foot, others);
   track.turn(inFront ? Math.PI : toward(track.now.x, cap[0]));
-  track.hold(GATHER, 'gather', (u) => Math.sin(u * Math.PI));
+  crouch(story, id);
   track.leap(cap, HOP, { hop: ONTO });
   const gone = track.time;
   bounce(story, id, side, 'gather');
   track.leap(mouth, upSeconds(mouth[1] - track.now.y), { hop: gaitOf(story.animal(id)).hop, face: toward(cap[0], mouth[0]) });
+  touchDown(story, id);
   return gone;
 }
 
@@ -143,13 +159,14 @@ export function down(story, id, side, place, others) {
     track.hold(CURL, 'curl', (u) => 1 - u);
     return;
   }
-  track.hold(GATHER, 'gather', (u) => Math.sin(u * Math.PI));
+  crouch(story, id);
   story.cue(track.time, 'pop', { animal: story.animal(id) });
   const twist = !story.calm && story.animal(id) === 'rabbit' ? (side ? 1 : -1) : 0;
   track.leap(cap, drop, { hop: gait.hop, twist });
   bounce(story, id, side, 'gather');
   track.leap(landing, HOP, { hop: ONTO, face: inFront ? 0 : home });
   story.cue(track.time, 'land', { animal: story.animal(id) });
+  touchDown(story, id);
   stroll(story, id, track, [place[0], place[2]], others);
   settle(story, id);
 }

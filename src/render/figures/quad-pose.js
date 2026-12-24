@@ -10,7 +10,7 @@
  * What an animal is made of, for this body plan. All places at rest. `ankle`: how
  * far above the floor a leg ends. `ball`: the height of its middle when curled.
  * @typedef {{
- *   body: Triple, head: Triple, earL?: Triple, earR?: Triple, eyes: Triple, nose: Triple, tail?: Triple,
+ *   body: Triple, rump?: Triple, head: Triple, earL?: Triple, earR?: Triple, eyes: Triple, nose: Triple, tail?: Triple,
  *   hips: { fl: Triple, fr: Triple, hl: Triple, hr: Triple },
  *   paws: { fl: Triple, fr: Triple, hl: Triple, hr: Triple },
  *   ankle: number, toe?: { front: number, hind: number }, ball?: { y: number },
@@ -27,6 +27,8 @@ const HOLD = {
   ry: 0, rz: 0, rpitch: 0, rroll: 0, rsx: 1, rsy: 1, pivot: 0,
   // The body on top of that, and the rest.
   bob: 0, fwd: 0, pitch: 0, yaw: 0, roll: 0, squash: 0,
+  // The hind end of a back that stretches and bunches (`Plan.rump`), with the hips and the tail.
+  rumpY: 0, rumpZ: 0,
   headPitch: 0, headYaw: 0, headRoll: 0, headFwd: 0, headDrop: 0,
   earBack: 0, earL: 0, earR: 0, eyes: 1, noseY: 0, tailPitch: 0, tailYaw: 0,
   carry: 0, shrink: 0, ball: 0, spin: 0, frontPitch: 0, hindPitch: 0,
@@ -99,6 +101,20 @@ export function moveWith(s, gait, pose, calm) {
 }
 
 /* ---------------------------------------------------------------- paws */
+
+/**
+ * Brings a carried paw `much` of the way to a place as it is seen from outside: `y` up from the feet, `z`
+ * ahead. So a leg that drives or reaches points where it should, however the body is tipped above it.
+ * @param {Shape} s with the whole body's move in it already (`moveWith`) @param {string} foot
+ */
+export function pawTo(s, foot, y, z, much) {
+  const c = Math.cos(s.rpitch);
+  const n = Math.sin(s.rpitch);
+  const up = y - s.pivot - s.ry;
+  const on = z - s.rz;
+  s[`${foot}y`] += (up * c + on * n + s.pivot - s.bob - s[`${foot}y`]) * much;
+  s[`${foot}z`] += (on * c - up * n - s.fwd - s[`${foot}z`]) * much;
+}
 
 /** How far a paw is pitched: with the body as far as it goes along (the short way round, in a somersault),
  *  and on top of that its own. */
