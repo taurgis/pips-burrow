@@ -1,6 +1,6 @@
 # Build plan
 
-Each package below is one thread and can be built from this repository alone. Nobody opens a pull request: every thread pushes to `develop`, as described in [`CLAUDE.md`](../CLAUDE.md).
+Each package below is one thread and can be built from this repository alone. While the game was made, nobody opened a pull request: every thread pushed to `develop`. Since the game is finished, changes go to `main` by pull request, as [`CLAUDE.md`](../CLAUDE.md) says; this plan is the record of the build.
 
 `reference/prototype/`, the first sketch that some packages below name, was removed at the release check (Z1). It is in the history of the repository.
 

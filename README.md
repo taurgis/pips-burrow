@@ -6,7 +6,9 @@ A 3D puzzle game for children of about 7. A hill is full of tunnels, and the ani
 
 ![The start screen, a finger resting on an arrow while somebody looks out at the other end, a solved level at the party, Pip's hill with the guests, and the map](docs/pictures/screens.jpg)
 
-**Status:** built and checked, not yet released. [All 200 levels can be played](https://taurgis.github.io/pips-burrow/), in seven places from the flower meadow to the party on the hill, with Pip's hill for the guests and hills of a child's own. The first ten are ready for a test with a child ([docs/playtest.md](docs/playtest.md)). No child has played them yet, and it has not been tried on a real iPad. It speaks sixteen languages, none of the fourteen besides Dutch and English read by a native speaker. What it keeps on your device is on the [privacy page](https://taurgis.github.io/pips-burrow/privacy.html). Still to come: the move to `main`.
+**Play it:** <https://taurgis.github.io/pips-burrow/>. It works on a phone, a tablet and a computer, in sixteen languages, and offline after the first visit. It can be added to the home screen. What it keeps on your device is on the [privacy page](https://taurgis.github.io/pips-burrow/privacy.html).
+
+**Status:** all 200 levels can be played, in seven places from the flower meadow to the party on the hill, with Pip's hill for the guests and hills of a child's own. The first ten are ready for a test with a child ([docs/playtest.md](docs/playtest.md)). No child has played them yet, and it has not been tried on a real iPad. No native speaker has read the fourteen languages besides Dutch and English. What the release check tried, and what it could not try, is in [docs/progress/Z1.md](docs/progress/Z1.md).
 
 | Document | What it answers |
 | --- | --- |

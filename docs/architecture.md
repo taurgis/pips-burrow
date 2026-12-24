@@ -1,6 +1,6 @@
 # Architecture
 
-A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-burrow/`, built from the `develop` branch until the game is finished. It starts as a copy of [Pip's Penguins](https://github.com/taurgis/pips-penguins) (section 6).
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-burrow/`, built from the `main` branch. It starts as a copy of [Pip's Penguins](https://github.com/taurgis/pips-penguins) (section 6).
 
 ## 1. How the parts fit
 
