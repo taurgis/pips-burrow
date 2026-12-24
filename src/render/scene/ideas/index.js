@@ -76,11 +76,14 @@ import { two } from './two.js';
  * One idea on the board. `steps`: what can be made before a level needs it, in
  * small steps; `compile(object)` gives a step that makes its shaders ready.
  * `goal`: for a goal, its picture on the board above the hill (`layout.board`).
+ * `keep`: the lowest points of what it puts in front of the hill, which the
+ * camera keeps above the buttons.
  * @typedef {{ name: string, uses(level: Level): boolean,
  *             steps?(preset: QualityPreset, compile: (object: any) => () => unknown): Iterable<() => unknown>,
  *             props?(level: Level, layout: Layout, preset: QualityPreset, acts: Acts): IdeaProps,
  *             turn?(turn: Turn, story: Story, level: Level): void,
- *             goal?(level: Level, preset: QualityPreset): GoalPicture }} BoardIdea
+ *             goal?(level: Level, preset: QualityPreset): GoalPicture,
+ *             keep?(level: Level, layout: Layout): import('../../../contracts.js').Point[] }} BoardIdea
  */
 
 /** @type {readonly BoardIdea[]} */

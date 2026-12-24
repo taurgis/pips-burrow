@@ -13,6 +13,7 @@ import { createCast } from './cast.js';
 import { createCheer } from './cheer.js';
 import { createSleep } from './sleep.js';
 import { createEffects } from './effects.js';
+import { extentOf } from './extent.js';
 import { createFit } from './fit.js';
 import { frameOf } from './frame.js';
 import { createGuard } from './guard.js';
@@ -188,7 +189,7 @@ export function createBoard(engine, { report } = {}) {
     state = next;
     chosen = 0;
     engine.setBackground(place.sky.low);
-    fit.frame(layout);
+    fit.frame(layout, extentOf(level, layout));
     paint();
     cast.update(0);
     stir(1);

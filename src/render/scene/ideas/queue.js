@@ -5,8 +5,9 @@
  * one stands in the ring that the board draws for who is chosen.
  *
  * The rope stands nearer to the child than anybody ever walks (`ROPE_Z`; its test measures that with
- * the plans), so it needs no block in `Layout.solids`. Where the rope would hang below the screen, it
- * is not drawn, rather than the tops of its posts. The picture on the board above the hill is in
+ * the plans), so it needs no block in `Layout.solids`. The camera keeps its foot above the buttons
+ * (`keep`); where it would still hang below the screen, it is not drawn, rather than the tops of its
+ * posts. The picture on the board above the hill is in
  * `queue-picture.js`.
  */
 
@@ -79,6 +80,9 @@ export const queue = {
   },
 
   goal: queuePicture,
+
+  // The rope hangs low and near the child: its foot stays above the buttons.
+  keep: (_level, layout) => [[0, layout.lawn, ROPE_Z]],
 };
 
 /** A flat round disc that faces the child. */
