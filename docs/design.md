@@ -68,7 +68,7 @@ Without ideas 200 levels are two thirds twins. So nearly every part brings somet
 | One way | 51 | `ends` | Nobody can go in at the closed end. Coming out there is fine | A round red sign with a white bar, and no arrow |
 | Mouse | 61 | `*` | Fits in every home | Small, pink ears, waves at everybody |
 | Badger | 81 | `#` | Moves along, but does not fit through the hole: a push that would bring him out cannot be done. Fits in every home, and never leaves the hill | Broad and heavy, fills his place. Shakes his head when somebody tries |
-| Squirrel, two outside | 91 | `s`, `out: 'ps'` | Two stand outside. The child chooses who goes in; who comes out takes that one's place. Solved when Pip and the squirrel are both outside | A ring under the one who is chosen |
+| Squirrel, two outside | 91 | `s`, `out: 'ps'` | Two stand outside. The child chooses who goes in; who comes out takes that one's place. Solved when Pip and the squirrel are both outside | Each has a round trodden patch of their own; a ring under the one who is chosen |
 | Little one | 111 | `nests`, a capital | In every tunnel the middle place is a nest, and there the little one of that family has to be, between its parents | A straw nest. The little one is half as big |
 | Bend | 131 | `bends` | Two tunnels are joined at one side: one long way with both mouths at the other side. The homes stay the two tunnels | A round of earth at that side, so that nobody is seen in the turn |
 | Two rooms | 151 | `rooms` | The homes are the left and the right half, over two tunnels together | A post in the middle, two colours of wall with a pattern each |
@@ -84,7 +84,7 @@ The goal "every family together" would be the only one for 173 of 200 levels. So
 | Sleepover | 46 | `mixed` | Everybody in a tunnel is different: no two of the same family in one tunnel. Pip outside | Pillows in the tunnels. The board shows a row of different faces. The lamps go on when all in a tunnel differ |
 | Photo | 71 | `photos` | One tunnel, or two, has to look exactly like the photo: the same animals in the same order. The other tunnels are free. Pip outside | A photo in a frame hangs under that tunnel, with the faces in order. Who is at the right place gets a light |
 | Pip goes to sleep | 141 | `bed` | Pip ends inside, in his own bed. The others in that tunnel are one family, all other homes are right as always, and somebody else stays outside | A small bed with a paw on the blanket. Beside it he yawns; in it he lies down with his eyes closed, and the blanket comes up over him. The board above the hill shows him asleep in it |
-| The queue | 161 | `queue` | Two stand outside in line. The front one goes in, whoever comes out joins the end. All families together, Pip and the squirrel outside | A low rope with paw prints, one behind the other. The front one stands ready |
+| The queue | 161 | `queue` | Two stand outside in line. The front one goes in, whoever comes out joins the end. All families together, Pip and the squirrel outside | A low rope with paw prints in front of the two, toes to the front, a yellow knob at that end (left out on a screen that ends at their feet). The front one stands ready |
 
 The little one and the two rooms change what a home is, so they never go with one of these four either.
 

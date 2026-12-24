@@ -181,7 +181,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, touch, level-stage, place-ahead, guard, state, menus, loop, warm-up
+src/app/                game, touch, choice, level-stage, place-ahead, guard, state, menus, loop, warm-up
 src/core/               push, homes, rules, solver, goals, graph, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: hill, layout, campaign, guests
