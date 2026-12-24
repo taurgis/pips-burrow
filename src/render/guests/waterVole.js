@@ -135,7 +135,7 @@ function arrive(p, t) {
 }
 
 const HIP = [0, 0.085, -0.1];
-const PAWS = { arms: ARMS, feet: FEET, hip: HIP, mouth: [0.02, 0.064, 0.188], face: [0.042, 0.095, 0.2] };
+const PAWS = { arms: ARMS, feet: FEET, hip: HIP, mouth: [0.02, 0.064, 0.188], face: [0.058, 0.068, 0.2] };
 
 function apply(bone, p) {
   const bob = Math.abs(Math.sin(p.gone * 38)) * 0.008 * p.going;
@@ -145,7 +145,7 @@ function apply(bone, p) {
   bone.body.rotation.z = Math.sin(p.clock * 34) * 0.22 * p.shake;
   bone.body.position.y += bob + p.pump * 0.002;
   bone.body.scale.set(1 + p.pump * 0.012, 1 + p.pump * 0.016, 1);
-  bone.head.rotation.set(0.58 * p.sit + p.nod + 0.04 * Math.abs(p.chew) + 0.18 * p.wash, p.look, -Math.sin(p.clock * 34 + 0.6) * 0.3 * p.shake);
+  bone.head.rotation.set(0.58 * p.sit + p.nod + 0.04 * Math.abs(p.chew) + 0.5 * p.wash, p.look, -Math.sin(p.clock * 34 + 0.6) * 0.3 * p.shake);
   bone.jaw.position.y -= Math.abs(p.chew) * 0.007;
   bone.nose.scale.setScalar(1 + 0.12 * Math.abs(p.chew));
   bone.eyes.scale.y = Math.max(0.12, p.eyes);

@@ -30,7 +30,7 @@ const SEEDS = [[0.29, 0.56], [0.35, 0.53], [0.32, 0.61], [0.25, 0.62], [0.38, 0.
 const ARMS = [['L', 1], ['R', -1]].map(([side, s]) => ({ name: `arm${side}`, hip: [s * 0.062, 0.095, 0.072], foot: [s * 0.072, 0.012, 0.115] }));
 const FEET = [['L', 1], ['R', -1]].map(([side, s]) => ({ name: `foot${side}`, at: [s * 0.09, 0.014, -0.07] }));
 const HIP = [0, 0.08, -0.09];
-const PAWS = { arms: ARMS, feet: FEET, hip: HIP, mouth: [0.022, 0.058, 0.176], face: [0.042, 0.09, 0.19] };
+const PAWS = { arms: ARMS, feet: FEET, hip: HIP, mouth: [0.022, 0.058, 0.176], face: [0.058, 0.068, 0.2] };
 
 const SPOT = [-0.04, 0.36];
 const HEAP = [0.15, 0.42];
@@ -131,7 +131,7 @@ function apply(bone, p) {
   bone.body.rotation.z = Math.sin(p.gone * 26) * 0.09 * p.going * (0.4 + p.full);
   bone.body.position.y += bob + p.pump * 0.002;
   bone.body.scale.set(1 + p.pump * 0.014, 1 + p.pump * 0.018, 1);
-  bone.head.rotation.set(0.6 * p.sit + p.nod + 0.16 * p.wash, p.look, 0);
+  bone.head.rotation.set(0.6 * p.sit + p.nod + 0.5 * p.wash, p.look, 0);
   bone.nose.scale.setScalar(1 + 0.22 * p.sniff + 0.1 * Math.abs(p.chew));
   bone.nose.position.y += p.sniff * 0.004;
   bone.eyes.scale.y = Math.max(0.12, p.eyes);
