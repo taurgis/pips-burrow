@@ -44,4 +44,4 @@ export function cost(list, preset) {
 }
 
 /** The sky and the land behind are the place; the rest of a front is the hill. */
-export const BACK = new Set(['sky', 'far mark', 'far', 'lawn', 'heavens']);
+export const BACK = new Set(['sky', 'far mark', 'far', 'lawn', 'heavens', 'guest']);

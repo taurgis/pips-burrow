@@ -1,6 +1,6 @@
 /**
- * @file What moves at the party on the hill: paper lanterns that swing, and the
- * friends who look on (`birds.js`).
+ * @file What moves at the party on the hill: paper lanterns that swing, the small
+ * birds who look on (`birds.js`), and friends from Pip's hill (`feast-guests.js`).
  *
  * One thing at a time: a breath of wind sets a lantern swinging, a dunnock
  * shuffles along or flicks its wings, a robin bobs. A lantern swings as a weight
@@ -12,6 +12,7 @@
 
 import { DoubleSide, Group, Mesh, MeshBasicMaterial } from 'three';
 import { makeBird, paintBird } from './birds.js';
+import { partyFriends } from './feast-guests.js';
 import { topAt } from './hill.js';
 import { oval } from './owl.js';
 import { createShine } from './shine.js';
@@ -149,7 +150,10 @@ export function feastLife(info) {
   const shine = createShine(lanterns.length);
   const group = new Group();
   group.name = 'feast';
-  group.add(life, shine.mesh);
+  const guests = partyFriends(info, shape);
+  group.add(life, shine.mesh, guests.object);
+  // Where the friends stand depends on the screen: asked before a picture is drawn.
+  shine.mesh.onBeforeRender = (renderer, scene, camera) => guests.look(camera);
 
   let wait = 1.5;
   let turn = 0;
@@ -290,6 +294,7 @@ export function feastLife(info) {
     /** For a test. */
     lanterns,
     birds,
+    guests,
     /** @param {number} dt seconds @param {boolean} [calm] */
     update(dt, calm = false) {
       if (calm !== calmNow) dirty = true;
@@ -306,6 +311,7 @@ export function feastLife(info) {
         }
       }
       if (dirty) paint();
+      guests.update(dt, calm);
     },
     /**
      * @param {(z: number) => [number, number]} plane where the finger is, at depth z
@@ -336,6 +342,7 @@ export function feastLife(info) {
       geometry.dispose();
       material.dispose();
       shine.dispose();
+      guests.dispose();
     },
   };
 }
