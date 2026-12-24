@@ -108,7 +108,7 @@ First level of a part, a small hill, that idea alone, no other new thing. For th
 | Idea | What the first level shows | Pip says at the start | When solved |
 | --- | --- | --- | --- |
 | Name sign | Two families that could each live in both tunnels; the signs decide | Op het bordje staat wie er woont. · *The sign shows who lives there.* | Net als op het bordje! · *Just like on the sign!* |
-| Short and long | Two rabbits, three moles, and a tunnel for each | De ene familie is groter. · *Some families are bigger.* | Past precies! · *A perfect fit!* |
+| Short and long | Two short tunnels of hedgehogs and a long one of moles | De ene familie is groter. · *Some families are bigger.* | Past precies! · *A perfect fit!* |
 | Shaft | From above somebody drops in and somebody pops out at the gate | Nu kan het ook van boven! · *Now from above as well!* | Van boven naar beneden, plop! · *From top to bottom, pop!* |
 | Toad, fourth tunnel | A higher hill with an easy way | Dag padden! De heuvel groeit. · *Hello toads! The hill is growing.* | Weer een tunnel erbij! · *One more tunnel!* |
 | Sleepover | Two tunnels where only two have to change | Logeerfeest! In elke tunnel allemaal anderen. · *Sleepover! Everyone in a tunnel is different.* | Iedereen logeert bij iedereen! · *Everybody stays with everybody!* |
