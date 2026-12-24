@@ -20,14 +20,29 @@ import { SHAPES, layoutFor, meshes } from './sample.js';
 
 const NAMES = [...new Set(PARTS)];
 
+/** Whether two poses are the same in everything that a pose says. */
+function same(a, b) {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => (
+    Array.isArray(a[key]) ? a[key].every((value, i) => value === b[key]?.[i]) : a[key] === b[key]));
+}
+
 /** The first ball of a plan that reaches out of the rooms, or null. */
 function outside(layout, crew, plan) {
   const [walk, lane] = walkways(layout);
+  /** Who has not moved since the picture before takes up the same room, and that was in order. */
+  const before = new Map();
   for (let i = 0; i <= Math.ceil(plan.end * RATE); i += 1) {
     for (const [id, pose] of plan.sample(Math.min(plan.end, i / RATE)).poses) {
+      const was = before.get(id);
+      before.set(id, pose);
+      if (was && same(was, pose)) continue;
       const balls = worldBalls(crew[id]?.animal ?? 'pip', pose);
       for (let k = 0; k < balls.length; k += 4) {
-        const [x, y, z, r] = balls.slice(k, k + 4);
+        const x = balls[k];
+        const y = balls[k + 1];
+        const z = balls[k + 2];
+        const r = balls[k + 3];
         const front = z + r;
         // Behind the front of the floors is the hill itself.
         if (front <= walk.z[0]) continue;
@@ -78,32 +93,53 @@ test('every push of every shape stays in the rooms', () => {
   }
 });
 
-/** The first triangle of these meshes in one of the rooms, or null. */
-function inside(rooms, list) {
+/** The corners of a mesh in the world, one list for each copy of it. */
+function inWorld(mesh) {
+  const at = mesh.geometry.attributes.position;
+  return Array.from({ length: mesh.isInstancedMesh ? mesh.count : 1 }, (_, copy) => {
+    const moved = mesh.matrixWorld.clone();
+    if (mesh.isInstancedMesh) {
+      const local = new Matrix4();
+      mesh.getMatrixAt(copy, local);
+      moved.multiply(local);
+    }
+    const corner = new Vector3();
+    const list = new Float64Array(at.count * 3);
+    for (let i = 0; i < at.count; i += 1) corner.fromBufferAttribute(at, i).applyMatrix4(moved).toArray(list, i * 3);
+    return list;
+  });
+}
+
+/** What never moves is put into the world once, however many hills stand before it. */
+const kept = new WeakMap();
+function keptInWorld(mesh) {
+  if (!kept.has(mesh)) kept.set(mesh, inWorld(mesh));
+  return kept.get(mesh);
+}
+
+/** The first triangle of these meshes in one of the rooms, or null. `corners` puts a mesh into the world. */
+function inside(rooms, list, corners = inWorld) {
   const boxes = rooms.map((room) => new Box3(new Vector3(room.x[0], room.y[0], room.z[0]), new Vector3(room.x[1], room.y[1], room.z[1])));
   const triangle = new Triangle();
-  const moved = new Matrix4();
-  const local = new Matrix4();
   for (const mesh of list) {
     // Everybody bounces on the mushrooms, and an ink line is its shape once more.
     if (mesh.userData.ink || mesh.name === 'mushrooms') continue;
-    const at = mesh.geometry.attributes.position;
     const index = mesh.geometry.index;
-    const count = index ? index.count : at.count;
-    for (let copy = 0; copy < (mesh.isInstancedMesh ? mesh.count : 1); copy += 1) {
-      moved.copy(mesh.matrixWorld);
-      if (mesh.isInstancedMesh) {
-        mesh.getMatrixAt(copy, local);
-        moved.multiply(local);
-      }
-      const spots = Array.from({ length: at.count }, (_, i) => new Vector3().fromBufferAttribute(at, i).applyMatrix4(moved));
+    const count = index ? index.count : mesh.geometry.attributes.position.count;
+    const corner = index ? (n) => index.array[n] * 3 : (n) => n * 3;
+    for (const spots of corners(mesh)) {
       for (let t = 0; t < count; t += 3) {
-        const [a, b, c] = [0, 1, 2].map((n) => spots[index ? index.getX(t + n) : t + n]);
-        triangle.set(a, b, c);
-        // A triangle of no size is something that is not there.
-        if (triangle.getArea() < 1e-8) continue;
-        if (boxes.some((box) => box.intersectsTriangle(triangle))) {
-          return `${mesh.name} at ${a.toArray().map((n) => n.toFixed(2))}`;
+        const a = corner(t);
+        const b = corner(t + 1);
+        const c = corner(t + 2);
+        for (const box of boxes) {
+          // Most triangles are nowhere near: the box round one tells that at once.
+          if (apart(spots, a, b, c, box, 'x', 0) || apart(spots, a, b, c, box, 'y', 1) || apart(spots, a, b, c, box, 'z', 2)) continue;
+          triangle.a.fromArray(spots, a);
+          triangle.b.fromArray(spots, b);
+          triangle.c.fromArray(spots, c);
+          // A triangle of no size is something that is not there.
+          if (triangle.getArea() >= 1e-8 && box.intersectsTriangle(triangle)) return `${mesh.name} at ${triangle.a.toArray().map((n) => n.toFixed(2))}`;
         }
       }
     }
@@ -111,16 +147,31 @@ function inside(rooms, list) {
   return null;
 }
 
+/** Whether all three corners are on one side of a box, along one axis. */
+function apart(spots, a, b, c, box, axis, n) {
+  const p = spots[a + n];
+  const q = spots[b + n];
+  const r = spots[c + n];
+  return (p < box.min[axis] && q < box.min[axis] && r < box.min[axis]) || (p > box.max[axis] && q > box.max[axis] && r > box.max[axis]);
+}
+
 for (const preset of /** @type {const} */ (['high', 'saver'])) {
   test(`nothing of a place stands where somebody comes (${preset})`, () => {
     for (const name of NAMES) {
       const place = placeFor(name);
       const scenery = place.build(preset);
+      const behind = meshes(scenery);
+      /** The same rooms hold the same of what stands behind: that is asked once. */
+      const asked = new Set();
       SHAPES.forEach((level, n) => {
         for (const id of [level.id, level.id + 1 + (n % 7), level.id + 13]) {
           const layout = layoutFor({ ...level, id: ((id - 1) % 200) + 1 });
           const front = place.front(layout, preset);
-          assert.equal(inside(walkways(layout), meshes(scenery, front.object)), null, `${name} level ${id} (${level.rows.join(' ')})`);
+          const rooms = walkways(layout);
+          const what = `${name} level ${id} (${level.rows.join(' ')})`;
+          if (!asked.has(JSON.stringify(rooms))) assert.equal(inside(rooms, behind, keptInWorld), null, what);
+          asked.add(JSON.stringify(rooms));
+          assert.equal(inside(rooms, meshes(front.object)), null, what);
           front.dispose();
         }
       });

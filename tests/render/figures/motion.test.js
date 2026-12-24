@@ -98,7 +98,7 @@ test('every drawn vertex stays within 0.03 of the balls, in every how and at eve
             one.drawing.update(0.263, calm);
             const balls = ballsOf(animal, how, pose.k, { far: pose.far, twist: pose.twist, calm });
             for (const [x, y, z, joint] of one.read(pose)) {
-              const far = outside(balls, x, y, z);
+              const far = outside(balls, x, y, z, worst.far);
               if (far > worst.far) worst = { far, what: `${joint} at ${[x, y, z].map((v) => v.toFixed(2))} in ${how} k ${pose.k?.toFixed(2)}` };
             }
           }

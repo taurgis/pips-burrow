@@ -36,7 +36,11 @@ export function worldBalls(animal, pose) {
   const [sp, cp, sr, cr] = [Math.sin(pitch), Math.cos(pitch), Math.sin(roll), Math.cos(roll)];
   const balls = shapeOf(animal, pose);
   const out = new Float64Array(balls.length * 4);
-  balls.forEach(([x, y, z, r], i) => {
+  for (let i = 0; i < balls.length; i += 1) {
+    const ball = balls[i];
+    const x = ball[0];
+    const y = ball[1];
+    const z = ball[2];
     const rx = x * cr - y * sr;
     const ry = x * sr + y * cr;
     const py = ry * cp - z * sp;
@@ -44,8 +48,8 @@ export function worldBalls(animal, pose) {
     out[i * 4] = rx * cy + pz * sy + pose.x;
     out[i * 4 + 1] = py + pose.y;
     out[i * 4 + 2] = -rx * sy + pz * cy + pose.z;
-    out[i * 4 + 3] = r;
-  });
+    out[i * 4 + 3] = ball[3];
+  }
   return out;
 }
 

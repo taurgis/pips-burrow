@@ -79,7 +79,7 @@ test('every vertex stays within 0.03 of its balls, on the grass and hung up in t
             one.drawing.set(0, pose);
             one.drawing.update(0.263, calm);
             for (const [x, y, z, joint] of one.read(pose)) {
-              const out = outside(balls, x, y, z);
+              const out = outside(balls, x, y, z, worst.far);
               top = Math.max(top, y);
               low = Math.min(low, y);
               wide = Math.max(wide, Math.hypot(x, z));

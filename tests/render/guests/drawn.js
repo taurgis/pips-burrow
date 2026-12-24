@@ -20,12 +20,6 @@ export function one(name, preset = 'saver') {
     while (at && !living.includes(at.name)) at = at.parent;
     return Boolean(at);
   });
-  /** Every vertex, or null where its bone has shrunk it to nothing. */
-  function vertices() {
-    guest.object.updateMatrixWorld(true);
-    return Array.from({ length: count }, (_, i) => (skeleton.bones[index.getX(i)].scale.x < 0.05
-      ? null : mesh.getVertexPosition(i, new Vector3())));
-  }
   const places = mesh.geometry.getAttribute('position').array;
   const weights = mesh.geometry.getAttribute('skinWeight').array;
   const matrices = skeleton.bones.map(() => new Matrix4());
@@ -43,7 +37,9 @@ export function one(name, preset = 'saver') {
         into.fill(Number.NaN, i * 3, i * 3 + 3);
         continue;
       }
-      const [x, y, z] = [places[i * 3], places[i * 3 + 1], places[i * 3 + 2]];
+      const x = places[i * 3];
+      const y = places[i * 3 + 1];
+      const z = places[i * 3 + 2];
       const m = matrices[a].elements;
       const k = weights[i * 4 + 1];
       const n = k ? matrices[index.getY(i)].elements : m;
@@ -53,6 +49,16 @@ export function one(name, preset = 'saver') {
       }
     }
     return into;
+  }
+  const buffer = new Float64Array(count * 3);
+  /** Every vertex, or null where its bone has shrunk it to nothing. */
+  function vertices() {
+    posed(buffer);
+    const list = new Array(count);
+    for (let i = 0; i < count; i += 1) {
+      list[i] = Number.isNaN(buffer[i * 3]) ? null : new Vector3(buffer[i * 3], buffer[i * 3 + 1], buffer[i * 3 + 2]);
+    }
+    return list;
   }
   const at = (name_) => skeleton.bones.findIndex((b) => b.name === name_);
   const bone = (name_) => skeleton.bones[at(name_)];

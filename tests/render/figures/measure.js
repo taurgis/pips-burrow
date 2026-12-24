@@ -68,9 +68,18 @@ export function* posesOf(animal, how, calm = false, fine = 1) {
   }
 }
 
-/** How far outside every ball a place is; under 0 inside one. */
-export function outside(/** @type {import('../../../src/contracts.js').Balls} */ balls, x, y, z) {
+/** How far outside every ball a place is; under 0 inside one. Who looks for the furthest of many says with
+ *  `enough` how far that is so far: a place found no further out than that cannot be it, and the rest of the
+ *  balls are not asked. */
+export function outside(/** @type {import('../../../src/contracts.js').Balls} */ balls, x, y, z, enough = -Infinity) {
   let least = Infinity;
-  for (const [bx, by, bz, r] of balls) least = Math.min(least, Math.hypot(x - bx, y - by, z - bz) - r);
+  for (let i = 0; i < balls.length && least > enough; i += 1) {
+    const ball = balls[i];
+    const dx = x - ball[0];
+    const dy = y - ball[1];
+    const dz = z - ball[2];
+    const far = Math.sqrt(dx * dx + dy * dy + dz * dz) - ball[3];
+    if (far < least) least = far;
+  }
   return least;
 }
