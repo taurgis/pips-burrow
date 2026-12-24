@@ -114,8 +114,19 @@ function wing(side, seg) {
   return list;
 }
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** Its ears and wings, on one side. */
+function sideParts(side, seg) {
+  const ear = side > 0 ? 'earL' : 'earR';
+  const lean = [0.05, 0, -0.42 * side];
+  const list = [part(ear, blob({ c: [0.125 * side, 0.515, 0.1], r: [0.092, 0.15, 0.034], seg: seg.ear, rot: lean, shape: point }, soft(FUR)))];
+  if (seg.inner) list.push(part(ear, blob({ c: [0.125 * side, 0.505, 0.125], r: [0.056, 0.11, 0.017], seg: seg.inner, rot: lean, shape: point }, PINK), false));
+  return [...list, ...wing(side, seg)];
+}
+
+/** In three lists, each a step of its own when a level loads.
+ *  @param {'high'|'balanced'|'saver'} preset
+ *  @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', soft3([0, 0.22, -0.06], [0.135, 0.128, 0.168], seg.body, FUR, belly)),
@@ -126,22 +137,18 @@ function parts(preset) {
   if (seg.chest) list.push(part('body', soft3([0, 0.235, 0.045], [0.118, 0.115, 0.115], seg.chest, FUR, belly)));
   if (seg.nose) list.push(part('nose', flat([0, 0.33, 0.293], [0.027, 0.02, 0.016], seg.nose, PINK), false));
   if (seg.tail) list.push(part('tail', flat([0, 0.165, -0.23], [0.072, 0.016, 0.072], seg.tail, SKIN, [-0.35, 0, 0]), false));
-  for (const side of [-1, 1]) {
-    const ear = side > 0 ? 'earL' : 'earR';
-    const lean = [0.05, 0, -0.42 * side];
-    list.push(part(ear, blob({ c: [0.125 * side, 0.515, 0.1], r: [0.092, 0.15, 0.034], seg: seg.ear, rot: lean, shape: point }, soft(FUR))));
-    if (seg.inner) list.push(part(ear, blob({ c: [0.125 * side, 0.505, 0.125], r: [0.056, 0.11, 0.017], seg: seg.inner, rot: lean, shape: point }, PINK), false));
-    list.push(...wing(side, seg));
-  }
+  yield list;
+  yield [-1, 1].flatMap((side) => sideParts(side, seg));
+  const legs = [];
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const front = foot[0] === 'f';
     const [x, , z] = plan.paws[foot];
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), front ? 0.03 : 0.036, seg.leg, front ? BONE : FUR));
-    list.push(part(`paw_${foot}`, flat([x, 0.022, z + 0.014], [0.032, 0.022, 0.048], seg.paw, PINK)));
+    legs.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), front ? 0.03 : 0.036, seg.leg, front ? BONE : FUR));
+    legs.push(part(`paw_${foot}`, flat([x, 0.022, z + 0.014], [0.032, 0.022, 0.048], seg.paw, PINK)));
     // The thumb, with which it grips and climbs.
-    if (front && seg.extra) list.push(part(`paw_${foot}`, flat([x, 0.02, z + 0.064], [0.011, 0.014, 0.022], seg.paw, CLAW), false));
+    if (front && seg.extra) legs.push(part(`paw_${foot}`, flat([x, 0.02, z + 0.064], [0.011, 0.014, 0.022], seg.paw, CLAW), false));
   }
-  return list;
+  yield legs;
 }
 
 const euler = new Euler();

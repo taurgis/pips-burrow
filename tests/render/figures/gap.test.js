@@ -1,7 +1,7 @@
 /**
  * @file The gap test with the bat and the little ones in every place among all
- * the others: rabbits, moles, hedgehogs, bats and their little ones, mixed in
- * hills of every size and with every way (shaft, bend, two outside, bed),
+ * the others: rabbits, moles, hedgehogs, bats and their little ones, with toads,
+ * otters, shelducks, the mouse and the badger, mixed in hills of every size and with every way (shaft, bend, two outside, bed),
  * walked by every push from the start and a few ways on. The measure is that of
  * `npm run clip`; a little one is measured by its own balls, which are smaller
  * than those of its grown-up and not the same.
@@ -16,7 +16,7 @@ import { layoutOf } from '../../../src/shared/layout.js';
 import { createReport, good, measure } from '../../../tools/clip/measure.mjs';
 import { shaped, sized } from '../../../tools/clip/boards.mjs';
 
-const WHO = 'rmhbbbRMH';
+const WHO = 'rbRtbMobHdbm*h#';
 /** Pushes on from the start of every hill, after those from the start themselves. */
 const ON = 6;
 
@@ -74,6 +74,6 @@ test('the bat and the little ones touch nobody and sink into nothing, in every p
     depth = Math.max(depth, report.depth);
     assert.ok(good(report), `${level.rows.join('/')}: gap ${report.gap.toFixed(3)}, depth ${report.depth.toFixed(3)}: ${report.closest.map((c) => `${c.room.toFixed(3)} ${c.scenario} ${c.who}`).join('; ')}`);
   }
-  for (const letter of 'rmhbRMH') assert.ok(seen.has(letter), `no hill had ${letter}`);
+  for (const letter of 'rmhbRMHtod*#') assert.ok(seen.has(letter), `no hill had ${letter}`);
   t.diagnostic(`gap ${gap.toFixed(3)} at least, depth ${depth.toFixed(3)} at most`);
 });
