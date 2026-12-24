@@ -47,6 +47,11 @@ export function posedPip({ preset = /** @type {const} */ ('balanced'), calm = fa
       holder.updateMatrixWorld(true);
       return pip.bones[name].getWorldPosition(new Vector3());
     },
+    /** His four paws: front left and right, hind left and right (`toes` carry the hind ones). */
+    paws() {
+      holder.updateMatrixWorld(true);
+      return ['pawL', 'pawR', 'toesL', 'toesR'].map((name) => pip.bones[name].getWorldPosition(new Vector3()));
+    },
     dispose: () => pip.dispose(),
   };
 }

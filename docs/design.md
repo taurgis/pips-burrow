@@ -176,7 +176,7 @@ Pip travels from the flower meadow to the party on the hill.
 | Otter | Lopes with a round back, tail low | [Slides down on its belly](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) and stands up | Stands up to look round |
 | Shelduck | Waddles, head going along with each step | Flutters down with open wings | Shakes its tail |
 | Bat | [Walks on its wrists and hind feet](https://cob.silverchair.com/jeb/article/209/9/1725/16963/Terrestrial-locomotion-of-the-New-Zealand-short), wings folded; [turns over](https://cob.silverchair.com/jeb/article/212/7/945/19086/Bats-go-head-under-heels-the-biomechanics-of) to hang head down in its place | Lets itself fall, opens its wings and flutters down | Folds and unfolds a wing |
-| Pip | Walks on two legs, arms and tail going along; ducks at the mouth of a tunnel | Leaps down, arms wide | As in every Pip game |
+| Pip | Trots on four paws, tail hanging low behind; lower under a roof, ears close | Gathers, leaps and lands front paws first | Sits when he stops, in a tunnel too, his tail round his side, and talks and waves a front paw; hops upright when he cheers; otherwise as in every Pip game |
 
 - **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.
 - **In the tunnel the one at the far end goes first,** the next a moment later. A row is never squeezed.
@@ -185,7 +185,7 @@ Pip travels from the flower meadow to the party on the hill.
 - **A family that is together celebrates in its own way,** for a moment, in its place: rabbits thump, moles wave their hands, hedgehogs bristle, toads puff up, otters hold hands, shelducks wag, bats sway.
 
 ### Nobody passes through anybody
-- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43 (but where he only sits in the open: there he is the figure of all Pip games, whose tail and waving arm reach 0.6). Places are wider than that.
+- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43 (but where he only sits in the open a mood may wave a paw further out). Places are wider than that.
 - Leaps are thrown like a ball: first to the front, then down.
 - With two outside, whoever comes or goes walks round the other one, in front of it. At the gate of a shaft it can also go behind, under the lowest floor.
 - A hole that a shaft goes through has a lid, which slides open only while somebody climbs through it.
@@ -232,7 +232,7 @@ At most one of all these after a level. A level that was solved before never cou
 
 | Screen | Contents |
 | --- | --- |
-| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the map and Pip's hill. Two columns on a device on its side. Pip stands before a small hill in the light of the place of the next level, with up to three guests; the button for the hill comes with the first guest or treasure. Now and then an animal goes into the hill and comes out again, one at a time. In calm motion nobody passes |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the map and Pip's hill. Two columns on a device on its side. Pip sits before a small hill in the light of the place of the next level, with up to three guests; the button for the hill comes with the first guest or treasure. Now and then an animal goes into the hill and comes out again, one at a time. In calm motion nobody passes |
 | Map | One winding path through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, and tapping it shows their levels. A finished part has a light in its hole |
 | Game | Top: Home and the level, and after a long search a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column. On an upright screen Pip's words take the top row beside Home, over the level number (and over "Another level", for as long as he speaks), and the camera keeps that room free, so that they never lie on the hill (`tests/e2e/words.e2e.mjs`) |
 | Solved | Low card at the edge. The hill stays in view |

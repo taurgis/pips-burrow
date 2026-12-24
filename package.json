@@ -20,6 +20,7 @@
     "lint:licenses": "node tools/check-licenses.mjs",
     "levels": "node tools/levels.mjs",
     "clip": "node tools/clip.mjs",
+    "pip": "node tools/pip-fox/build.mjs",
     "images": "node tools/brand/make-images.mjs",
     "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses && npm run levels check",

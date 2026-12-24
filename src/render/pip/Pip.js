@@ -1,19 +1,16 @@
 /**
- * @file Pip as this game uses him: the fox of Fox.js, in his scarf, with the
- * moods of the contract, and on his way through the hill (walk.js). Fox.js and
- * what it imports are the same in every Pip game, but for extras.js, which holds
- * what only this game's Pip has; change the others there first.
+ * @file Pip as this game uses him: a fox on four legs (fox/), in his scarf, with
+ * the moods of the contract, and on his way through the hill (fox/moves.js).
+ * His moods are those of the figure of all Pip games (motion.js, gestures.js),
+ * which are the same there; change them there first.
  */
 
 import { Group, Vector3 } from 'three';
-import { PIP_DETAIL } from '../engine/geo.js';
-import { createPip as createFox } from './Fox.js';
-import { pipGeometry, pipShapes } from './pipModel.js';
-import { fitShape } from './shape.js';
-import { createWalk } from './walk.js';
+import { createFigure } from './fox/figure.js';
+import { createMoves } from './fox/moves.js';
+import { pipGeometry, pipShapes, SIZE } from './fox/shape.js';
+import { createMotion } from './motion.js';
 
-/** The camera looks straight at him, so his chin stays nearly level. */
-const CHIN = -0.03;
 /** The moods of the contract that have no pose of their own name. 'talk' keeps the pose he rests in. */
 const POSE_OF = { cheer: 'jump' };
 /** Seconds after which a short mood ends by itself, so that he goes on living. */
@@ -22,6 +19,8 @@ const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25 };
 const TALK_S = 2.4;
 /** How many leaps a cheer makes before it can be ended. */
 const LEAPS = 2;
+/** His eyes, over the floor, as he sits. */
+const EYES = 0.55;
 
 /** Shapes made ahead, waiting for their Pip. */
 const ahead = new Map();
@@ -33,19 +32,19 @@ const ahead = new Map();
  * @returns {(() => void)[]}
  */
 export function pipSteps(preset = 'balanced') {
-  const { steps, join } = pipShapes(PIP_DETAIL[preset]);
+  const { steps, join } = pipShapes(preset);
   return [...steps, () => { ahead.set(preset, join()); }];
 }
 
 /** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
 export function createPip({ preset = 'balanced', seed } = {}) {
-  const geometry = fitShape(ahead.get(preset) ?? pipGeometry(PIP_DETAIL[preset]));
-  const fox = createFox({ preset, seed, chin: CHIN, geometry });
+  const figure = createFigure({ preset, geometry: ahead.get(preset) ?? pipGeometry(preset) });
   ahead.delete(preset);
+  const motion = createMotion({ seed });
   // The caller places `group`; inside it he hops.
   const group = new Group();
-  group.add(fox.group);
-  const walk = createWalk(fox, group);
+  group.add(figure.group);
+  const moves = createMoves(figure, motion, group);
   const spot = new Vector3();
 
   let calm = false;
@@ -59,68 +58,90 @@ export function createPip({ preset = 'balanced', seed } = {}) {
 
   /** @param {any} next a pose of gestures.js */
   function take(next) {
-    fox.setPose(next);
+    motion.setPose(next);
     held = 0;
     ending = false;
   }
 
+  /** Look at a place in the world: from his own eyes, how far left (+) and down (+). */
+  function look(place) {
+    if (!place) {
+      motion.look(null);
+      motion.aim(null);
+      return;
+    }
+    group.updateWorldMatrix(true, false);
+    group.worldToLocal(spot.copy(place));
+    spot.y -= EYES * SIZE;
+    motion.look(Math.atan2(spot.x, Math.max(0.2, spot.z)), -Math.atan2(spot.y, Math.hypot(spot.x, spot.z)));
+    spot.y += 0.26 * SIZE;
+    const { x, y, z } = spot.normalize();
+    motion.aim([x, y, z]);
+  }
+  const seen = new Vector3();
+
+  // Sitting, before anybody asks anything of him.
+  moves.update(0);
+
   return {
     group,
-    bones: fox.bones,
+    bones: figure.bones,
     /** The gesture he is in, a pose of gestures.js. Not `pose`, which moves him in this game. */
-    get gesture() { return fox.pose; },
+    get gesture() { return motion.pose; },
     /** He needs every frame now: a leap or the start of a pose. */
-    get busy() { return fox.busy || walk.moving; },
-    get landed() { return fox.landed; },
+    get busy() { return motion.busy || moves.moving; },
+    get landed() { return motion.landed; },
     /** @param {import('../../contracts.js').PipMood|null} mood null is sitting as usual */
     setPose(mood) {
       const next = mood === null || mood === 'talk' ? rest : POSE_OF[mood] ?? mood;
       // Ending a cheer early would leave out a leap.
-      if (mood === null && fox.pose === 'jump' && !calm && fox.landed < owed) {
+      if (mood === null && motion.pose === 'jump' && !calm && motion.landed < owed) {
         ending = true;
         return;
       }
-      if (mood === 'talk') fox.say(TALK_S);
-      if (next === 'jump' && fox.pose === 'jump') {
+      if (mood === 'talk') motion.say(TALK_S);
+      if (next === 'jump' && motion.pose === 'jump') {
         ending = false;
         return;
       }
-      if (next === 'jump') owed = fox.landed + LEAPS;
+      if (next === 'jump') owed = motion.landed + LEAPS;
       // The same short mood again starts it again.
-      if (next in LASTS && fox.pose === next) take(rest);
+      if (next in LASTS && motion.pose === next) take(rest);
       take(next);
     },
-    perk() { fox.perk(); },
+    /** Prick up both ears, once per thing in a chain. */
+    perk() { motion.perk(); },
     /** One hop on the spot. @param {number} [height] */
-    hop(height) { fox.hop(height); },
+    hop(height) { motion.hop(height); },
     /** Move his mouth for so many seconds. @param {number} seconds */
-    say(seconds) { fox.say(seconds); },
+    say(seconds) { motion.say(seconds); },
     /** Look at a point of the world, and point there. @param {[number, number, number]|null} at */
-    look(at) { fox.look(at && spot.set(...at)); },
+    look(at) { look(at && seen.set(...at)); },
     /**
      * Where he is and how he moves through the hill; null gives him back to his
      * moods. A mood goes on in his face while he walks.
      * @param {import('../../contracts.js').Pose|null} at
      */
     pose(at) {
-      walk.set(at);
-      if (at?.look) fox.look(group.parent ? group.parent.localToWorld(spot.set(...at.look)) : spot.set(...at.look));
+      moves.set(at);
+      if (at?.look) look(group.parent ? group.parent.localToWorld(seen.set(...at.look)) : seen.set(...at.look));
     },
     setCalm(next) {
       calm = Boolean(next);
       if (calm) ending = false;
-      fox.setCalm(calm);
-      walk.setCalm(calm);
+      motion.setCalm(calm);
+      moves.setCalm(calm);
+      moves.update(0);
     },
     /** @param {number} dt in seconds */
     update(dt) {
       held += dt;
-      if ((ending && fox.landed >= owed) || held >= (LASTS[fox.pose] ?? Infinity)) take(rest);
-      fox.update(dt);
-      walk.update(dt);
+      if ((ending && motion.landed >= owed) || held >= (LASTS[motion.pose] ?? Infinity)) take(rest);
+      motion.step(dt);
+      moves.update(dt);
     },
     dispose() {
-      fox.dispose();
+      figure.dispose();
     },
   };
 }

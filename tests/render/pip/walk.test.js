@@ -4,10 +4,7 @@ import { ballsOf } from '../../../src/render/travel/body.js';
 import gait, { PIP_SIZE } from '../../../src/render/travel/gaits/pip.js';
 import { everyPose, posedPip } from '../../helpers/pip-pose.js';
 
-/**
- * Where he has no roof and only sits (also at the start of a peek), he is the
- * figure of all Pip games, whose tail and waving arm reach further than his balls.
- */
+/** Where he has no roof and only sits (also at the start of a peek), a mood waves his paws further out than his balls. */
 const sits = (how, pose, label) => !pose.low
   && (how === 'stand' || how === 'cheer' || (how === 'peek' && pose.k < 0.9) || /cheer|oops|shake|point|wave|talk|tired/.test(label));
 
@@ -44,7 +41,12 @@ test('his balls stay within his room', () => {
   }
 });
 
-test('walking, the foot he stands on does not slide, also when a board draws him larger', () => {
+/** His paws in the order of `paws()`, and the part of a round at which each comes down: a diagonal pair together. */
+const PAWS = [gait.phase.L, gait.phase.R, gait.phase.R, gait.phase.L];
+/** A paw's middle above the floor when he stands on it, and a little. */
+const UP = 0.037;
+
+test('walking, a paw he stands on does not slide, also when a board draws him larger', () => {
   for (const [size, low, calm] of [[PIP_SIZE, 1, false], [PIP_SIZE, 0, false], [PIP_SIZE, 1, true], [0.72, 1, false]]) {
     const made = posedPip({ size, calm });
     const stride = gait.stride;
@@ -52,28 +54,27 @@ test('walking, the foot he stands on does not slide, also when a board draws him
     let far = 0;
     for (let i = 0; i < 60; i++) step(far += 0.02);
     let worst = 0;
-    const stood = { L: null, R: null };
+    const stood = PAWS.map(() => null);
     for (let i = 0; i < 200; i++) {
       step(far += 0.014);
-      for (const side of /** @type {const} */ (['L', 'R'])) {
-        const round = ((far * PIP_SIZE) / size / stride + gait.phase[side]) % 1;
+      made.paws().forEach(({ z }, n) => {
+        const round = ((far * PIP_SIZE) / size / stride + PAWS[n]) % 1;
         const down = round > 0.02 && round < gait.duty - 0.02;
-        const { z } = made.bone(`foot${side}`);
-        if (!down) stood[side] = null;
+        if (!down) stood[n] = null;
         else {
-          stood[side] ??= z;
-          worst = Math.max(worst, Math.abs(z - stood[side]));
+          stood[n] ??= z;
+          worst = Math.max(worst, Math.abs(z - stood[n]));
         }
-      }
+      });
     }
-    assert.ok(worst <= 0.02, `size ${size}, low ${low}, calm ${calm}: a foot slides ${worst.toFixed(3)}`);
+    assert.ok(worst <= 0.02, `size ${size}, low ${low}, calm ${calm}: a paw slides ${worst.toFixed(3)}`);
     made.dispose();
   }
 });
 
-test('setting off, turning on the spot and hurrying, no standing foot drags or twists', () => {
+test('setting off, turning on the spot and hurrying, no standing paw drags or twists', () => {
   // A push as the travels play it: round in a tenth of a second while he steps, then a place on at
-  // twice his own pace. 0.0496 is a foot on the floor, and a little.
+  // twice his own pace.
   for (const [low, calm] of [[1, false], [1, true], [0, false]]) {
     const made = posedPip({ calm });
     made.step({ how: 'stand', low }, 1);
@@ -81,31 +82,31 @@ test('setting off, turning on the spot and hurrying, no standing foot drags or t
     let x = 0;
     let worst = 0;
     let inBalls = 0;
-    const stood = { L: null, R: null };
+    const stood = PAWS.map(() => null);
     for (let i = 0; i < 70; i++) {
       const how = i < 40 ? 'go' : 'stand';
       const turn = (Math.PI / 2) * (i < 40 ? Math.min(1, (i + 1) / 6) : Math.max(0, 1 - (i - 39) / 6));
       if (i < 40) far += 0.055;
       if (i >= 6 && i < 40) x += 0.055;
       made.step({ how, k: 1, low, far, x, turn });
-      for (const side of /** @type {const} */ (['L', 'R'])) {
-        const at = made.bone(`foot${side}`);
-        if (at.y > 0.0496) stood[side] = null;
+      made.paws().forEach((at, n) => {
+        if (at.y > UP) stood[n] = null;
         else {
-          stood[side] ??= { x: at.x, z: at.z };
-          worst = Math.max(worst, Math.hypot(at.x - stood[side].x, at.z - stood[side].z));
+          stood[n] ??= { x: at.x, z: at.z };
+          worst = Math.max(worst, Math.hypot(at.x - stood[n].x, at.z - stood[n].z));
         }
-      }
+      });
       // Turning, his feet are a little off the floor: still inside his balls.
       if (i < 6) {
-        const balls = ballsOf('pip', how, 1, { low });
+        // As the gap test asks for them: they follow his paws round.
+        const balls = ballsOf('pip', how, 1, { low, far });
         for (const v of made.vertices()) {
           const ahead = [Math.cos(turn) * (v.x - x) - Math.sin(turn) * v.z, Math.sin(turn) * (v.x - x) + Math.cos(turn) * v.z];
           if (low) inBalls = Math.max(inBalls, Math.min(...balls.map(([a, b, c, r]) => Math.hypot(ahead[0] - a, v.y - b, ahead[1] - c) - r)));
         }
       }
     }
-    assert.ok(worst <= 0.04, `low ${low}, calm ${calm}: a foot travels ${worst.toFixed(3)} over the floor`);
+    assert.ok(worst <= 0.04, `low ${low}, calm ${calm}: a paw travels ${worst.toFixed(3)} over the floor`);
     assert.ok(inBalls <= 0.04, `low ${low}, calm ${calm}: ${inBalls.toFixed(3)} outside his balls while turning`);
     made.dispose();
   }
@@ -140,9 +141,9 @@ function journey(calm, moods, see) {
 }
 
 test('from pose to pose and from pose to mood he never jumps', () => {
-  // A picture apart, at 60 a second. Without a mood a shin or a paw moves 0.16 at most (also when one of
-  // his own little habits lifts an arm just as he takes hold of a ladder). A mood throws a paw
-  // further: the figure of all Pip games does that by 0.34 at its quickest, so a mood may not add to it.
+  // A picture apart, at 60 a second. Without a mood a paw moves 0.16 at most (also when one of his own
+  // little habits lifts it just as he takes hold of a ladder). A mood throws a paw further: the
+  // figure of all Pip games does that by 0.34 at its quickest, so a mood may not add to it.
   for (const [calm, moods, most] of [[false, false, 0.17], [true, false, 0.17], [false, true, 0.3], [true, true, 0.3]]) {
     let was = null;
     let worst = [0, ''];

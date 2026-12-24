@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { PIP_DETAIL } from '../../../src/render/engine/geo.js';
 import { createPip, pipSteps } from '../../../src/render/pip/Pip.js';
-import { pipGeometry } from '../../../src/render/pip/pipModel.js';
-import { fitShape } from '../../../src/render/pip/shape.js';
+import { STAMP } from '../../../src/render/pip/fox/data.js';
+import { pipGeometry } from '../../../src/render/pip/fox/shape.js';
+import { stamp } from '../../../tools/pip-fox/build.mjs';
 
 /** @type {(import('../../../src/contracts.js').PipMood|null)[]} */
 const MOODS = [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake'];
@@ -179,7 +179,7 @@ test('made in steps he is the same, and he takes what the steps made', () => {
     const steps = pipSteps(preset);
     for (const step of steps) step();
     const made = part(createPip({ preset }), 'pip').geometry;
-    const whole = fitShape(pipGeometry(PIP_DETAIL[preset]));
+    const whole = pipGeometry(preset);
     assert.equal(made.userData.line, whole.userData.line);
     for (const name of Object.keys(whole.attributes)) {
       assert.deepEqual(made.attributes[name].array, whole.attributes[name].array, `${preset} ${name}`);
@@ -187,4 +187,8 @@ test('made in steps he is the same, and he takes what the steps made', () => {
     assert.deepEqual(made.index.array, whole.index.array);
     assert.notEqual(part(createPip({ preset }), 'pip').geometry, made, 'used once');
   }
+});
+
+test('his skin was made from the shapes as they are now (`npm run pip`)', () => {
+  assert.equal(STAMP, stamp());
 });
