@@ -42,9 +42,12 @@ import { signs } from './signs.js';
 /**
  * What an idea may ask of those who live in the hill, without moving them from
  * their place: `wave` and `shake` the head of an animal or of Pip (`id` is their
- * number in the level, `out` -1 or 1 looks out at that side first), and a mood
- * of Pip. What moves an animal from its place belongs in render/travel/.
+ * number in the level, `out` -1 or 1 looks out at that side first), `face` two of
+ * them who look at each other and shrug, and a mood of Pip. One at a time: a new
+ * one takes the place of the one before. What moves an animal from its place
+ * belongs in render/travel/.
  * @typedef {{ wave(id: number): void, shake(id: number, out?: number): void,
+ *             face(id: number, other: number): void,
  *             pip(mood: import('../../../contracts.js').PipMood): void }} Acts
  */
 

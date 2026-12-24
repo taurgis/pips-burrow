@@ -52,6 +52,7 @@ export function createBoard(engine, { report } = {}) {
   const things = createThings(engine, root, {
     wave: (id) => { reactions.wave(id); stir(1); },
     shake: (id, out) => { reactions.no(id, out); stir(1); },
+    face: (id, other) => { reactions.face(id, other); stir(2); },
     pip: (mood) => { cast.pip?.setPose(mood); stir(1.5); },
   });
   const effects = createEffects(root);
