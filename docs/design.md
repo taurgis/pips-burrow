@@ -83,7 +83,7 @@ The goal "every family together" would be the only one for 173 of 200 levels. So
 | --- | --- | --- | --- | --- |
 | Sleepover | 46 | `mixed` | Everybody in a tunnel is different: no two of the same family in one tunnel. Pip outside | Pillows in the tunnels. The board shows a row of different faces. The lamps go on when all in a tunnel differ |
 | Photo | 71 | `photos` | One tunnel, or two, has to look exactly like the photo: the same animals in the same order. The other tunnels are free. Pip outside | A photo in a frame hangs under that tunnel, with the faces in order. Who is at the right place gets a light |
-| Pip goes to sleep | 141 | `bed` | Pip ends inside, in his own bed. The others in that tunnel are one family, all other homes are right as always, and somebody else stays outside | A small bed with a paw on the blanket. When he is in it, he yawns and pulls up the blanket |
+| Pip goes to sleep | 141 | `bed` | Pip ends inside, in his own bed. The others in that tunnel are one family, all other homes are right as always, and somebody else stays outside | A small bed with a paw on the blanket. Beside it he yawns; in it he lies down with his eyes closed, and the blanket comes up over him. The board above the hill shows him asleep in it |
 | The queue | 161 | `queue` | Two stand outside in line. The front one goes in, whoever comes out joins the end. All families together, Pip and the squirrel outside | A low rope with paw prints, one behind the other. The front one stands ready |
 
 The little one and the two rooms change what a home is, so they never go with one of these four either.

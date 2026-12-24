@@ -121,9 +121,11 @@ First level of a part, a small hill, that idea alone, no other new thing. For th
 | Squirrel | The squirrel goes in for Pip and comes out again | Wie van ons gaat erin? · *Which of us goes in?* | Allebei weer buiten! · *Both of us out again!* |
 | Two shafts | Left goes down, right goes up | Twee schachten! Welke neem je? · *Two shafts! Which one?* | Op en neer, dat ging goed! · *Up and down, well done!* |
 | Little one | Pip is inside, all are rabbits, and two little ones each have to move one place, into the nest | Het kleintje slaapt in het nest. · *The little one sleeps in the nest.* | Slaap lekker, kleintje. · *Sleep well, little one.* |
+| | After a push: Het kleintje zit in het nest! · *The little one is in the nest!* One family with a grown-up in the nest: In het midden hoort het kleintje. · *The little one belongs in the middle.* A finger sees it come: Dan komt het kleintje eruit. · *Then the little one comes out.* | | |
 | Fifth tunnel | The highest hill, and two tunnels for the same family | Zo hoog was hij nog nooit! · *It's never been this high!* | Tot in de top! · *Right to the top!* |
 | Bend | Somebody goes in above and somebody comes out below, on the same side | Boven erin, onder eruit! · *In at the top, out below!* | Mooi de bocht om! · *Nicely round the bend!* |
 | Pip goes to sleep | Pip goes in and stops in his bed | Ik ben moe. Duw me naar bed! · *I'm tired. Push me to bed!* | Welterusten… · *Good night…* |
+| | In bed: Lekker liggen! Nu de anderen. · *So cosy! Now the others.* Out of it again: O, ik ben weer wakker. · *Oh, I’m awake again.* All at home and Pip still up: En nu ik nog naar bed! · *And now me, into bed!* Pip comes out: Duw me maar weer naar binnen. · *Push me back inside.* | | |
 | Two rooms | Pip is inside. The upper row is right already and shows how; below everybody slides from left to right | Hier wonen ze links en rechts. · *Here they live left and right.* | Elke kamer vol! · *Each room is full!* |
 | The queue | Pip and the squirrel are inside. The two in line go home one after the other, and let them out | Netjes op je beurt! · *Take turns, please!* | Iedereen is aan de beurt geweest! · *Everybody had a turn!* |
 

@@ -2,6 +2,7 @@
  * @file A family that is together celebrates where it stands, and at the end
  * everybody does. Each animal has its own way (render/figures/). Families take
  * turns: never two in one beat, and within a family one starts after the other.
+ * Who lies down to sleep sleeps on.
  */
 
 /** @typedef {import('../../contracts.js').Pose} Pose */
@@ -58,7 +59,8 @@ export function createCheer() {
         const wait = i * LATER_S;
         const k = (t - beat * BEAT_S - wait) / (BEAT_S - wait);
         const pose = poses.get(id);
-        if (pose && k > 0 && k < 1) poses.set(id, { ...pose, how: 'cheer', k });
+        // Whoever lies down (`how` is 'nest') stays asleep.
+        if (pose && pose.how !== 'nest' && k > 0 && k < 1) poses.set(id, { ...pose, how: 'cheer', k });
       });
     },
   };

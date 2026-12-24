@@ -25,8 +25,10 @@
  * @typedef {{ key: string, vars?: Record<string, string|number>,
  *             hand?: import('../../../contracts.js').PlayCallbacks['onHand'] extends (at: infer At) => void ? At : never }} IdeaLine
  */
+import { bed } from './bed.js';
 import { bend } from './bend.js';
 import { mixed } from './mixed.js';
+import { nests } from './nests.js';
 import { photos } from './photos.js';
 import { rooms } from './rooms.js';
 import { signs } from './signs.js';
@@ -50,4 +52,4 @@ import { uneven } from './uneven.js';
  */
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [signs, uneven, mixed, photos, bend, rooms];
+export const IDEAS = [signs, uneven, mixed, photos, nests, bend, bed, rooms];

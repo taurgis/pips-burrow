@@ -7,8 +7,10 @@
  * and what an idea puts where animals come gives its blocks to `Layout.solids`.
  */
 
+import { bed } from './bed.js';
 import { bend } from './bend.js';
 import { mixed } from './mixed.js';
+import { nests } from './nests.js';
 import { photos } from './photos.js';
 import { rooms } from './rooms.js';
 import { signs } from './signs.js';
@@ -74,4 +76,4 @@ import { signs } from './signs.js';
  */
 
 /** @type {readonly BoardIdea[]} */
-export const BOARD_IDEAS = [signs, mixed, photos, bend, rooms];
+export const BOARD_IDEAS = [signs, mixed, photos, nests, bend, bed, rooms];

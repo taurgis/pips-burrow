@@ -7,6 +7,8 @@
 
 import bend from './bend.js';
 import photos from './photos.js';
+import nests from './nests.js';
+import bed from './bed.js';
 
 /** @type {ReadonlyArray<Record<string, object>>} */
-export const IDEA_SOUNDS = Object.freeze([photos, bend]);
+export const IDEA_SOUNDS = Object.freeze([photos, nests, bend, bed]);
