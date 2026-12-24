@@ -1,55 +1,98 @@
-/** The stand-in levels are won in a real browser on a small phone: once by tapping, once by holding. */
+/**
+ * Levels 1 to 10 in the built game: tapped as fast as a program can on a small
+ * upright phone, and tap by tap with the phone on its side. Also without a
+ * network, and with a sound and a picture that fail.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { arrived, hold, key, LANDSCAPE, PORTRAIT, serveGame, shot, solve, solved, tap } from './game.mjs';
+import { arrived, key, rush, serveGame, shot, solve, solved } from './game.mjs';
 
 const game = serveGame();
-const FIRST = LEVELS.slice(0, 3);
+const TEN = LEVELS.slice(0, 10);
+const IDS = TEN.map((level) => level.id);
+const ON_ITS_SIDE = { width: 667, height: 375 };
 
-for (const [name, how] of [['tapping', tap], ['holding and letting go', hold]]) {
-  test(`levels 1 to 3 are won by ${name}`, { timeout: 120_000 }, async () => {
-    const { context, page, problems } = await game.open(PORTRAIT);
-    await shot(page, 'start');
-    await page.tap(key('play'));
-    for (const level of FIRST) {
-      await arrived(page, level.id);
-      await shot(page, `level-${level.id}`);
-      await solve(page, level, how);
-      await page.waitForSelector(`${key('replay')}`);
-      await shot(page, `solved-${level.id}`);
-      if (level.id < FIRST.length) await page.tap(key('next'));
-    }
-    assert.deepEqual(await solved(page), [1, 2, 3]);
-    assert.deepEqual(problems, []);
-    await context.close();
-  });
+/** After a level the card offers Next; after the tenth, the end of the part offers the map. */
+async function onward(page, level) {
+  if (level.id < TEN.length) {
+    await page.waitForSelector(key('replay'));
+    await page.tap(key('next'));
+  } else await page.waitForSelector(`.play-card--part ${key('map')}`);
 }
 
-test('a tablet on its side shows the level, and the map opens it', { timeout: 90_000 }, async () => {
-  const { context, page, problems } = await game.open(LANDSCAPE);
-  await shot(page, 'start-wide');
+test('ten levels, tapped without waiting for anything: no tap is lost', { timeout: 240_000 }, async () => {
+  const { context, page, problems } = await game.open({ width: 375, height: 667 });
+  await page.tap(key('play'));
+  for (const level of TEN) {
+    await rush(page, level);
+    await shot(page, `rush-${level.id}`);
+    await onward(page, level);
+  }
+  // The newcomer sits beside Pip on the card, in a picture of their own.
+  await page.waitForSelector('.play-card--part .play-picture canvas');
+  await page.waitForTimeout(2500);
+  await shot(page, 'part-card');
+  assert.deepEqual(await solved(page), IDS);
   await page.tap(key('map'));
-  await page.tap(key('part-1'));
-  await page.tap(key('level-1'));
-  await arrived(page, 1);
-  await shot(page, 'level-wide');
-  await solve(page, FIRST[0]);
-  await page.waitForSelector(key('replay'));
-  await shot(page, 'solved-wide');
+  await page.waitForSelector(key('part-1'));
   assert.deepEqual(problems, []);
   await context.close();
 });
 
-test('after one visit the game starts and plays without a network', { timeout: 90_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT);
+test('ten levels, tap by tap, with the phone on its side', { timeout: 600_000 }, async () => {
+  const { context, page, problems } = await game.open(ON_ITS_SIDE);
+  await shot(page, 'start-side');
+  await page.tap(key('play'));
+  for (const level of TEN) {
+    await arrived(page, level.id);
+    await shot(page, `side-${level.id}`);
+    await solve(page, level);
+    await page.waitForSelector(`${key('next')}, ${key('map')}`);
+    await shot(page, `side-solved-${level.id}`);
+    await onward(page, level);
+  }
+  assert.deepEqual(await solved(page), IDS);
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+test('after one visit the game starts and plays without a network', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await game.open({ width: 375, height: 667 });
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
   await page.waitForFunction(() => window.__pip);
+  await page.tap(key('sound'));
   await page.tap(key('play'));
-  await solve(page, FIRST[0]);
+  await rush(page, TEN[0]);
+  await page.waitForSelector(key('replay'));
+  await page.tap(key('next'));
+  await rush(page, TEN[1]);
   await page.waitForSelector(key('replay'));
   assert.deepEqual(problems, []);
+  await context.close();
+});
+
+test('a sound and a picture that fail do not end a level', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await game.open({ width: 375, height: 667 });
+  await page.tap(key('sound'));
+  await page.tap(key('play'));
+  await rush(page, TEN[0]);
+  await page.waitForSelector(key('replay'));
+  await page.tap(key('next'));
+  await arrived(page, 2);
+  await page.evaluate(() => {
+    const broken = () => { throw new Error('broken on purpose'); };
+    for (const name of ['createOscillator', 'createBufferSource', 'createGain']) {
+      window.BaseAudioContext.prototype[name] = broken;
+    }
+    window.WebGL2RenderingContext.prototype.drawElements = broken;
+  });
+  await rush(page, TEN[1]);
+  await page.waitForSelector(key('replay'), { timeout: 30_000 });
+  assert.deepEqual(await solved(page), [1, 2]);
+  assert.ok(problems.some((line) => line.includes('broken on purpose')), 'and the fault is reported');
+  assert.ok(problems.every((line) => line.includes('broken on purpose') || line.startsWith('THREE.')), problems.join('\n'));
   await context.close();
 });

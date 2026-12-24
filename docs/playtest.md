@@ -1,0 +1,67 @@
+# Child test · *Kindertest*
+
+One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds levels 1 to 10.
+
+**Before:** open the page once on the device (add it to the home screen if you like), answer "Sound on?", and hand it over. To start again from nothing: under the gear, "Grown-ups corner", "Saves", "Start over".
+
+**During the levels: say nothing.** No explanation before and no help. Watching counts for more than asking. No photos, recordings or names; note only what you saw.
+
+| Watch | It landed | It did not |
+| --- | --- | --- |
+| Level 1 | Taps the same side again to get Pip out | Taps on Pip, or everywhere |
+| Level 2 | Sorts the families without being told | Pushes about until something lights up |
+| Level 3 | Rests its finger, and later does so by itself | Only taps, and is surprised by who comes |
+| Level 5 | Leaves the moles alone | Pushes in every tunnel |
+| Level 7 | Tries the other side | Repeats the same push |
+| While it moves | Watches, or taps through it and knows what happened | Sighs, looks away, asks if it still works |
+| All of them | Starts the next one by itself, also after 9 | Wants to stop, or looks for something else |
+
+| Ask afterwards | A good answer holds |
+| --- | --- |
+| What happens when you push somebody in? | Another one comes out, at the other side |
+| How do you know who comes out? | Looking at the end, or resting a finger |
+| When is it done? | Families together, and Pip outside |
+| What was silly or hard? | Anything |
+
+**Also tell us:** the device, whether sound was on, whether the small animals can be told apart, and whether a push of about five seconds feels too slow or too fast.
+
+**What to do with what you see**
+- It does not see why somebody comes out: the row shuffles slower, one after the other, and level 2 gets two tunnels of two.
+- It never rests its finger: fine when it wins. If it only guesses, the lean stays a moment longer at a tap.
+- A push is dull: shorten the way over the grass first, never the way through the tunnel.
+- It forgets that Pip has to be outside: his place on the grass gets a small mat with a paw.
+
+---
+
+## In het Nederlands
+
+Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Er staan levels 1 tot 10 in.
+
+**Vooraf:** open de pagina een keer op het toestel (zet ze gerust op het beginscherm), beantwoord "Geluid aan?" en geef het toestel door. Helemaal opnieuw: onder het tandwiel, "Ouderhoek", "Opslag", "Opnieuw beginnen".
+
+**Tijdens de levels: zeg niets.** Geen uitleg vooraf en geen hulp. Kijken telt meer dan vragen. Geen foto's, opnames of namen; noteer alleen wat je zag.
+
+| Kijk bij | Het is geland | Het is niet geland |
+| --- | --- | --- |
+| Level 1 | Tikt nog eens op dezelfde kant om Pip eruit te krijgen | Tikt op Pip, of overal |
+| Level 2 | Zet de families samen zonder uitleg | Duwt maar wat tot er iets oplicht |
+| Level 3 | Laat de vinger rusten, en doet dat later uit zichzelf | Tikt alleen, en is verrast door wie er komt |
+| Level 5 | Laat de mollen met rust | Duwt in elke tunnel |
+| Level 7 | Probeert de andere kant | Herhaalt dezelfde duw |
+| Terwijl iets beweegt | Kijkt, of tikt erdoorheen en weet wat er gebeurde | Zucht, kijkt weg, vraagt of het nog werkt |
+| Bij alle levels | Begint zelf aan het volgende, ook na 9 | Wil stoppen, of zoekt iets anders |
+
+| Vraag achteraf | Een goed antwoord zegt |
+| --- | --- |
+| Wat gebeurt er als je iemand erin duwt? | Er komt een ander uit, aan de andere kant |
+| Hoe weet je wie eruit komt? | Naar het einde kijken, of de vinger laten rusten |
+| Wanneer is het klaar? | Families samen, en Pip buiten |
+| Wat was stom of moeilijk? | Alles telt |
+
+**Vertel ons ook:** welk toestel, of het geluid aan stond, of de dieren uit elkaar te houden zijn, en of een duw van ongeveer vijf seconden te traag of te snel aanvoelt.
+
+**Wat we ermee doen**
+- Het ziet niet waarom iemand eruit komt: de rij schuift trager, de een na de ander, en level 2 krijgt twee tunnels van twee.
+- Het laat de vinger nooit rusten: prima als het wint. Gokt het alleen maar, dan blijft het leunen bij een tik een moment langer.
+- Een duw is saai: eerst de weg over het gras korter, nooit de weg door de tunnel.
+- Het vergeet dat Pip buiten moet zijn: op zijn plek in het gras komt een matje met een pootje.

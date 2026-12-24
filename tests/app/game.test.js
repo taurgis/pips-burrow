@@ -295,3 +295,32 @@ test('another level is offered only when one is open besides the one on the scre
   later.callbacks().onOther();
   assert.notEqual(later.game.levelId, 7, 'never the level on the screen');
 });
+
+test('a finger that holds gives one soft creak; a quick tap gives none', async () => {
+  const t = setUp();
+  const way = { way: 0, side: 0 };
+  const creaks = () => t.sounds().filter((name) => name === 'lean').length;
+  t.game.start(1);
+  t.down(way);
+  t.game.update(0.1);
+  t.up(way);
+  await t.rest();
+  assert.equal(creaks(), 0);
+  t.down(way);
+  t.game.update(0.1);
+  t.game.update(0.15);
+  assert.equal(creaks(), 1);
+  t.slide({ way: 0, side: 1 });
+  t.game.update(0.5);
+  assert.equal(creaks(), 1, 'once for each finger');
+});
+
+test('a cue of the board is heard with who it is', async () => {
+  const t = setUp();
+  t.game.start(1);
+  t.tap(ONE.plan[0]);
+  const [, onCue] = t.of('board.play')[0];
+  onCue('pop', { animal: 'rabbit' });
+  onCue('home', { count: 1 });
+  assert.deepEqual(t.of('audio.sfx').slice(-2), [['pop', { animal: 'rabbit' }], ['home', { count: 1 }]]);
+});

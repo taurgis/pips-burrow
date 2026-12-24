@@ -5,7 +5,7 @@ import { createMenus } from '../../src/app/menus.js';
 import { today } from '../../src/shared/play-time.js';
 import { installBrowser } from './fake-browser.js';
 
-function setUp(save = {}) {
+function setUp(save = {}, extra = {}) {
   installBrowser();
   const seen = { played: [], tired: 0, opened: [], forgot: 0, home: [], sounds: [], crash: null };
   let home = null;
@@ -40,7 +40,7 @@ function setUp(save = {}) {
           setup({ showHill: (hill) => hills.push(hill) });
           return () => {};
         };
-        return { open: (name) => seen.home.push(name), close() {}, refresh() {}, picture };
+        return { open: (name) => seen.home.push(name), close() {}, refresh() {}, picture, ...extra };
       },
       createSettings: (_root, callbacks) => {
         settings = callbacks;
@@ -100,4 +100,13 @@ test('the card of a part shows its guest; at the end of the journey it shows the
   menus.showPart(null, 2, true);
   assert.deepEqual(hills[0], { guests: ['kingfisher'], treasures: [], arriving: 'kingfisher' });
   assert.deepEqual(hills[1], { guests: ['bumblebee', 'kingfisher'], treasures: ['shortest'] });
+});
+
+test('while there is no hill, the card of a finished part shows the newcomer beside Pip', () => {
+  const shown = [];
+  const gone = () => {};
+  const { menus, hills } = setUp({}, { beside: (_parent, ...what) => (shown.push(what), gone) });
+  assert.equal(menus.showPart(/** @type {any} */ ({}), 1), gone);
+  assert.deepEqual(shown, [['meadow', ['bumblebee'], undefined]]);
+  assert.deepEqual(hills, []);
 });

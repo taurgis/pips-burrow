@@ -102,6 +102,7 @@ export function createGame({
     },
     // Through the play screen, so that the coach knows and Pip says what he shows.
     pip: () => ui.askPip?.(),
+    creak: () => sound('lean'),
   });
 
   const ui = createUi(root, {
@@ -370,7 +371,10 @@ export function createGame({
     },
     update(dt) {
       // The search for help goes on a little every frame.
-      if (play && !done) play.session.look(LOOK_MS);
+      if (play && !done) {
+        play.session.look(LOOK_MS);
+        touch.update(dt);
+      }
       ui.update(dt);
     },
     /** A level is open and not yet solved: the time that counts as play. */

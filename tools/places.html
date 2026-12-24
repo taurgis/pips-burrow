@@ -52,7 +52,7 @@
   import { createPip } from '../src/render/pip/Pip.js';
   import { clearings } from '../src/render/places/anchors.js';
   import { freeScenery, placeFor } from '../src/render/places/index.js';
-  import { createView } from '../src/render/scene/view.js';
+  import { createFit } from '../src/render/scene/fit.js';
   import { restOf } from '../src/render/travel/index.js';
   import { PARTS } from '../src/shared/campaign.js';
   import { crewOf, readLevel } from '../src/shared/hill.js';
@@ -77,7 +77,7 @@
   document.body.classList.toggle('bare', query.has('bare') || query.has('sheet'));
 
   const engine = createEngine(canvas, { quality: form.quality.value });
-  const view = createView(engine);
+  const view = createFit(engine);
   const root = new Group();
   engine.scene.add(root);
   let made = null;
@@ -146,7 +146,7 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    view.check();
+    view.step(0);
     made.pip.update(dt);
     made.animals.update(dt, form.calm.checked);
     made.front.update?.(dt, form.calm.checked);
@@ -190,7 +190,7 @@
     engine.resize();
     for (const key of expand(query.get('sheet'))) {
       load(key, query.get('place') ?? undefined);
-      view.check();
+      view.step(0);
       made.pip.update(0.1);
       made.animals.update(0.1, true);
       // Twice: the place sets the lights as it is drawn.

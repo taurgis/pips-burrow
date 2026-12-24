@@ -15,6 +15,7 @@ import { createStage } from './render/stage/StageView.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { watchButtons } from './app/button-sound.js';
+import { guard } from './app/guard.js';
 import { createLevelStage } from './app/level-stage.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
@@ -64,8 +65,9 @@ function boot() {
     motion: () => level.stage?.board ?? {},
     board(dt, lively) {
       if (!playing) return;
-      level.stage.board.update(dt);
-      level.engine.render(lively);
+      // A frame that fails is left out; the rules, the buttons and the coach go on.
+      guard(() => level.stage.board.update(dt));
+      guard(() => level.engine.render(lively));
     },
     always(dt) {
       level.stage?.game.update(dt);

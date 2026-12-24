@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3, Matrix4 } from 'three';
 import { clearings } from '../../../src/render/places/anchors.js';
 import { freeScenery, placeFor } from '../../../src/render/places/index.js';
-import { createView } from '../../../src/render/scene/view.js';
+import { createFit } from '../../../src/render/scene/fit.js';
 import { SPRING } from '../../../src/shared/layout.js';
 import { SHAPES, layoutFor, meshes } from './sample.js';
 
@@ -18,7 +18,7 @@ const CELLS = 48;
 function cameraFor(layout, width, height) {
   const camera = new PerspectiveCamera(22, width / height, 1, 200);
   const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width, height }) };
-  createView(/** @type {any} */ ({ camera, canvas, width, height })).frame(layout);
+  createFit(/** @type {any} */ ({ camera, canvas, width, height })).frame(layout);
   camera.updateMatrixWorld(true);
   return camera;
 }

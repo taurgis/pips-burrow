@@ -11,6 +11,8 @@ import './input.css';
 const ARROWS = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
 /** How much a step sideways of the arrow counts against one along it. */
 const ASIDE = 2;
+/** Pixels two stops may differ and still stand in one column or row: the camera looks a little from above. */
+const LEVEL_WITH = 8;
 
 /** @typedef {import('../contracts.js').ScreenPoint} ScreenPoint */
 
@@ -27,7 +29,7 @@ export function nextStop(stops, at, [dx, dy]) {
   for (const stop of stops) {
     const along = (stop.x - at.x) * dx + (stop.y - at.y) * dy;
     const aside = Math.abs((stop.x - at.x) * dy - (stop.y - at.y) * dx);
-    if (along > 0.5 && along + aside * ASIDE < cost) {
+    if (along > LEVEL_WITH && along + aside * ASIDE < cost) {
       best = stop;
       cost = along + aside * ASIDE;
     }

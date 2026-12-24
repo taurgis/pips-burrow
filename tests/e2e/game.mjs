@@ -90,6 +90,57 @@ export async function hold(page, push) {
   await finger.detach();
 }
 
+/** The level is on the screen and the camera stands still: a tap goes where it is aimed. */
+export async function opened(page, id) {
+  await page.waitForFunction((level) => window.__pip.level() === level, id);
+  await page.waitForFunction(() => {
+    const at = JSON.stringify(window.__pip.screenOf({ way: 0, side: 0 }));
+    const still = at === window.__wayBefore;
+    window.__wayBefore = at;
+    return still;
+  }, null, { polling: 120 });
+}
+
+/** The plan of a level, one tap upon the other: nothing is waited for. */
+export async function rush(page, level) {
+  await opened(page, level.id);
+  for (const push of level.plan) await tap(page, push);
+}
+
+/** A finger that comes down on one way in, slides to another and lets go there. */
+export async function slide(page, from, to) {
+  const down = await wayAt(page, from);
+  const up = await wayAt(page, to);
+  const finger = await page.context().newCDPSession(page);
+  const send = (type, point) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+  await send('touchStart', down);
+  await page.waitForTimeout(400);
+  await send('touchMove', up);
+  await page.waitForTimeout(300);
+  await shot(page, `slide-${to.way}-${to.side}`);
+  await send('touchEnd');
+  await finger.detach();
+}
+
+/** Where the keyboard's ring stands, if it is up. */
+const ringAt = (page) => page.evaluate(() => {
+  const mark = document.querySelector('.tap-mark');
+  return mark && !mark.hidden ? { x: parseFloat(mark.style.left), y: parseFloat(mark.style.top) } : null;
+});
+
+/** Walk the keyboard's ring to a way in, with the arrows, and push with Enter. */
+export async function press(page, push) {
+  for (let step = 0; step < 16; step++) {
+    const at = await page.evaluate((target) => window.__pip.screenOf(target), { way: push.way, side: push.side });
+    const ring = await ringAt(page);
+    if (ring && Math.hypot(ring.x - at.x, ring.y - at.y) < 8) return page.keyboard.press('Enter');
+    if (!ring) await page.keyboard.press('ArrowRight');
+    else if (Math.abs(ring.y - at.y) > 20) await page.keyboard.press(ring.y > at.y ? 'ArrowUp' : 'ArrowDown');
+    else await page.keyboard.press(ring.x > at.x ? 'ArrowLeft' : 'ArrowRight');
+  }
+  assert.fail(`the keyboard does not reach way ${push.way} side ${push.side}`);
+}
+
 /** Play the plan of a level. @param {import('playwright').Page} page
  *  @param {import('../../src/contracts.js').Level} level @param {typeof tap} [how] */
 export async function solve(page, level, how = tap) {

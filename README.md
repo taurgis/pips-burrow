@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. A hill is full of tunnels, and the ani
 
 ![A hill with four tunnels full of rabbits, moles, hedgehogs and toads, and Pip on the grass](docs/pictures/hill.jpg)
 
-**Status:** being built. The foundation is there: the app plays three small levels, with the flower meadow drawn, and plain stand-ins for the animals and the other places. The rules are tested, the first ten levels and the tunes are ready. The picture is a sketch.
+**Status:** being built. [Levels 1 to 10 can be played](https://taurgis.github.io/pips-burrow/), from the start screen to the end of the first part, ready for a test with a child ([docs/playtest.md](docs/playtest.md)). No child has played it yet. Still to come: levels 11 to 200 with their ideas, more places and animals, and Pip's hill. The picture above is a sketch.
 
 | Document | What it answers |
 | --- | --- |

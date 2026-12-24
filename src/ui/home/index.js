@@ -95,6 +95,20 @@ export function createHome(root, callbacks, { hill = createHillScreen } = {}) {
       stage.mount(parent, setup, quality);
       return () => stage.stop();
     },
+    /**
+     * The card at the end of a part while there is no hill to move into: Pip
+     * before his little hill with the newcomer beside him, as the start screen
+     * shows them from now on.
+     * @param {HTMLElement} parent already on the page
+     * @param {import('../../contracts.js').PlaceName} place @param {string[]} guests
+     * @param {'auto'|import('../../contracts.js').QualityPreset} [quality]
+     * @returns {(() => void) | null} takes it away; null when there is a hill
+     */
+    beside(parent, place, guests, quality) {
+      if (hill) return null;
+      stage.mount(parent, (view) => view.showPip(place, guests), quality);
+      return () => stage.stop();
+    },
     /** Draw again, after a choice or a new save. Where the child is on the other screens stays. */
     refresh() {
       if (showing === 'start') open('start');
