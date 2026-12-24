@@ -20,7 +20,10 @@
  *             with its ink line, so neither costs a drawing.
  *   living    optional: (info) => { mesh, update, tap, dispose }, what moves and
  *             answers a finger here, instead of the butterflies of `living.js`.
- *             `mesh` may be a group.
+ *             `mesh` may be a group. In a level with a goal, its meshes named
+ *             'living' and 'shine' draw nothing in front of the board
+ *             (`behind.js`), so their materials are their own; the kit cuts
+ *             what never moves away there.
  *
  * `info`: `layout`, `look`, `preset`, the mound (`shape`) and its top (`line`,
  * for `topAt`), `lawn`, `landmarkX`, `buds`, `perches`, `top` (a finger above it
@@ -38,6 +41,7 @@ import {
 import { DETAIL, merge } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
 import { HEADROOM } from './anchors.js';
+import { behindBoard, boardRoom, hideBehind } from './behind.js';
 import { dressParts, lookOf } from './dress.js';
 import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
 import { createLamps } from './lamps.js';
@@ -157,7 +161,11 @@ function perchesOf(layout, dressed, shape, line) {
     return /** @type {[number, number, number]} */ ([x, topAt(line, x) + 0.12, -0.45]);
   });
   const x = dressed.landmarkX;
-  return /** @type {[number, number, number][]} */ ([[x, topAt(line, x) + 0.55, -0.55], ...spread]).filter(([, y]) => y > low);
+  const room = boardRoom(layout);
+  /** With a board in the way one sits on top of it. */
+  const clear = ([px, py, pz]) => /** @type {[number, number, number]} */ (
+    [px, room && px > room.x0 - 0.15 && px < room.x1 + 0.15 && py > room.y0 - 0.2 ? Math.max(py, room.y1 + 0.1) : py, pz]);
+  return /** @type {[number, number, number][]} */ ([[x, topAt(line, x) + 0.55, -0.55], ...spread]).filter(([, y]) => y > low).map(clear);
 }
 
 /** In how many pieces a front is made: it stops after each, so that none takes long on a slow device. */
@@ -185,9 +193,10 @@ function* making(recipe, layout, preset) {
   const own = recipe.grows?.({ ...info, rnd: look.random(29) });
   yield;
   const ink = preset === 'high';
-  const solid = solidMesh([...hill.parts, ...dressed.solid, ...(own?.solid ?? [])], 'hill', ink);
+  const room = boardRoom(layout);
+  const solid = solidMesh(behindBoard([...hill.parts, ...dressed.solid, ...(own?.solid ?? [])], room), 'hill', ink);
   yield;
-  const growth = solidMesh([...hill.small, ...dressed.parts, ...(own?.parts ?? [])], 'growth', false);
+  const growth = solidMesh(behindBoard([...hill.small, ...dressed.parts, ...(own?.parts ?? [])], room), 'growth', false);
   yield;
   const lamps = createLamps(layout, look, preset);
   const caps = mushrooms(layout, look, preset);
@@ -207,6 +216,8 @@ function* making(recipe, layout, preset) {
     rnd,
   });
   object.add(skyOf(recipe, look, hour, detail), farOf(recipe, look, shape.half, detail), solid, growth, lamps.mesh, caps.mesh, living.mesh);
+  // What moves passes behind the board too.
+  hideBehind(living.mesh, room);
   // The place lights the scene it is drawn in, so that no one has to be told.
   solid.onBeforeRender = (_renderer, scene) => lightScene(scene, hour);
   return {

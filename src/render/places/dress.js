@@ -97,9 +97,9 @@ function crownParts(layout, place, look, line, shape, detail) {
   }
   const buds = [-0.58, 0.55].map((share) => {
     const x = free(columns, 0.6, [share, share * 0.5, share * 1.2].map((k) => middle + k * look.flip * half));
-    // With a board in the way the bud sits on top of the board.
+    // With a board in the way the bud sits on top of the board, its petals clear of it.
     if (layout.board && Math.abs(x) < behindBoard) {
-      return /** @type {[number, number, number]} */ ([Math.sign(x || share) * (layout.board[1][0] - 0.2), layout.board[1][1] + 0.08, -0.55]);
+      return /** @type {[number, number, number]} */ ([Math.sign(x || share) * (layout.board[1][0] - 0.2), layout.board[1][1] + 0.2, -0.55]);
     }
     return /** @type {[number, number, number]} */ ([x, topAt(line, x) + 0.16, -0.5]);
   });
