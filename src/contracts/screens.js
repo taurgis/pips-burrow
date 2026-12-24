@@ -39,6 +39,8 @@
  * `showPart`: the picture on the card at the end of a part, its guest moving into the hill, put into
  * `parent`; the answer takes it away again. `everyone`: the last level of the journey is solved, and the
  * picture is the whole hill.
+ * `onShake` and `onChange`: on the card of a hill of one's own, shake it again or go back to the maker.
+ * `onMine`: to the child's own hills; on the card at the end of the journey when `hasMine` says so.
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onHelp(): Help|null,
@@ -49,7 +51,8 @@
  *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
  *   leftHanded(): boolean, locate(what: Target): ScreenPoint,
  *   onPipSay(text: string, mood: PipMood): void, skip(): boolean, canOther?(): boolean,
- *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void
+ *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void,
+ *   onShake?(): void, onChange?(): void, onMine?(): void, hasMine?(): boolean
  * }} PlayCallbacks */
 
 /** `sync` after every change; `right`: how many homes are right, of `homes`. `isNew` at a start: never
@@ -59,19 +62,22 @@
  *  Pip says about it. `refused`: a push that is not possible, and why. `partying`: everybody cheers, the
  *  buttons make room. `covers`: what a card takes of the screen that the board must stay clear of. In
  *  `solved`, `last`: nothing comes after this level. `more`: but the journey goes on in a later version.
- *  `other`: another open level. */
+ *  `other`: another open level. `own` at a start: a hill of one's own, with this heading instead of a
+ *  level number, every button, and no coach for new ideas; `own` in `solved`: its own card. */
 /** @typedef {{
- *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
+ *   start(level: Level, resumed?: boolean, isNew?: boolean, own?: { title: string }): void,
  *   sync(state: { canUndo: boolean, right: number, homes: number }): void,
  *   held(peek: Peek | null): void, chosen(who: 0|1): void, turned(turn: Turn, seenBefore: boolean): void,
  *   refused(why: Why): void, partying(on: boolean): void,
- *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean }): void,
+ *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null, more?: boolean,
+ *                   own?: true }): void,
  *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
  *   pipAt(point: ScreenPoint): void, hold(held: boolean): void, covers(): Partial<Insets> | null,
  *   update(dt: number): void, close(): void, askPip?(): void
  * }} PlayUi */
 
-/** Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'map'|'hill')`.
+/** Made by `ui/home/index.js`: `createHome(root, callbacks)`; `open('start'|'map'|'hill')`. `onMine`: the
+ *  button on the map to the child's own hills; left out there is none.
  *  `onLayer` puts a screen on the device's back button and returns what takes it off again.
  *  `onSettled`: the figures of the start screen have all come in, so heavy work may start. */
 /** @typedef {{
@@ -81,7 +87,7 @@
  *   onPlay(levelId: number): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
  *   onUpdate(): void, onSfx(name: SoundName): void, onReadAloud(text: string): void, canReadAloud(): boolean,
  *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView,
- *   onSettled?(): void
+ *   onSettled?(): void, onMine?(): void
  * }} HomeCallbacks */
 
 /**

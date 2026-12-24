@@ -74,6 +74,14 @@
  *              plan: Push[], role: Role, dots: 1|2|3, lesson?: Lesson, excuse?: string,
  *              moment?: 'fits'|'carrier' }} Level */
 
+/**
+ * A hill of one's own (design.md section 9; `core/own-hill.js` makes a `Level` of it). `rows`: as a
+ * level's, always four columns, `_` a place where nobody lives yet. `shaft`: its column. `mix`: after a
+ * shake who is where, in the order of the spots, then Pip. `shakes`: how often it was shaken, 0 not.
+ * `changed`: when (milliseconds), so that of two tabs the later one stands.
+ */
+/** @typedef {{ rows: string[], shaft?: number, place: PlaceName, mix?: string, shakes: number, changed: number }} OwnHill */
+
 /* ---------------------------------------------------------------- the rules */
 
 /** One way through the hill: a tunnel, two or more tunnels joined by bends, or a shaft. `spots` from the
@@ -100,9 +108,15 @@
  * the mouth first. `came`: who went in, `popped`: who came out. `closed`: homes that are right now and
  * were not, `opened`: the other way round, both as numbers in `Hill.homes`. The board plays it, the help,
  * the coach, the clever moments and the level tools read it, so they can never disagree.
+ *
+ * `moveIn` is no push: the maker of an own hill lets these walk in from the grass to their places, in
+ * the order given (`render/travel/move-in.js`), one with `front` straight into its place from the
+ * grass. Then `line` is empty and nobody `popped`. `moveOut` is
+ * its other half: these make room, hop out to the grass and walk away (`render/travel/move-out.js`).
  */
 /** @typedef {{ push: Push, before: State, state: State, line: Spot[], came: number, popped: number,
- *              closed: number[], opened: number[], won: boolean }} Turn */
+ *              closed: number[], opened: number[], won: boolean,
+ *              moveIn?: { id: number, side: Side, front?: true }[], moveOut?: number[] }} Turn */
 
 /** Why a push is not possible: the badger would have to come out, nobody may go in at that end, or
  *  somebody is still in front in the queue. */
