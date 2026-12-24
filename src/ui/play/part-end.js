@@ -41,8 +41,8 @@ function treasureCard(result, feat, words, callbacks) {
 
 /** @returns {import('./card.js').Card} */
 function partCard(result, part, callbacks) {
-  // Nothing is left to solve, and nothing more is coming.
-  const end = result.last && !result.more;
+  // Nothing is left to solve.
+  const end = result.last;
   const title = t(end ? 'play.allDone' : 'hill.newHere');
   const line = end ? t('play.everyone') : guestName(guestOfPart(part)?.name ?? 'bumblebee');
   const picture = el('div', { class: 'play-picture', 'aria-hidden': 'true' });
@@ -57,7 +57,6 @@ function partCard(result, part, callbacks) {
     const nodes = [];
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
-    if (result.last && result.more && !tired) nodes.push(createText(t('play.more'), callbacks));
     const home = way('home', 'home', t(tired ? 'play.home' : 'play.done'), () => callbacks.onHome());
     // Done for now comes first in reading order; neither is made to look like the thing to do.
     const on = tired ? null : way(result.last ? 'map' : 'next', result.last ? 'globe' : 'next', t(result.last ? 'play.map' : 'play.goOn'),

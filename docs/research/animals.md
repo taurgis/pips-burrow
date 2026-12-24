@@ -1,6 +1,6 @@
 # How the animals move
 
-Looked up on 2026-12-23. The owner asked for animals that move like the real ones, with nobody passing through anybody. The sketch in [`reference/prototype/`](../reference/prototype/README.md) shows a first try of most of them, in `gaits.js` and `animals.js`. **Whoever makes an animal checks its row here first, looks further where it says so, and adds what was found.**
+Looked up on 2026-12-23. The owner asked for animals that move like the real ones, with nobody passing through anybody. The first sketch (`reference/prototype/`, removed at the release check, in the history) had a first try of most of them, in `gaits.js` and `animals.js`. **Whoever makes an animal checks its row here first, looks further where it says so, and adds what was found.**
 
 | Animal | What was found | Source | In the game |
 | --- | --- | --- | --- |

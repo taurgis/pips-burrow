@@ -164,7 +164,7 @@ Starts that read at once: one stranger in every tunnel; everybody mirrored; all 
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
 - **A level number never changes its level** once it is online. The family in it may still change when a late animal arrives.
-- After the last part that is live, the card says that more is coming, and offers the map. Since all twenty parts are live it says instead that the whole journey is done, and nothing about more.
+- After level 200 the card says that the whole journey is done, and offers the map.
 
 ## 7. Tests that grow with the levels
 

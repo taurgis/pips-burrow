@@ -45,11 +45,18 @@ export default defineConfig({
           { src: 'icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // What the browser shows before it installs the game (tools/brand/screenshots.mjs).
+        screenshots: [
+          { src: 'screenshots/level-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'A finger rests on an arrow and somebody looks out at the other end' },
+          { src: 'screenshots/start-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'Pip before the hill' },
+          { src: 'screenshots/level-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'Make the tunnel look like the photo' },
+          { src: 'screenshots/hill-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'The hill where the guests live' },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,txt}'],
-        // Install icons and launch images are only fetched when the game is put on the device.
-        globIgnores: ['**/node_modules/**/*', '**/icons/**', '**/splash/**'],
+        // Icons, launch images and screenshots are only fetched when the game is put on the device.
+        globIgnores: ['**/node_modules/**/*', '**/icons/**', '**/splash/**', '**/screenshots/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

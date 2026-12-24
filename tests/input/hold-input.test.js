@@ -1,7 +1,7 @@
 /** Where the arrows take the ring (input/HoldInput.js); the finger itself is tried in the browser tests. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextStop } from '../../src/input/HoldInput.js';
+import { createHoldInput, nextStop } from '../../src/input/HoldInput.js';
 
 const stops = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 50 }, { x: 100, y: 50 }];
 
@@ -18,4 +18,24 @@ test('a stop a hair to the side, on another height, is not "that way"', () => {
   assert.deepEqual(nextStop(phone, phone[0], [1, 0]), phone[1]);
   assert.deepEqual(nextStop(phone, phone[3], [-1, 0]), phone[2]);
   assert.deepEqual(nextStop(phone, phone[0], [0, 1]), phone[2]);
+});
+
+test('a finger that moves over the hill starts no gesture of the browser', () => {
+  const listeners = new Map();
+  const mark = { style: {}, hidden: false, setAttribute() {}, remove() {} };
+  const canvas = {
+    ownerDocument: {
+      body: { appendChild() {} }, createElement: () => mark, addEventListener() {}, removeEventListener() {},
+    },
+    addEventListener: (name, listener, options) => listeners.set(name, { listener, options }),
+    removeEventListener: (name, listener) => { if (listeners.get(name)?.listener === listener) listeners.delete(name); },
+  };
+  const input = createHoldInput(/** @type {any} */ (canvas), /** @type {any} */ ({}));
+  const move = listeners.get('touchmove');
+  assert.equal(move.options.passive, false, 'a passive listener may not stop anything');
+  let prevented = false;
+  move.listener({ cancelable: true, preventDefault: () => { prevented = true; } });
+  assert.ok(prevented);
+  input.dispose();
+  assert.ok(!listeners.has('touchmove'));
 });

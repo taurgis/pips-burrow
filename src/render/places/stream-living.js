@@ -23,6 +23,9 @@ import { INK, KINDS, flightAt, makeDragonfly, oval, paintDragonfly, restHeading,
 
 /** @typedef {[number, number, number]} At */
 
+/** The first reeds stand on top of the hill, the ones after them beside it. */
+const ONTOP = 3;
+
 /** From where to where the brook lies, in depth. stream.js draws the water. */
 export const BROOK = Object.freeze({ near: 3.05, far: 6.45 });
 /** Where the trout leaps, and how high: low enough to stay below the walkers' feet. */
@@ -196,6 +199,8 @@ export function createStreamLiving({ layout, shape, line, landmarkX, rnd }) {
   const array = /** @type {Float32Array} */ (geometry.attributes.position.array);
 
   const half = Math.min(1.5, shape.half);
+  // High enough to clear the hill: a flight that goes round it passes here.
+  const over = Math.max(...line.map(([, y]) => y)) + 0.2;
   const glints = water.glints.map((piece) => ({ piece, x: 0, z: 3.4, t: -1 }));
   let jump = /** @type {{ t: number, x: number, facing: 1|-1 } | null} */ (null);
   let clock = 0;
@@ -217,10 +222,15 @@ export function createStreamLiving({ layout, shape, line, landmarkX, rnd }) {
     const goal = /** @type {At} */ ([reeds[to].tip[0], reeds[to].tip[1] + 0.035, reeds[to].tip[2] + 0.01]);
     const heading = fly.flight ? flightAt(fly.flight).heading : restHeading(fly.facing);
     const points = [from];
+    // To or from a reed beside the hill: up outside it, over the top and down,
+    // never across its face, where the tunnels are and somebody stands in them.
+    const round = fly.perch >= ONTOP || to >= ONTOP || (fly.flight?.to ?? 0) >= ONTOP;
     for (let i = 1; i <= 2; i += 1) {
       const k = i / 3;
       // Stops on the way, each a little above the straight line.
-      points.push(/** @type {At} */ ([from[0] + (goal[0] - from[0]) * k + between(rnd, -0.4, 0.4), from[1] + (goal[1] - from[1]) * k + between(rnd, 0.2, 0.55), goal[2] + 0.15]));
+      points.push(/** @type {At} */ (round
+        ? [i === 1 ? from[0] : goal[0], over + between(rnd, 0, 0.3), goal[2] + 0.15]
+        : [from[0] + (goal[0] - from[0]) * k + between(rnd, -0.4, 0.4), from[1] + (goal[1] - from[1]) * k + between(rnd, 0.2, 0.55), goal[2] + 0.15]));
     }
     points.push(goal);
     fly.facing = goal[0] >= from[0] ? 1 : -1;

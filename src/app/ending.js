@@ -3,7 +3,7 @@
  * the card comes, and a finished part ends calmly. A tap ends the party.
  */
 
-import { LEVELS_PER_PART, otherLevel, PARTS } from '../shared/campaign.js';
+import { otherLevel } from '../shared/campaign.js';
 import { guard, waited } from './guard.js';
 
 /**
@@ -68,7 +68,6 @@ export function createEnding({ board, ui, sound, live, onSolved, solved, restNow
         rest,
         last: count >= live - 1 && solved().length >= live,
         other: otherLevel(solved(), live),
-        more: live < LEVELS_PER_PART * PARTS.length,
       });
       shown();
       if (!earned) return;

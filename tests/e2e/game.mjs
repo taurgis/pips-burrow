@@ -61,9 +61,10 @@ export const key = (name) => `[data-key="${name}"]`;
 /** The numbers of the levels that are solved, as the game stored them. */
 export const solved = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-burrow.v1')).data.solved);
 
-/** The same device later, with these levels solved and saved, as a version before would have left them. */
-export async function resume(page, ids) {
-  const save = exportSave({ solved: ids, soundChosen: true, muted: true });
+/** The same device later, with these levels solved and saved, as a version before would have left them.
+ * @param {import('playwright').Page} page @param {number[]} ids @param {object} [settings] more of the save, such as `calm` */
+export async function resume(page, ids, settings = {}) {
+  const save = exportSave({ solved: ids, soundChosen: true, muted: true, ...settings });
   await page.evaluate((text) => window.localStorage.setItem('pip-burrow.v1', text), save);
   await page.reload();
   await page.waitForFunction(() => window.__pip);
@@ -148,17 +149,40 @@ const ringAt = (page) => page.evaluate(() => {
   return mark && !mark.hidden ? { x: parseFloat(mark.style.left), y: parseFloat(mark.style.top) } : null;
 });
 
-/** Walk the keyboard's ring to a way in, with the arrows, and push with Enter. */
-export async function press(page, push) {
-  for (let step = 0; step < 16; step++) {
-    const at = await page.evaluate((target) => window.__pip.screenOf(target), { way: push.way, side: push.side });
+/** Walk the keyboard's ring to a way in or to one of the two outside, with the arrows, and press
+ *  Enter there. An arrow that leads nowhere new from a stop is not tried there again: from one side
+ *  of a short tunnel it takes a detour. */
+async function walk(page, target) {
+  const tried = new Set();
+  for (let step = 0; step < 40; step++) {
+    const at = await page.evaluate((what) => window.__pip.screenOf(what), target);
     const ring = await ringAt(page);
     if (ring && Math.hypot(ring.x - at.x, ring.y - at.y) < 8) return page.keyboard.press('Enter');
-    if (!ring) await page.keyboard.press('ArrowRight');
-    else if (Math.abs(ring.y - at.y) > 20) await page.keyboard.press(ring.y > at.y ? 'ArrowUp' : 'ArrowDown');
-    else await page.keyboard.press(ring.x > at.x ? 'ArrowLeft' : 'ArrowRight');
+    if (!ring) {
+      await page.keyboard.press('ArrowRight');
+      continue;
+    }
+    const vertical = ring.y > at.y ? ['ArrowUp', 'ArrowDown'] : ['ArrowDown', 'ArrowUp'];
+    const sideways = ring.x > at.x ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+    const order = Math.abs(ring.y - at.y) > 20
+      ? [vertical[0], sideways[0], sideways[1], vertical[1]]
+      : [sideways[0], vertical[0], vertical[1], sideways[1]];
+    const from = `${Math.round(ring.x)},${Math.round(ring.y)}`;
+    const next = order.find((key) => !tried.has(`${from} ${key}`)) ?? order[step % 4];
+    tried.add(`${from} ${next}`);
+    await page.keyboard.press(next);
   }
-  assert.fail(`the keyboard does not reach way ${push.way} side ${push.side}`);
+  const level = await page.evaluate(() => window.__pip.level());
+  assert.fail(`level ${level}: the keyboard does not reach ${JSON.stringify(target)}`);
+}
+
+/** Push with the keyboard alone, by whoever the push names. */
+export async function press(page, push) {
+  if (push.who !== undefined) {
+    await page.waitForFunction(() => !window.__pip.busy());
+    await walk(page, { who: push.who });
+  }
+  await walk(page, { way: push.way, side: push.side });
 }
 
 /** Play the plan of a level. @param {import('playwright').Page} page

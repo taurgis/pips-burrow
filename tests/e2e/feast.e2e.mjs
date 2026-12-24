@@ -11,7 +11,7 @@ playParts([18, 19, 20]);
 const game = serveGame();
 const LAST = LEVELS.length;
 
-test('the last level of the journey ends it, and nothing promises more', { timeout: 300_000 }, async () => {
+test('the last level of the journey ends it, and offers no next level', { timeout: 300_000 }, async () => {
   assert.equal(LAST, 200);
   const { context, page, problems } = await game.open({ width: 375, height: 667 });
   await resume(page, before(LAST));
@@ -21,7 +21,6 @@ test('the last level of the journey ends it, and nothing promises more', { timeo
   const card = await page.locator('.play-card--part').innerText();
   assert.ok(card.includes(words.nl.allDone), card);
   assert.ok(card.includes(words.nl.everyone), card);
-  assert.ok(!card.includes(words.nl.more), card);
   assert.equal(await page.locator(key('next')).count(), 0);
   await shot(page, 'journey-done');
   await page.tap(`.play-card ${key('map')}`);
@@ -35,8 +34,6 @@ test('the last level of the journey ends it, and nothing promises more', { timeo
   await page.tap(key('play'));
   await rush(page, LEVELS[0]);
   await page.waitForSelector(key('replay'));
-  const again = await page.locator('.play-card').innerText();
-  assert.ok(!again.includes(words.nl.more), again);
   assert.equal(await page.locator(key('next')).count(), 0);
   assert.deepEqual(await solved(page), before(LAST + 1));
   assert.deepEqual(problems, []);

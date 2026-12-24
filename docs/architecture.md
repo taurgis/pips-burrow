@@ -191,7 +191,7 @@ src/render/{engine,pip,figures,travel,guests,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts,make}/
 tools/                  levels, clip, brand, licences, lint rules, meters, pip-fox (Pip's skin)
-docs/reference/         tested rules, the tunes, the first sketch, level drafts
+docs/reference/         tested rules, the tunes, level drafts
 ```
 
 Checked by a test from A0:
@@ -248,6 +248,8 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **Fingers.** Every half of a tunnel is at least 60 px high and 100 px wide, also with five tunnels on 320x568. Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
+**No gesture of the browser.** A finger that moves over the board is stopped from becoming a swipe of the page (`touchmove` in `input/HoldInput.js`): after a quick one, the next tap on a button was lost.
+
 **Hill on the screen.** An animal is at least 34 px wide on 320x568 with five tunnels, and 48 px on 390x844 with three. On its side the buttons are at the sides, so that the hill gets the height; on a tablet too.
 
 ## 6. Where code comes from
@@ -270,7 +272,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 Everything that was repaired late in the other games is in that copy already: the first level that opens without a hitch, buttons in Safari before 26, whole Korean words, French spaces without a lookbehind, `storageWorks()`. Do not take it out while adapting.
 
-`reference/prototype/` is the first sketch of this game's own look and movement. It is not something to merge.
+The first sketch of this game's own look and movement was in `reference/prototype/` until the release check; it is in the history of the repository.
 
 ## 7. Traps already found
 

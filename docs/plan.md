@@ -2,6 +2,8 @@
 
 Each package below is one thread and can be built from this repository alone. Nobody opens a pull request: every thread pushes to `develop`, as described in [`CLAUDE.md`](../CLAUDE.md).
 
+`reference/prototype/`, the first sketch that some packages below name, was removed at the release check (Z1). It is in the history of the repository.
+
 **The aim.** Levels 1 to 10 come online early, so that an owner can try them with a child while everybody builds on. All 200 levels follow without waiting for that test. What the test shows is worked in afterwards.
 
 **What is different from Pip's Penguins.**
@@ -157,7 +159,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### MV Moving without touching
 **Goal.** Nobody ever passes through anybody or into a floor. The owner asked for it, and it is measured from the first day.
 **Needs.** A0, C1's first push. **Files.** `src/shared/layout.js`, `src/render/travel/`, `tools/clip.mjs`, `tools/clip/`, `tests/render/travel/`.
-**Read.** design.md section 7, architecture.md section 2 ("Nobody passes through anybody"), [research/animals.md](research/animals.md), [`reference/prototype/`](reference/prototype/README.md): the numbers in its README, `clip.mjs`, and `route`, `climb`, `down` and `go` in `place.js`; `src/render/swim/` and `tools/clip/` in Penguins for the method.
+**Read.** design.md section 7, architecture.md section 2 ("Nobody passes through anybody"), [research/animals.md](research/animals.md), `reference/prototype/`: the numbers in its README, `clip.mjs`, and `route`, `climb`, `down` and `go` in `place.js`; `src/render/swim/` and `tools/clip/` in Penguins for the method.
 **Build.** All of it numbers, without Three.js, so that it runs without a screen.
 1. `layout.js` for tunnels of every size and shape. Who jumps down from a narrow tunnel must not land on the ledge of the wide one below it.
 2. A push from going in until the next one stands outside: across the grass, up by the mushroom, in, everybody up one place, out, down in the way of that animal, to the free place. The pace of design.md section 7. The gaits of rabbit, mole and hedgehog: how far a leg reaches, how high a leap goes.

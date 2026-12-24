@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Color } from 'three';
+import { clearings } from '../../../src/render/places/anchors.js';
 import { autumn } from '../../../src/render/places/autumn.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { meadow } from '../../../src/render/places/meadow.js';
@@ -81,6 +82,27 @@ for (const name of ['stream', 'autumn']) {
     }
   });
 }
+
+test('at the stream nothing flies across a tunnel, where somebody stands', () => {
+  for (const level of SHAPES) {
+    const { layout, front, points } = hill('stream', level);
+    const tunnels = clearings(layout).slice(0, -1);
+    const reeds = () => [0, layout.lawn + layout.size[1] + 0.4];
+    for (let i = 0; i < 120 / DT; i += 1) {
+      // A finger on a reed now and then, so that more dragonflies set off.
+      if (i % 45 === 0) front.tap(reeds);
+      front.update(DT);
+      const now = points();
+      for (let n = 0; n < now.length; n += 3) {
+        const [x, y, z] = [now[n], now[n + 1], now[n + 2]];
+        if (z < -1) continue; // put away
+        const inside = tunnels.some((room) => x > room.x[0] && x < room.x[1] && y > room.y[0] && y < room.y[1]);
+        assert.ok(!inside, `level ${level.id} after ${(i * DT).toFixed(1)} s at ${x.toFixed(2)}, ${y.toFixed(2)}`);
+      }
+    }
+    front.dispose();
+  }
+});
 
 /** What changes when a finger touches: run half a second after it and compare with a twin that was not touched. */
 function answers(name, level, plane) {

@@ -55,7 +55,6 @@ test('after the last level the way on is the map, with words of its own', () => 
   assert.match(at.words(card(at)), /The whole journey is done!/);
   at.find('map').click();
   assert.equal(at.called('map').length, 1);
-  assert.match(at.words(card(solved({ last: true, more: true }))), /More is coming\./);
 });
 
 test('a break is a nudge: a stretch, and playing goes on', () => {
@@ -85,9 +84,9 @@ test('with a voice the lines of the card are read at a tap', () => {
 });
 
 test('the coach may give the card a heading and a line', () => {
-  const coach = { line: null, say() {}, solved: () => ({ title: 'play.more', line: { key: 'play.lastOne', mood: 'wave' } }) };
+  const coach = { line: null, say() {}, solved: () => ({ title: 'play.allDone', line: { key: 'play.lastOne', mood: 'wave' } }) };
   const at = solved({}, { coach: () => coach });
-  assert.match(at.words(card(at)), /More is coming\./);
+  assert.match(at.words(card(at)), /The whole journey is done!/);
   assert.match(at.words(card(at)), /This one, then we rest\./);
   assert.deepEqual(at.called('say').at(-1), ['This one, then we rest.', 'wave']);
 });

@@ -109,6 +109,10 @@ export function createHoldInput(canvas, handlers) {
   canvas.addEventListener('lostpointercapture', lost);
   // A finger that rests is the heart of this game: no menu comes up under it.
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  // A finger that swipes over the hill must not leave a browser gesture behind: after one, the
+  // next tap on a button was lost. Pointer events come all the same.
+  const still = (/** @type {Event} */ event) => event.preventDefault();
+  canvas.addEventListener('touchmove', still, { passive: false });
 
   /** Stand the ring on a stop, and lean there. @param {ScreenPoint} stop */
   function place(stop) {
@@ -157,6 +161,7 @@ export function createHoldInput(canvas, handlers) {
     dispose() {
       release();
       mark.remove();
+      canvas.removeEventListener('touchmove', still);
       canvas.ownerDocument.removeEventListener('keydown', onKey);
     },
   };
