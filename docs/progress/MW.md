@@ -84,3 +84,27 @@ Nothing jumps: a joint goes at most 0.14 in one picture beyond its animal on to 
 
 ## 6. For the other Pip games
 A test that follows the drawn feet through the real moves finds sliding that no screenshot shows. A turn as a little hop costs a few lines and removes most of it.
+
+## 7. Added later: `npm run verify` in less than half the time
+Asked because a dozen packages waited for each other's run. Measured on four processors, on the same code, with the same 831 tests passing before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| `npm run verify` | 291 s | 130 s |
+| of which `npm run test` | 285 s | 125 s |
+| everything else (lint, types, dead code, build, compat, licences, levels) | 6 s | 6 s |
+
+The long files, seconds of work each while all run side by side, measured just before the newest commits of other packages came in:
+
+| File | Before | After | What changed |
+| --- | --- | --- | --- |
+| `places/clear.test.js` | 223 | 59 | A mesh is put into the world once, not once for every screen. Corners are projected into plain lists. A triangle wholly farther than every point is passed over. The same camera on the same points looks at the scenery once |
+| `places/room.test.js` | 103 | 60 | The same, for the rooms. An animal that has not moved since the picture before is not asked again |
+| `guests/guests.test.js` | 60 | 45 | A vertex is skinned by the lighter way that the file already had |
+| `figures/motion`, `bat`, `little` | 73 | 22 | The distance to the balls stops as soon as a vertex cannot be the furthest one |
+
+Also: `npm test` runs four files side by side (`--test-concurrency=4`; Node takes one fewer than there are processors), and `worldBalls` in `tools/clip/measure.mjs` makes no passing objects.
+
+**Nothing is checked less:** no test, sample, limit or hill was taken out, and nothing is left to GitHub that ran here. The new ways give the old answers: the see-through check on 4800 cases (1167 of them with something in the way) and the room check on 3200 cases (648) with meshes pushed about at random, the guests' vertices at 3.9 million places (no difference), and the figures' reported distances line for line.
+
+**What is left.** Making the hills of the places (85 shapes, seven places, three looks each) is now most of the two place files. The commit hook (`.githooks/pre-commit`) runs all tests too, so a commit followed by `verify` pays twice. It was left as it is; taking the tests out of the hook would halve that wait again, and `verify` and GitHub run them anyway.
