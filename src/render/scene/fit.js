@@ -2,6 +2,12 @@
  * @file The camera. It looks almost straight, a little from above, fits the hill,
  * the mushrooms and the lawn into the room the buttons leave free, and turns a
  * finger into a point of a plane in front of it and back.
+ *
+ * Whoever walks on the grass comes towards the camera and is drawn lower than
+ * the lawn under the hill. Where that would take their feet off the screen, as
+ * it does on a screen on its side, the picture moves up into the room above the
+ * top tunnel. Only when that is not enough does the hill get smaller. The camera
+ * does not turn for it: from lower down a ledge would hide the feet behind it.
  */
 
 import { Vector3 } from 'three';
@@ -18,6 +24,15 @@ const MARGIN = 0.45;
 const HEADROOM = [1.1, 0.75, 0.4, 0.2];
 /** More headroom is taken only when the picture gets no smaller than this for it. */
 const SMALLER = 1.005;
+/** How far forward feet come: with one outside, and walking round another one. */
+const FEET_Z = [1.65, 2.65];
+/** Feet are a hair in the grass, and they stay this much of the screen inside it. */
+const UNDER = 0.02;
+const EDGE = 0.006;
+/** The underside of the roof is this far above the top tunnel, at this depth: what is higher may go
+ *  off the top of the screen for the feet (shared/layout.js). */
+const ROOF = 1.1;
+const ROOF_Z = 0.46;
 /** A new level comes in from a little further off. */
 const ARRIVE_S = 0.4;
 const FAR_OFF = 0.1;
@@ -41,6 +56,32 @@ export function createFit(engine) {
     camera.position.set(middle.x, middle.y + Math.sin(DOWN) * far, middle.z + Math.cos(DOWN) * far);
     camera.lookAt(middle);
     camera.updateMatrixWorld(true);
+  }
+
+  /** Where on the screen a point is, from -1 at the foot to 1 at the top. */
+  const height = (/** @type {Vector3} */ spot) => point.copy(spot).project(camera).y;
+
+  /**
+   * Moves the picture up, and steps back when it has to, so that feet on the grass
+   * are on the screen with the top tunnel, a climber above it and a goal's board.
+   */
+  function lift() {
+    const { width, height: tall } = engine;
+    const { top, right, bottom, left } = insets;
+    const { size, lawn, spots, outside, board, hatches } = /** @type {Layout} */ (layout);
+    const sole = new Vector3(0, lawn - UNDER, FEET_Z[outside.length > 1 ? 1 : 0]);
+    // With a shaft somebody climbs out on top, and `size` has their room in it.
+    const roof = hatches?.length ? lawn + size[1] : Math.max(...spots.map(([, y]) => y)) + ROOF;
+    const tops = [new Vector3(0, roof, ROOF_Z), ...board ? [new Vector3(0, board[1][1], board[1][2])] : []];
+    const highest = () => Math.max(...tops.map(height));
+    const lowest = -1 + 2 * EDGE;
+    place(distance);
+    for (let i = 0; i < 40 && highest() - height(sole) > 1 - lowest; i += 1) {
+      distance *= 1.005;
+      place(distance);
+    }
+    const short = Math.max(0, lowest - height(sole));
+    camera.setViewOffset(width, tall, (right - left) / 2, (bottom - top) / 2 + (short * tall) / 2, width, tall);
   }
 
   /** The distance from which the hill fits with this much room above it. */
@@ -87,6 +128,7 @@ export function createFit(engine) {
     const least = distanceFor(HEADROOM[HEADROOM.length - 1]);
     const headroom = HEADROOM.find((room) => distanceFor(room) <= least * SMALLER) ?? HEADROOM[HEADROOM.length - 1];
     distance = distanceFor(headroom);
+    lift();
     stand();
   }
 

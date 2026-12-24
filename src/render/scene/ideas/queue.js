@@ -5,9 +5,9 @@
  * one stands in the ring that the board draws for who is chosen.
  *
  * The rope stands nearer to the child than anybody ever walks (`ROPE_Z`; its test measures that with
- * the plans), so it needs no block in `Layout.solids`. A screen on its side ends at their feet: where
- * the rope would hang below it, the rope is not drawn, rather than the tops of its posts. The picture
- * on the board above the hill is in `queue-picture.js`.
+ * the plans), so it needs no block in `Layout.solids`. Where the rope would hang below the screen, it
+ * is not drawn, rather than the tops of its posts. The picture on the board above the hill is in
+ * `queue-picture.js`.
  */
 
 import { Group, Vector3 } from 'three';

@@ -51,9 +51,10 @@ test('nobody ever comes as far to the front as the rope', () => {
 
 test('the rope is drawn where there is room below the line, and nowhere half', () => {
   const layout = layoutOf(readLevel(levels[0]));
-  const drawn = (/** @type {number} */ width, /** @type {number} */ height) => {
+  const drawn = (/** @type {number} */ width, /** @type {number} */ height, lower = 0) => {
     const screen = engine(width, height, 'balanced');
     createFit(/** @type {any} */ (screen)).frame(layout);
+    if (lower) screen.camera.setViewOffset(width, height, 0, lower, width, height);
     const { object } = queue.props(levels[0], layout, 'balanced', /** @type {any} */ ({}));
     const [rope] = /** @type {any[]} */ (object.children);
     rope.onBeforeRender(null, null, screen.camera);
@@ -61,7 +62,8 @@ test('the rope is drawn where there is room below the line, and nowhere half', (
   };
   assert.equal(drawn(375, 667), true, 'upright');
   assert.equal(drawn(320, 568), true, 'a small phone');
-  assert.equal(drawn(667, 375), false, 'on its side the screen ends at their feet');
+  assert.equal(drawn(667, 375), true, 'on its side: the camera keeps the feet of who walks on it, with the rope under them');
+  assert.equal(drawn(667, 375, -20), false, 'a picture that ends at their feet');
 });
 
 test('the goal hangs above the hill: the picture within its room and the board within its blocks', () => {

@@ -121,7 +121,7 @@ The rules know everything from the first version. The board, the sounds, the wor
 | Something that cannot be done | What happens |
 | --- | --- |
 | The badger would have to come out | He is pushed against the edge, looks out and shakes his head. "I don't fit through there!" |
-| A closed end | The sign wobbles. "Only in from the other side." |
+| A closed end | No finger and no key asks for it: that half of the tunnel counts for the open end, and the keyboard skips the stop |
 | The second in the queue | The front one puts up a paw. "One at a time!" |
 
 Never a buzzer, a cross or "wrong".

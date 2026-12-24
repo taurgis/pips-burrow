@@ -82,7 +82,7 @@ A hill with four full tunnels has far more positions than can be looked at. So t
 | `moves.js` | A push, a step back, Again. The plan comes from `render/travel/`, worked out a little each frame; the clock does not run past it |
 | `lean.js` | What a finger on a way in shows, and what `peek` says about it |
 | `targets.js` | Which half of which tunnel, shaft, or who outside is under a finger |
-| `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
+| `fit.js` | The camera with the space of the buttons kept free, and finger to board and back. Where whoever walks on the grass would come below the screen, the picture moves up; the camera does not turn for it |
 | `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen; `things.js` for what the ideas add |
 | `host.js` | Pip as the guide: his moods outside and from inside a tunnel, looking at who comes out |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a tap or a finger that rests |
