@@ -6,7 +6,8 @@
  */
 
 import { BLOOMS, LANDMARKS } from './flora.js';
-import { ball, between, plate, smoothLine, stick } from './shapes.js';
+import { MEADOW_LAND } from './meadow-land.js';
+import { ball, plate, stick } from './shapes.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -32,16 +33,6 @@ const HOURS = [
 
 /* ------------------------------------------------------------- far off */
 
-const HAZE = soft('#8cc5a0', '#b4dfb0');
-
-/** A far ridge: a wavy band from below the lawn. */
-function ridge(y, z, height, phase, spec, detail) {
-  const knots = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 6, y + Math.sin(i * 1.9 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 48 : 16);
-  return plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-}
-
 /** A round tree. */
 function tree([x, y, z], size, spec, detail) {
   return [
@@ -51,14 +42,6 @@ function tree([x, y, z], size, spec, detail) {
     ball([x + 0.46 * size, y + 1.28 * size, z + 0.1], [0.45 * size, 0.42 * size, 0.34 * size], spec, detail, 'mid'),
   ];
 }
-
-/** What stays behind every hill of the meadow, each part built in a step of its own. */
-const far = [
-  (detail) => [ridge(1.35, -12, 0.55, 0.4, soft('#a9d8c4', '#c4e8d0'), detail)],
-  (detail) => [ridge(0.35, -9, 0.42, 2.7, HAZE, detail)],
-  (detail, rnd) => [[-5.4, -5, 1.25], [5.8, -5.6, 1.4], [-8.4, -6.5, 1.5], [8.9, -4.8, 1.2], [-11.5, -5, 1.1], [12, -6, 1.3]]
-    .flatMap(([x, z, size]) => tree([x + between(rnd, -0.3, 0.3), -1.45, z], size, soft('#4f9a52', '#86c965'), detail)),
-];
 
 /** Where a far mark stands: `side` -1 or 1, and how high the ridge there is. */
 const at = (side, x, z) => /** @type {[number, number, number]} */ ([side * x, 0.25, z]);
@@ -102,8 +85,14 @@ const farMarks = [
 
 /** A soft cloud of five puffs. */
 function cloud([x, y, z], size, detail) {
-  return [[-0.9, 0, 0.5], [-0.35, 0.14, 0.72], [0.42, 0.08, 0.66], [1, -0.05, 0.45], [0, -0.12, 0.62]].map(([dx, dy, r]) => (
-    ball([x + dx * size, y + dy * size, z], [r * size, r * size * 0.8, 0.2], soft('#dceafa', '#ffffff'), detail, 'mid')));
+  const puffs = [[-0.9, 0, 0.5], [-0.35, 0.2, 0.74], [0.42, 0.14, 0.68], [1, -0.04, 0.45], [0, -0.08, 0.62]];
+  return [
+    // a small one low behind it, further off
+    ...[[0, 0, 0.34], [0.42, 0.06, 0.42], [0.86, -0.02, 0.3]].map(([dx, dy, r]) => ball([x - Math.sign(x) * (dx + 0.6) * size, y - (2.1 - dy) * size, z - 1.4], [r * size, r * size * 0.66, 0.15], soft('#cfe0f6', '#f2f8ff'), detail, 'mid')),
+    // the shaded underside, a little behind and below
+    ...puffs.map(([dx, dy, r]) => ball([x + dx * size * 1.04, y + (dy * 0.3 - 0.2) * size, z - 0.3], [r * size, r * size * 0.62, 0.2], soft('#b4cdec', '#d3e4f8'), detail, 'mid')),
+    ...puffs.map(([dx, dy, r]) => ball([x + dx * size, y + dy * size, z], [r * size, r * size * 0.8, 0.2], soft('#dceafa', '#ffffff'), detail, 'mid')),
+  ];
 }
 
 export const meadow = {
@@ -115,9 +104,17 @@ export const meadow = {
   tints: TINTS,
   blooms: BLOOMS,
   landmarks: LANDMARKS,
-  far,
+  /** Depth painted in: the land far off, and light and shade close by. */
+  relief: true,
+  painted: MEADOW_LAND,
+  yard: {
+    blade: soft('#3f8a32', '#9ad65c'),
+    petals: [soft('#d9d3e8', '#ffffff'), soft('#e3b32c', '#ffdc5e'), soft('#d96f93', '#ff9fbd')],
+    heart: soft('#d99422', '#ffc93d'),
+  },
+  far: [],
   farMarks,
   cloud,
   /** The lawn: far off, near the hill, the worn strip where everybody walks. */
-  lawn: { far: '#93cc6c', near: '#66a843', walk: '#86bd50' },
+  lawn: { far: '#8cc665', near: '#66a843', walk: '#86bd50' },
 };

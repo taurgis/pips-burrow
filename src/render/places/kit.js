@@ -25,6 +25,13 @@
  *             (`behind.js`), so their materials are their own; the kit cuts
  *             what never moves away there.
  *
+ *   relief    optional: true for a place with depth painted in close by
+ *             (`relief.js`): the edge of the mound, shade under the ledges and
+ *             the hill, clumps in the lawn, flowers near the camera and a glow
+ *             in the sky
+ *   painted   optional: { air, ridges } the land far off (`vista.js`), in place
+ *             of `far`
+ *
  * `info`: `layout`, `look`, `preset`, the mound (`shape`) and its top (`line`,
  * for `topAt`), `lawn`, `landmarkX`, `buds`, `perches`, `top` (a finger above it
  * is on the top of the hill) and `rnd`, numbers of this level. `living` also
@@ -46,9 +53,15 @@ import { dressParts, lookOf } from './dress.js';
 import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
 import { createLamps } from './lamps.js';
 import { createLiving } from './living.js';
+import { footShadow, frontYard, hillRelief, lawnColour } from './relief.js';
 import { between, glue, random } from './shapes.js';
+import { paintedMesh, ridgeParts } from './vista.js';
 
 const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk]);
+
+/** How high the grass of every hill lies (shared/layout.js), for what is painted on it. */
+const LAWN = -1.42;
+const WHITE = new Color(1, 1, 1);
 
 /**
  * Frees everything that `build` or `front` made. The shared materials stay.
@@ -70,6 +83,8 @@ export function freeScenery(object) {
 
 /** Sets the lights of the scene (engine/lights.js made them). */
 function lightScene(scene, hour) {
+  // What is painted and unlit takes the colour of the hour too.
+  (scene.userData.hourTint ??= new Color()).copy(WHITE).lerp(hour.sun, 0.4);
   const sun = scene.children.find((child) => child.isDirectionalLight && child.userData.sky);
   if (!sun) return;
   sun.color.copy(hour.sun);
@@ -93,7 +108,8 @@ function hourAt(hours, share) {
 
 /** A wall of sky far behind everything, light below and deeper above, with the clouds of this level. */
 function skyOf(recipe, look, hour, detail) {
-  const wall = new PlaneGeometry(120, 60, 1, 24);
+  const across = recipe.relief ? [20, 36, 48][detail.level] : 1;
+  const wall = new PlaneGeometry(120, 60, across, 24);
   wall.translate(0, 4, -16);
   wall.deleteAttribute('uv');
   const at = wall.attributes.position;
@@ -101,6 +117,11 @@ function skyOf(recipe, look, hour, detail) {
   const mixed = new Color();
   for (let i = 0; i < at.count; i += 1) {
     mixed.copy(hour.low).lerp(hour.top, Math.max(0, Math.min(1, (at.getY(i) - 0.5) / 7)));
+    if (recipe.relief) {
+      // A glow round the sun, which stands on the side the light comes from.
+      const away = Math.hypot((at.getX(i) - Math.sign(hour.from[0]) * 5) / 1.3, at.getY(i) - 5);
+      mixed.lerp(hour.sun, Math.exp(-((away / 4.5) ** 2)) * 0.7);
+    }
     colours.set([mixed.r, mixed.g, mixed.b], i * 3);
   }
   wall.setAttribute('color', new BufferAttribute(colours, 3));
@@ -125,11 +146,15 @@ function farOf(recipe, look, half, detail) {
   return mesh;
 }
 
-/** The lawn: flat, with the grass lighter far off and a worn strip to walk on. */
-function lawnOf(recipe, detail) {
+/**
+ * The lawn: flat, with the grass lighter far off and a worn strip to walk on.
+ * With relief the flowers near the camera (`yard`) become part of it.
+ */
+function lawnOf(recipe, detail, yard) {
   const geometry = new PlaneGeometry(60, 28, detail.level ? 48 : 24, detail.level ? 56 : 28);
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, -1.42, 2);
+  geometry.deleteAttribute('uv');
   const at = geometry.attributes.position;
   const colours = new Float32Array(at.count * 3);
   const { far, near, walk } = recipe.lawn;
@@ -138,15 +163,19 @@ function lawnOf(recipe, detail) {
   for (let i = 0; i < at.count; i += 1) {
     const x = at.getX(i);
     const z = at.getZ(i);
-    mixed.set(near).lerp(new Color(far), Math.max(0, Math.min(1, -z / 10)));
-    const strip = Math.max(0, 1 - Math.abs(z - 1.25) / 0.8) * Math.max(0, Math.min(1, (6 - Math.abs(x)) / 2));
-    mixed.lerp(new Color(walk), strip * 0.85);
-    mixed.multiplyScalar(1 + (rnd() - 0.5) * 0.07);
+    if (recipe.relief) {
+      lawnColour(recipe.lawn, x, z, mixed);
+    } else {
+      mixed.set(near).lerp(new Color(far), Math.max(0, Math.min(1, -z / 10)));
+      const strip = Math.max(0, 1 - Math.abs(z - 1.25) / 0.8) * Math.max(0, Math.min(1, (6 - Math.abs(x)) / 2));
+      mixed.lerp(new Color(walk), strip * 0.85);
+      mixed.multiplyScalar(1 + (rnd() - 0.5) * 0.07);
+    }
     colours.set([mixed.r, mixed.g, mixed.b], i * 3);
   }
   geometry.setAttribute('color', new BufferAttribute(colours, 3));
   geometry.setAttribute('tint', new BufferAttribute(new Float32Array(at.count), 1));
-  const mesh = new Mesh(geometry, plainMaterial);
+  const mesh = new Mesh(yard?.length ? glue([geometry, ...yard]) : geometry, plainMaterial);
   mesh.name = 'lawn';
   mesh.receiveShadow = true;
   return mesh;
@@ -178,6 +207,7 @@ const PIECES = 8;
 function* making(recipe, layout, preset) {
   const detail = DETAIL[preset];
   const look = lookOf(layout.hill.level, recipe);
+  look.relief = recipe.relief ?? false;
   const hour = hourAt(recipe.hours, look.hour);
   const object = new Group();
   object.name = 'front';
@@ -196,7 +226,9 @@ function* making(recipe, layout, preset) {
   const room = boardRoom(layout);
   const solid = solidMesh(behindBoard([...hill.parts, ...dressed.solid, ...(own?.solid ?? [])], room), 'hill', ink);
   yield;
-  const growth = solidMesh(behindBoard([...hill.small, ...dressed.parts, ...(own?.parts ?? [])], room), 'growth', false);
+  const relief = recipe.relief
+    ? [...hillRelief(layout, look, hill, detail), footShadow(layout, shape, recipe.lawn, detail)] : [];
+  const growth = solidMesh(behindBoard([...hill.small, ...dressed.parts, ...(own?.parts ?? []), ...relief], room), 'growth', false);
   yield;
   const lamps = createLamps(layout, look, preset);
   const caps = mushrooms(layout, look, preset);
@@ -259,8 +291,18 @@ export function createPlace(recipe) {
     job.todo.push(
       ...recipe.far.map((part, n) => () => { parts.push(...part(detail, random(5 + n))); }),
       () => { job.far = parts.length ? merge(parts) : null; },
-      () => { job.lawn = lawnOf(recipe, detail); },
     );
+    let yard = [];
+    if (recipe.relief) job.todo.push(() => { yard = frontYard({ floor: LAWN, ...recipe.yard }, detail); });
+    job.todo.push(() => { job.lawn = lawnOf(recipe, detail, yard); });
+    if (recipe.painted) {
+      const { ridges, air } = recipe.painted;
+      const land = [];
+      job.todo.push(
+        ...ridges.map((ridge, n) => () => { land.push(...ridgeParts(ridge, n, { floor: LAWN - 0.05, air, detail })); }),
+        () => { job.painted = glue(land); },
+      );
+    }
     jobs.set(preset, job);
     return job;
   }
@@ -286,6 +328,7 @@ export function createPlace(recipe) {
         far.name = 'far';
         group.add(far);
       }
+      if (job.painted) group.add(paintedMesh(job.painted));
       return group;
     },
     *frontSteps(layout, preset) {

@@ -7,7 +7,9 @@
  * in its vertices; `dress.js` adds what grows on it.
  */
 
-import { BufferAttribute, BufferGeometry, InstancedMesh, Matrix4, Mesh } from 'three';
+import {
+  BufferAttribute, BufferGeometry, InstancedMesh, Matrix4, Mesh, Shape, ShapeGeometry, Vector2,
+} from 'three';
 import { SPRING } from '../../shared/layout.js';
 import { DETAIL, merge, paint } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
@@ -124,6 +126,54 @@ function turf(line, shape, colour) {
   return paint(geometry, colour);
 }
 
+/** The grass of the mound as a rounded thing: light towards the sun, dark on the far side. */
+function roundedGrass(grass, shape) {
+  const lit = blend(grass.lip, '#ffffff', 0.04);
+  const mid = blend(grass.mound, grass.lip, 0.1);
+  const low = blend(grass.mound, '#1f4630', 0.55);
+  return (x, y, z, nx, ny, nz, out) => {
+    const side = Math.max(-1, Math.min(1, (x - shape.middle) / (shape.half + 0.3)));
+    out.copy(mid).lerp(side < 0 ? lit : low, Math.abs(side));
+    if (ny > 0.35) out.lerp(lit, (ny - 0.35) * 0.6);
+  };
+}
+
+/**
+ * The outline from one of its feet up to height `y`: its points below, and the
+ * spot where it crosses that height.
+ * @param {[number, number][]} points from a foot on @returns {[number, number][]}
+ */
+export function outlineUpTo(points, y) {
+  /** @type {[number, number][]} */
+  const walked = [];
+  for (const [x, v] of points) {
+    if (v >= y) {
+      const [lx, ly] = walked[walked.length - 1] ?? [x, v];
+      walked.push([v === ly ? x : lx + (x - lx) * ((y - ly) / (v - ly)), y]);
+      break;
+    }
+    walked.push([x, v]);
+  }
+  return walked;
+}
+
+/** A flat shape that looks to the front. @param {[number, number][]} points */
+function flat(points, z, colour) {
+  const geometry = new ShapeGeometry(new Shape(points.map(([x, y]) => new Vector2(x, y))));
+  geometry.deleteAttribute('uv');
+  geometry.translate(0, 0, z);
+  return paint(geometry, colour);
+}
+
+/** The face of the mound below a waving line: its outline down to the foot. */
+function layerBelow(line, wave) {
+  const right = outlineUpTo(line, wave[wave.length - 1][1]);
+  const left = outlineUpTo([...line].reverse(), wave[0][1]);
+  // The wave between the two sides, short of them so that the outline stays simple.
+  const inner = wave.filter(([x]) => x > left[left.length - 1][0] + 0.05 && x < right[right.length - 1][0] - 0.05);
+  return /** @type {[number, number][]} */ ([...left, ...inner, ...right.reverse()]);
+}
+
 /** The mound behind the tunnels: turf, cut earth, two bands of another earth, and stones. */
 function mound(layout, look, shape, detail) {
   const line = smoothLine(shape.knots, detail.level ? 56 : 24);
@@ -133,14 +183,15 @@ function mound(layout, look, shape, detail) {
   const { earth, grass } = look.colours;
   const grown = line.map(([x, y], i) => /** @type {[number, number]} */ (
     [x + (x - shape.middle >= 0 ? 0.26 : -0.26), i === 0 || i === line.length - 1 ? y : y + 0.24]));
-  parts.push(plate(grown, { z0: -1.35, z1: -1.0, bevel: 0.08, detail }, {
+  parts.push(plate(grown, { z0: -1.35, z1: -1.0, bevel: 0.08, detail }, look.relief ? roundedGrass(grass, shape) : {
     dark: blend(grass.mound, '#2f5a3a', 0.35), light: grass.mound,
   }));
   if (look.hump) parts.push(hump(shape, look, lawn, detail));
   parts.push(plate(line, { z0: -1.0, z1: WALL_Z, bevel: 0.03, detail }, {
     dark: blend(earth.face, '#3b2416', 0.3), light: earth.face, gradient: 0.85,
   }));
-  parts.push(turf(line, shape, blend(grass.lip, '#ffffff', 0.1)));
+  // A place with relief paints its own lip of turf (relief.js).
+  if (!look.relief) parts.push(turf(line, shape, blend(grass.lip, '#ffffff', 0.1)));
   // Two waving bands in the earth, and stones, all flat against the face.
   const rnd = look.random(3);
   const bottom = shape.sides[shape.sides.length - 1];
@@ -155,11 +206,17 @@ function mound(layout, look, shape, detail) {
       return /** @type {[number, number]} */ ([x, y + Math.sin(i * 1.7 + share * 9) * 0.09]);
     });
     const thick = between(rnd, 0.07, 0.12);
+    // With relief the lower band is a whole layer of darker earth, down to the grass.
+    if (look.relief && share < 0.3) {
+      small.push(flat(layerBelow(line, wave), WALL_Z + 0.006, blend(earth.face, '#3b2416', 0.3)));
+    }
     parts.push(plate([...wave, ...wave.map(([x, v]) => /** @type {[number, number]} */ ([x, v - thick])).reverse()],
       { z0: WALL_Z - 0.01, z1: WALL_Z + 0.008, detail }, earth.band));
   }
   // Stones in the face, most of them where it shows: below the lowest tunnel.
-  for (let i = 0; i < (detail.level ? 18 : 6); i += 1) {
+  // Relief paints the face, which then needs fewer stones.
+  const stones = look.relief ? [3, 6, 10][detail.level] : [6, 18, 18][detail.level];
+  for (let i = 0; i < stones; i += 1) {
     const x = between(rnd, bottom.left - 0.3, bottom.right + 0.3);
     const y = i % 2 ? between(rnd, lawn + 0.15, bottom.floor - 0.5)
       : between(rnd, bottom.floor, Math.max(bottom.floor, Math.min(topAt(line, x) - 0.35, shape.roof - 0.2)));
