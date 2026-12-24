@@ -1,7 +1,6 @@
 /**
  * @file About: crash reports, what is kept private, the privacy page and the
- * licences. This game has no privacy page yet: the link appears only when
- * `privacyPage()` gives its address.
+ * licences. The link appears when `privacyPage()` gives an address.
  */
 
 import { getLocale, t } from '../../i18n/index.js';

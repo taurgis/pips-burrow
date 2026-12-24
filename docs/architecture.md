@@ -190,7 +190,7 @@ src/shared/             facts that more than one part needs: hill, layout, campa
 src/render/{engine,pip,figures,travel,guests,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts,make}/
-tools/                  levels, clip, brand, licences, lint rules, meters, pip-fox (Pip's skin)
+tools/                  levels, clip, brand, licences, the privacy page, lint rules, meters, pip-fox (Pip's skin)
 docs/reference/         tested rules, the tunes, level drafts
 ```
 

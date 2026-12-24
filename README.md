@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. A hill is full of tunnels, and the ani
 
 ![The start screen, a finger resting on an arrow while somebody looks out at the other end, a solved level at the party, Pip's hill with the guests, and the map](docs/pictures/screens.jpg)
 
-**Status:** built and checked, not yet released. [All 200 levels can be played](https://taurgis.github.io/pips-burrow/), in seven places from the flower meadow to the party on the hill, with Pip's hill for the guests and hills of a child's own. The first ten are ready for a test with a child ([docs/playtest.md](docs/playtest.md)). No child has played them yet, and it has not been tried on a real iPad. It speaks sixteen languages, none of the fourteen besides Dutch and English read by a native speaker. Still to come: the privacy page and the move to `main`.
+**Status:** built and checked, not yet released. [All 200 levels can be played](https://taurgis.github.io/pips-burrow/), in seven places from the flower meadow to the party on the hill, with Pip's hill for the guests and hills of a child's own. The first ten are ready for a test with a child ([docs/playtest.md](docs/playtest.md)). No child has played them yet, and it has not been tried on a real iPad. It speaks sixteen languages, none of the fourteen besides Dutch and English read by a native speaker. What it keeps on your device is on the [privacy page](https://taurgis.github.io/pips-burrow/privacy.html), where the person responsible is still to be named. Still to come: that name and the move to `main`.
 
 | Document | What it answers |
 | --- | --- |

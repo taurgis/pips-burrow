@@ -54,6 +54,8 @@ export function createMenus({
   /** Counts what was asked for: a level that is still being made ready opens only if nothing came after it. */
   let asked = 0;
   let opening = false;
+  /** Built into the game by tools/privacy/: the page about what is kept and sent. */
+  const privacyPage = () => './privacy.html';
 
   /** A level that is on its way is let go. */
   function stay() {
@@ -74,6 +76,7 @@ export function createMenus({
     onLayer: back.push,
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
+    privacyPage,
   });
 
   /** A choice in the settings. Switching the sound on is answered at once. */
@@ -236,6 +239,7 @@ export function createMenus({
     onExtraTime: giveExtraTime,
     onLayer: back.push,
     crashAvailable: crashReportsAvailable,
+    privacyPage,
     onClose() {
       leaveSettings();
       if (!playing()) home.refresh();
