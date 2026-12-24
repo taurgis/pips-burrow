@@ -324,3 +324,45 @@ test('a cue of the board is heard with who it is', async () => {
   onCue('home', { count: 1 });
   assert.deepEqual(t.of('audio.sfx').slice(-2), [['pop', { animal: 'rabbit' }], ['home', { count: 1 }]]);
 });
+
+test('in a queue a tap on the second one is answered "one at a time", and nothing is chosen', () => {
+  const t = setUp({ levels: [{ ...PAIR, ends: ['', ''], queue: true }] });
+  t.game.start(1);
+  const before = t.of('board.choose').length;
+  t.tap({ who: 1 });
+  assert.deepEqual(t.of('board.refuse'), [[{ way: 0, side: 0, who: 1 }, 'queue']]);
+  assert.deepEqual(t.of('ui.refused'), [['queue']]);
+  assert.equal(t.of('board.choose').length, before, 'the ring stays under the front one');
+  assert.equal(t.of('ui.chosen').length, 0);
+  t.tap({ who: 0 });
+  assert.deepEqual(t.of('board.choose').at(-1), [0], 'the front one waves');
+  assert.equal(t.of('board.refuse').length, 1);
+});
+
+test('help that means the other one chooses that one, so that it is the one who goes', async () => {
+  /** Level 91 of the reference: after the second one went left, the second one is meant again. */
+  const level = { ...PAIR, rows: ['rmm', 'rmr'], out: 'ps', ends: ['', ''], plan: [] };
+  const t = setUp({ levels: [level] });
+  t.game.start(1);
+  t.tap({ who: 1 });
+  t.tap({ way: 0, side: 0 });
+  await t.rest();
+  t.tap({ who: 0 });
+  t.game.update(0.5);
+  const given = t.callbacks().onHelp();
+  assert.deepEqual([given.step, given.who], [1, 1]);
+  assert.deepEqual(t.of('board.choose').at(-1), [1], 'the ring is under who help means');
+  assert.equal(t.of('ui.chosen').length, 2, 'Pip chose this one: the child did not');
+  t.tap({ way: given.way, side: 0 });
+  assert.equal(t.of('board.play').at(-1)[0].push.who, 1, 'and that one goes in');
+});
+
+test('choosing the other one takes away what help pointed at', () => {
+  const t = setUp({ levels: [PAIR] });
+  t.game.start(1);
+  t.tap({ who: 1 });
+  assert.deepEqual(t.of('board.help').at(-1), [null]);
+  const calls = t.of('board.help').length;
+  t.tap({ who: 1 });
+  assert.equal(t.of('board.help').length, calls, 'the same one again keeps it');
+});

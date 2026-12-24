@@ -12,6 +12,7 @@ import { createSession } from '../core/session.js';
 import { isOpen, levelAt, nextLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
+import { createChoice } from './choice.js';
 import { createEnding } from './ending.js';
 import { guard, waited } from './guard.js';
 import { createPlaceAhead } from './place-ahead.js';
@@ -77,29 +78,25 @@ export function createGame({
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
   const ending = createEnding({ board, ui: () => ui, sound, live: levels.length, onSolved, solved, restNow });
 
-  /** Two stand outside, so the child chooses who goes in. */
-  const two = () => play.session.state.out.length > 1;
+  /** A push that the rules do not allow, or a tap on who may not go. */
+  function refused(where, why) {
+    guard(() => board.refuse(where, why));
+    sound('no');
+    ui.refused(why);
+  }
+
+  /** Who of the two outside goes in next. */
+  const choice = createChoice({ board, play: () => play, refuse: refused, sound, changed: (who) => ui.chosen(who) });
 
   const touch = createTouch({
     board,
     session: () => play.session,
-    pushOf: (way, side) => (two() ? { way, side, who: play.who } : { way, side }),
+    pushOf: choice.pushOf,
     push,
-    refused(where, why) {
-      guard(() => board.refuse(where, why));
-      sound('no');
-      ui.refused(why);
-    },
+    refused,
     looked: (where) => play.visit.looked(where),
     held: (peek) => ui.held(peek),
-    choose(who) {
-      // With one outside a tap only makes them wave.
-      guard(() => board.choose(who));
-      if (!two() || play.session.level.queue) return;
-      play.who = who;
-      sound('choose');
-      ui.chosen(who);
-    },
+    choose: choice.tapped,
     // Through the play screen, so that the coach knows and Pip says what he shows.
     pip: () => ui.askPip?.(),
     creak: () => sound('lean'),
@@ -231,7 +228,10 @@ export function createGame({
     if ('step' in given && given.step === 3) {
       touch.clear();
       push(given.push);
-    } else guard(() => board.help(given));
+    } else {
+      choice.helped(given);
+      guard(() => board.help(given));
+    }
     return given;
   }
 
@@ -287,7 +287,7 @@ export function createGame({
     done = false;
     guard(() => board.setInsets(insets()));
     board.load(level, play.session.state, placeFor(level.place));
-    if (two()) guard(() => board.choose(play.who));
+    if (choice.two()) guard(() => board.choose(play.who));
     guard(() => audio.scene(level.place));
     ui.start(level, Boolean(kept), isNew);
     pointAtPip();
@@ -363,7 +363,7 @@ export function createGame({
       const ways = play.session.hill.ways.flatMap((way, index) => /** @type {const} */ ([0, 1])
         .filter((side) => way.open[side])
         .map((side) => board.screenOf({ way: index, side })));
-      return two() ? [...ways, board.screenOf({ who: 0 }), board.screenOf({ who: 1 })] : ways;
+      return choice.two() ? [...ways, board.screenOf({ who: 0 }), board.screenOf({ who: 1 })] : ways;
     },
     /** Today's time is used up while a level is open: it is finished all the same. */
     timeUp() {

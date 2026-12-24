@@ -256,8 +256,10 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
       look.held(peek);
     },
 
+    /** The other one of the two: what Pip pointed at was meant for the one before. */
     chosen() {
       touched();
+      if (line?.mood === 'point') hush();
     },
 
     /** The picture of a push has come to rest. @param {import('../../contracts.js').Turn} turn */

@@ -38,3 +38,11 @@ test('with a first step of help he points at the one in the ring', () => {
   assert.deepEqual(two.help?.({ step: 1, way: 0, who: 1 }, level), { key: 'help' });
   assert.equal(two.help?.({ step: 2, push: { way: 0, side: 0 } }, level), null);
 });
+
+test('a child that chooses the other one is not told to go with the ring', () => {
+  const at = visit(level);
+  at.coach.askPip();
+  assert.equal(at.words(), 'The one with the ring, this way!');
+  at.coach.chosen();
+  assert.equal(at.coach.line, null);
+});
