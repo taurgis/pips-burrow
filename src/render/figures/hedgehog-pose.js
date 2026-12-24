@@ -69,7 +69,8 @@ function curl(s, k) {
 function stretchUp(s, k, calm) {
   const up = ease(0, 0.22, k) * (1 - ease(0.8, 1, k));
   s.pitch -= 0.95 * up;
-  s.headPitch += 0.35 * up;
+  // Its face stays towards who is looking, not up at the roof.
+  s.headPitch += 0.8 * up;
   s.bob += 0.05 * up;
   s.fwd += 0.045 * up;
   for (const [foot, side] of /** @type {const} */ ([['fl', 1], ['fr', -1]])) {

@@ -88,14 +88,15 @@ function sitUp(s, up) {
 /**
  * A binky (docs/research/animals.md): a crouch, up with a twist of the body, the head
  * flicked the other way and the hind feet kicked out, and down with the ears flying up.
- * The ears are flat at the top, so that it stays under the roof of the tunnel.
+ * At the top the ears fan out to the sides: that keeps them under the roof of the tunnel, and a rabbit is
+ * still a rabbit from the front.
  */
 function binky(s, k) {
   const crouch = arch(0, 0.26, k);
   const air = arch(0.18, 0.82, k);
   const twist = arch(0.24, 0.76, k);
   s.carry = ease(0.18, 0.28, k) * (1 - ease(0.72, 0.82, k));
-  s.bob += 0.15 * air - 0.045 * crouch;
+  s.bob += 0.1 * air - 0.045 * crouch;
   s.squash += 0.12 * crouch + 0.1 * arch(0.8, 1, k) - 0.05 * air;
   s.yaw += 0.7 * twist;
   s.roll += 0.22 * twist;
@@ -108,9 +109,10 @@ function binky(s, k) {
   }
   s.hindPitch += 0.8 * twist;
   for (const foot of ['fl', 'fr']) s[`${foot}y`] += 0.05 * twist;
-  s.earBack += 0.5 * crouch + 1.35 * ease(0.16, 0.32, k) * (1 - ease(0.66, 0.84, k)) - 0.2 * arch(0.78, 1, k);
-  s.earL += 0.25 * arch(0.7, 1, k);
-  s.earR += 0.25 * arch(0.7, 1, k);
+  const top = ease(0.16, 0.32, k) * (1 - ease(0.66, 0.84, k));
+  s.earBack += 0.5 * crouch + 0.35 * top - 0.2 * arch(0.78, 1, k);
+  s.earL += 0.85 * top + 0.25 * arch(0.7, 1, k);
+  s.earR += 0.85 * top + 0.25 * arch(0.7, 1, k);
 }
 
 /**
