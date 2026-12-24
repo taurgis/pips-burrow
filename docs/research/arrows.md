@@ -1,6 +1,6 @@
 # The arrows: where somebody goes in, or where somebody comes out
 
-Written on 2026-12-24. The question: would a child understand the hill better if the arrow at a mouth showed who **comes out** there, to make room, instead of where the one outside **goes in**? Nothing in the game was changed for this. **No child has tried any of the three.**
+Written on 2026-12-24, and built the same day: **the owner chose C.** The question: would a child understand the hill better if the arrow at a mouth showed who **comes out** there, to make room, instead of where the one outside **goes in**? **No child has tried any of the three.**
 
 ## Three ways
 
@@ -12,7 +12,7 @@ Written on 2026-12-24. The question: would a child understand the hill better if
 
 B cannot be only a new drawing. A child taps where the arrow is, so an arrow that points out at the right mouth has to bring out the one on the right.
 
-All three were tried in the built game (levels 7 and 51 pictured at 375x667, level 7 also at 1024x768), with a throwaway change that is not in the repository.
+All three were tried in the built game (levels 7 and 51 pictured at 375x667, level 7 also at 1024x768), at first with a throwaway change. Since the choice the game does C (`exitOf` in `src/render/scene/targets.js`).
 
 ## What research says
 
@@ -41,8 +41,13 @@ Nothing was found on this exact choice. The closest:
 
 If it keeps tapping the animal it wants out after level 7, B is worth building, with a new one-way sign first.
 
+## As built
+
+- The arrow out stands where the arrow of the far mouth stood, a size larger, orange, with a halo. Its direction says it without the colour.
+- At a closed mouth, where coming out is allowed, the one-way sign makes way for it while the finger holds.
+- A push that cannot be done, because the badger would have to come out, shows no arrow out.
+- The hand that rests, in level 3 and when help comes, shows it too, and so does the keyboard.
+
 ## Not checked
 
 - No child, and no real device with a real finger.
-- The trial of C has no arrow out at a closed mouth, where the one-way sign stands. A build has to give it a place.
-- The shaft, the bend and two rooms were not pictured in B or C.

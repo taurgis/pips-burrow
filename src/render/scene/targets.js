@@ -91,3 +91,16 @@ export function arrowsOf(layout) {
       return { way: index, side, at, points: way.kind === 'shaft' ? down : inward };
     }));
 }
+
+/**
+ * Where somebody will come out of a way that a finger holds: the other mouth,
+ * with an arrow that points out of it. Also a mouth where nobody may go in.
+ * @param {Layout} layout @param {{ way: number, side: 0|1 }} held
+ */
+export function exitOf(layout, { way, side }) {
+  const other = /** @type {0|1} */ (1 - side);
+  const at = arrowAt(layout, { way, side: other });
+  const along = at[0] < 0 ? /** @type {const} */ ('left') : /** @type {const} */ ('right');
+  const up = other ? /** @type {const} */ ('down') : /** @type {const} */ ('up');
+  return { way, side: other, at, points: layout.hill.ways[way].kind === 'shaft' ? up : along };
+}

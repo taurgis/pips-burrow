@@ -10,7 +10,7 @@ import { freeScenery } from '../places/index.js';
 import { createGoalBoard } from './goal-board.js';
 import { createHelp } from './help.js';
 import { BOARD_IDEAS } from './ideas/index.js';
-import { arrowsOf } from './targets.js';
+import { arrowsOf, exitOf } from './targets.js';
 
 /** @typedef {import('../../contracts.js').Layout} Layout */
 /** @typedef {import('../../contracts.js').Help} Help */
@@ -111,21 +111,27 @@ export function createThings(engine, root, acts, ideas = BOARD_IDEAS) {
       unused = true;
     },
     /**
-     * @param {{ layout: Layout, quiet: boolean, held: Push|null, help: Help|null, outside: number, chosen: number,
-     *           hand: import('../../contracts.js').Marks['hand'] }} now `quiet`: something plays, and the signs
-     *           of the ways in are away, so that none lies over somebody who comes out
+     * @param {{ layout: Layout, quiet: boolean, held: Push|null, comes: boolean, help: Help|null, outside: number,
+     *           chosen: number, hand: import('../../contracts.js').Marks['hand'] }} now `quiet`: something plays, and
+     *           the signs of the ways in are away, so that none lies over somebody who comes out. `comes`: the
+     *           push that is held can be done, so the far mouth shows the way out
      */
-    show({ layout, quiet, held, help: given, outside, chosen, hand }) {
+    show({ layout, quiet, held, comes, help: given, outside, chosen, hand }) {
       const pointed = given && 'way' in given ? given.way : null;
       const push = given && 'push' in given ? given.push : null;
-      const kindOf = (/** @type {{ way: number, side: number }} */ { way, side }) => {
+      /** @type {(arrow: { way: number, side: number }) => 'soft'|'on'|'help'} */
+      const kindOf = ({ way, side }) => {
         if (held && held.way === way && held.side === side) return 'on';
         if (pointed === way || (push && push.way === way && push.side === side)) return 'help';
         return 'soft';
       };
       const ringed = push?.who ?? (given && 'who' in given ? given.who : undefined) ?? chosen;
+      const exit = !quiet && held && comes ? exitOf(layout, held) : null;
+      const isExit = (/** @type {{ way: number, side: number }} */ one) => one.way === exit?.way && one.side === exit.side;
+      const signs = arrows.filter((arrow) => !isExit(arrow)).map((arrow) => ({ at: arrow.at, way: arrow.points, kind: kindOf(arrow) }));
+      for (const one of shown?.list ?? []) one.exit?.(exit);
       marks?.set({
-        arrows: quiet ? [] : arrows.map((arrow) => ({ at: arrow.at, way: arrow.points, kind: kindOf(arrow) })),
+        arrows: quiet ? [] : [...signs, ...(exit ? [{ at: exit.at, way: exit.points, kind: /** @type {const} */ ('out') }] : [])],
         ring: !quiet && outside > 1 ? layout.outside[ringed] : null,
         hand,
       });

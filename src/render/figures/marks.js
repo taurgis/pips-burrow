@@ -23,8 +23,12 @@ import { handGeometry, HAND_RAISE } from './hand-shape.js';
 const MOST = 16;
 const EDGE = '#26353f';
 const YELLOW = '#ffd23e';
-/** Sizes of an arrow that rests, under a finger, and pointed at. */
-const SIZE = { soft: 0.82, on: 1.12, help: 1.12 };
+/** Sizes of an arrow that rests, under a finger, pointed at, and where somebody will come out. */
+const SIZE = { soft: 0.82, on: 1.12, help: 1.12, out: 1.12 };
+/** A quiet one is a shade paler; what is pointed at and the way out are orange. */
+const TINT = { soft: '#f4efe0', on: '#ffffff', help: '#ffb36b', out: '#ffb36b' };
+/** One under a finger, its way out, and what help points at. */
+const HALOS = 3;
 const TURNS = { right: 0, up: Math.PI / 2, left: Math.PI, down: -Math.PI / 2 };
 const HAND_SIZE = 0.95;
 /** Seconds of one tap of the paw. */
@@ -99,7 +103,7 @@ export function createMarks({ preset = 'balanced' } = {}) {
   const [arrowGeometry, haloGeometry, ringGeometry, handShape] = geometries;
 
   const arrows = new InstancedMesh(arrowGeometry, look, MOST);
-  const halos = new InstancedMesh(haloGeometry, look, 2);
+  const halos = new InstancedMesh(haloGeometry, look, HALOS);
   arrows.name = 'mark arrows';
   halos.name = 'mark halos';
   for (const mesh of [arrows, halos]) {
@@ -135,9 +139,8 @@ export function createMarks({ preset = 'balanced' } = {}) {
       spot.set(at[0], at[1], at[2]);
       turned.setFromAxisAngle(axis, TURNS[way]);
       arrows.setMatrixAt(i, matrix.compose(spot, turned, size.set(grow, grow, grow)));
-      // A quiet one is a shade paler; what is pointed at is orange.
-      arrows.setColorAt(i, tint.set(kind === 'soft' ? '#f4efe0' : kind === 'help' ? '#ffb36b' : '#ffffff'));
-      if (kind !== 'soft' && helped < 2) {
+      arrows.setColorAt(i, tint.set(TINT[kind]));
+      if (kind !== 'soft' && helped < HALOS) {
         const wide = grow * (kind === 'help' ? 1.04 + beat * 0.1 : 0.92);
         halos.setMatrixAt(helped, matrix.compose(spot, turned, size.set(wide, wide, 1)));
         helped += 1;

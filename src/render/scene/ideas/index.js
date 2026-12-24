@@ -44,11 +44,13 @@ import { two } from './two.js';
 /**
  * Things of its own on one hill. `update` once a frame; `turn` when a push or a
  * step back is about to play, before the idea's own `turn`; `refuse` when a push
- * cannot be. The board frees the geometry and the materials of `object`
+ * cannot be; `exit` with the mouth that shows the way out under a finger, or null:
+ * what stands there makes way for that arrow. The board frees the geometry and the materials of `object`
  * afterwards; `dispose` is for what is kept beside it.
  * @typedef {{ object: any, update?(picture: Picture, state: State, dt: number, calm: boolean): void,
  *             turn?(turn: Turn, story: Story): void,
- *             refuse?(push: import('../../../contracts.js').Push): void, dispose(): void }} IdeaProps
+ *             refuse?(push: import('../../../contracts.js').Push): void,
+ *             exit?(mouth: { way: number, side: number }|null): void, dispose(): void }} IdeaProps
  */
 
 /**

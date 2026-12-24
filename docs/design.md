@@ -29,7 +29,7 @@ The owner approved the game plan on 2026-12-23: the rule, the first ten levels, 
 4. That one stands on the grass now, and is next.
 5. One family in each tunnel and Pip outside: solved.
 
-A finger that stays on an arrow shows what would happen: everybody leans, and the one who would come out looks round the corner. Letting go pushes. Sliding away does nothing.
+A finger that stays on an arrow shows what would happen: everybody leans, the one who would come out looks round the corner, and the arrow at that mouth turns round and lights up: out here. Letting go pushes. Sliding away does nothing.
 
 ## 3. Rules
 
@@ -65,7 +65,7 @@ Without ideas 200 levels are two thirds twins. So nearly every part brings somet
 | Name sign | 11 | `signs` | The home is only right for the family of its sign. A tunnel may be without | A small wooden sign under the tunnel with the face of that family. Never a word |
 | Short and long | 21 | the shape of `rows` | Nothing new: the tunnels and the families are not equally large | A hill like stairs, a diamond, or tunnels that jut out |
 | Shaft | 31, two from 101 | `shafts` | A way straight down through all tunnels with a place in that column. In at the top, out at the foot, or the other way round. Homes stay the tunnels | A ladder at the back, a hole at the top of the hill, a small gate at the foot. With two, one has round signs and the other pointed ones |
-| One way | 51 | `ends` | Nobody can go in at the closed end. Coming out there is fine | A round red sign with a white bar, and no arrow |
+| One way | 51 | `ends` | Nobody can go in at the closed end. Coming out there is fine | A round red sign with a white bar, and no arrow. While a finger holds the way from the other end, an arrow that points out takes its place |
 | Mouse | 61 | `*` | Fits in every home | Small, pink ears, waves at everybody |
 | Badger | 81 | `#` | Moves along, but does not fit through the hole: a push that would bring him out cannot be done. Fits in every home, and never leaves the hill | Broad and heavy, fills his place. Shakes his head when somebody tries |
 | Squirrel, two outside | 91 | `s`, `out: 'ps'` | Two stand outside. The child chooses who goes in; who comes out takes that one's place. Solved when Pip and the squirrel are both outside | Each has a round trodden patch of their own; a ring under the one who is chosen |
@@ -110,7 +110,7 @@ The rules know everything from the first version. The board, the sounds, the wor
 ## 5. Playing, help and mistakes
 
 **Fingers.**
-- **Hold:** a finger on one half of a tunnel makes everybody in it lean, in the same frame, and the one who would come out looks round the corner. The lamps of a home that would become right glow softly.
+- **Hold:** a finger on one half of a tunnel makes everybody in it lean, in the same frame, and the one who would come out looks round the corner. The arrow at that other mouth turns round: it points out, orange, with a halo ([research/arrows.md](research/arrows.md)). A push that cannot be done shows none. The lamps of a home that would become right glow softly.
 - **Let go** over a way in: the push. A quick tap is the same thing, done quickly.
 - **Slide** to another half and that one leans. Slide away from the hill, and nothing happens when you let go. "Let go, and nothing happens."
 - The left half of a tunnel is the left way in, the right half the right one. On the smallest phone every half is at least 60 px high, and wider than that. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.

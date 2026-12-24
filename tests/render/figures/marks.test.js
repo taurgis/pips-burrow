@@ -48,6 +48,13 @@ test('the signs leave room in their share for puffs and confetti', () => {
   }
 });
 
+test('a finger with help on lights three arrows, each with its halo', () => {
+  const marks = createMarks();
+  marks.set({ arrows: [...arrowsOf(1, 'on'), ...arrowsOf(1, 'help'), ...arrowsOf(1, 'out'), ...arrowsOf(1, 'soft')] });
+  assert.deepEqual(drawn(marks.object).map((mesh) => [mesh.name, mesh.count]), [['mark arrows', 4], ['mark halos', 3]]);
+  marks.dispose();
+});
+
 test('they show exactly what they are given', () => {
   const marks = createMarks();
   assert.deepEqual(drawn(marks.object), []);
