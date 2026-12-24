@@ -118,61 +118,70 @@ export function hump(shape, look, lawn, detail) {
   });
 }
 
+/** Where the clumps of a bush are: how far out, how high above the grass, how big. From the back to the front. */
+const CLUMPS = [
+  [0.25, 2.18, 0.36], [0.7, 2.14, 0.3],
+  [-0.1, 1.72, 0.4], [0.5, 1.74, 0.45], [1.08, 1.62, 0.36],
+  [-0.2, 1.14, 0.42], [0.4, 1.2, 0.44], [1.0, 1.08, 0.46], [1.5, 0.95, 0.34],
+  [0.05, 0.56, 0.46], [0.68, 0.6, 0.44], [1.32, 0.5, 0.45], [1.78, 0.34, 0.3],
+];
+
 /**
- * The front half of a leafy ball, with a ragged rim. Its normals are those of a
- * ball, so the light goes round it; its colours are light on top and to the left.
+ * A round clump of leaves seen from the front: a rim of points, and normals that
+ * go round, so that each catches the light by itself.
  */
-function dome([cx, cy, cz], [rx, ry, rz], { dark, light }, { sides, rings }, turn) {
-  const position = [cx, cy, cz + rz];
+function tuftOfLeaves([cx, cy, cz], r, colourOf, points, turn, [inner, outer] = [0.9, 1.08]) {
+  const position = [cx - r * 0.12, cy + r * 0.12, cz + r * 0.3];
   const normal = [0, 0, 1];
   const colour = [];
-  const mixed = new Color();
   const paintOf = (nx, ny) => {
-    mixed.copy(dark).lerp(light, Math.max(0, Math.min(1, 0.45 - nx * 0.45 + ny * 0.65)));
-    colour.push(mixed.r, mixed.g, mixed.b);
+    const { r: red, g, b } = colourOf(cy + ny * r, -nx * 0.3 + ny * 0.55);
+    colour.push(red, g, b);
   };
-  paintOf(0, 0);
-  for (let ring = 1; ring <= rings; ring += 1) {
-    const out = Math.sin((ring / rings) * (Math.PI / 2));
-    const depth = Math.cos((ring / rings) * (Math.PI / 2));
-    for (let s = 0; s < sides; s += 1) {
-      const at = (s / sides) * Math.PI * 2 + turn;
-      const ragged = ring === rings ? 1 + (s % 2 ? 0.11 : -0.03) : 1;
-      position.push(cx + Math.cos(at) * out * rx * ragged, cy + Math.sin(at) * out * ry * ragged, cz + depth * rz);
-      const [nx, ny, nz] = [Math.cos(at) * out, Math.sin(at) * out, depth];
-      normal.push(nx, ny, nz);
-      paintOf(nx, ny);
-    }
-  }
-  const index = [];
-  const corner = (ring, s) => 1 + (ring - 1) * sides + (s % sides);
-  for (let s = 0; s < sides; s += 1) {
-    index.push(0, corner(1, s), corner(1, s + 1));
-    for (let ring = 1; ring < rings; ring += 1) {
-      index.push(corner(ring, s), corner(ring + 1, s), corner(ring + 1, s + 1), corner(ring, s), corner(ring + 1, s + 1), corner(ring, s + 1));
-    }
+  paintOf(-0.2, 0.35);
+  for (let i = 0; i < points; i += 1) {
+    const at = (i / points) * Math.PI * 2 + turn;
+    const out = i % 2 ? inner : outer;
+    const [c, q] = [Math.cos(at), Math.sin(at)];
+    position.push(cx + c * r * out, cy + q * r * out * 0.9, cz);
+    normal.push(c * 0.75, q * 0.75, 0.66);
+    paintOf(c, q);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
   geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
   geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
-  geometry.setIndex(index);
+  geometry.setIndex(Array.from({ length: points }, (_, i) => [0, 1 + i, 1 + ((i + 1) % points)]).flat());
   return geometry;
 }
 
-/** A bush of a few leafy balls where `hump` would stand. */
+/**
+ * A bush where `hump` would stand: clumps of leaves over one another, dark
+ * underneath, with a few blossoms. It has its own light and shade (`lit`).
+ */
 export function bush(shape, look, lawn, detail) {
   const way = look.hump;
   const edge = way > 0 ? shape.knots[0][0] : -shape.knots[shape.knots.length - 1][0];
-  const x = (v) => way * (edge + v);
-  const { grass } = look.colours;
-  const leaf = { dark: blend(grass.mound, '#173d2a', 0.6), light: blend(grass.lip, '#ffffff', 0.04) };
-  const further = { dark: leaf.dark, light: blend(grass.mound, grass.lip, 0.3) };
-  const round = { sides: [8, 11, 16][detail.level], rings: [2, 3, 4][detail.level] };
-  return [
-    dome([x(0.15), lawn + 1.55, -1.95], [0.95, 1, 0.45], further, round, 0.4),
-    dome([x(0.75), lawn + 0.8, -1.75], [0.95, 0.95, 0.5], leaf, round, 1.3),
-    ...(detail.level ? [dome([x(1.5), lawn + 0.42, -1.6], [0.6, 0.58, 0.35], leaf, round, 2.2)] : []),
-  ];
+  const { grass, petal } = look.colours;
+  const dark = blend(grass.mound, '#0f2e22', 0.68);
+  const light = blend(grass.lip, grass.mound, 0.25);
+  const mixed = new Color();
+  const colourOf = (y, facing) => mixed.copy(dark).lerp(light, Math.max(0, Math.min(1, (y - lawn) / 2.5 * 0.75 + facing * 0.75 - 0.02)));
+  const rnd = random(83);
+  // Battery saver takes every second clump, a size bigger.
+  const list = detail.level ? CLUMPS : CLUMPS.filter((_, i) => i % 2 === 0);
+  const parts = list.map(([out, up, r], i) => tuftOfLeaves(
+    [way * (edge + out + between(rnd, -0.07, 0.07)), lawn + up + between(rnd, -0.07, 0.07), -1.95 + (i / list.length) * 0.4],
+    r * (detail.level ? 1.2 : 1.55), colourOf, [8, 12, 16][detail.level], rnd() * 6));
+  if (detail.level) {
+    const [white, heart] = [new Color(petal.light), new Color('#ffc93d')];
+    for (const [out, up] of [[0.15, 1.98], [0.95, 1.4], [0.35, 0.9], [1.45, 0.72], [1.05, 1.9], [0.7, 0.35]]) {
+      const [x, y] = [way * (edge + out), lawn + up];
+      parts.push(tuftOfLeaves([x, y, -1.45], 0.082, () => white, 10, out * 3, [0.68, 1.18]),
+        tuftOfLeaves([x, y, -1.42], 0.032, () => heart, 6, 0));
+    }
+  }
+  for (const part of parts) part.userData.lit = true;
+  return parts;
 }
