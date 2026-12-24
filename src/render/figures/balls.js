@@ -26,7 +26,7 @@ const SUNK = 0.019;
  * `front`, `hind`: around a paw, from its place on the floor, for the left one.
  * `leg`: the radius of a ball half way up a leg. `ball`: its radius curled up.
  * `looks`: what it does by itself while it stands, as numbers added to the shape.
- * @typedef {{ body: Ball[], head: Ball[], tail?: Ball[], ear?: Ball[], front: Ball[], hind: Ball[],
+ * @typedef {{ body: Ball[], rump?: Ball[], head: Ball[], tail?: Ball[], ear?: Ball[], front: Ball[], hind: Ball[],
  *   leg: number, ball?: number, looks?: Record<string, number>[] }} Spec
  */
 /**
@@ -96,10 +96,13 @@ export function ballsFor(plan, spec, s, headOnly = false) {
     const [x, y, z] = real[1] < low ? unmoved([real[0], low, real[2]], s) : at;
     out.push([x, y, z, r]);
   };
+  /** A place of the hind end, which moves along the back. */
+  const onRump = (p) => onBody(plus(p, [0, s.rumpY, s.rumpZ]));
   for (const [x, y, z, r] of headOnly ? [] : spec.body) add(onBody([x, y, z]), r * left);
+  for (const [x, y, z, r] of headOnly ? [] : spec.rump ?? []) add(onRump([x, y, z]), r * left);
   for (const [x, y, z, r] of headOnly ? [] : spec.tail ?? []) {
     const at = plus(plan.tail, turned(minus([x, y, z], plan.tail), s.tailPitch, s.tailYaw, 0));
-    add(onBody(at), r * left);
+    add(onRump(at), r * left);
   }
   for (const [x, y, z, r] of spec.head) add(onHead([x, y, z]), r * left);
   for (const [x, y, z, r] of spec.ear ?? []) {
@@ -127,7 +130,7 @@ export function ballsFor(plan, spec, s, headOnly = false) {
       add(shaped([x * side * left, y * left, z * left]), r * left);
     }
     const ankle = shaped([0, plan.ankle * left, 0]);
-    add(mix(onBody(plan.hips[foot]), ankle, 0.5), spec.leg * left);
+    add(mix((front ? onBody : onRump)(plan.hips[foot]), ankle, 0.5), spec.leg * left);
   }
   if (spec.ball && !headOnly) add(unmoved([0, plan.ball.y + s.bob, 0], s), spec.ball * s.ball);
   return /** @type {Balls} */ (out);

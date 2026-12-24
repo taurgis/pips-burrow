@@ -9,12 +9,13 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, walk } from './quad-pose.js';
+import { moveWith, pawTo, walk } from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
 export const plan = {
   body: [0, 0.25, -0.04],
+  rump: [0, 0.235, -0.085],
   head: [0, 0.38, 0.1],
   earL: [0.075, 0.56, 0.12],
   earR: [-0.075, 0.56, 0.12],
@@ -33,7 +34,7 @@ export const extras = {
   /** @param {Record<string, number>} s
    *  @returns {Record<string, import('./chain.js').Frame>} */
   frames: (s) => ({
-    tail: { turns: [['x', s.lean], ['y', s.tailYaw]] },
+    tail: { move: [0, s.rumpY, s.rumpZ], turns: [['x', s.lean], ['y', s.tailYaw]] },
     tail2: { turns: [['x', s.bend], ['z', s.sway]] },
     tail3: { turns: [['x', s.curl], ['z', s.sway]] },
   }),
@@ -108,6 +109,13 @@ export function shape(s, pose, m) {
       s[`${foot}x`] += side * 0.035 * swing;
     }
     const turn = (far / gait.stride) * Math.PI * 2;
+    // Its back stretches just after the hind feet push off and bunches before they come down again.
+    const e = Math.cos(turn - 2 * Math.PI * 0.36);
+    const run = how === 'climb' ? 0 : k;
+    s.rumpZ += (-0.05 * Math.max(0, e) + 0.035 * Math.max(0, -e)) * run;
+    s.rumpY += 0.04 * Math.max(0, -e) * run;
+    s.squash += 0.05 * -e * run;
+    s.bob += 0.035 * Math.max(0, e) * run;
     // The tail streams out behind and waves one piece after the other, against the bounds.
     s.lean -= (0.25 - 0.09 * Math.sin(turn)) * k + s.rpitch * 0.8;
     s.bend += (0.14 + 0.14 * Math.sin(turn - 1.2)) * k;
@@ -124,17 +132,28 @@ export function shape(s, pose, m) {
     s.headPitch -= s.rpitch * 0.6;
     s.carry = off;
     s.fwd += 0.09 * off * (1 - 0.8 * land);
-    const push = off * (1 - ease(0.3, 0.62, k));
+    // The hind legs drive off and stretch out behind; in the air it bunches; the front paws reach down
+    // and take the ground first.
+    const push = off * (1 - ease(0.26, 0.54, k));
+    const tuck = arch(0.34, 0.9, k);
+    const reach = ease(0.44, 0.66, k) * (1 - ease(0.74, 0.94, k));
+    s.rumpZ += -0.045 * push + 0.035 * tuck;
+    s.fwd += 0.04 * push;
+    s.rumpY += 0.035 * tuck;
+    s.squash += -0.05 * push + 0.05 * tuck;
+    // The body rides up off its legs as they drive and as the front paws reach.
+    s.bob += 0.06 * push + 0.03 * reach;
     for (const foot of ['hl', 'hr']) {
-      s[`${foot}z`] += -0.09 * push + 0.08 * land;
-      s[`${foot}y`] += 0.04 * off * (1 - land);
+      s[`${foot}y`] += 0.07 * tuck;
+      s[`${foot}z`] += 0.07 * tuck;
+      pawTo(s, foot, -0.06, -0.24, push);
     }
     for (const foot of ['fl', 'fr']) {
-      s[`${foot}y`] += 0.09 * off * (1 - land);
-      s[`${foot}z`] += -0.02 * off * (1 - land) + 0.07 * land;
+      s[`${foot}y`] += 0.11 * off * (1 - reach) * (1 - ease(0.8, 1, k));
+      pawTo(s, foot, -0.01, 0.32, reach);
     }
-    s.hindPitch += 0.8 * push - 0.3 * land;
-    s.frontPitch += 0.4 * off * (1 - land);
+    s.hindPitch += 1.0 * push - 0.3 * tuck;
+    s.frontPitch += 0.6 * off * (1 - ease(0.4, 0.7, k)) - 0.25 * reach;
     // The tail goes out straight behind, is pumped in the air, and comes up to brake.
     const pump = m.calm ? 0 : Math.sin(k * Math.PI * 4) * off * (1 - land);
     s.lean += -0.2 * off + 0.3 * land + 0.08 * pump - s.rpitch * 0.9;
@@ -142,6 +161,8 @@ export function shape(s, pose, m) {
     s.curl += -0.1 * off + 0.15 * pump;
     s.tailYaw += (m.calm ? 0 : 0.1 * pump);
   } else if (how === 'gather') {
+    s.rumpZ += 0.03 * k;
+    s.bob -= 0.02 * k;
     s.headPitch += 0.08 * k;
     s.fwd += 0.03 * k;
     s.lean -= 0.16 * k;

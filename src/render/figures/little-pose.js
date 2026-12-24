@@ -51,6 +51,7 @@ export function littlePlan(grown, make) {
     },
   };
   if (grown.tail) young.tail = lower(grown.tail);
+  if (grown.rump) young.rump = lower(grown.rump);
   young.eyes = onHead(grown.eyes, grown, young, make);
   young.nose = onHead(grown.nose, grown, young, make);
   for (const ear of /** @type {const} */ (['earL', 'earR'])) if (grown[ear]) young[ear] = onHead(grown[ear], grown, young, make);

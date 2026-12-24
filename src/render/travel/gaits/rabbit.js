@@ -24,16 +24,18 @@ export default Object.freeze({
   speed: 2.0,
   hop: 0.14,
   pivot: 0.26,
+  crouch: 0.24,
+  land: 0.22,
   root(how, k, { far = 0, twist = 0 } = {}) {
     if (how === 'climb') return onLadder(k, far, 0.52, 0.195);
     if (how === 'go') {
       const f = far / 0.52;
       const up = Math.max(0, Math.sin(2 * Math.PI * (f - Math.floor(f))));
-      return { y: 0.06 * up * k, pitch: -0.07 * Math.sin(2 * Math.PI * f) * k };
+      return { y: 0.085 * up * k, pitch: -0.16 * Math.sin(2 * Math.PI * f) * k };
     }
     if (how === 'gather') return { sx: 1 + 0.03 * k, sy: 1 - 0.14 * k };
     if (how === 'leap') {
-      const along = -0.5 + 0.92 * ease(k / 0.95);
+      const along = -0.55 + 1.02 * ease(k / 0.95);
       const air = ease(k / 0.18) * (1 - ease((k - 0.85) / 0.15));
       return { pitch: along * air, roll: 0.45 * twist * Math.sin(Math.PI * Math.min(1, Math.max(0, (k - 0.15) / 0.6))) };
     }

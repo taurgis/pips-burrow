@@ -4,7 +4,7 @@
  */
 
 import { CLIMB_Z } from '../../shared/layout.js';
-import { walkSeconds, toward } from './grass.js';
+import { crouch, touchDown, walkSeconds, toward } from './grass.js';
 import { turnSeconds } from './track.js';
 
 /** @typedef {import('../../contracts.js').Point} Point */
@@ -78,9 +78,10 @@ function round(/** @type {Story} */ story, /** @type {number} */ id, /** @type {
   if (downwards) track.leap(low, fall, { hop: DROP_HOP, along: 'x' });
   else {
     track.turn(-out);
-    track.hold(0.14, 'gather', (u) => Math.sin(u * Math.PI));
+    crouch(story, id);
     track.leap(edge, fall, { hop: DROP_HOP, along: 'x' });
   }
+  touchDown(story, id);
   track.turn(-out);
   walk(to.at);
 }

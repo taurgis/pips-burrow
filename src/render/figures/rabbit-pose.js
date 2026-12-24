@@ -6,13 +6,14 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, walk } from './quad-pose.js';
+import { moveWith, pawTo, walk } from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 import { earsBack } from '../travel/gaits/rabbit.js';
 
 /** @type {import('./quad-pose.js').Plan} */
 export const plan = {
   body: [0, 0.27, -0.04],
+  rump: [0, 0.285, -0.115],
   head: [0, 0.46, 0.13],
   earL: [0.072, 0.66, 0.11],
   earR: [-0.072, 0.66, 0.11],
@@ -28,6 +29,30 @@ export const plan = {
 const gait = gaitOf('rabbit');
 /** How high a paw swings in a bound. */
 const LIFT = { front: 0.07, hind: 0.085 };
+
+/**
+ * A bound is a back that stretches and bunches (docs/research/animals.md): longest just after the hind feet
+ * push off, most bunched just before they come down again, swinging past the front paws on either side.
+ */
+function flex(s, far, k) {
+  const e = Math.cos(2 * Math.PI * (far / gait.stride - 0.38));
+  const long = Math.max(0, e);
+  const bunch = Math.max(0, -e);
+  s.rumpZ += (-0.06 * long + 0.05 * bunch) * k;
+  s.rumpY += 0.05 * bunch * k;
+  s.fwd += 0.04 * long * k;
+  // Up on its legs as it pushes off, so that they show at full length.
+  s.bob += 0.025 * long * k;
+  s.squash += (0.04 * bunch - 0.04 * long) * k;
+  for (const [foot, side] of /** @type {const} */ ([['hl', 1], ['hr', -1]])) {
+    const g = (far / gait.stride + gait.phase[foot === 'hl' ? 'HL' : 'HR']) % 1;
+    if (g < gait.duty) continue;
+    const swing = Math.sin((Math.PI * (g - gait.duty)) / (1 - gait.duty)) * k;
+    s[`${foot}z`] += 0.09 * swing;
+    s[`${foot}x`] += side * 0.035 * swing;
+    s[`${foot}y`] += 0.02 * swing;
+  }
+}
 
 /** Sniffs, turns one ear, looks round: what a rabbit does while it waits. */
 function idle(s, m) {
@@ -87,6 +112,47 @@ function binky(s, k) {
 }
 
 /**
+ * A jump (docs/research/animals.md): the hind legs drive off and stretch out behind, the body long; in the
+ * air it bunches and draws them under; the front paws reach down and take the ground first, and the hind
+ * feet swing in after them. A rabbit that is free twists and kicks in the middle of it.
+ */
+function leap(s, k, free) {
+  const off = ease(0, 0.14, k);
+  const push = off * (1 - ease(0.26, 0.54, k));
+  const tuck = arch(0.34, 0.9, k);
+  const reach = ease(0.44, 0.66, k) * (1 - ease(0.74, 0.94, k));
+  s.headPitch -= s.rpitch * 0.65;
+  s.carry = off;
+  s.rumpZ += -0.085 * push + 0.05 * tuck;
+  s.rumpY += 0.035 * tuck;
+  s.fwd += 0.08 * push;
+  s.squash += -0.06 * push + 0.06 * tuck;
+  // The body rides up off the legs as they drive and as the front paws reach.
+  s.bob += 0.055 * push + 0.03 * reach;
+  for (const foot of ['hl', 'hr']) {
+    s[`${foot}y`] += 0.075 * tuck;
+    s[`${foot}z`] += 0.08 * tuck;
+    pawTo(s, foot, -0.06, -0.33, push);
+  }
+  for (const foot of ['fl', 'fr']) {
+    // Drawn up to the chest as it goes, then down and ahead for the ground.
+    s[`${foot}y`] += 0.11 * off * (1 - reach) * (1 - ease(0.8, 1, k));
+    s[`${foot}z`] -= 0.03 * off * (1 - ease(0.4, 0.7, k));
+    pawTo(s, foot, -0.01, 0.34, reach);
+  }
+  s.hindPitch += 1.1 * push - 0.3 * tuck;
+  s.frontPitch += 0.7 * off * (1 - ease(0.4, 0.7, k)) - 0.3 * reach;
+  s.earBack += 0.15 * push - 0.5 * reach;
+  // The paws hang clear until it is there, so that none drags over the last bit of the way.
+  for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.025 * arch(0.72, 1.01, k);
+  const twist = free * arch(0.15, 0.75, k);
+  s.headYaw -= 0.5 * twist;
+  s.hlx += 0.05 * twist;
+  s.hrx += 0.05 * twist;
+  s.hly += 0.03 * Math.abs(twist);
+}
+
+/**
  * The shape of one moment.
  * @param {import('./quad-pose.js').Shape} s starts at rest
  * @param {import('../../contracts.js').Pose} pose
@@ -103,39 +169,24 @@ export function shape(s, pose, m) {
     idle(s, m);
   } else if (how === 'go') {
     walk(s, gait, LIFT, pose.far ?? 0, k);
+    flex(s, pose.far ?? 0, k);
     s.headPitch -= s.rpitch * 0.75;
     s.tailPitch += -0.2 * k - s.rpitch;
   } else if (how === 'leap') {
-    const off = ease(0, 0.18, k);
-    const land = ease(0.6, 0.96, k);
-    s.headPitch -= s.rpitch * 0.65;
-    s.carry = off;
-    s.squash += 0.1 * (1 - off);
-    // Hind legs stretch behind, then come forward; front paws tuck, then reach for the ground.
-    const push = off * (1 - ease(0.3, 0.62, k));
-    for (const foot of ['hl', 'hr']) {
-      s[`${foot}z`] += -0.11 * push + 0.07 * land;
-      s[`${foot}y`] += 0.04 * off * (1 - land);
-    }
-    for (const foot of ['fl', 'fr']) {
-      s[`${foot}y`] += 0.085 * off * (1 - land);
-      s[`${foot}z`] += -0.03 * off * (1 - land) + 0.08 * land;
-    }
-    s.hindPitch += 0.9 * push - 0.3 * land;
-    s.frontPitch += 0.5 * off * (1 - land);
-    s.earBack -= 0.6 * land;
-    // The twist and kick of a rabbit that is free.
-    const twist = m.calm ? 0 : (pose.twist ?? 0) * arch(0.15, 0.75, k);
-    s.headYaw -= 0.5 * twist;
-    s.hlx += 0.05 * twist;
-    s.hrx += 0.05 * twist;
-    s.hly += 0.03 * Math.abs(twist);
+    leap(s, k, m.calm ? 0 : (pose.twist ?? 0));
   } else if (how === 'gather' || how === 'curl' || how === 'ball') {
     const much = how === 'gather' ? k : 1;
     s.headPitch += 0.08 * much;
     s.hlx += 0.012 * much;
     s.hrx -= 0.012 * much;
-    if (how !== 'gather') {
+    if (how === 'gather') {
+      // Bunched: the rump down over its hind feet, which come forward under it.
+      s.rumpZ += 0.035 * much;
+      s.bob -= 0.025 * much;
+      s.hlz += 0.006 * much;
+      s.hrz += 0.006 * much;
+      s.earBack += 0.25 * much;
+    } else {
       s.squash += 0.14;
       s.earBack += 1.1;
     }

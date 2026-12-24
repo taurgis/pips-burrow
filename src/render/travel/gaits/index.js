@@ -44,11 +44,12 @@ import toad from './toad.js';
  * `stride`: ground covered in one round of the legs. `duty`: the share of the round that a foot stands.
  * `phase`: when in the round each foot comes down (HL HR FL FR; on two legs L R). `speed`: units a second.
  * `hop`: how far a leap rises above the higher of its two ends. `pivot`: height of the middle that the body
- * turns about. `root`: how the body moves as a whole. `rolls`: comes down from the hill as a ball.
+ * turns about. `crouch` and `land`: seconds it bends its legs before a jump and as it lands, where that is
+ * longer than the usual short bend (grass.js). `root`: how the body moves as a whole. `rolls`: comes down from the hill as a ball.
  * `tumbles`: turns round with a somersault (the pose 'turn').
  */
 /** @typedef {{ stride: number, duty: number, phase: Readonly<Record<string, number>>, speed: number, hop: number,
- *              pivot: number, root?: (how: How, k: number, more?: More) => Root | null, rolls?: true,
+ *              pivot: number, crouch?: number, land?: number, root?: (how: How, k: number, more?: More) => Root | null, rolls?: true,
  *              tumbles?: true }} Gait */
 
 /** For an animal whose package has not made its own yet. @type {Gait} */

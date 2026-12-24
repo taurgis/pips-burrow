@@ -47,7 +47,7 @@ const TAIL = [
 function* parts(preset) {
   const seg = SEG[preset];
   const list = [
-    part('body', soft3([0, 0.235, -0.085], [0.148, 0.155, 0.158], seg.rump, FUR)),
+    part('rump', soft3([0, 0.235, -0.085], [0.148, 0.155, 0.158], seg.rump, FUR)),
     part('body', soft3([0, 0.275, 0.04], [0.118, 0.142, 0.118], seg.chest, FUR, belly)),
     part('head', soft3([0, 0.452, 0.152], [0.145, 0.134, 0.132], seg.head, FUR, muzzle)),
     part('head', flat([0, 0.422, 0.262], [0.068, 0.052, 0.052], seg.muzzle, CREAM)),
@@ -70,7 +70,7 @@ function* parts(preset) {
     const [x, , z] = plan.paws[foot];
     legs.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.045 : 0.034, seg.leg, FUR));
     legs.push(part(`paw_${foot}`, flat([x, 0.027, z + (hind ? 0.042 : 0.012)], hind ? [0.048, 0.027, 0.095] : [0.038, 0.027, 0.052], seg.paw, hind ? FUR : DARK)));
-    if (hind && seg.thigh) legs.push(part('body', soft3([x * 0.84, 0.19, -0.09], [0.064, 0.09, 0.105], seg.thigh, FUR), false));
+    if (hind && seg.thigh) legs.push(part('rump', soft3([x * 0.84, 0.19, -0.09], [0.064, 0.09, 0.105], seg.thigh, FUR), false));
   }
   yield legs;
 }

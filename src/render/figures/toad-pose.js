@@ -8,7 +8,7 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout,
 } from './motion.js';
-import { moveWith, neutralOf, walk } from './quad-pose.js';
+import { moveWith, neutralOf, pawTo, walk } from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
@@ -60,27 +60,32 @@ export function shape(s, pose, m) {
     s.headYaw -= Math.sin(turn) * 0.07 * k;
     s.bob += Math.abs(Math.cos(turn)) * 0.01 * k;
   } else if (how === 'leap') {
-    const off = ease(0, 0.2, k);
-    const land = ease(0.55, 0.88, k);
-    const back = off * (1 - ease(0.62, 0.95, k));
+    // Both hind legs straighten out behind it as it goes, and it lifts off them; its arms reach ahead and
+    // down and take the landing, and the hind legs fold in after (docs/research/animals.md).
+    const off = ease(0, 0.16, k);
+    const back = off * (1 - ease(0.55, 0.92, k));
+    const reach = ease(0.32, 0.66, k);
+    const settle = ease(0.86, 1, k);
     s.headPitch -= s.rpitch * 0.4;
     s.carry = off;
     s.stretch = back;
+    s.bob += 0.12 * back;
+    s.fwd += 0.08 * back;
+    s.squash -= 0.07 * back;
     for (const [foot, side] of /** @type {const} */ ([['hl', 1], ['hr', -1]])) {
-      s[`${foot}z`] -= 0.2 * back;
       s[`${foot}x`] -= side * 0.015 * back;
-      s[`${foot}y`] += 0.015 * off * (1 - land);
+      s[`${foot}y`] += 0.03 * reach * (1 - settle);
+      pawTo(s, foot, -0.1, -0.32, back);
     }
-    // Its arms swing back at first, and then reach ahead to take the landing.
     for (const foot of ['fl', 'fr']) {
-      s[`${foot}y`] += 0.07 * off * (1 - land);
-      s[`${foot}z`] += -0.09 * off * (1 - land) + 0.04 * land * (1 - ease(0.9, 1, k));
+      s[`${foot}y`] += 0.1 * off * (1 - reach);
+      s[`${foot}z`] += -0.11 * off * (1 - reach) + 0.07 * reach * (1 - settle);
     }
-    s.hindPitch += 0.9 * back;
+    s.hindPitch += 0.6 * back;
   } else if (how === 'gather' || how === 'curl' || how === 'ball') {
     const much = how === 'gather' ? k : 1;
-    s.bob -= 0.02 * much;
-    s.headPitch += 0.1 * much;
+    s.bob -= (how === 'gather' ? 0.055 : 0.02) * much;
+    s.headPitch += (how === 'gather' ? 0.2 : 0.1) * much;
     s.hlx += 0.012 * much;
     s.hrx -= 0.012 * much;
     if (how !== 'gather') s.squash += 0.1;

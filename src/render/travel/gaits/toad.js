@@ -19,6 +19,8 @@ export default Object.freeze({
   speed: 1.6,
   hop: 0.09,
   pivot: 0.22,
+  crouch: 0.3,
+  land: 0.26,
   root(how, k, { far = 0 } = {}) {
     if (how === 'climb') return onLadder(k, far, STRIDE, 0.13);
     if (how === 'go') return { roll: 0.035 * Math.sin(2 * Math.PI * far / STRIDE) * k };

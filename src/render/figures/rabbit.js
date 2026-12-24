@@ -35,7 +35,7 @@ const muzzle = [{ color: WHITE, w: (x, y, z) => clamp01((z - 0.28) * 20) * clamp
 function* parts(preset) {
   const seg = SEG[preset];
   const list = [
-    part('body', soft3([0, 0.285, -0.115], [0.215, 0.225, 0.215], seg.rump, FUR)),
+    part('rump', soft3([0, 0.285, -0.115], [0.215, 0.225, 0.215], seg.rump, FUR)),
     part('body', soft3([0, 0.285, 0.07], [0.165, 0.18, 0.165], seg.chest, FUR, belly)),
     part('head', soft3([0, 0.52, 0.165], [0.197, 0.175, 0.17], seg.head, FUR, muzzle)),
     part('tail', flat([0, 0.33, -0.335], [0.085, 0.085, 0.07], seg.tail, WHITE)),
@@ -54,7 +54,7 @@ function* parts(preset) {
     const [x, , z] = plan.paws[foot];
     list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.055 : 0.046, seg.leg, FUR));
     list.push(part(`paw_${foot}`, flat([x, 0.036, z + (hind ? 0.045 : 0.012)], hind ? [0.065, 0.036, 0.12] : [0.055, 0.036, 0.072], seg.paw, WHITE)));
-    if (hind && seg.thigh) list.push(part('body', soft3([x * 0.86, 0.23, -0.12], [0.085, 0.12, 0.13], seg.thigh, FUR), false));
+    if (hind && seg.thigh) list.push(part('rump', soft3([x * 0.86, 0.23, -0.12], [0.085, 0.12, 0.13], seg.thigh, FUR), false));
   }
   if (seg.extra) {
     // Cheeks, a front tooth and a mouth.

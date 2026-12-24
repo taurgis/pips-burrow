@@ -28,6 +28,7 @@ function littleSpec(/** @type {Spec} */ spec, /** @type {typeof import('./little
   const [, top, front] = plan.head;
   return {
     body: spec.body.map(lower),
+    rump: (spec.rump ?? []).map(lower),
     tail: (spec.tail ?? []).map(lower),
     // and the down on its crown
     head: [...spec.head.map(head), [0, top + 0.2 * make.head, front, 0.07]],

@@ -23,9 +23,10 @@ import { FEET, pawFloor } from './quad-pose.js';
 export function jointsOf(plan) {
   /** @type {[string, string|null, Triple][]} */
   const joints = [['root', null, [0, 0, 0]], ['move', 'root', [0, 0, 0]], ['body', 'move', plan.body], ['head', 'body', plan.head]];
+  if (plan.rump) joints.push(['rump', 'body', plan.rump]);
   for (const ear of /** @type {const} */ (['earL', 'earR'])) if (plan[ear]) joints.push([ear, 'head', plan[ear]]);
   joints.push(['eyes', 'head', plan.eyes], ['nose', 'head', plan.nose]);
-  if (plan.tail) joints.push(['tail', 'body', plan.tail]);
+  if (plan.tail) joints.push(['tail', plan.rump ? 'rump' : 'body', plan.tail]);
   for (const foot of FEET) {
     joints.push([`leg_${foot}`, 'root', plan.hips[foot]], [`paw_${foot}`, 'root', plan.paws[foot]]);
   }
@@ -95,7 +96,8 @@ function bendLeg(plan, rig, s, foot, left) {
   const [bx, by, bz] = plan.body;
   const from = plan.hips[foot];
   const rest = plan.paws[foot];
-  hip.set(from[0] - bx, from[1] - by, from[2] - bz).applyMatrix4(bodyMatrix);
+  const hind = foot[0] === 'h' ? 1 : 0;
+  hip.set(from[0] - bx, from[1] - by + hind * s.rumpY, from[2] - bz + hind * s.rumpZ).applyMatrix4(bodyMatrix);
   paw.set(s[`${foot}x`], s[`${foot}y`], s[`${foot}z`]);
   // Off the floor the paws go where the body goes.
   if (s.carry > 0) paw.lerp(spot.set(paw.x - bx, paw.y - by, paw.z - bz).applyMatrix4(bodyMatrix), s.carry);
@@ -131,6 +133,7 @@ export function bendQuad(plan, rig, s) {
   whole.copy(rig.move.bone.quaternion).multiply(body.quaternion);
   bodyMatrix.compose(body.position, body.quaternion, body.scale).premultiply(moveMatrix);
   bendHead(rig, s);
+  if (rig.rump) place(rig.rump, 0, s.rumpY, s.rumpZ);
   for (const foot of FEET) bendLeg(plan, rig, s, foot, left);
   if (rig.ball) {
     rig.ball.bone.position.set(0, plan.ball.y + s.bob, 0);
