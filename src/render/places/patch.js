@@ -136,8 +136,12 @@ function behind({ look, shape, line, preset }) {
   const way = look.landmark % 2 ? 1 : -1;
   const parts = [];
   const count = detail.level ? 2 + (look.landmark % 3) : 2;
+  // The mound has a top only between its two ends.
+  const ends = [line[0][0], line[line.length - 1][0]];
+  const [first, last] = [Math.min(...ends) + 0.05, Math.max(...ends) - 0.05];
   for (let i = 0; i < count; i += 1) {
-    const x = shape.middle + way * (0.25 + i * 0.27) * shape.half + between(rnd, -0.08, 0.08);
+    const at = shape.middle + way * (0.25 + i * 0.27) * shape.half + between(rnd, -0.08, 0.08);
+    const x = Math.max(first, Math.min(last, at));
     const foot = topAt(line, x) - 0.2;
     const tall = between(rnd, 0.65, 1.15) - (i % 2) * 0.2;
     const z = -1.5;

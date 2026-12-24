@@ -241,7 +241,6 @@ function tree({ layout, look, shape, line, preset }) {
     const x = middle + between(rnd, -0.75, 0.75) * half;
     const y = topAt(line, x) - 0.2;
     if (y - 0.22 < shape.roof + 0.04) continue;
-    // From its tip up: a stick is only right when it goes up.
     parts.push(stick([x + between(rnd, -0.08, 0.08), y - between(rnd, 0.14, 0.22), WALL_Z + 0.02], [x, y, WALL_Z + 0.02], 0.006, BARK, detail, 0.016));
   }
   return { parts, solid };

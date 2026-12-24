@@ -14,12 +14,15 @@ import { createSnail, makeSnail, paintSnail, SNAIL_REACH } from './snail.js';
 
 /** @typedef {[number, number, number]} At */
 
-/** The planes of what stands and creeps here. The walk starts at z 0.7. */
-export const SNAIL_Z = 0.4;
-export const CABBAGE_Z = 0.55;
-export const CAN_Z = 0.5;
+/**
+ * The planes of what stands and creeps here. Animals that go round each other
+ * come as near to the hill as z 0.47, so nothing here reaches further out.
+ */
+export const SNAIL_Z = 0.33;
+export const CABBAGE_Z = 0.4;
+export const CAN_Z = 0.31;
 /** Half the depth of the cabbage, and its half width and height. */
-export const CABBAGE = Object.freeze({ deep: 0.11, wide: 0.27, high: 0.38 });
+export const CABBAGE = Object.freeze({ deep: 0.05, wide: 0.27, high: 0.38 });
 /** Where water leaves the can, from its foot, towards where it pours. */
 const ROSE = [0.42, 0.29];
 const FALL = 2.6;
@@ -63,9 +66,9 @@ export function patchGrows(info) {
     stick(at(0.35, 0.295), at(0.42, 0.335), 0.028, TIN_DARK, detail, 0.066),
     ball([c, lawn + 0.19, CABBAGE_Z], [0.16, 0.175, CABBAGE.deep], HEAD, detail, 'mid'),
     ...[[-0.15, 0.11, 0.55], [0.15, 0.11, -0.55], [-0.11, 0.25, 0.3], [0.11, 0.25, -0.3]].map(([dx, dy, turn]) => ball(
-      [c + dx, lawn + dy, CABBAGE_Z - 0.03], [0.13, 0.12, 0.04], OUTER, detail, 'mid', [0, 0, turn])),
+      [c + dx, lawn + dy, CABBAGE_Z - 0.015], [0.13, 0.12, 0.03], OUTER, detail, 'mid', [0, 0, turn])),
     ...[[-0.09, 0.055, 0.3], [0.09, 0.055, -0.3]].map(([dx, dy, turn]) => ball(
-      [c + dx, lawn + dy, CABBAGE_Z + 0.06], [0.14, 0.055, 0.035], OUTER, detail, 'mid', [0, 0, turn])),
+      [c + dx, lawn + dy, CABBAGE_Z + 0.022], [0.14, 0.055, 0.025], OUTER, detail, 'mid', [0, 0, turn])),
   ];
   return { parts: [], solid };
 }

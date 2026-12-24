@@ -56,6 +56,19 @@ const levelsOf = (name) => ALL.filter((level) => level.id <= 200 && PARTS[Math.c
 export function sharedTests(recipe, spots) {
   const { name } = recipe;
 
+  test(`every corner of every hill of the ${name} is a number`, () => {
+    const place = placeFor(name);
+    for (const preset of PRESETS) {
+      for (const level of [...levelsOf(name), ...SHAPES, ...ALL.filter((one) => one.id === 30)]) {
+        const front = place.front(layoutFor(level), preset);
+        for (const mesh of meshes(front.object)) {
+          assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite), `${mesh.name} of level ${level.id} (${level.rows.join(' ')}) on ${preset}`);
+        }
+        front.dispose();
+      }
+    }
+  });
+
   test(`ten hills of the ${name} side by side are not ten times the same hill`, () => {
     const parts = PARTS.flatMap((place, i) => (place === name ? [i * 10 + 1] : []));
     for (const first of parts) {
