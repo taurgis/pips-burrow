@@ -53,9 +53,16 @@ Changed, each a few lines:
 
 Needed:
 - **R1 or D1:** the card after level 10 has an empty space where the guest should move into the hill. Pip's hill does not exist yet.
-- **B1, U1:** at 375x667 the bubble covers the roof and part of the top tunnel of a hill of three tunnels.
 - **D1:** the card after level 10 has no `replay` button; a test through all ten has to expect the part card there.
 - **TR:** `coach-messages.js` is Dutch and English.
+
+## Later: the bubble off the hill
+
+On an upright phone Pip's words lay over the top tunnel of a hill of three tunnels (level 4, and level 11 with its name signs), and on an upright tablet also in levels 5, 8 and 9. Measured with the camera of the game over the 200 draft hills, it happened on every upright size but 390x844. Only hills of four or five tunnels had the words beside Home.
+
+Now every upright screen has them there, and the camera keeps 96 px free for them on a phone (it was 76) and 92 px on a tablet, as before. Where a hill is as high as the screen lets it be, it is up to 5% smaller on a phone for this; of levels 1 to 10 only level 4. The play screen no longer counts the tunnels. While Pip speaks, his words cover the level number and "Another level", as they did already on a tall hill.
+
+`tests/e2e/words.e2e.mjs` puts every line in every language into the bubble on seven sizes, 320x568 to 1024x768, and every level of the game under the camera. **TR:** a line of more than four rows on a phone (at 320x568 about 60 letters) makes it fail; shorten the line.
 
 ## 6. For the other Pip games
 

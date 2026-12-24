@@ -24,8 +24,6 @@ const OFFER_AFTER = 6;
 const ONE_AT_A_TIME = 4;
 /** Seconds the screen's own line about another level stays, so that it does not lie over the button. */
 const LINE_S = 4;
-/** From this many tunnels the hill fills the screen, and Pip's words go up beside Home. */
-const TALL = 4;
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').PipMood} PipMood */
@@ -226,7 +224,6 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onHelp: askPip,
         onBubble: tapBubble,
       });
-      hud.node.classList.toggle('play--tall', next.rows.length >= TALL);
       leftHanded();
       root.append(hud.node);
       coach.start?.(next, { resumed, isNew: fresh, canHelp: shows.help });

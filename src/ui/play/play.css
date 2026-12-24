@@ -73,21 +73,24 @@
 }
 @keyframes play-ring { to { box-shadow: 0 4px 0 var(--ink), 0 0 0 10px var(--sun); } }
 
-/* Pip's words: under the top row, over the sky above the hill. */
+/* Pip's words: beside Home, over the level number, and never on the hill. Under
+ * the top row is no sky to count on: on a narrow screen a low hill reaches as high
+ * as a tall one. So the camera keeps the room for his words free (--hud-top), and
+ * a browser test holds every line to it. On a wide screen they stand in the
+ * column at the side (below). */
+:root { --hud-top: 96px; }
 .play-bubble {
   position: absolute;
-  top: calc(max(var(--space-2), var(--safe-top)) + 62px);
-  left: max(var(--space-2), var(--safe-left));
+  top: max(var(--space-2), var(--safe-top));
+  left: calc(max(var(--space-2), var(--safe-left)) + 60px);
   right: max(var(--space-2), var(--safe-right));
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  width: -webkit-max-content;
-  width: max-content;
-  max-width: min(22rem, calc(100% - 2 * var(--space-2)));
-  min-height: var(--button-small);
-  margin: 0 auto;
+  width: auto;
+  min-height: 52px;
+  margin: 0;
   padding: var(--space-1) var(--space-3);
   color: var(--ink);
   font-family: var(--font);
@@ -97,6 +100,10 @@
   text-align: center;
   cursor: pointer;
   touch-action: manipulation;
+}
+:root[dir="rtl"] .play-bubble {
+  left: max(var(--space-2), var(--safe-left));
+  right: calc(max(var(--space-2), var(--safe-right)) + 60px);
 }
 .play-bubble .play-line-text { min-width: 0; overflow-wrap: break-word; }
 .play-speaker { width: 22px; height: 22px; }
@@ -141,15 +148,12 @@
   .play-bar .play-help { flex-basis: 132px; min-height: 100px; font-size: 20px; }
   .play-bar .play-icon { width: 36px; height: 36px; }
   .play-face { width: 46px; height: 62px; }
-  .play-bubble { top: calc(max(var(--space-2), var(--safe-top)) + 80px); max-width: 30rem; padding: var(--space-2) var(--space-3); font-size: 24px; }
-  .play-speaker { width: 30px; height: 30px; }
-}
-@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
-  .play--tall .play-bubble { top: max(var(--space-2), var(--safe-top)); left: calc(max(var(--space-2), var(--safe-left)) + 76px); }
-  :root[dir="rtl"] .play--tall .play-bubble {
+  .play-bubble { left: calc(max(var(--space-2), var(--safe-left)) + 76px); padding: var(--space-2) var(--space-3); font-size: 24px; }
+  :root[dir="rtl"] .play-bubble {
     left: max(var(--space-2), var(--safe-left));
     right: calc(max(var(--space-2), var(--safe-right)) + 76px);
   }
+  .play-speaker { width: 30px; height: 30px; }
 }
 
 /* A phone or tablet on its side: the buttons go to the sides, so the board gets
@@ -175,15 +179,18 @@
     gap: var(--space-3);
   }
   .play-bar .btn { flex: none; width: 100%; min-width: 0; }
-  .play-bubble {
+  .play-bubble,
+  :root[dir="rtl"] .play-bubble {
     top: auto;
     right: auto;
     bottom: max(var(--space-2), var(--safe-bottom));
+    left: max(var(--space-2), var(--safe-left));
+  }
+  .play-bubble {
     flex-direction: column;
     gap: var(--space-1);
     width: calc(var(--hud-side) - var(--space-2));
-    max-width: none;
-    margin: 0;
+    min-height: var(--button-small);
     padding: var(--space-1);
     font-size: 15px;
   }
@@ -192,7 +199,8 @@
   .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
   .play--left .play-bar,
   :root[dir="rtl"] .play--left .play-bar { right: auto; left: max(var(--space-2), var(--safe-left)); }
-  .play--left .play-bubble { left: auto; right: max(var(--space-2), var(--safe-right)); }
+  .play--left .play-bubble,
+  :root[dir="rtl"] .play--left .play-bubble { left: auto; right: max(var(--space-2), var(--safe-right)); }
   :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
 }
 

@@ -208,14 +208,6 @@ test('a level that comes in makes Pip wait', () => {
   assert.equal(bubble(at).hidden, false);
 });
 
-test('a tall hill sends Pip’s words up beside Home', () => {
-  const at = open();
-  at.ui.start(level(), false, false);
-  assert.equal(at.byClass('play').classList.contains('play--tall'), false);
-  at.ui.start(level(121, { rows: ['rm', 'mr', 'rm', 'mr', 'rm'] }), false, false);
-  assert.equal(at.byClass('play').classList.contains('play--tall'), true);
-});
-
 test('left-handed turns the buttons round', () => {
   const at = open({ leftHanded: true });
   at.ui.start(level(), false, false);
