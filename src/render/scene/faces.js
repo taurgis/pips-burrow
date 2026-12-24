@@ -1,12 +1,12 @@
 /**
  * @file Small flat faces of the families, the mouse and the badger, for a name sign or a picture: each
  * is told apart by its outline alone (long ears, spikes, eyes on top, a bill), so that it reads in grey
- * too. A face is about 1 wide and 1 high, faces +z, and is built from thin plates that lie on each
- * other: together at most `FACE_DEEP` times its size deep. Glue them with `solidMesh(parts, name, false)`
+ * too. A face is about 1 wide and 1 high, faces +z, and is built from flat shapes that lie just before
+ * each other: together at most `FACE_DEEP` times its size deep. Glue them with `solidMesh(parts, name, false)`
  * (places/hill.js): they have no attribute for an ink line.
  */
 
-import { plate } from '../places/shapes.js';
+import { flatShape } from './flat.js';
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
 
@@ -19,7 +19,7 @@ const STEP = 0.005;
 export const FACE_DEEP = 0.1;
 
 /** An outline: an oval, turned by `tilt`. */
-function oval(cx, cy, rx, ry, tilt = 0, sides = 18) {
+function oval(cx, cy, rx, ry, tilt, sides) {
   const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
   return Array.from({ length: sides }, (_, i) => {
     const at = (i / sides) * Math.PI * 2;
@@ -42,14 +42,16 @@ export function faceOf(animal, { detail, size, at: [x, y, z] }) {
   const place = (points) => points.map(([px, py]) => /** @type {[number, number]} */ ([x + px * size, y + py * size]));
   const flat = (points, colour) => {
     layer += 1;
-    parts.push(plate(place(points), { z0: z, z1: z + layer * STEP * size, detail }, colour));
+    parts.push(flatShape(place(points), z + layer * STEP * size, colour));
   };
+  // fewer corners on a weaker device: a face is small on the screen
+  const sides = 8 + detail.level * 2;
   /** An oval with its line. */
   const shape = (cx, cy, rx, ry, colour, tilt = 0) => {
-    flat(oval(cx, cy, rx + EDGE, ry + EDGE, tilt), LINE);
-    flat(oval(cx, cy, rx, ry, tilt), colour);
+    flat(oval(cx, cy, rx + EDGE, ry + EDGE, tilt, sides + 2), LINE);
+    flat(oval(cx, cy, rx, ry, tilt, sides + 2), colour);
   };
-  const dot = (cx, cy, rx, ry, colour, tilt = 0) => flat(oval(cx, cy, rx, ry, tilt, 10), colour);
+  const dot = (cx, cy, rx, ry, colour, tilt = 0) => flat(oval(cx, cy, rx, ry, tilt, sides - 2), colour);
   const eyes = (dx, cy, r) => [-dx, dx].forEach((ex) => dot(ex, cy, r, r * 1.15, LINE));
 
   DRAW[animal]({ shape, dot, eyes, flat });

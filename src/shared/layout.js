@@ -31,8 +31,12 @@ const ROOF_THICK = 0.3;
 /** Half of the hole of a shaft, and how thick its lid is. */
 export const HOLE = 0.48;
 const LID = 0.1;
-/** Who climbs the ladder of a shaft stands at this depth; the ladder is behind, against the back wall. */
+/** Who climbs the ladder of a shaft stands at this depth; the ladder is behind, against the back wall,
+ *  and stands out from it far enough to be seen in front of the lamps. */
 export const CLIMB_Z = -0.18;
+const LADDER_THICK = 0.028;
+/** Half of how wide the gate at the foot of a shaft is. */
+const GATE_HALF = 0.5;
 /** A bend: where somebody drops down beyond the last places, how far its far wall is, and what is solid. */
 const DROP = 1.15;
 const FAR_WALL = 1.69;
@@ -140,14 +144,29 @@ function placesOutside(count, gates, half) {
   return best.map((x) => /** @type {Point} */ ([x, LAWN, GRASS_Z]));
 }
 
-/** Where the sign of a tunnel hangs: in the middle, or beside a shaft, whose hole goes through the floor.
+/** A ladder against the back wall, sticking out above the hill; at its foot the frame of a gate round it,
+ *  as flat as the ladder, under the lowest floor; and the cut edges of every floor and roof that the hole
+ *  goes through, on their fronts.
+ *  @param {number} x of the column @param {number[][]} slabs top and thickness, the roof first */
+function shaftParts(x, slabs) {
+  const [roofTop] = slabs[0];
+  return {
+    ladder: /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + LADDER_THICK]]),
+    gate: /** @type {Block} */ ([[x - GATE_HALF, LAWN, WALL_Z], [x + GATE_HALF, LAWN + 1.27, WALL_Z + LADDER_THICK]]),
+    edges: /** @type {Block[]} */ (slabs.flatMap(([top, thick]) => [-HOLE, HOLE].map((side) => (
+      [[x + side - 0.035, top - thick, FRONT_Z], [x + side + 0.035, top, FRONT_Z + 0.03]])))),
+  };
+}
+
+/** Where the sign of a tunnel hangs: in the middle, or beside a shaft, whose hole goes through the floor;
+ *  between two holes that leave no room, just outside the last place.
  *  @param {number[]} places x of each place @param {number[]} gates x of each */
 function signAt(places, gates) {
   const [low, high] = [Math.min(...places), Math.max(...places)];
   const apart = HOLE + SIGN.width / 2 + 0.02;
   const middle = (low + high) / 2;
   const free = [middle, ...gates.flatMap((x) => [x - apart, x + apart])]
-    .filter((x) => x >= low && x <= high && gates.every((gate) => Math.abs(x - gate) >= apart - 1e-9));
+    .filter((x) => x >= low - apart && x <= high + apart && gates.every((gate) => Math.abs(x - gate) >= apart - 1e-9));
   return free.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle) || b - a)[0] ?? middle;
 }
 
@@ -228,8 +247,8 @@ export function layoutOf(hill) {
       [[Math.min(turn.wall, beyond), low, WALL_Z], [Math.max(turn.wall, beyond), high, FRONT_Z]],
     ]);
   });
-  /** The rails of each ladder, thin and flat against the back wall, sticking out above the hill. */
-  const ladders = gates.map((x) => /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + 0.02]]));
+  /** What each shaft puts up, from the left (`shaftParts`). */
+  const shafts = gates.map((x) => shaftParts(x, [[roofTop, ROOF_THICK], ...hill.rows.map((_, r) => [floor(r), SLAB])]));
   /** What a bed or a nest puts up on its place: a plate against the back wall. Everything else of it is
    *  flat. Where a ladder passes, the plate is as thin as the ladder. */
   const plate = (/** @type {number} */ spot, /** @type {number} */ height) => {
@@ -265,7 +284,8 @@ export function layoutOf(hill) {
   /** @type {Block} */
   const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
   const ideas = [...pillowsOf(hill, spots), ...framesOf(hill, spots), ...paintOf(hill, spots, gates)];
-  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign, ...signs, ...ideas];
+  const solids = [...floors, ...roof, wall, grass, ...bendSolids,
+    ...shafts.flatMap(({ ladder, gate, edges }) => [ladder, gate, ...edges]), ...beds, ...nests, ...sign, ...signs, ...ideas];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
   return {
@@ -281,6 +301,7 @@ export function layoutOf(hill) {
     hatches,
     ...(board ? { board } : {}),
     ...(signs.length ? { signs } : {}),
+    ...(shafts.length ? { shafts } : {}),
     bends: turns.map(({ rows: joined, side, x, wall: far }) => ({ rows: joined, side, x, wall: far })),
   };
 }

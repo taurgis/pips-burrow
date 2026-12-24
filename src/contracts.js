@@ -164,10 +164,12 @@
  * `size`: half of the width of the hill and its height above the grass. `lawn`: the height of the grass.
  * `board`: the board above the hill that shows a goal, in a level that has one. `signs`: the name signs
  * on the fronts of the floors, from the top down, one for each row that has a letter in `level.signs`.
+ * `shafts`: what each shaft puts up, from the left: its ladder, the posts and the beam of the gate at its
+ * foot, and the cut edges of the roof and the floors.
  */
 /** @typedef {{ hill: Hill, spots: Point[], mouths: [Point, Point][], outside: Point[], springs: [Point, Point],
  *              floors: Block[], solids: Block[], size: [number, number], lawn: number, hatches?: Block[], board?: Block,
- *              signs?: Block[], bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
+ *              signs?: Block[], shafts?: { ladder: Block, gate: Block, edges: Block[] }[], bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from level to

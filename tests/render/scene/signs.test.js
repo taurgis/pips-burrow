@@ -9,6 +9,7 @@ import { DETAIL } from '../../../src/render/engine/geo.js';
 import { FAMILIES, readLevel } from '../../../src/shared/hill.js';
 import { HOLE, layoutOf } from '../../../src/shared/layout.js';
 import { drafts } from '../../../tools/clip/boards.mjs';
+import { cost } from './budget.js';
 import { boardPlays, draftsWith } from './drafts.js';
 import { outside } from './inside.js';
 
@@ -30,7 +31,9 @@ test('a sign hangs under each tunnel that has one, on its floor and so over nobo
 });
 
 test('a sign never hangs over the hole of a shaft', () => {
-  for (const level of signed.filter((one) => one.shafts?.length)) {
+  // a short tunnel with a shaft in both its places: the sign hangs outside them
+  const tight = { ...EXAMPLES.find((one) => one.id === 101), rows: ['mh', 'hm', 'mh'], shafts: [0, 1], signs: 'm..' };
+  for (const level of [tight, ...signed.filter((one) => one.shafts?.length)]) {
     const layout = layoutOf(readLevel(level));
     const gates = layout.hill.ways.filter((way) => way.kind === 'shaft').map((way) => layout.mouths[layout.hill.ways.indexOf(way)][0][0]);
     for (const [[x0], [x1]] of layout.signs ?? []) {
@@ -58,6 +61,17 @@ test('the signs are drawn inside their blocks', () => {
       const root = new Group();
       root.add(props.object);
       assert.deepEqual(outside(root, layout.solids), [], `level ${level.id}`);
+    }
+  }
+});
+
+test('the fullest draft with signs stays far within the budget for ideas', () => {
+  for (const [preset, most] of /** @type {const} */ ([['high', 1500], ['balanced', 1200], ['saver', 800]])) {
+    for (const level of signed) {
+      const layout = layoutOf(readLevel(level));
+      const props = /** @type {NonNullable<typeof signs.props>} */ (signs.props)(level, layout, preset, /** @type {any} */ ({}));
+      const { calls, triangles } = cost(props.object);
+      assert.ok(calls === 1 && triangles <= most, `level ${level.id} ${preset}: ${calls} calls, ${triangles} triangles`);
     }
   }
 });

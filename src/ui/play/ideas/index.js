@@ -31,6 +31,7 @@ import { mixed } from './mixed.js';
 import { nests } from './nests.js';
 import { photos } from './photos.js';
 import { rooms } from './rooms.js';
+import { shaft, shafts } from './shaft.js';
 import { signs } from './signs.js';
 import { uneven } from './uneven.js';
 
@@ -52,4 +53,4 @@ import { uneven } from './uneven.js';
  */
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [signs, uneven, mixed, photos, nests, bend, bed, rooms];
+export const IDEAS = [signs, uneven, shaft, mixed, photos, shafts, nests, bend, bed, rooms];

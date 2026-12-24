@@ -64,7 +64,7 @@ Without ideas 200 levels are two thirds twins. So nearly every part brings somet
 | --- | --- | --- | --- | --- |
 | Name sign | 11 | `signs` | The home is only right for the family of its sign. A tunnel may be without | A small wooden sign under the tunnel with the face of that family. Never a word |
 | Short and long | 21 | the shape of `rows` | Nothing new: the tunnels and the families are not equally large | A hill like stairs, a diamond, or tunnels that jut out |
-| Shaft | 31, two from 101 | `shafts` | A way straight down through all tunnels with a place in that column. In at the top, out at the foot, or the other way round. Homes stay the tunnels | A ladder at the back, a hole at the top of the hill, a small gate at the foot |
+| Shaft | 31, two from 101 | `shafts` | A way straight down through all tunnels with a place in that column. In at the top, out at the foot, or the other way round. Homes stay the tunnels | A ladder at the back, a hole at the top of the hill, a small gate at the foot. With two, one has round signs and the other pointed ones |
 | One way | 51 | `ends` | Nobody can go in at the closed end. Coming out there is fine | A round red sign with a white bar, and no arrow |
 | Mouse | 61 | `*` | Fits in every home | Small, pink ears, waves at everybody |
 | Badger | 81 | `#` | Moves along, but does not fit through the hole: a push that would bring him out cannot be done. Fits in every home, and never leaves the hill | Broad and heavy, fills his place. Shakes his head when somebody tries |

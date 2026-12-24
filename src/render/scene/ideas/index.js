@@ -13,6 +13,7 @@ import { mixed } from './mixed.js';
 import { nests } from './nests.js';
 import { photos } from './photos.js';
 import { rooms } from './rooms.js';
+import { shaft } from './shaft.js';
 import { signs } from './signs.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
@@ -76,4 +77,4 @@ import { signs } from './signs.js';
  */
 
 /** @type {readonly BoardIdea[]} */
-export const BOARD_IDEAS = [signs, mixed, photos, nests, bend, bed, rooms];
+export const BOARD_IDEAS = [signs, shaft, mixed, photos, nests, bend, bed, rooms];

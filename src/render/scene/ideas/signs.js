@@ -8,8 +8,9 @@ import { Group } from 'three';
 import { familyOfLetter } from '../../../shared/hill.js';
 import { DETAIL } from '../../engine/geo.js';
 import { solidMesh } from '../../places/hill.js';
-import { ball, plate, roundRect } from '../../places/shapes.js';
+import { roundRect } from '../../places/shapes.js';
 import { faceOf } from '../faces.js';
+import { flatRect, flatShape } from '../flat.js';
 
 /** @typedef {import('../../../contracts.js').Family} Family */
 
@@ -31,10 +32,10 @@ export const signs = {
       const [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2];
       const depth = z1 - z0;
       return [
-        plate(roundRect(x0, y0, x1, y1, 0.09, detail), { z0, z1: z0 + depth * 0.15, detail }, RIM),
-        plate(roundRect(x0 + 0.025, y0 + 0.025, x1 - 0.025, y1 - 0.025, 0.07, detail), { z0, z1: z0 + depth * 0.3, detail }, BOARD),
-        ...[x0 + 0.055, x1 - 0.055].map((nail) => ball([nail, y1 - 0.055, z0 + depth * 0.3], 0.018, NAIL, detail, 'tiny')),
-        ...faceOf(families[i], { detail, size: FACE, at: [x, y, z0 + depth * 0.3] }),
+        flatShape(roundRect(x0, y0, x1, y1, 0.09, detail), z0 + depth * 0.2, RIM),
+        flatShape(roundRect(x0 + 0.025, y0 + 0.025, x1 - 0.025, y1 - 0.025, 0.07, detail), z0 + depth * 0.3, BOARD),
+        ...[x0 + 0.055, x1 - 0.055].map((nail) => flatRect(nail - 0.015, y1 - 0.07, nail + 0.015, y1 - 0.04, z0 + depth * 0.4, NAIL)),
+        ...faceOf(families[i], { detail, size: FACE, at: [x, y, z0 + depth * 0.4] }),
       ];
     });
     const object = new Group();
