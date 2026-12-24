@@ -18,6 +18,8 @@ import { signs } from './signs.js';
 import { badger } from './badger.js';
 import { ends } from './ends.js';
 import { mouse } from './mouse.js';
+import { queue } from './queue.js';
+import { two } from './two.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').Layout} Layout */
@@ -80,4 +82,4 @@ import { mouse } from './mouse.js';
  */
 
 /** @type {readonly BoardIdea[]} */
-export const BOARD_IDEAS = [signs, shaft, mixed, ends, mouse, photos, badger, nests, bend, bed, rooms];
+export const BOARD_IDEAS = [signs, shaft, mixed, ends, mouse, photos, badger, two, nests, bend, bed, rooms, queue];
