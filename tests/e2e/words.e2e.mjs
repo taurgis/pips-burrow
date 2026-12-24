@@ -10,6 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PerspectiveCamera } from 'three';
 import { LEVELS } from '../../src/levels/index.js';
+import { extentOf } from '../../src/render/scene/extent.js';
 import { createFit } from '../../src/render/scene/fit.js';
 import { arrowAt } from '../../src/render/scene/targets.js';
 import { readLevel } from '../../src/shared/hill.js';
@@ -51,7 +52,8 @@ function cameraOn(width, height, insets) {
   const fit = createFit(/** @type {any} */ ({ camera, canvas, width, height }));
   return (level) => {
     const layout = layoutOf(readLevel(level));
-    fit.frame(layout);
+    // The made-up hills have a name for a number; the shape of their top needs a number.
+    fit.frame(layout, extentOf(Number.isInteger(level.id) ? level : { ...level, id: 990 }, layout));
     fit.setInsets(insets);
     return { layout, fit };
   };

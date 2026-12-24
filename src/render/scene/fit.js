@@ -6,13 +6,27 @@
  * Whoever walks on the grass comes towards the camera and is drawn lower than
  * the lawn under the hill. Where that would take their feet off the screen, as
  * it does on a screen on its side, the picture moves up into the room above the
- * top tunnel. Only when that is not enough does the hill get smaller. The camera
- * does not turn for it: from lower down a ledge would hide the feet behind it.
+ * top tunnel. What an idea hangs in front of them (`Extent.low`) is also kept
+ * above the buttons. Only when that is not enough does the hill get smaller. The
+ * camera does not turn for it: from lower down a ledge would hide the feet
+ * behind it.
+ *
+ * The crest of the mound (`Extent.crest`) is kept on the screen too. A tablet
+ * has large animals, and steps back for it as far as it needs. An upright phone
+ * has room over the hill. A phone on its side has none: there a hill of up to
+ * three tunnels, whose animals are large, steps back for its crest by at most
+ * 15%, and a taller one, whose animals are small already, loses some of it.
  */
 
 import { Vector3 } from 'three';
 
 /** @typedef {import('../../contracts.js').Layout} Layout */
+/** @typedef {import('../../contracts.js').Point} Point */
+/**
+ * What has to be in view beyond the layout: the highest point of the mound, and
+ * the lowest points of what stands in front of the hill.
+ * @typedef {{ crest?: number, low?: Point[] }} Extent
+ */
 
 const DOWN = (5 * Math.PI) / 180;
 /** Room kept beside the mushrooms, so that no arrow comes near the edge. */
@@ -26,6 +40,8 @@ const HEADROOM = [1.1, 0.75, 0.4, 0.2];
 const SMALLER = 1.005;
 /** How far forward feet come: with one outside, and walking round another one. */
 const FEET_Z = [1.65, 2.65];
+/** Those outside stand at this depth (shared/layout.js). */
+const STAND_Z = 1.2;
 /** Feet are a hair in the grass, and they stay this much of the screen inside it. */
 const UNDER = 0.02;
 const EDGE = 0.006;
@@ -33,6 +49,18 @@ const EDGE = 0.006;
  *  off the top of the screen for the feet (shared/layout.js). */
 const ROOF = 1.1;
 const ROOF_Z = 0.46;
+/** The turf of the crest is at this depth; the darker grass behind it stands this much higher and
+ *  further back (places/hill.js). */
+const TURF_Z = -0.6;
+const BEHIND = 0.24;
+const BEHIND_Z = -1.35;
+/** Step back, the button in the middle, stands this much lower than the room kept for the bar. */
+const BAR_SLACK = 12;
+/** What a phone on its side gives up of the size of its animals for the crest, on a hill of at most
+ *  this many tunnels. */
+const GIVE = { share: 0.15, tunnels: 3 };
+/** A screen this large, in CSS px, is a tablet (ui/play/play.css). */
+const TABLET = { width: 700, height: 600 };
 /** A new level comes in from a little further off. */
 const ARRIVE_S = 0.4;
 const FAR_OFF = 0.1;
@@ -43,6 +71,8 @@ export function createFit(engine) {
   let insets = { top: 0, right: 0, bottom: 0, left: 0 };
   /** @type {Layout|null} */
   let layout = null;
+  /** @type {Extent} */
+  let extent = {};
   const middle = new Vector3();
   let distance = 20;
   let fitted = '';
@@ -62,26 +92,56 @@ export function createFit(engine) {
   const height = (/** @type {Vector3} */ spot) => point.copy(spot).project(camera).y;
 
   /**
-   * Moves the picture up, and steps back when it has to, so that feet on the grass
-   * are on the screen with the top tunnel, a climber above it and a goal's board.
+   * Moves the picture up or down, and steps back when it has to, so that feet on
+   * the grass are on the screen with the top tunnel, a climber above it, a goal's
+   * board and, where there is room, the crest of the mound.
    */
   function lift() {
     const { width, height: tall } = engine;
     const { top, right, bottom, left } = insets;
     const { size, lawn, spots, outside, board, hatches } = /** @type {Layout} */ (layout);
-    const sole = new Vector3(0, lawn - UNDER, FEET_Z[outside.length > 1 ? 1 : 0]);
+    const { crest, low = [] } = extent;
     // With a shaft somebody climbs out on top, and `size` has their room in it.
     const roof = hatches?.length ? lawn + size[1] : Math.max(...spots.map(([, y]) => y)) + ROOF;
     const tops = [new Vector3(0, roof, ROOF_Z), ...board ? [new Vector3(0, board[1][1], board[1][2])] : []];
-    const highest = () => Math.max(...tops.map(height));
-    const lowest = -1 + 2 * EDGE;
+    const crown = crest === undefined ? []
+      : [new Vector3(0, crest, TURF_Z), new Vector3(0, crest + BEHIND, BEHIND_Z)];
+    const edge = -1 + 2 * EDGE;
+    // Each with the lowest it may come: feet to the edge of the screen, the rest above the buttons.
+    const feet = /** @type {[Vector3, number]} */ ([new Vector3(0, lawn - UNDER, FEET_Z[outside.length > 1 ? 1 : 0]), edge]);
+    // Buttons at the sides leave the foot of the screen free; else they are a bar along it.
+    const sides = Boolean(left || right);
+    const bar = sides ? edge : edge + (2 * Math.max(0, bottom - BAR_SLACK)) / tall;
+    const roomy = width >= TABLET.width && tall >= TABLET.height;
+    const spot = (/** @type {Point} */ at) => /** @type {[Vector3, number]} */ ([new Vector3(...at), bar]);
+    // A tablet that moves down for the crest does not take those outside under the buttons.
+    const hung = [...low.map(spot), ...roomy && crown.length ? [spot([0, lawn, STAND_Z])] : []];
+    /** How much of the screen, from -1 to 1, is missing below, and above. */
+    const under = (/** @type {[Vector3, number][]} */ list) => Math.max(...list.map(([at, limit]) => limit - height(at)));
+    const over = (/** @type {Vector3[]} */ list, /** @type {number} */ limit) => Math.max(...list.map(height)) - limit;
+    // Pip's words stand over an upright screen, and nothing of the hill is moved up under them.
+    const ceiling = sides ? 1 : 1 - (2 * top) / tall;
+    // A tablet steps back for what hangs low and for the crest. A phone on its side does a little for the
+    // crest of a low hill. Else a phone only moves the picture, as far as it can.
+    const must = roomy ? [feet, ...hung] : [feet];
+    const gives = !roomy && width > tall && /** @type {Layout} */ (layout).hill.rows.length <= GIVE.tunnels;
+    const far = distance / (1 - GIVE.share);
+    const forCrown = () => crown.length > 0 && (roomy || (gives && distance * 1.005 <= far));
+    const short = () => under(must) + Math.max(over(tops, roomy && low.length ? ceiling : 1),
+      forCrown() ? over(crown, -edge) : -Infinity) > 0;
     place(distance);
-    for (let i = 0; i < 40 && highest() - height(sole) > 1 - lowest; i += 1) {
+    for (let i = 0; i < 60 && short(); i += 1) {
       distance *= 1.005;
       place(distance);
     }
-    const short = Math.max(0, lowest - height(sole));
-    camera.setViewOffset(width, tall, (right - left) / 2, (bottom - top) / 2 + (short * tall) / 2, width, tall);
+    let shift = Math.max(0, under([feet]));
+    // What hangs low comes up above the buttons, but never pushes the hill into the room for Pip's words.
+    const room = -over(tops, ceiling);
+    if (hung.length) shift = Math.max(shift, Math.min(under(hung), room));
+    // What is cut off at the top comes down into whatever room is left below.
+    const cut = over([...tops, ...crown], -edge);
+    if (cut + shift > 0) shift = Math.max(under([feet]), hung.length ? Math.min(under(hung), shift) : -Infinity, -cut);
+    camera.setViewOffset(width, tall, (right - left) / 2, (bottom - top) / 2 + (shift * tall) / 2, width, tall);
   }
 
   /** The distance from which the hill fits with this much room above it. */
@@ -142,10 +202,11 @@ export function createFit(engine) {
   const box = () => canvas.getBoundingClientRect();
 
   return {
-    /** @param {Layout} next */
-    frame(next) {
+    /** @param {Layout} next @param {Extent} [seen] */
+    frame(next, seen = {}) {
       land();
       layout = next;
+      extent = seen;
       fit();
     },
     /** @param {import('../../contracts.js').Insets} next */
