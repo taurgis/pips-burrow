@@ -170,7 +170,9 @@ function tunnelShade(rows, earth, detail) {
 function lightFromSide(parts, shape) {
   const low = shape.sides[shape.sides.length - 1];
   const wide = (low.right - low.left) / 2 + 0.6;
-  for (const { attributes: { position, color } } of parts) {
+  for (const { userData, attributes: { position, color } } of parts) {
+    // What has its own light and shade, such as the bush, keeps it.
+    if (userData.lit) continue;
     for (let i = 0; i < position.count; i += 1) {
       const k = (position.getX(i) - shape.middle) / wide;
       color.setXYZ(i, color.getX(i) * (1 - 0.2 * k), color.getY(i) * (1 - 0.23 * k), color.getZ(i) * (1 - 0.26 * k));
