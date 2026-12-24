@@ -71,9 +71,9 @@ function figure(/** @type {import('../../../src/contracts.js').Animal} */ animal
     return list.map((bone) => bone.getWorldPosition(at).toArray());
   };
   return {
-    step(/** @type {import('../../../src/contracts.js').Pose} */ pose) {
+    step(/** @type {import('../../../src/contracts.js').Pose} */ pose, calm = false) {
       drawing.set(0, pose);
-      drawing.update(STEP, false);
+      drawing.update(STEP, calm);
     },
     feet: () => places(paws),
     joints: () => places(bones.filter((bone) => /^(paw|foot|head|body)/.test(bone.name))),
@@ -97,7 +97,8 @@ const angle = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(Mat
 /** One animal through one push: the furthest that a standing foot goes, and the biggest jump. */
 function follow(layout, plan, rest, id, animal, found) {
   const made = figure(animal);
-  for (let i = 0; i < 30; i += 1) made.step(rest);
+  // Calm, so that nothing is done by itself meanwhile: a paw that is lifted would give a sole that is too high.
+  for (let i = 0; i < 30; i += 1) made.step(rest, true);
   const soles = made.feet().map((foot) => (animal === 'pip' ? PIP_FOOT : foot[1] - rest.y));
   /** Where each foot came down, and what it has gone meanwhile. */
   const stood = soles.map(() => null);
