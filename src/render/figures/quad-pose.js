@@ -27,6 +27,8 @@ const HOLD = {
   ry: 0, rz: 0, rpitch: 0, rroll: 0, rsx: 1, rsy: 1, pivot: 0,
   // The body on top of that, and the rest.
   bob: 0, fwd: 0, pitch: 0, yaw: 0, roll: 0, squash: 0,
+  // Drawn out along its back, as in the middle of a jump (and a little narrower and lower for it).
+  long: 0,
   // The hind end of a back that stretches and bunches (`Plan.rump`), with the hips and the tail.
   rumpY: 0, rumpZ: 0,
   headPitch: 0, headYaw: 0, headRoll: 0, headFwd: 0, headDrop: 0,
@@ -89,6 +91,19 @@ export function walk(s, gait, lift, far, much) {
   }
 }
 
+/**
+ * Takes the paws that are off the floor up with a body that bounds up, so that their legs keep their length
+ * and are not drawn out to the floor. A paw that stands stays where it is.
+ * @param {Shape} s with `walk` and `moveWith` in it @param {import('../travel/gaits/index.js').Gait} gait
+ */
+export function liftWith(s, gait, far, much) {
+  for (const foot of FEET) {
+    const g = frac(far / gait.stride + gait.phase[NAMED[foot]]);
+    if (g < gait.duty) continue;
+    s[`${foot}y`] += Math.max(0, s.ry) * Math.sin((Math.PI * (g - gait.duty)) / (1 - gait.duty)) * much;
+  }
+}
+
 /** How the whole body moves in this pose, from the gait. In calm motion there is no twist.
  *  @param {Shape} s @param {import('../travel/gaits/index.js').Gait} gait
  *  @param {import('../../contracts.js').Pose} pose @param {boolean} calm */
@@ -103,17 +118,29 @@ export function moveWith(s, gait, pose, calm) {
 /* ---------------------------------------------------------------- paws */
 
 /**
- * Brings a carried paw `much` of the way to a place as it is seen from outside: `y` up from the feet, `z`
- * ahead. So a leg that drives or reaches points where it should, however the body is tipped above it.
- * @param {Shape} s with the whole body's move in it already (`moveWith`) @param {string} foot
+ * Swings a leg that is off the floor from its hip, `ahead` radians forward of straight down as seen from
+ * outside and `long` times as long as it is at rest. A leg is swung, never drawn out like elastic: keep
+ * `long` under 1.25. Set the paw's own pitch (`tipPaws`) first. `much` blends from where it is.
+ * @param {Plan} plan @param {Shape} s with the whole body's move and pitch in it already
+ * @param {string} foot
  */
-export function pawTo(s, foot, y, z, much) {
-  const c = Math.cos(s.rpitch);
-  const n = Math.sin(s.rpitch);
-  const up = y - s.pivot - s.ry;
-  const on = z - s.rz;
-  s[`${foot}y`] += (up * c + on * n + s.pivot - s.bob - s[`${foot}y`]) * much;
-  s[`${foot}z`] += (on * c - up * n - s.fwd - s[`${foot}z`]) * much;
+export function swingLeg(plan, s, foot, ahead, long, much) {
+  const hind = foot[0] === 'h';
+  const hip = plan.hips[foot];
+  const rest = plan.paws[foot];
+  const reach = Math.hypot(rest[1] + plan.ankle - hip[1], rest[2] - hip[2]) * long;
+  const way = ahead + s.rpitch + s.pitch;
+  const own = hind ? s.hindPitch : s.frontPitch;
+  const y = hip[1] + (hind ? s.rumpY : 0) - Math.cos(way) * reach - plan.ankle * Math.cos(own);
+  const z = hip[2] + (hind ? s.rumpZ : 0) + Math.sin(way) * reach - plan.ankle * Math.sin(own);
+  s[`${foot}y`] += (y - s[`${foot}y`]) * much;
+  s[`${foot}z`] += (z - s[`${foot}z`]) * much;
+}
+
+/** Tips the front or hind paws `much` of the way to `tip` as seen from outside (toes down above 0).
+ *  @param {Shape} s @param {'frontPitch'|'hindPitch'} which */
+export function tipPaws(s, which, tip, much) {
+  s[which] += (tip - s.rpitch - s.pitch - s[which]) * much;
 }
 
 /** How far a paw is pitched: with the body as far as it goes along (the short way round, in a somersault),

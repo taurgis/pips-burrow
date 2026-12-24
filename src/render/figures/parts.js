@@ -76,11 +76,18 @@ export function around(count, from = 1, to = -1) {
 
 /**
  * A leg, a soft blob from the hip down to the ankle, built straight down so that
- * the joint can turn and stretch it (quad.js).
+ * the joint can turn and stretch it (quad.js). `taper`: that much thicker at the
+ * hip and thinner at the ankle, so that a leg that is swung out reads as a leg.
  * @param {string} joint @param {Triple} hip @param {number} long @param {number} wide
  */
-export function limb(joint, hip, long, wide, seg, colour) {
-  return part(joint, soft3([hip[0], hip[1] - long * 0.5, hip[2]], [wide, long * 0.62, wide * 1.08], seg, colour));
+export function limb(joint, hip, long, wide, seg, colour, taper = 0) {
+  const shape = soft3([hip[0], hip[1] - long * 0.5, hip[2]], [wide, long * 0.62, wide * 1.08], seg, colour);
+  const at = shape.attributes.position;
+  for (let i = 0; i < at.count; i += 1) {
+    const much = 1 + taper * Math.max(-1, Math.min(1, ((at.getY(i) - hip[1]) / long) * 2 + 1));
+    at.setXYZ(i, hip[0] + (at.getX(i) - hip[0]) * much, at.getY(i), hip[2] + (at.getZ(i) - hip[2]) * much);
+  }
+  return part(joint, shape);
 }
 
 /** A copy of a shape whose vertices follow one joint. */

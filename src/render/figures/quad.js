@@ -129,10 +129,12 @@ export function bendQuad(plan, rig, s) {
   moveAll(rig.move.bone, s);
   body.position.set(bx, by + s.bob, bz + s.fwd);
   aim(rig.body, s.pitch, s.yaw, s.roll);
-  body.scale.set((1 + s.squash * 0.35) * left, (1 - s.squash) * left, (1 + s.squash * 0.25) * left);
+  body.scale.set((1 + s.squash * 0.35 - s.long * 0.3) * left, (1 - s.squash - s.long * 0.4) * left, (1 + s.squash * 0.25 + s.long) * left);
   whole.copy(rig.move.bone.quaternion).multiply(body.quaternion);
   bodyMatrix.compose(body.position, body.quaternion, body.scale).premultiply(moveMatrix);
   bendHead(rig, s);
+  // Only the back is drawn out: the head stays the shape it is.
+  rig.head.bone.scale.set(1 / (1 - s.long * 0.3), 1 / (1 - s.long * 0.4), 1 / (1 + s.long));
   if (rig.rump) place(rig.rump, 0, s.rumpY, s.rumpZ);
   for (const foot of FEET) bendLeg(plan, rig, s, foot, left);
   if (rig.ball) {

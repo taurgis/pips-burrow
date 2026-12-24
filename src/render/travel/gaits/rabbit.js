@@ -31,7 +31,7 @@ export default Object.freeze({
     if (how === 'go') {
       const f = far / 0.52;
       const up = Math.max(0, Math.sin(2 * Math.PI * (f - Math.floor(f))));
-      return { y: 0.085 * up * k, pitch: -0.16 * Math.sin(2 * Math.PI * f) * k };
+      return { y: 0.065 * up * k, pitch: -0.16 * Math.sin(2 * Math.PI * f) * k };
     }
     if (how === 'gather') return { sx: 1 + 0.03 * k, sy: 1 - 0.14 * k };
     if (how === 'leap') {

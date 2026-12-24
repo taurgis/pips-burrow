@@ -8,7 +8,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout,
 } from './motion.js';
-import { moveWith, neutralOf, pawTo, walk } from './quad-pose.js';
+import {
+  moveWith, neutralOf, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
@@ -70,18 +72,18 @@ export function shape(s, pose, m) {
     s.carry = off;
     s.stretch = back;
     s.bob += 0.12 * back;
-    s.fwd += 0.08 * back;
+    s.fwd += 0.095 * back;
     s.squash -= 0.07 * back;
+    tipPaws(s, 'hindPitch', 2.5, back);
     for (const [foot, side] of /** @type {const} */ ([['hl', 1], ['hr', -1]])) {
       s[`${foot}x`] -= side * 0.015 * back;
       s[`${foot}y`] += 0.03 * reach * (1 - settle);
-      pawTo(s, foot, -0.1, -0.32, back);
+      swingLeg(plan, s, foot, -1.1, 1.18, back);
     }
     for (const foot of ['fl', 'fr']) {
       s[`${foot}y`] += 0.1 * off * (1 - reach);
       s[`${foot}z`] += -0.11 * off * (1 - reach) + 0.07 * reach * (1 - settle);
     }
-    s.hindPitch += 0.6 * back;
   } else if (how === 'gather' || how === 'curl' || how === 'ball') {
     const much = how === 'gather' ? k : 1;
     s.bob -= (how === 'gather' ? 0.055 : 0.02) * much;
