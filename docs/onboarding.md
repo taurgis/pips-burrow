@@ -112,11 +112,11 @@ First level of a part, a small hill, that idea alone, no other new thing. For th
 | Shaft | From above somebody drops in and somebody pops out at the gate | Nu kan het ook van boven! · *Now from above as well!* | Van boven naar beneden, plop! · *From top to bottom, pop!* |
 | Toad, fourth tunnel | A higher hill with an easy way | Dag padden! De heuvel groeit. · *Hello toads! The hill is growing.* | Weer een tunnel erbij! · *One more tunnel!* |
 | Sleepover | Two tunnels where only two have to change | Logeerfeest! In elke tunnel allemaal anderen. · *Sleepover! Everyone in a tunnel is different.* | Iedereen logeert bij iedereen! · *Everybody stays with everybody!* |
-| | Two of one family together: Die twee zien elkaar elke dag al. · *Those two see each other every day.* | | |
+| | Two of one family together: Die twee zien elkaar elke dag al. · *Those two see each other every day.* A tunnel where all differ: Allemaal anderen! Gezellig. · *All different! How cosy.* | | |
 | One way | Two tunnels, one open left, one open right | Hier kan je maar aan één kant in. · *Only one way in here.* | Rondje gemaakt! · *Round we went!* |
 | Mouse | The mouse is in the way, and may stay | Muis is met iedereen bevriend. · *Mouse is friends with everyone.* | Muis woont overal graag. · *Mouse is happy anywhere.* |
 | Photo | Three pushes for one photo; the other tunnel is free | Maak de tunnel zoals op de foto. · *Make the tunnel look like the photo.* | Klik! Precies de foto. · *Click! Just like the photo.* |
-| | One is in place: Die zit al goed. · *That one is right already.* | | |
+| | One is in place: Die zit al goed. · *That one is right already.* A tunnel that matches: Klik! Die tunnel klopt. · *Click! That tunnel matches.* | | |
 | Badger | One push that he stops, one that he goes along with | Das past niet door het gat. · *Badger doesn't fit through the hole.* | Das zit lekker. · *Badger is comfy.* |
 | Squirrel | The squirrel goes in for Pip and comes out again | Wie van ons gaat erin? · *Which of us goes in?* | Allebei weer buiten! · *Both of us out again!* |
 | Two shafts | Left goes down, right goes up | Twee schachten! Welke neem je? · *Two shafts! Which one?* | Op en neer, dat ging goed! · *Up and down, well done!* |
