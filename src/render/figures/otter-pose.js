@@ -59,7 +59,7 @@ export function standUp(s, u) {
   s.pitch -= 1.08 * u;
   s.bob += 0.15 * u;
   s.headPitch += 0.92 * u;
-  s.lean += 0.98 * u;
+  s.lean += 1.14 * u;
   s.bend += 0.08 * u;
   for (const [foot, side] of /** @type {const} */ ([['fl', 1], ['fr', -1]])) {
     s[`${foot}x`] += (side * 0.07 - s[`${foot}x`]) * u;
@@ -92,8 +92,8 @@ function belly(s, k) {
   s.headFwd += 0.01 * down;
   s.headPitch -= 0.04 * down;
   // The tail lifts as the body sinks, so that it lies on the ground and not in it.
-  s.lean += 0.42 * down;
-  s.bend += 0.2 * down;
+  s.lean += 0.52 * down;
+  s.bend += 0.24 * down;
   for (const [foot, side] of /** @type {const} */ ([['fl', 1], ['fr', -1]])) {
     s[`${foot}x`] += side * 0.045 * down;
     s[`${foot}y`] += 0.02 * down;
@@ -133,7 +133,7 @@ export function shape(s, pose, m) {
     s.arch += (0.22 + 0.66 * up) * k;
     s.headDrop += 0.035 * up * k;
     s.headPitch -= s.rpitch * 0.7;
-    s.lean += (0.12 + 0.2 * Math.sin(turn - 1)) * k;
+    s.lean += (0.24 + 0.2 * Math.sin(turn - 1)) * k;
     s.sway += 0.08 * Math.sin(turn) * k;
     if (how === 'climb') s.carry = k;
   } else if (how === 'leap') {

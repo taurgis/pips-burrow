@@ -52,7 +52,7 @@ function parts(preset) {
     ...eyes([0.074, 0.475, 0.327], [0.028, 0.032, 0.022], seg.eye, seg.glint),
     part('tail', flat([0.012, 0.165, -0.26], [0.078, 0.068, 0.105], seg.tail, BACK, [-0.55, -0.2, 0])),
     part('tail2', flat([0.052, 0.108, -0.322], [0.062, 0.052, 0.09], seg.tail, BACK, [-0.4, -0.8, 0])),
-    part('tail3', flat([0.11, 0.062, -0.333], [0.072, 0.036, 0.044], seg.tail, DARK, [0, 0.2, -0.2])),
+    part('tail3', flat([0.11, 0.07, -0.333], [0.072, 0.036, 0.044], seg.tail, DARK, [0, 0.2, -0.2])),
   ];
   for (const side of [-1, 1]) {
     if (seg.ear) list.push(part(side > 0 ? 'earL' : 'earR', soft3([0.124 * side, 0.515, 0.2], [0.04, 0.042, 0.026], seg.ear, DARK)));
