@@ -23,6 +23,7 @@ import * as otterPose from '../figures/otter-pose.js';
 import * as rabbitPose from '../figures/rabbit-pose.js';
 import { shelduckBalls } from '../figures/shelduck-balls.js';
 import * as toadPose from '../figures/toad-pose.js';
+import * as squirrelPose from '../figures/squirrel-pose.js';
 import { gaitOf } from './gaits/index.js';
 import { pipBalls } from './gaits/pip.js';
 
@@ -144,6 +145,21 @@ function thinned(balls) {
   return kept;
 }
 
+/* The squirrel's tail is three joints of its own (chain.js). It also sits up while it waits. */
+const squirrel = chainBalls('squirrel', squirrelPose, {
+  body: [[0, 0.235, -0.085, 0.157], [0, 0.275, 0.042, 0.135]],
+  head: [[0, 0.452, 0.152, 0.148], [0, 0.425, 0.265, 0.066]],
+  ear: [[0.102, 0.597, 0.116, 0.064], [0.13, 0.678, 0.112, 0.056]],
+  front: [[0, 0.03, 0.012, 0.052]],
+  hind: [[0, 0.032, 0.005, 0.055], [0, 0.032, 0.085, 0.055]],
+  leg: 0.07,
+  looks: [-0.8, -0.4, 0, 0.4, 0.8].map((headYaw) => ({ headYaw })),
+}, {
+  tail: [[0, 0.285, -0.255, 0.09], [0, 0.355, -0.28, 0.1]],
+  tail2: [[0, 0.47, -0.318, 0.122], [0, 0.575, -0.312, 0.128]],
+  tail3: [[0, 0.678, -0.262, 0.118], [0, 0.722, -0.172, 0.092]],
+}, [0.5, 1].map((u) => (s) => squirrelPose.sitUp(s, u)));
+
 /* The otter has a back that arches and a tail of three joints. It also stands up while it waits. */
 const otter = chainBalls('otter', otterPose, {
   body: [[0, 0.232, 0.07, 0.148]],
@@ -167,7 +183,7 @@ const otter = chainBalls('otter', otterPose, {
 
 /** @type {Partial<Record<import('../../contracts.js').Animal, Balls | ((how: How, k: number, more: More) => Balls)>>} */
 const SHAPES = {
-  rabbit, mole, hedgehog, toad, mouse, badger, bat: batBalls, pip: pipBalls, otter, shelduck: shelduckBalls,
+  rabbit, mole, hedgehog, toad, mouse, badger, bat: batBalls, pip: pipBalls, squirrel, otter, shelduck: shelduckBalls,
 };
 
 /** The little ones: balls in their own size of one, and how small they are. */

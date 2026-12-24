@@ -28,6 +28,7 @@ import otter from './otter.js';
 import pip from './pip.js';
 import rabbit from './rabbit.js';
 import shelduck from './shelduck.js';
+import squirrel from './squirrel.js';
 import toad from './toad.js';
 
 /** @typedef {import('../../../contracts.js').How} How */
@@ -57,7 +58,7 @@ const OTHER = Object.freeze({
 
 /** @type {Partial<Record<Animal, Gait>>} */
 const GAITS = {
-  badger, bat, hedgehog, mole, mouse, otter, pip, rabbit, shelduck, toad,
+  badger, bat, hedgehog, mole, mouse, otter, pip, rabbit, shelduck, squirrel, toad,
 };
 
 /** @param {Animal} animal @returns {Gait} */

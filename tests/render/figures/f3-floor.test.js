@@ -1,5 +1,5 @@
 /**
- * @file The otter, the shelduck and the floor: every vertex as it is drawn. The
+ * @file The squirrel, the otter, the shelduck and the floor: every vertex as it is drawn. The
  * balls of `npm run clip` do not see a tail tip that dips under, so this asks
  * the drawing itself, in every pose and on whole hills.
  */
@@ -17,7 +17,7 @@ import {
 import { chance, engine, stage } from '../scene/stage.js';
 import { alone, HOWS, posesOf } from './measure.js';
 
-const MINE = /** @type {const} */ (['otter', 'shelduck']);
+const MINE = /** @type {const} */ (['squirrel', 'otter', 'shelduck']);
 /** How far under its feet a vertex may be alone, so that there is room left under the gap test's 0.02. */
 const UNDER = 0.015;
 /** The coarser qualities have other vertices, so all three are asked. */
@@ -26,7 +26,7 @@ const PRESETS = /** @type {const} */ (['high', 'balanced', 'saver']);
  *  with two shafts where an otter dipped while it only stood. */
 const HILLS = [1125, 1143, 1148, 1187];
 
-test('no vertex of an otter or a shelduck dips under its feet, in any pose', () => {
+test('no vertex of a squirrel, an otter or a shelduck dips under its feet, in any pose', () => {
   for (const [animal, preset] of MINE.flatMap((one) => PRESETS.map((each) => /** @type {const} */ ([one, each])))) {
     for (const calm of [false, true]) {
       const one = alone(animal, preset);
@@ -89,7 +89,7 @@ function walked(/** @type {number} */ id, /** @type {typeof PRESETS[number]} */ 
   return { report, reports };
 }
 
-test('an otter or a shelduck does not sink into a floor, on hills as the board plays them', () => {
+test('a squirrel, an otter or a shelduck does not sink into a floor, on hills as the board plays them', () => {
   for (const id of HILLS) {
     for (const preset of PRESETS) {
       const { report, reports } = walked(id, preset);

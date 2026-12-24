@@ -47,7 +47,7 @@ import { mouse } from './mouse.js';
 import { otter } from './otter.js';
 import { rabbit } from './rabbit.js';
 import { shelduck } from './shelduck.js';
-import { standIn } from './stand-in.js';
+import { squirrel } from './squirrel.js';
 import { toad } from './toad.js';
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
@@ -77,7 +77,7 @@ export const KINDS = Object.freeze({
   otter,
   shelduck,
   bat,
-  squirrel: standIn('squirrel', '#e8763a'),
+  squirrel,
   mouse,
   badger,
 });
