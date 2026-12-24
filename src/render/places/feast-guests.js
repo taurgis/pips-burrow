@@ -19,8 +19,8 @@ import { createRigged, shaping } from '../guests/rig.js';
  * holds the shapes to these.
  */
 export const FOOTPRINT = {
-  bumblebee: [-0.08, 0.68, -0.02, 0.44, 0.02, 0.8],
-  cricket: [-0.17, 0.65, -0.02, 0.4, -0.02, 0.92],
+  bumblebee: [-0.13, 0.68, -0.02, 0.44, 0.04, 0.8],
+  cricket: [-0.2, 0.79, -0.03, 0.4, -0.02, 0.91],
   wombat: [0.06, 1.01, -0.02, 0.47, 0.14, 0.9],
   fennec: [-0.02, 0.99, -0.02, 0.69, -0.12, 0.86],
   kiwi: [-0.04, 1.05, -0.04, 0.48, -0.03, 0.99],
