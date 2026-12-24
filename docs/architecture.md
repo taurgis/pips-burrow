@@ -106,6 +106,7 @@ The demand of the owner, solved in numbers before it is drawn.
 - **Out.** A leap to the front, then down on the mushroom, a bounce, to the free place on the grass.
 - **A shaft** is climbed up or down on the ladder at the back; at its foot there is a gate to the grass, at its top the way to a mushroom. Whoever is in it takes hold first, so that all climb in step. Every hole in a floor or in the roof has a lid (`Layout.hatches`) that slides open while somebody climbs through (`sample(t).hatches`, 0 shut to 1 open), so nobody stands over an open hole. Where somebody stands before the gate, the way goes under the lowest floor first and along behind them.
 - **A bend** goes behind a round of earth (`Layout.bends`): walk to the edge, hop down or up a row, walk on.
+- **Moving in** (a hill of one's own, `travel/move-in.js`) is the way in of a push: those who are new come one after the other along the front of the grass from beyond a mushroom, hop on it from the front, leap to their mouth and walk to their place, or leap straight into it when somebody who stays sits at each side. Who makes room (`travel/move-out.js`) hops out of the front of its tunnel and hurries off along a strip of grass further out. The board shows the new hill at once and those leaving are drawn apart (`render/scene/leavers.js`, timed by `app/own-walks.js`); only when a tunnel is taken away does the board play the hop first.
 - **With two outside** whoever walks takes a bow to the front round the other one. Their places keep clear of a gate and of the mushrooms. **In a queue** the other one moves up as soon as the front one has gone.
 - **A step back** is the same push from the other side, played in half the time, and it does not mind a closed end. It starts from rest: a push that still moves is finished first. `from` is only for poses near to where somebody stands, such as a lean.
 - **Time.** A push takes at most 5 seconds; one that would take longer is played a little quicker.
@@ -122,7 +123,7 @@ The demand of the owner, solved in numbers before it is drawn.
 
 It runs over: the plan of every level; **every push that is possible at the start of a level; ten random ways of eight pushes that leave the plan**; a finger that leans, and a push from there; a step back; calm motion. A finger that ends a movement, a step back in the middle of one and Again all go to rest first (`Board.finish`), so they are pushes from rest. A finger that slides from one lean to another is blended by the board, which measures that itself (B1). The sketch reached 0.010 between animals and 0.020 in a floor, and did not look at mushrooms, at the front of a bend, or at pushes away from the shortest way. This test does.
 
-`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference, the drafts and made-up hills of every size, in parallel processes, also with every kind of way. It runs in the checks on GitHub, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes.
+`npm test` runs it for part 1 and one level of every other part. `npm run clip` runs all levels, the reference, the drafts and made-up hills of every size, in parallel processes, also with every kind of way. It runs in the checks on GitHub, and nothing is published without it. **Its limits are never loosened.** When it finds something, the way or the shape changes. Hills of one's own are no levels: `npm test` also walks a few of them, shaken and played (`OWN_HILLS=200` for more), and hundreds of walks of those who move in.
 
 Scenery keeps out of the way, with a test for each place: nothing that a place makes comes in front of a tunnel, a ledge, a mushroom or the grass between them.
 
@@ -135,7 +136,7 @@ Key `pip-burrow.v1`, with `pip-burrow.v1.backup`.
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9 ([onboarding.md](onboarding.md) section 4) |
-| `hills: (OwnHill \| null)[]` | Six places for hills of the child's own (package OH): the solved rows, one extra, the place, and the last mix. Two tabs: for each place the hill that was changed last |
+| `hills: (OwnHill \| null)[]` | Six places for hills of the child's own (package OH): the solved rows, one extra, the place, and the last mix. Two tabs: for each place the hill that was changed here, and of two changes the later one |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
@@ -182,13 +183,13 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, touch, choice, level-stage, place-ahead, guard, state, menus, loop, warm-up
-src/core/               push, homes, rules, solver, goals, graph, session, help, feats
+src/app/                game, touch, choice, level-stage, place-ahead, guard, state, menus, loop, warm-up, make
+src/core/               push, homes, rules, solver, goals, graph, session, help, feats, own-hill, own-shake
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: hill, layout, campaign, guests
 src/render/{engine,pip,figures,travel,guests,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
-src/ui/{base,play,home,settings,prompts}/
+src/ui/{base,play,home,settings,prompts,make}/
 tools/                  levels, clip, brand, licences, lint rules, meters, pip-fox (Pip's skin)
 docs/reference/         tested rules, the tunes, the first sketch, level drafts
 ```
@@ -202,6 +203,8 @@ Checked by a test from A0:
 - No file in `src/` is longer than 400 lines.
 
 **Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+
+**A hill of one's own** (design.md section 9) is a level that is made up on the spot. `core/own-hill.js` holds what a child can do with it and makes a `Level` of it; `core/own-shake.js` shakes it, in pieces. `app/make.js` shows it on the real board through `app/own-board.js`, which gives every change a level number of its own (no number of the journey), so that the board's caches never hand back an older hill, while the mound keeps its shape. The screens are in `ui/make/`, the little doors in `render/scene/doors.js`. It is played on the play screen with `game.playOwn`, which stores nothing.
 
 **Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
 

@@ -27,6 +27,11 @@ export default {
     tired: 'Pip is moe. Even rusten.',
     restBreak: 'Even rekken en wat water drinken!',
     lastOne: 'Nog deze, dan rusten we.',
+    mine: 'Mijn heuvel',
+    mineAll: 'Mijn heuvels',
+    back: 'Terug',
+    shake: 'Schudden',
+    change: 'Veranderen',
   },
   en: {
     home: 'To the start',
@@ -53,5 +58,10 @@ export default {
     tired: 'Pip is tired. Rest now.',
     restBreak: 'Stretch and drink some water!',
     lastOne: 'This one, then we rest.',
+    mine: 'My hill',
+    mineAll: 'My hills',
+    back: 'Back',
+    shake: 'Shake',
+    change: 'Change',
   },
 };

@@ -11,7 +11,7 @@ import { t } from '../../i18n/index.js';
 import { LEVELS_PER_PART, levelAt, partOf } from '../../shared/campaign.js';
 import { pipEmblem } from '../base/brand.js';
 import { el } from '../base/dom.js';
-import { holeStop, lanternSign, placeSign, way } from './art.js';
+import { holeStop, lanternSign, mineSign, placeSign, way } from './art.js';
 import { partsOf, stretches, waitingLevel } from './progress.js';
 
 /** Where the path is, 0 to 100 from the left, `s` parts from its start: it passes
@@ -19,6 +19,8 @@ import { partsOf, stretches, waitingLevel } from './progress.js';
 const bend = (s) => 50 + 23 * Math.sin((s * Math.PI) / 2);
 /** Steps of the path in one row. */
 const STEPS = 12;
+/** From this level on a child can make hills of their own (docs/design.md section 9). */
+const MINE_FROM = 10;
 
 /** "11–20", the same in every language and direction. */
 const range = (part) => `${levelAt(part, 1)}–${levelAt(part, LEVELS_PER_PART)}`;
@@ -37,6 +39,17 @@ export function createMap({ callbacks, back }) {
 
   const title = el('h1', { text: t('home.mapTitle') });
   const head = el('header', { class: 'home-head' }, [back, title]);
+  // Once level 10 is solved, the way to the child's own hills. Nothing announces it.
+  if (callbacks.onMine && solved.some((id) => id >= MINE_FROM)) {
+    head.classList.add('has-mine');
+    head.append(el('button', {
+      class: 'btn home-mine', 'data-key': 'mine', 'aria-label': t('home.mine'),
+      onClick: () => {
+        callbacks.onSfx('button');
+        callbacks.onMine();
+      },
+    }, [mineSign()]));
+  }
   const node = el('main', { class: 'home home--map' }, [head]);
   /** @type {HTMLElement} the path, or the levels of one part */
   let body;

@@ -8,6 +8,7 @@
  */
 
 import { FEATS } from '../core/feats.js';
+import { sanitizeHills } from '../core/own-hill.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { LEVELS_PER_PART } from '../shared/campaign.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
@@ -34,6 +35,7 @@ const HIGHEST_HELP = 9;
  * @property {string[]} feats the clever moments the child has had (`FEATS` in `core/feats.js`), in the order of the first time
  * @property {Earned | null} newest what was earned last
  * @property {Record<string, number>} help how often an idea went well without help, 0 to 9
+ * @property {(import('../contracts.js').OwnHill | null)[]} hills the six places for hills of the child's own
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -115,6 +117,7 @@ function sanitize(input) {
     feats: [...new Set(feats.filter((name) => FEATS.includes(name)))],
     newest: achievement(raw.newest),
     help: helpByIdea(raw.help),
+    hills: sanitizeHills(raw.hills),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
     mix: mix(raw.mix),
@@ -262,7 +265,7 @@ export function importSave(text) {
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [], newest: null, help: {} };
+  const next = { ...save, solved: [], feats: [], newest: null, help: {}, hills: sanitizeHills([]) };
   saveStore(next);
   return next;
 }

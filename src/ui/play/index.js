@@ -14,6 +14,7 @@ import { createCard } from './card.js';
 import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import messages from './messages.js';
+import { createOwnCard } from './own-card.js';
 import { createPartEnd } from './part-end.js';
 
 registerMessages('play', messages);
@@ -77,6 +78,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   let shows = { undo: true, restart: true, help: true };
   let canUndo = false;
   let isNew = false;
+  /** A hill of one's own is on the board. */
+  let ownHill = false;
   let party = false;
   /** A level is coming in: Pip waits with his words. */
   let arriving = false;
@@ -92,7 +95,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   /** Seconds left of the screen's own line about another level; a coach times its own. */
   let left = 0;
 
-  const canOther = () => callbacks.canOther?.() ?? (!isNew || level.id > ONE_AT_A_TIME);
+  const canOther = () => !ownHill && (callbacks.canOther?.() ?? (!isNew || level.id > ONE_AT_A_TIME));
 
   /** A button that is not of use yet keeps its place, so that Help never moves. */
   const away = (node, on) => node.classList.toggle('play-away', on);
@@ -205,11 +208,13 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   const leftHanded = () => hud?.node.classList.toggle('play--left', callbacks.leftHanded());
 
   return {
-    start(next, resumed = false, fresh = false) {
+    start(next, resumed = false, fresh = false, own = undefined) {
       close();
       level = next;
       isNew = fresh;
-      shows = buttonsFor(next, fresh);
+      ownHill = Boolean(own);
+      // In a hill of one's own every button is there from the start.
+      shows = own ? { undo: true, help: true, restart: true } : buttonsFor(next, fresh);
       canUndo = false;
       visit = (resumed && visits.get(next.id)) || { pushes: 0, offered: false };
       visits.set(next.id, visit);
@@ -223,7 +228,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onOther: () => callbacks.onOther(),
         onHelp: askPip,
         onBubble: tapBubble,
-      });
+      }, own);
       leftHanded();
       root.append(hud.node);
       coach.start?.(next, { resumed, isNew: fresh, canHelp: shows.help });
@@ -265,10 +270,12 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       if (!hud) return;
       removeCard();
       visits.delete(level.id);
-      const extra = coach.solved?.(result) || {};
+      // Nothing of a hill of one's own counts, so the coach is not asked what it brought.
+      const extra = (!result.own && coach.solved?.(result)) || {};
       const own = typeof extra.line === 'string' ? { key: extra.line } : extra.line;
       const words = { title: t(extra.title ?? 'play.solved'), line: own ? t(own.key, own.vars) : null };
-      card = createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
+      card = result.own ? createOwnCard(result, words, callbacks)
+        : createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
       render();
       hud.node.append(card.node);
       card.primary.focus();

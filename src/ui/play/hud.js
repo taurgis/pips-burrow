@@ -9,15 +9,16 @@ import { pipFace } from './pip-face.js';
  * @param {import('../../contracts.js').Level} level
  * @param {{ onHome(): void, onUndo(): void, onRestart(): void, onHelp(): void,
  *           onOther(): void, onBubble(): void }} on
+ * @param {{ title: string }} [own] a hill of one's own: its heading, and Home leads back to its maker
  */
-export function createHud(level, on) {
+export function createHud(level, on, own) {
   const button = (key, onClick, extra, children) => /** @type {HTMLButtonElement} */ (
     el('button', { class: `btn ${extra}`, 'data-key': key, onClick }, children));
   const word = (key) => el('span', { class: 'play-word', text: t(`play.${key}`) });
 
-  const home = button('home', on.onHome, 'btn--small play-home', [icon('home', 'play')]);
-  home.setAttribute('aria-label', t('play.home'));
-  const title = el('h1', { class: 'card play-label', text: t('play.level', { level: level.id }) });
+  const home = button('home', on.onHome, 'btn--small play-home', [icon(own ? 'back' : 'home', 'play')]);
+  home.setAttribute('aria-label', t(own ? 'play.back' : 'play.home'));
+  const title = el('h1', { class: 'card play-label', text: own?.title ?? t('play.level', { level: level.id }) });
   // Only after a long search (index.js).
   const offer = button('offer', on.onOther, 'btn--small play-offer', [icon('chevronNext', 'play'), word('offer')]);
   offer.hidden = true;

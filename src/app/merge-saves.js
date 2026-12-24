@@ -32,6 +32,20 @@ function mergeHelp(base, ours, theirs) {
 }
 
 /**
+ * The hills of one's own, place by place: what one tab changed there since `base` stands; when both
+ * did, the hill that was changed last, and a hill rather than an emptied place.
+ */
+function mergeHills(base, ours, theirs) {
+  return theirs.map((other, i) => {
+    const mine = ours[i];
+    if (same(mine, base[i])) return other;
+    if (same(other, base[i])) return mine;
+    if (!mine || !other) return mine ?? other;
+    return mine.changed >= other.changed ? mine : other;
+  });
+}
+
+/**
  * A level or a clever moment counts as added here only when `base` did not have
  * it, so that starting again in the other tab is not undone.
  *
@@ -48,6 +62,7 @@ export function mergeSaves(base, ours, theirs) {
   merged.solved = [...theirs.solved, ...added(base.solved, ours.solved, theirs.solved)].sort((a, b) => a - b);
   merged.feats = [...theirs.feats, ...added(base.feats, ours.feats, theirs.feats)];
   merged.help = mergeHelp(base.help, ours.help, theirs.help);
+  merged.hills = mergeHills(base.hills, ours.hills, theirs.hills);
   if (!same(ours.playToday, base.playToday)) merged.playToday = mergeToday(base.playToday, ours.playToday, theirs.playToday);
   return merged;
 }

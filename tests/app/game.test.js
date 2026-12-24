@@ -66,7 +66,7 @@ function setUp({ solved = [], levels = LEVELS } = {}) {
     onMoreTime: () => {},
     leftHanded: () => false,
     known: () => 0,
-    onKnown: () => {},
+    onKnown: (idea, times) => calls.push(['onKnown', idea, times]),
     onHome: () => calls.push(['onHome']),
     onMap: () => calls.push(['onMap']),
     createUi: (_root, given) => {
@@ -365,4 +365,36 @@ test('choosing the other one takes away what help pointed at', () => {
   const calls = t.of('board.help').length;
   t.tap({ who: 1 });
   assert.equal(t.of('board.help').length, calls, 'the same one again keeps it');
+});
+
+test('a hill of one’s own is played like a level and counts for nothing', async () => {
+  const t = setUp();
+  const calls = [];
+  const made = { ...TWO, id: 33264005 };
+  const own = { place: /** @type {any} */ ({ name: 'meadow' }), onShake: () => calls.push('shake'), onLeave: () => calls.push('leave'), tired: () => false };
+  t.game.playOwn(made, own);
+  assert.equal(t.of('ui.start')[0][3].title !== undefined, true);
+  t.callbacks().onKnown('together', 3);
+  for (const push of made.plan) {
+    t.tap(push);
+    await t.rest();
+  }
+  assert.deepEqual(t.of('onSolved'), []);
+  assert.deepEqual(t.of('onKnown'), []);
+  assert.equal(t.of('ui.solved')[0][0].own, true);
+  assert.equal(t.of('ui.solved')[0][0].rest, null);
+  assert.equal(t.game.running, false);
+  // the card: again, shake, change
+  t.callbacks().onAgain();
+  assert.equal(t.game.running, true);
+  assert.equal(t.state().canUndo, false);
+  t.callbacks().onShake();
+  t.callbacks().onChange();
+  t.callbacks().onHome();
+  assert.deepEqual(calls, ['shake', 'leave', 'leave']);
+  t.game.close();
+  // on a level of the journey it is remembered again
+  t.game.start(1);
+  t.callbacks().onKnown('together', 3);
+  assert.deepEqual(t.of('onKnown'), [['together', 3]]);
 });

@@ -8,6 +8,7 @@ import { createAudio } from './audio/index.js';
 import { createReader } from './audio/read-aloud.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
+import { placeFor } from './render/places/index.js';
 import { createBackNavigation } from './platform/back-navigation.js';
 import { createInstall } from './platform/install.js';
 import { registerPwa } from './platform/pwa.js';
@@ -18,6 +19,7 @@ import { watchButtons } from './app/button-sound.js';
 import { guard } from './app/guard.js';
 import { createLevelStage } from './app/level-stage.js';
 import { createLoop } from './app/loop.js';
+import { createMake } from './app/make.js';
 import { createMenus } from './app/menus.js';
 import { createPlayTime } from './app/play-time.js';
 import { watchContext } from './app/recovery.js';
@@ -57,6 +59,11 @@ function boot() {
       onMoreTime: (granted) => menus.moreTime(granted),
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
+      hasMine: () => state.save.hills.some(Boolean),
+      onMine() {
+        leaveGame();
+        menus.mine();
+      },
       showPart: (parent, part, everyone) => menus.showPart(parent, part, everyone),
     },
   });
@@ -71,7 +78,10 @@ function boot() {
     },
     always(dt) {
       level.stage?.game.update(dt);
-      if (playing && level.stage.game.running && playTime.add(dt)) level.stage.game.timeUp();
+      make.update(dt);
+      // Making a hill is play too; only a level is brought to its end when the time is up.
+      const running = make.running || level.stage?.game.running;
+      if (playing && running && playTime.add(dt) && !make.running) level.stage.game.timeUp();
     },
     onHidden: () => audio.suspend(),
     onVisible: () => audio.resume(),
@@ -95,6 +105,25 @@ function boot() {
     },
     onUpdate: () => pwa?.applyUpdate(),
     sfx: (name, detail) => audio.sfx(name, detail),
+    onMine: () => make.open(),
+  });
+  // Hills of one's own are made on the same board.
+  const make = createMake({
+    root, back, stage: level, audio, levels: LEVELS, placeFor,
+    state: () => state,
+    onTired: (again) => menus.tired(again),
+    onBoard() {
+      playing = true;
+      loop.cover('home', false);
+    },
+    onPaper() {
+      playing = false;
+      loop.cover('home', true);
+    },
+    onClose() {
+      playTime.store();
+      showHome('map');
+    },
   });
   // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
   watchButtons(document, () => audio.sfx('button', { keep: true }));
@@ -128,6 +157,7 @@ function boot() {
   window.addEventListener('resize', () => {
     level.engine?.resize();
     level.stage?.game.relayout();
+    make.relayout();
   });
   window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
   window.addEventListener('keydown', () => audio.unlock(), { once: true });

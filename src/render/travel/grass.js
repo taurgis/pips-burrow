@@ -26,7 +26,7 @@ const ONTO = 0.28;
 /** Nobody comes nearer to somebody who stands on the grass than this, in x, without going round in front. */
 const CLEAR = 0.96;
 /** The depth at which somebody walks round in front. */
-const FRONT = 2.2;
+export const FRONT = 2.2;
 /** Under the lowest floor, where somebody takes hold of the ladder or lets go of it. */
 export const GATE_Z = 0;
 const QUARTER = Math.PI / 2;
@@ -104,11 +104,11 @@ function bounce(/** @type {Story} */ story, /** @type {number} */ id, /** @type 
 }
 
 /** The cap of a mushroom, and where somebody stands to jump onto it: beside it, or in front of it when
- *  somebody else stands there. */
-function mushroom(/** @type {Layout} */ layout, /** @type {0|1} */ side, /** @type {number[]} */ others) {
+ *  somebody else stands there or when asked. */
+function mushroom(/** @type {Layout} */ layout, /** @type {0|1} */ side, /** @type {number[]} */ others, front = false) {
   const [x, , z] = layout.springs[side];
   const beside = x + (side ? -BEFORE_CAP : BEFORE_CAP);
-  const inFront = others.some((ox) => Math.abs(ox - beside) < CLEAR);
+  const inFront = front || others.some((ox) => Math.abs(ox - beside) < CLEAR);
   return {
     cap: /** @type {Point} */ ([x, layout.lawn + SPRING.top, z]),
     foot: /** @type {[number, number]} */ (inFront ? [x, FRONT] : [beside, z]),
@@ -116,11 +116,12 @@ function mushroom(/** @type {Layout} */ layout, /** @type {0|1} */ side, /** @ty
   };
 }
 
-/** From where it stands, by a mushroom, up to `mouth` on the hill. Answers when it left the grass. */
+/** From where it stands, by a mushroom, up to `mouth` on the hill. Answers when it left the grass.
+ *  `front`: jump onto the mushroom from in front, as who comes from beyond it has to. */
 export function up(/** @type {Story} */ story, /** @type {number} */ id, /** @type {0|1} */ side,
-  /** @type {Point} */ mouth, /** @type {number[]} */ others) {
+  /** @type {Point} */ mouth, /** @type {number[]} */ others, front = false) {
   const track = story.track(id);
-  const { cap, foot, inFront } = mushroom(story.layout, side, others);
+  const { cap, foot, inFront } = mushroom(story.layout, side, others, front);
   stroll(story, id, track, foot, others);
   track.turn(inFront ? Math.PI : toward(track.now.x, cap[0]));
   crouch(story, id);

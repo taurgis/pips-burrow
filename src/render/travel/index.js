@@ -6,6 +6,8 @@
  */
 
 import { hatchesOf } from './hatches.js';
+import { moveInStory } from './move-in.js';
+import { moveOutStory } from './move-out.js';
 import { pushStory } from './push.js';
 import { leanOf, low, restOf } from './rest.js';
 import { crewOf } from '../../shared/hill.js';
@@ -29,7 +31,8 @@ const SETTLE_S = 0.15;
 /** The pieces of a push as pictures in raw time. */
 function raw(/** @type {Layout} */ layout, /** @type {Turn} */ turn,
   /** @type {Options} */ { crew = crewOf(layout.hill.level), calm = false }) {
-  const { tracks, cues, bounces, column } = pushStory(layout, turn, { crew, calm });
+  const story = (turn.moveIn && moveInStory) || (turn.moveOut && moveOutStory) || pushStory;
+  const { tracks, cues, bounces, column } = story(layout, turn, { crew, calm });
   const end = Math.max(...[...tracks.values()].map((track) => track.time));
   const open = column === null ? null : hatchesOf(layout, tracks, column, end);
   return {

@@ -1,0 +1,98 @@
+/* My hills and the maker (design.md section 9). The maker lies over the board and takes no finger
+ * itself, only its buttons. */
+#ui-root > .make { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; color: var(--ink); }
+#ui-root > .make-over-board { pointer-events: none; --make-sides: 0; --make-tool: 56px; }
+.make-over-board button, .make-over-board .card { pointer-events: auto; }
+.make-sign { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.make-face { width: 100%; height: 100%; }
+.make .make-round { flex: none; min-width: 52px; min-height: 52px; padding: 0; }
+:root[dir="rtl"] .make-sign--back { transform: scaleX(-1); }
+
+/* ---- the list ---- */
+.make-list { display: flex; flex-direction: column; overflow-y: auto; background: var(--room);
+  padding: max(var(--space-2), var(--safe-top)) max(var(--space-2), var(--safe-right)) max(var(--space-2), var(--safe-bottom)) max(var(--space-2), var(--safe-left)); }
+.make-head { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+.make-head h1 { margin: 0; color: var(--on-room); font-family: var(--display); font-size: 24px; min-width: 0; overflow-wrap: break-word; }
+.make-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; max-width: 720px; margin: var(--space-3) auto; }
+.make-tile { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.make-list .make-hill { width: 100%; min-height: 112px; padding: var(--space-1); }
+.make-hill .make-picture { width: 100%; max-width: 200px; height: auto; max-height: 150px; }
+.make-hill--new { opacity: 0.85; border-style: dashed; }
+.make-list .make-hill > .make-sign { width: 44px; height: 44px; }
+/* The first empty place: a sketched hill with the plus on it. */
+.make-list .make-hill--first { position: relative; opacity: 1; }
+.make-hill--first .make-picture { opacity: 0.6; }
+.make-list .make-hill--first > .make-sign { position: absolute; right: 10px; bottom: 10px; width: 52px; height: 52px; padding: 10px; border: 3px solid var(--ink); border-radius: 50%; background: var(--sun); }
+.make-list .make-under { min-width: 52px; min-height: var(--button-small); padding: 0 var(--space-2); font-size: 16px; }
+.make-under .make-sign { width: 24px; height: 24px; }
+@media (orientation: landscape) { .make-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .make-hill .make-picture { max-height: 96px; } .make-list .make-hill { min-height: 96px; } }
+
+/* ---- the maker ---- */
+.make-top { position: absolute; top: max(var(--space-2), var(--safe-top)); left: max(var(--space-2), var(--safe-left)); right: max(var(--space-2), var(--safe-right)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.make-title { margin: 0; min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; overflow-wrap: break-word; text-align: center; }
+.make-bottom { position: absolute; left: max(var(--space-2), var(--safe-left)); right: max(var(--space-2), var(--safe-right)); bottom: max(var(--space-2), var(--safe-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.make-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 420px; }
+.make .make-tool { width: var(--make-tool); height: var(--make-tool); min-width: var(--make-tool); min-height: var(--make-tool); padding: 3px; }
+.make .make-tool[aria-pressed="true"] { background: var(--sun); box-shadow: 0 0 0 4px var(--sun), 0 0 0 7px var(--ink); transform: translateY(-3px); }
+.make .make-tool--extra { border-radius: 50%; }
+.make-actions { display: flex; justify-content: center; align-items: stretch; gap: var(--space-2); align-self: stretch; }
+.make-rows { display: flex; gap: var(--space-1); }
+.make .make-go { flex: 0 1 140px; min-width: min-content; min-height: var(--button); flex-direction: column; gap: 0; padding: 4px var(--space-2); font-family: var(--display); font-size: 17px; line-height: 1.1; }
+.make .make-go[hidden], .make .make-end[hidden] { display: none; }
+.make .make-shake { background: var(--sun); }
+.make .make-shake.is-quiet { background: var(--paper); opacity: 0.7; }
+.make-over { position: absolute; inset: 0; }
+.make-tunnel, .make .make-end { position: absolute; top: 0; left: 0; margin: 0; }
+.make-tunnel { border: 3px dashed transparent; border-radius: 18px; background: none; cursor: pointer; touch-action: manipulation; }
+.make-tunnel:focus-visible { border-color: var(--sun); }
+.make .make-end { min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }
+.make .make-end:active, .make .make-end:hover { transform: none; }
+.make-end .make-sign { width: 24px; height: 24px; stroke-width: 3.2; }
+.make .is-busy .make-end, .make.is-busy .make-end { visibility: hidden; }
+.make .make-end { transition: opacity 0.2s; }
+.make.is-walking .make-end { opacity: 0.25; }
+.make-said { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.make-hand { position: absolute; width: 0; height: 0; visibility: hidden; }
+.make-hand .make-sign { position: absolute; left: -10px; top: -4px; width: 48px; height: 48px; fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.is-hinting .make-hand { visibility: visible; animation: make-point 0.6s ease-in-out 4 alternate forwards; }
+@keyframes make-point { from { transform: translate(14px, 18px); } to { transform: translate(0, 0); } }
+/* A finger on a button of the maker: a small hop, so that placing feels like play. */
+.make .make-tool:active { transform: scale(0.92); }
+
+@media (max-width: 359px) {
+  #ui-root > .make-over-board { --make-tool: 52px; }
+  .make .make-go { font-size: 14px; }
+  .make .make-rows .make-round { min-width: 44px; min-height: 52px; }
+  .make-title { font-size: 16px; padding: var(--space-1) var(--space-2); }
+}
+
+/* A tablet has room for larger buttons. */
+@media (min-width: 700px) and (min-height: 600px) {
+  #ui-root > .make-over-board { --make-tool: 80px; }
+  .make-tray { max-width: 720px; gap: var(--space-2); }
+  .make-title { font-size: 28px; }
+  .make .make-round { min-width: var(--button); min-height: var(--button); }
+  .make .make-go { flex-basis: 200px; min-height: 88px; font-size: 24px; }
+  .make-go .make-sign { width: 36px; height: 36px; }
+  .make-head h1 { font-size: 36px; }
+  .make-list .make-hill { min-height: 180px; }
+  .make-hill .make-picture { max-width: 280px; max-height: 190px; }
+}
+
+/* On its side: the tray at the left, the rest at the right, so the board gets the height. */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  #ui-root > .make-over-board { --make-sides: 1; --make-tool: 56px; }
+  .make-top { right: auto; }
+  .make-title { display: none; }
+  .make-top .make-place { position: fixed; top: max(var(--space-2), var(--safe-top)); right: max(var(--space-2), var(--safe-right)); }
+  .make-bottom { position: static; display: contents; }
+  .make-tray { position: absolute; left: max(var(--space-2), var(--safe-left)); bottom: max(var(--space-2), var(--safe-bottom)); width: calc(var(--make-tool) * 2 + 4px); max-height: calc(100% - 72px); }
+  .make-actions { position: absolute; right: max(var(--space-2), var(--safe-right)); bottom: max(var(--space-2), var(--safe-bottom)); flex-direction: column; width: 112px; }
+  .make .make-go { flex: none; min-width: 0; }
+  .make-rows { justify-content: center; }
+}
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+  #ui-root > .make-over-board { --make-tool: 76px; }
+  .make-title { display: block; position: fixed; top: max(var(--space-2), var(--safe-top)); left: 50%; transform: translateX(-50%); }
+  .make-actions { width: 160px; }
+}

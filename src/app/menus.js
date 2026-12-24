@@ -32,6 +32,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {readonly import('../contracts.js').Level[]} deps.levels
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {(levelId: number) => void} deps.onPlay
+ * @param {() => void} [deps.onMine] to the child's own hills
  * @param {(levelId: number) => Promise<void>|null} [deps.prepare] makes a level
  *   ready while the screen that asked for it is still there; null: nothing to wait for
  * @param {() => boolean} deps.playing a level is on the screen
@@ -44,7 +45,7 @@ const SCREENS = { createHome, createPrompts, createSettings };
  */
 export function createMenus({
   root, back, reader, install, levels, state, onPlay, prepare = () => null, playing, onUpdate, onSettled, onForget, sfx, createStage,
-  screens = SCREENS,
+  screens = SCREENS, onMine,
 }) {
   let updateReady = false;
   /** A crash that no grown-up has been asked about yet. */
@@ -120,12 +121,28 @@ export function createMenus({
     });
   }
 
-  /** Today's time is used up: Play says so, and a grown-up can add some right there. */
+  /** Today's time is used up: say so, and a grown-up can add some right there.
+   *  @param {() => void} again what was asked for */
+  function tired(again) {
+    prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: again })) });
+  }
+
+  /** The child's own hills, from the map or from the card at the end of the journey. */
+  function mine() {
+    if (limitReached(state().save)) {
+      tired(mine);
+      return;
+    }
+    stay();
+    home.close();
+    onMine();
+  }
+
   function play(levelId) {
     // A second tap on the way changes nothing.
     if (opening) return;
     if (limitReached(state().save)) {
-      prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
+      tired(() => play(levelId));
       return;
     }
     const open = () => {
@@ -139,9 +156,9 @@ export function createMenus({
       return;
     }
     opening = true;
-    const mine = ++asked;
+    const turn = ++asked;
     wait.then(() => {
-      if (mine === asked) open();
+      if (turn === asked) open();
     });
   }
 
@@ -178,6 +195,7 @@ export function createMenus({
       if (!state().save.soundChosen) state().change({ muted: true, soundChosen: true });
       play(levelId);
     },
+    ...onMine ? { onMine: mine } : {},
     onSettings: () => openSettings('settings'),
     onLanguage: () => openSettings('language'),
     onSound: (muted) => state().change({ muted, soundChosen: true }),
@@ -226,6 +244,8 @@ export function createMenus({
 
   return {
     moreTime,
+    tired,
+    mine,
     /** The picture on the card at the end of a part: its guest moves into the hill.
      * At the end of the journey it is the whole hill.
      * @param {HTMLElement} parent on the page @param {number} part @param {boolean} [everyone]

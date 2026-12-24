@@ -63,6 +63,10 @@ function partCard(result, part, callbacks) {
     const on = tired ? null : way(result.last ? 'map' : 'next', result.last ? 'globe' : 'next', t(result.last ? 'play.map' : 'play.goOn'),
       () => (result.last ? callbacks.onMap() : callbacks.onNext()));
     nodes.push(el('div', { class: 'play-ways' }, on ? [home, on] : [home]));
+    // At the end of the journey the child's own hills are another way on.
+    if (result.last && !tired && callbacks.hasMine?.()) {
+      nodes.push(el('div', { class: 'play-ways' }, [way('mine', 'spark', t('play.mineAll'), () => callbacks.onMine?.())]));
+    }
     if (tired) nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
     return { nodes, primary: on ?? home };
   }

@@ -9,12 +9,15 @@
 import { createVisit } from '../core/feats.js';
 import { keyOf } from '../core/rules.js';
 import { createSession } from '../core/session.js';
-import { isOpen, levelAt, nextLevel, PARTS } from '../shared/campaign.js';
+import { nextLevel } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
+import { t } from '../i18n/index.js';
 import { createChoice } from './choice.js';
 import { createEnding } from './ending.js';
 import { guard, waited } from './guard.js';
+import { createOnward } from './onward.js';
+import { stopsOf, widest } from './stops.js';
 import { createPlaceAhead } from './place-ahead.js';
 import { createTouch } from './touch.js';
 
@@ -24,12 +27,6 @@ import { createTouch } from './touch.js';
 
 /** Milliseconds a frame for the search for help. */
 const LOOK_MS = 4;
-
-/** The room the buttons take, and what a card asks for on top of that. */
-function widest(insets, covers) {
-  const side = (name) => Math.max(insets[name], covers?.[name] ?? 0);
-  return { top: side('top'), right: side('right'), bottom: side('bottom'), left: side('left') };
-}
 
 /**
  * @param {Object} deps
@@ -52,14 +49,20 @@ function widest(insets, covers) {
  * @param {import('../contracts.js').PlayCallbacks['showPart']} [deps.showPart] the picture at the end of a part
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
+ * @param {() => boolean} [deps.hasMine] the child has hills of their own
+ * @param {() => void} [deps.onMine]
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
-  known, onKnown, onHome, onMap, showPart, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
+  known, onKnown, onHome, onMap, showPart, hasMine, onMine, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
+  prepareAhead,
 }) {
   /** @type {Level|null} */
   let level = null;
+  /** A hill of one's own is on the board: how to leave it, and how to see it again.
+   *  @type {(import('./own-play.js').OwnPlay) | null} */
+  let own = null;
   /** The level on the screen: its session, what counts for a treasure, the positions it has had, and
    *  who of the two outside goes in next.
    *  @type {{ session: Session, visit: ReturnType<typeof createVisit>, seen: Set<string>, who: 0|1 } | null} */
@@ -110,14 +113,19 @@ export function createGame({
     skip: ending.skip,
     showPart,
     onNext: () => start(nextLevel(solved(), levels.length)),
+    onShake: () => own?.onShake(),
+    onChange: () => own?.onLeave(),
     onOther: () => start(elsewhere() ?? nextLevel(solved(), levels.length)),
     canOther: () => elsewhere() !== null,
-    onAgain: () => start(level.id),
-    onHome: () => onHome(),
+    onAgain: () => (own ? begin(level, own.place, false, own) : start(level.id)),
+    onHome: () => (own ? own.onLeave() : onHome()),
+    hasMine: () => Boolean(hasMine?.()),
+    onMine: () => onMine?.(),
     onMap: () => onMap(),
     onMoreTime,
     known,
-    onKnown,
+    // A hill of one's own counts for nothing, also not for what Pip thinks the child knows.
+    onKnown: (idea, times) => { if (!own) onKnown(idea, times); },
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     readingSilenced: () => reader.silenced(),
@@ -251,48 +259,46 @@ export function createGame({
 
   /** Keep the level that is being left, when there is something to go on with. */
   function keep() {
-    if (!play || !level) return;
+    if (!play || !level || own) return;
     if (!done && (play.session.turns > 0 || play.session.helped > 0)) left.set(level.id, play);
     else left.delete(level.id);
   }
 
-  /** What Next will open once this level is solved. */
-  const comingUp = () => nextLevel([...solved(), level.id], levels.length);
-
-  /** Another unsolved level that is open, never the one on the screen: the next one up first. */
-  function elsewhere() {
-    const open = levels.map(({ id }) => id)
-      .filter((id) => id !== level.id && !solved().includes(id) && isOpen(id, solved()));
-    return open.find((id) => id > level.id) ?? open[0] ?? null;
-  }
-
-  /** What the map can open: the first level of every part that is open. */
-  const onTheMap = () => PARTS.map((_, part) => levelAt(part + 1, 1)).filter((id) => isOpen(id, solved()));
+  const { comingUp, elsewhere, onTheMap } = createOnward({ levels, solved, level: () => level.id });
 
   function fit() {
     guard(() => board.setInsets(widest(insets(), ui.covers())));
     pointAtPip();
   }
 
-  function start(levelId) {
+  /** Put a level or a hill of one's own on the board.
+   *  @param {Level} next @param {import('../contracts.js').Place} place @param {boolean} newPlace
+   *  @param {import('./own-play.js').OwnPlay|null} mine */
+  function begin(next, place, newPlace, mine) {
     // A push that wins is never lost.
     settle();
     cancel();
     keep();
-    const before = level?.place;
-    level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-    const kept = left.get(level.id);
-    const isNew = !solved().includes(level.id);
+    level = next;
+    own = mine;
+    const kept = own ? undefined : left.get(level.id);
+    const isNew = !own && !solved().includes(level.id);
     play = kept ?? fresh(level, !isNew);
     done = false;
     guard(() => board.setInsets(insets()));
-    board.load(level, play.session.state, placeFor(level.place));
+    board.load(level, play.session.state, place);
     if (choice.two()) guard(() => board.choose(play.who));
     guard(() => audio.scene(level.place));
-    ui.start(level, Boolean(kept), isNew);
+    ui.start(level, Boolean(kept), isNew, ...own ? [{ title: t('play.mine') }] : []);
     pointAtPip();
     sync();
-    enter(before !== level.place);
+    enter(newPlace);
+  }
+
+  function start(levelId) {
+    const before = level?.place;
+    const next = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
+    begin(next, placeFor(next.place), before !== next.place, null);
   }
 
   /** @param {Level} next @param {boolean} replay */
@@ -309,11 +315,15 @@ export function createGame({
     await waited(() => board.arrive(newPlace));
     if (mine !== run) return;
     ui.hold(false);
-    guard(() => ahead.ready(level, comingUp()));
+    if (!own) guard(() => ahead.ready(level, comingUp()));
   }
 
   function finish() {
     done = true;
+    if (own) {
+      ending.own(Boolean(own.tired()), fit);
+      return;
+    }
     left.delete(level.id);
     ending.finish(level.id, play.visit.moments(), () => {
       fit();
@@ -323,6 +333,9 @@ export function createGame({
 
   return {
     start,
+    /** Play a shaken hill of one's own (docs/design.md section 9).
+     *  @param {Level} made @param {import('./own-play.js').OwnPlay} mine */
+    playOwn: (made, mine) => begin(made, mine.place, false, mine),
     /** For the warm-up behind the start screen: whatever the map can open, after `here`.
      * @param {import('../contracts.js').PlaceName} here */
     mapAhead: (here) => ahead.places(here, onTheMap()),
@@ -350,6 +363,7 @@ export function createGame({
       if (level) guard(() => ahead.map(level.place, onTheMap()));
       play = null;
       level = null;
+      own = null;
       ui.close();
     },
     /** Progress was reset or restored: no level goes on where it was. */
@@ -358,13 +372,7 @@ export function createGame({
       play = null;
     },
     /** Where the keyboard can walk: every way in, and with two outside each of them. */
-    stops() {
-      if (!play || done) return [];
-      const ways = play.session.hill.ways.flatMap((way, index) => /** @type {const} */ ([0, 1])
-        .filter((side) => way.open[side])
-        .map((side) => board.screenOf({ way: index, side })));
-      return choice.two() ? [...ways, board.screenOf({ who: 0 }), board.screenOf({ who: 1 })] : ways;
-    },
+    stops: () => (!play || done ? [] : stopsOf(board, play.session.hill, choice.two())),
     /** Today's time is used up while a level is open: it is finished all the same. */
     timeUp() {
       if (play && !done) ui.pipSaysAfter('play.lastOne', 'tired');

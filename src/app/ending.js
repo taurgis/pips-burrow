@@ -36,6 +36,19 @@ export function createEnding({ board, ui, sound, live, onSolved, solved, restNow
       return true;
     },
     /**
+     * A hill of one's own is solved: everybody cheers, and nothing is stored or counted.
+     * @param {boolean} tired today's time is used up
+     * @param {() => void} shown
+     */
+    own(tired, shown) {
+      partying = true;
+      ui().partying(true);
+      sound('solved');
+      guard(() => board.party());
+      ui().solved({ isNew: false, last: false, earned: null, other: null, rest: tired ? 'limit' : null, own: true });
+      shown();
+    },
+    /**
      * @param {number} levelId
      * @param {string[]} moments what `core/feats.js` saw in this visit
      * @param {() => void} shown the card is up: fit the board round it

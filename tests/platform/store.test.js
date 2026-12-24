@@ -85,6 +85,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     playToday: { day: '', seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 },
     crashReports: false,
     crashPromptDismissed: false,
+    hills: [null, null, null, null, null, null],
   });
   assert.equal(storage.map.size, 0);
 });
@@ -109,6 +110,7 @@ test('every field survives saving and loading', () => {
     playToday: { day: '2026-12-21', seconds: 90, bonus: 15, levels: 4, sinceBreak: 2 },
     crashReports: true,
     crashPromptDismissed: true,
+    hills: [null, { rows: ['.rr.', '.mm.'], place: 'stream', shakes: 2, changed: 7, mix: 'mrrmp' }, null, null, null, null],
   };
   assert.equal(saveStore(save), true);
   assert.deepEqual(loadStore(), save);
@@ -335,9 +337,11 @@ test('reset takes the progress and leaves the choices and the play time', () => 
     leftHanded: true,
     parental: { limitMin: 15, breakEvery: 0 },
     playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
+    hills: [{ rows: ['.rr.', '.mm.'], place: 'meadow', shakes: 0, changed: 1 }, null, null, null, null, null],
   };
   const next = resetProgress(save);
   assert.deepEqual([next.solved, next.feats, next.newest, next.help], [[], [], null, {}]);
+  assert.deepEqual(next.hills, [null, null, null, null, null, null]);
   assert.deepEqual(loadStore(), next);
   assert.equal(loadStore().playToday.seconds, 600);
   assert.equal(loadStore().leftHanded, true);

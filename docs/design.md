@@ -238,7 +238,7 @@ At most one of all these after a level. A level that was solved before never cou
 | Game | Top: Home and the level, and after a long search a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column. On an upright screen Pip's words take the top row beside Home, over the level number (and over "Another level", for as long as he speaks), and the camera keeps that room free, so that they never lie on the hill (`tests/e2e/words.e2e.mjs`) |
 | Solved | Low card at the edge. The hill stays in view |
 | End of a part | Calm. The guest moves into Pip's hill, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" |
-| End of the journey | The card of the last part to be finished: the whole hill, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more | (once own hills exist, a third button leads to them)
+| End of the journey | The card of the last part to be finished: the whole hill, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more; a child with hills of their own gets a third button to them |
 | Pip's hill | The guests and treasures that were earned, each guest in a burrow of its own. Tapping one makes it do something and says what it was for |
 | My hills | Six hills of the child's own, below. A button on the map leads there once level 10 is solved. Nothing announces it |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games |
@@ -257,10 +257,10 @@ Chosen by the owner on 2026-12-23, as the last thing that is built. After level 
 
 **A child makes the solved hill, and shakes it.** So every hill it can make is a puzzle that can be solved, and Pip never has to say that something is wrong with it.
 
-1. **Move in.** The real board, with empty tunnels. In a tray stand the families the child has met. Choose one and tap a tunnel: the whole family walks in and fills it. Another family tapped there takes its place. A tap on the end of a tunnel makes it a place longer or shorter, two to four. A button adds a tunnel or takes one away: two or three of them, four once level 41 is solved.
+1. **Move in.** The real board, with empty tunnels. In a tray stand the families the child has met. Choose one and tap a tunnel: the whole family walks in and fills it. Another family tapped there takes its place: the ones who were there hop out to the grass and hurry off, while the new ones come. The same for a single animal that makes room for the mouse or the badger. Who stays does not move; who is shut in between two that stay jumps from a mushroom straight into its place. A tap on the end of a tunnel makes it a place longer while there is room on that side, and else a place shorter: two to four. A button adds a tunnel or takes one away: two or three of them, four once level 41 is solved.
 2. **One extra, if wanted,** once its first level is solved: the shaft (31), the mouse (61) or the badger (81). Never two, and no other goals: together at home and Pip outside is what everybody knows by heart.
 3. **Shake.** Small round doors close before all tunnels, the hill rumbles and giggles for a moment, the doors open, and everybody is somewhere else. Shaking again mixes it further, up to three times: 3 or 4, then 4 or 5, then 5 to 7 pushes at least. After that a shake gives another mix of the same size. Shaking needs two different families; until then the button is quiet, and a hand points at the tray.
-4. **Play.** The ordinary play screen with Step back, Again and Pip's help, titled "My hill". On the card: Again, Shake and Change.
+4. **Play.** The ordinary play screen with Step back, Again and Pip's help, titled "My hill". On the card: Again, Shake and Change. A hill that was shaken keeps that mix until it is changed, and the maker then has a Play button too.
 
 The child can choose the place, out of those it has been to. Everything is kept at once. An emptied hill can be taken back until the child leaves the screen. **Nothing counts:** no level number, dots, treasure or guest. Nothing is typed, named or shared, so it needs no question for a grown-up.
 

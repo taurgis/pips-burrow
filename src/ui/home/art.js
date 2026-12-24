@@ -72,6 +72,16 @@ export function holeStop(lit) {
   ]);
 }
 
+/** The child's own hill: a little hill with a flag that they planted. */
+export function mineSign() {
+  return picture('0 0 48 48', 'home-mine-sign', [
+    line('M24 20V5', INK, 3),
+    shape('M25 5h15l-5 5.5 5 5.5H25z', '#ffd257'),
+    shape('M3 45c0-16 9-27 21-27s21 11 21 27z', '#7cbf4f'),
+    shape('M17 45v-7c0-10 14-10 14 0v7z', '#4a2f22'),
+  ]);
+}
+
 /** What grows or stands in each place, 48 by 48. */
 const PLACES = {
   meadow: () => [
