@@ -8,9 +8,10 @@
 import { BufferAttribute, BufferGeometry, Color, ShapeUtils, Vector2 } from 'three';
 import { paint } from '../engine/geo.js';
 import { BLOOMS, LANDMARKS } from './autumn-flora.js';
+import { AUTUMN_LAND } from './autumn-land.js';
 import { LEAVES } from './autumn-leaf.js';
 import { createAutumnLiving } from './autumn-living.js';
-import { ball, between, plate, smoothLine, stick } from './shapes.js';
+import { ball, between, plate, stick } from './shapes.js';
 
 const soft = (dark, light) => ({ dark, light });
 /** The height of the lawn (shared/layout.js). */
@@ -72,14 +73,6 @@ function litter(rnd, count, [x0, x1], [z0, z1]) {
 
 /* ------------------------------------------------------------- far off */
 
-/** A far ridge: a wavy band from below the lawn. */
-function ridge(y, z, height, phase, spec, detail) {
-  const knots = Array.from({ length: 13 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 4, y + Math.sin(i * 2.3 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 64 : 24);
-  return plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-}
-
 const CROWNS = [soft('#a82a1a', '#e2482a'), soft('#c4620c', '#f79420'), soft('#c89408', '#ffcc2e'), soft('#8a3a14', '#c0601e')];
 
 /** A tree in its autumn colour: a trunk that forks and three round heads. */
@@ -107,8 +100,6 @@ function pine([x, y, z], size, detail) {
 /** What stays behind and before every hill of the wood, each part built in a step of its own. */
 const far = [
   (detail, rnd) => [litter(rnd, detail.level ? 90 : 45, [-6.5, 6.5], [2.3, 7.5]), litter(rnd, detail.level ? 60 : 24, [-9, 9], [-5, -0.5])],
-  (detail) => [ridge(1.35, -12, 0.45, 0.9, soft('#c98a62', '#e2ac84'), detail)],
-  (detail) => [ridge(0.3, -9, 0.34, 3.1, soft('#b0662e', '#d89048'), detail)],
   (detail, rnd) => [
     ...[[-4.7, -5.4, 1.2, 0], [5.0, -5, 1.3, 1], [-7.6, -6.5, 1.5, 2], [8.2, -6, 1.35, 3], [-11, -5.5, 1.2, 1], [11.6, -5.4, 1.25, 0]]
       .flatMap(([x, z, size, kind]) => tree([x + between(rnd, -0.3, 0.3), LAWN - 0.02, z], size, CROWNS[kind], detail)),
@@ -171,6 +162,17 @@ export const autumn = {
   far,
   farMarks,
   cloud,
+  shrub: /** @type {const} */ ('hips'),
+  /** Depth painted in: the woods far off, and light and shade close by. */
+  relief: true,
+  painted: AUTUMN_LAND,
+  yard: {
+    seed: 1021,
+    shift: 7.1,
+    blade: soft('#94661a', '#e8b43a'),
+    petals: [soft('#d07414', '#ffc238'), soft('#b8321f', '#ee5638'), soft('#e0c8a0', '#fff3d8')],
+    heart: soft('#8a3a14', '#c0601e'),
+  },
   lawn: { far: '#cfae62', near: '#7d6a30', walk: '#9c8440' },
   /** Falling leaves, a heap of leaves and a chestnut instead of the meadow's butterflies. */
   living: createAutumnLiving,

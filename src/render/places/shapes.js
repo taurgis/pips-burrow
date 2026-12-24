@@ -191,3 +191,9 @@ export function glue(parts) {
   for (const part of list) part.dispose();
   return merged;
 }
+
+/** A wall with the light on its left and shade on its right. */
+export const sunlit = (lit, shade, middle, wide) => {
+  const [a, b, mixed] = [new Color(lit), new Color(shade), new Color()];
+  return (x, y, z, nx, ny, nz, out) => out.copy(a).lerp(mixed.copy(b), Math.max(0, Math.min(1, (x - middle) / wide + 0.5 + nx * 0.3)));
+};

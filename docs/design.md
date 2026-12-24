@@ -152,7 +152,7 @@ Pip travels from the flower meadow to the party on the hill.
 | Party on the hill | `feast` | 18-20 | Evening sky with garlands | Small birds and friends from Pip's hill look on | A lantern swings; a bird waves | `feast` |
 
 - **Leaves, light and scenery never come in front of a tunnel.** The animals read equally well everywhere.
-- **The meadow has depth painted in** (the other places follow): mountains and ridges with fields behind, paler the further, and light and shade on the hill and the grass. It is all colour, so it costs little. Far off, clouds sail by and the windmill turns, slowly enough that no eye is drawn from the hill; in calm motion they rest (`docs/progress/GU.md`).
+- **Every place has depth painted in**, each with land of its own shape behind (fields, a wood of tall trunks, a lake and mountains, a village at night), paler the further, and light and shade on the hill and the grass. It is all colour, so it costs little. Far off, clouds sail by and the mills turn, slowly enough that no eye is drawn from the hill; in calm motion they rest (`docs/progress/GU.md`).
 - **The hill is dressed anew for each level.** From a small set of its own, a place puts other flowers, stones, vegetables or mushrooms on and around the hill, and the light moves on a little from its first level to its last. The same level always looks the same.
 - What answers a tap does it once, small and quiet, without a word, a counter or a reward. It is there to be found.
 - What moves takes turns, one at a time, and rests in calm motion.
@@ -237,7 +237,7 @@ At most one of all these after a level. A level that was solved before never cou
 | Map | One winding path through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, and tapping it shows their levels. A finished part has a light in its hole |
 | Game | Top: Home and the level, and after a long search a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column. On an upright screen Pip's words take the top row beside Home, over the level number (and over "Another level", for as long as he speaks), and the camera keeps that room free, so that they never lie on the hill (`tests/e2e/words.e2e.mjs`) |
 | Solved | Low card at the edge. The hill stays in view |
-| End of a part | Calm. The guest moves into Pip's hill, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" (the map, after the last part that is live) |
+| End of a part | Calm. The guest moves into Pip's hill, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" |
 | End of the journey | The card of the last part to be finished: the whole hill, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more | (once own hills exist, a third button leads to them)
 | Pip's hill | The guests and treasures that were earned, each guest in a burrow of its own. Tapping one makes it do something and says what it was for |
 | My hills | Six hills of the child's own, below. A button on the map leads there once level 10 is solved. Nothing announces it |

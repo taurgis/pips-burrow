@@ -12,9 +12,10 @@
  */
 
 import { DETAIL } from '../engine/geo.js';
+import { EVENING_LAND } from './evening-land.js';
 import { eveningLife, perchOfOwl } from './evening-life.js';
 import { LANDMARKS } from './flora.js';
-import { ball, between, blade, plate, smoothLine, stick } from './shapes.js';
+import { ball, between, blade, plate, stick } from './shapes.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -43,14 +44,6 @@ const HOURS = [
 
 /* ------------------------------------------------------------- far off */
 
-/** A far ridge: a wavy band from below the lawn. */
-function ridge(y, z, height, phase, spec, detail) {
-  const knots = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 6, y + Math.sin(i * 1.9 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 48 : 16);
-  return plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-}
-
 /** A fir: three tiers. */
 function fir([x, y, z], size, spec, detail) {
   return [0, 1, 2].map((i) => {
@@ -62,10 +55,9 @@ function fir([x, y, z], size, spec, detail) {
 
 const WOODS = soft('#20344f', '#31506a');
 
+/** The land itself is painted (evening-land.js); close by stand only its two nearest firs. */
 const far = [
-  (detail) => [ridge(1.35, -12, 0.55, 3.4, soft('#4a5c8a', '#62739c'), detail)],
-  (detail) => [ridge(0.35, -9, 0.42, 0.9, soft('#365478', '#466a86'), detail)],
-  (detail, rnd) => [[-5.2, -5, 1.25], [-6.3, -5.8, 0.95], [5.6, -5.4, 1.1], [-9, -6.4, 1.4], [8.4, -4.8, 1.3], [9.6, -5.6, 1.0], [-11.8, -5, 1.2], [12.2, -6, 1.3]]
+  (detail, rnd) => [[-5.2, -5, 1.25], [5.6, -5.4, 1.1]]
     .flatMap(([x, z, size]) => fir([x + between(rnd, -0.3, 0.3), -1.45, z], size, WOODS, detail)),
 ];
 
@@ -237,6 +229,17 @@ export const evening = {
   far,
   farMarks,
   cloud,
+  shrub: /** @type {const} */ ('foxgloves'),
+  /** Depth painted in: the mountains and the village far off, and light and shade close by. */
+  relief: true,
+  painted: EVENING_LAND,
+  yard: {
+    seed: 1031,
+    shift: 8.9,
+    blade: soft('#25503f', '#5f9c80'),
+    petals: [soft('#b9b4d8', '#e8e6ff'), soft('#d8b84a', '#ffe98a'), soft('#9c5a8a', '#d890c0')],
+    heart: soft('#d99422', '#ffd23d'),
+  },
   lawn: { far: '#4f7a78', near: '#37604f', walk: '#5a7d63' },
   grows,
   living: eveningLife,

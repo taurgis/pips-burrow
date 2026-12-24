@@ -8,8 +8,9 @@
 
 import { topAt } from './hill.js';
 import { CROPS, sunflowerHead, THINGS } from './patch-flora.js';
+import { PATCH_LAND } from './patch-land.js';
 import { patchGrows, patchLife } from './patch-life.js';
-import { ball, between, plate, smoothLine, stick } from './shapes.js';
+import { ball, between, plate, stick, sunlit } from './shapes.js';
 import { DETAIL } from '../engine/geo.js';
 
 const soft = (dark, light) => ({ dark, light });
@@ -36,22 +37,6 @@ const HOURS = [
 
 /* ------------------------------------------------------------- far off */
 
-/** A field on a slope: a wavy band from below the lawn, with furrows. */
-function field(y, z, height, phase, spec, furrow, detail) {
-  const knots = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 6, y + Math.sin(i * 1.3 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 40 : 16);
-  const band = plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-  if (!furrow) return [band];
-  // Furrows that run away from the child, towards one point.
-  const rows = Array.from({ length: 15 }, (_, i) => {
-    const x = -14 + i * 2;
-    return plate([[x - 0.12, -1.45], [x + 0.12, -1.45], [x * 0.72 + 0.03, y - height * 1.1], [x * 0.72 - 0.03, y - height * 1.1]],
-      { z0: z, z1: z + 0.03, detail }, furrow);
-  });
-  return [band, ...rows];
-}
-
 /** A round fruit tree with red apples. */
 function appleTree([x, y, z], size, detail) {
   const leaf = soft('#5e8a2a', '#9ec23c');
@@ -65,8 +50,6 @@ function appleTree([x, y, z], size, detail) {
 
 /** What stays behind every hill of the garden, each part built in a step of its own. */
 const far = [
-  (detail) => field(1.55, -12, 0.45, 1.2, soft('#d6c75a', '#ecdf86'), null, detail),
-  (detail) => field(0.45, -9.2, 0.35, 3.6, soft('#a2ae3e', '#c3cc58'), soft('#8a6a34', '#a98446'), detail),
   (detail) => [
     // A picket fence across the whole garden.
     ...Array.from({ length: 46 }, (_, i) => {
@@ -80,19 +63,25 @@ const far = [
     .flatMap(([x, z, size]) => appleTree([x + between(rnd, -0.4, 0.4), -1.45, z], size, detail)),
 ];
 
+/** The grass of the lawn: what stands far off reaches down to here, behind the knolls (patch-land.js). */
+const GROUND = -1.42;
+
 /** One thing far off, another one for each level, at least `out` from the middle. */
 const farMarks = [
   (side, out, detail) => { // a red shed
     const x = side * (out + 0.7);
     return [
-      plate([[x - 0.8, -0.6], [x + 0.8, -0.6], [x + 0.8, 1.2], [x, 1.85], [x - 0.8, 1.2]], { z0: -8.5, z1: -8.3, detail }, soft('#9a3c2e', '#c45a44')),
+      plate([[x - 0.8, GROUND], [x + 0.8, GROUND], [x + 0.8, 1.2], [x, 1.85], [x - 0.8, 1.2]], { z0: -8.5, z1: -8.3, detail }, sunlit('#cf6249', '#8a2f26', x, 1.6)),
       plate([[x - 1, 1.12], [x, 1.95], [x + 1, 1.12], [x + 0.86, 1], [x, 1.72], [x - 0.86, 1]], { z0: -8.32, z1: -8.2, detail }, soft('#4d4038', '#77665a')),
       plate([[x - 0.28, -0.6], [x + 0.28, -0.6], [x + 0.28, 0.5], [x - 0.28, 0.5]], { z0: -8.3, z1: -8.24, detail }, soft('#4a2c20', '#6c4532')),
+      // A round window under the roof.
+      ball([x, 1.12, -8.28], [0.2, 0.2, 0.04], '#f6ead0', detail, 'mid'),
+      ball([x, 1.12, -8.25], [0.13, 0.13, 0.04], '#4a2c20', detail, 'mid'),
     ];
   },
   (side, out, detail) => { // a greenhouse
     const x = side * (out + 1);
-    const glass = plate([[x - 1.2, -0.6], [x + 1.2, -0.6], [x + 1.2, 0.8], [x, 1.55], [x - 1.2, 0.8]], { z0: -8.6, z1: -8.45, detail }, soft('#9fd3d0', '#d4f2ee'));
+    const glass = plate([[x - 1.2, GROUND], [x + 1.2, GROUND], [x + 1.2, 0.8], [x, 1.55], [x - 1.2, 0.8]], { z0: -8.6, z1: -8.45, detail }, sunlit('#e2fbf6', '#7fbcbc', x, 2.4));
     const bars = [-1.2, -0.6, 0, 0.6, 1.2].map((dx) => plate([[x + dx - 0.035, -0.6], [x + dx + 0.035, -0.6], [x + dx + 0.035, 1.55 - Math.abs(dx) * 0.6], [x + dx - 0.035, 1.55 - Math.abs(dx) * 0.6]],
       { z0: -8.44, z1: -8.4, detail }, soft('#cfd6d8', '#ffffff')));
     return [glass, ...bars, plate([[x - 1.22, 0.3], [x + 1.22, 0.3], [x + 1.22, 0.37], [x - 1.22, 0.37]], { z0: -8.42, z1: -8.38, detail }, soft('#cfd6d8', '#ffffff'))];
@@ -106,7 +95,10 @@ const farMarks = [
       ball([x, tall - 0.9, -7.78], [0.07, 0.22, 0.04], soft('#c99a2e', '#f2d064'), detail, 'tiny'),
     ];
   }).flat(),
-  (side, out, detail) => appleTree([side * (out + 0.8), -0.9, -7.2], 1.7, detail), // one great apple tree
+  (side, out, detail) => { // one great apple tree
+    const x = side * (out + 0.8);
+    return [stick([x, GROUND, -7.2], [x, -0.8, -7.2], 0.24, soft('#7a5236', '#a9774f'), detail), ...appleTree([x, -0.9, -7.2], 1.7, detail)];
+  },
   (side, out, detail) => [[0, 2], [0.75, 1.5], [1.45, 2.3]].flatMap(([dx, tall]) => { // tall sunflowers
     const x = side * (out + 0.2 + dx);
     return [
@@ -116,9 +108,12 @@ const farMarks = [
   }),
 ];
 
+/** Above this a cloud is the sun. */
+const SUN_FROM = 8.6;
+
 /** A warm cloud of four puffs; the highest of a level is the sun. */
 function cloud([x, y, z], size, detail) {
-  if (y > 8.6) {
+  if (y > SUN_FROM) {
     return [
       ball([x * 1.5, y - 2.6, z - 0.4], [1.05, 1.05, 0.2], soft('#ffe9a0', '#ffe9a0'), detail, 'big'),
       ball([x * 1.5, y - 2.6, z - 0.1], [0.74, 0.74, 0.2], soft('#ffcf3e', '#ffd84e'), detail, 'big'),
@@ -173,6 +168,18 @@ export const patch = {
   far,
   farMarks,
   cloud,
+  sunFrom: SUN_FROM,
+  shrub: /** @type {const} */ ('berries'),
+  /** Depth painted in: the fields far off, and light and shade close by. */
+  relief: true,
+  painted: PATCH_LAND,
+  yard: {
+    seed: 1009,
+    shift: 1.9,
+    blade: soft('#6f8a2a', '#c8da52'),
+    petals: [soft('#e8e0c0', '#fffdf0'), soft('#e39a2c', '#ffc34a'), soft('#c5402c', '#f2604c')],
+    heart: soft('#d99422', '#ffd23d'),
+  },
   lawn: { far: '#cfce66', near: '#8ea932', walk: '#bd945c' },
   grows(info) {
     const own = patchGrows({ ...info, detail: DETAIL[info.preset] });

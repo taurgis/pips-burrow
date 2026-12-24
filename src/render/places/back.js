@@ -1,11 +1,11 @@
 /**
  * @file What stands behind the cut face of a hill: the grass back of the mound,
- * and a small hill behind one side of it. In a place with `relief` they are
- * round and leafy: the small hill is a bush, and the back gets a lit edge and
- * clumps of grass.
+ * and a small hill behind one side of it. In a place with `relief` the back
+ * gets a lit edge and clumps of grass, and a plant of the place grows where the
+ * small hill was (`shrubs.js`).
  */
 
-import { BufferAttribute, BufferGeometry, Color, Shape, ShapeGeometry, Vector2 } from 'three';
+import { BufferAttribute, BufferGeometry, Shape, ShapeGeometry, Vector2 } from 'three';
 import { paint } from '../engine/geo.js';
 import { between, blend, plate, random, ribbon, smoothLine } from './shapes.js';
 
@@ -116,72 +116,4 @@ export function hump(shape, look, lawn, detail) {
   return plate([...line, [x(-0.9), lawn - 0.1]], { z0: -1.9, z1: -1.55, bevel: 0.08, detail }, {
     dark: blend(look.colours.grass.mound, '#2f5a3a', 0.45), light: blend(look.colours.grass.mound, '#2f5a3a', 0.05),
   });
-}
-
-/** Where the clumps of a bush are: how far out, how high above the grass, how big. From the back to the front. */
-const CLUMPS = [
-  [0.25, 2.18, 0.36], [0.7, 2.14, 0.3],
-  [-0.1, 1.72, 0.4], [0.5, 1.74, 0.45], [1.08, 1.62, 0.36],
-  [-0.2, 1.14, 0.42], [0.4, 1.2, 0.44], [1.0, 1.08, 0.46], [1.5, 0.95, 0.34],
-  [0.05, 0.56, 0.46], [0.68, 0.6, 0.44], [1.32, 0.5, 0.45], [1.78, 0.34, 0.3],
-];
-
-/**
- * A round clump of leaves seen from the front: a rim of points, and normals that
- * go round, so that each catches the light by itself.
- */
-function tuftOfLeaves([cx, cy, cz], r, colourOf, points, turn, [inner, outer] = [0.9, 1.08]) {
-  const position = [cx - r * 0.12, cy + r * 0.12, cz + r * 0.3];
-  const normal = [0, 0, 1];
-  const colour = [];
-  const paintOf = (nx, ny) => {
-    const { r: red, g, b } = colourOf(cy + ny * r, -nx * 0.3 + ny * 0.55);
-    colour.push(red, g, b);
-  };
-  paintOf(-0.2, 0.35);
-  for (let i = 0; i < points; i += 1) {
-    const at = (i / points) * Math.PI * 2 + turn;
-    const out = i % 2 ? inner : outer;
-    const [c, q] = [Math.cos(at), Math.sin(at)];
-    position.push(cx + c * r * out, cy + q * r * out * 0.9, cz);
-    normal.push(c * 0.75, q * 0.75, 0.66);
-    paintOf(c, q);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
-  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
-  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
-  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
-  geometry.setIndex(Array.from({ length: points }, (_, i) => [0, 1 + i, 1 + ((i + 1) % points)]).flat());
-  return geometry;
-}
-
-/**
- * A bush where `hump` would stand: clumps of leaves over one another, dark
- * underneath, with a few blossoms. It has its own light and shade (`lit`).
- */
-export function bush(shape, look, lawn, detail) {
-  const way = look.hump;
-  const edge = way > 0 ? shape.knots[0][0] : -shape.knots[shape.knots.length - 1][0];
-  const { grass, petal } = look.colours;
-  const dark = blend(grass.mound, '#0f2e22', 0.68);
-  const light = blend(grass.lip, grass.mound, 0.25);
-  const mixed = new Color();
-  const colourOf = (y, facing) => mixed.copy(dark).lerp(light, Math.max(0, Math.min(1, (y - lawn) / 2.5 * 0.75 + facing * 0.75 - 0.02)));
-  const rnd = random(83);
-  // Battery saver takes every second clump, a size bigger.
-  const list = detail.level ? CLUMPS : CLUMPS.filter((_, i) => i % 2 === 0);
-  const parts = list.map(([out, up, r], i) => tuftOfLeaves(
-    [way * (edge + out + between(rnd, -0.07, 0.07)), lawn + up + between(rnd, -0.07, 0.07), -1.95 + (i / list.length) * 0.4],
-    r * (detail.level ? 1.2 : 1.55), colourOf, [8, 12, 16][detail.level], rnd() * 6));
-  if (detail.level) {
-    const [white, heart] = [new Color(petal.light), new Color('#ffc93d')];
-    for (const [out, up] of [[0.15, 1.98], [0.95, 1.4], [0.35, 0.9], [1.45, 0.72], [1.05, 1.9], [0.7, 0.35]]) {
-      const [x, y] = [way * (edge + out), lawn + up];
-      parts.push(tuftOfLeaves([x, y, -1.45], 0.082, () => white, 10, out * 3, [0.68, 1.18]),
-        tuftOfLeaves([x, y, -1.42], 0.032, () => heart, 6, 0));
-    }
-  }
-  for (const part of parts) part.userData.lit = true;
-  return parts;
 }

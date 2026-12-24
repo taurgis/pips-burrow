@@ -145,6 +145,20 @@ export function createMenus({
     });
   }
 
+  /** The start screen's figures wait while a level is being made. Some of their
+   *  steps are long, and one on top of the level's own held the picture up. The
+   *  screen keeps the picture it has.
+   *  @param {HTMLCanvasElement} canvas */
+  function stageView(canvas) {
+    const view = createStage(canvas);
+    if (!view) return view;
+    const update = view.update.bind(view);
+    view.update = (dt) => {
+      if (!opening) update(dt);
+    };
+    return view;
+  }
+
   const home = screens.createHome(root, {
     getState() {
       const { solved, feats, newest, muted, soundChosen, quality } = state().save;
@@ -173,7 +187,7 @@ export function createMenus({
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     onLayer: layer,
-    createStage,
+    createStage: stageView,
     onSettled,
   });
 

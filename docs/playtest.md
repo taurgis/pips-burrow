@@ -1,6 +1,6 @@
 # Child test · *Kindertest*
 
-One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds levels 1 to 110; this test is about the first ten.
+One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds all 200 levels; this test is about the first ten.
 
 **Before:** open the page once on the device (add it to the home screen if you like), answer "Sound on?", and hand it over. To start again from nothing: under the gear, "Grown-ups corner", "Saves", "Start over".
 
@@ -32,11 +32,13 @@ One adult, one child of about 7, ten minutes, on a real phone or tablet: <https:
 - A push is dull: shorten the way over the grass first, never the way through the tunnel.
 - It forgets that Pip has to be outside: his place on the grass gets a small mat with a paw.
 
+**Later, for a child who goes on: the four hardest levels.** 119, 177, 179 and 195, by the simulated player of the level tools: looking one push ahead it wins 1, 24, 3 and 0 of a hundred tries. Note whether the child gets there, asks for help, or takes another level. In 119 both little moles sit in the tunnel that looks right, and one has to leave through it.
+
 ---
 
 ## In het Nederlands
 
-Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Er staan levels 1 tot 110 in; deze test gaat over de eerste tien.
+Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Alle 200 levels staan erin; deze test gaat over de eerste tien.
 
 **Vooraf:** open de pagina een keer op het toestel (zet ze gerust op het beginscherm), beantwoord "Geluid aan?" en geef het toestel door. Helemaal opnieuw: onder het tandwiel, "Ouderhoek", "Opslag", "Opnieuw beginnen".
 
@@ -67,3 +69,5 @@ Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte tele
 - Het laat de vinger nooit rusten: prima als het wint. Gokt het alleen maar, dan blijft het leunen bij een tik een moment langer.
 - Een duw is saai: eerst de weg over het gras korter, nooit de weg door de tunnel.
 - Het vergeet dat Pip buiten moet zijn: op zijn plek in het gras komt een matje met een pootje.
+
+**Later, voor een kind dat doorspeelt: de vier moeilijkste levels.** 119, 177, 179 en 195, volgens de nagebootste speler van de levelgereedschappen: die wint, als hij één duw vooruit kijkt, 1, 24, 3 en 0 van de honderd keer. Noteer of het kind er komt, om help vraagt of een ander level neemt. In 119 zitten beide kleine mollen in de tunnel die goed lijkt, en een van de twee moet er toch doorheen naar buiten.

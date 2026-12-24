@@ -9,22 +9,12 @@
 
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { random } from './shapes.js';
-
-/** Where the light of a painted thing comes from: front, left and above. */
-const SUN = new Vector3(-0.55, 0.7, 0.45).normalize();
-const WHITE = new Color(1, 1, 1);
+import { on, step, SUN, WHITE, WIDE } from './vista-ground.js';
+import { bole, crown, fern, garland, glints, lamp, pine, reed, shadow, tent, tree } from './vista-things.js';
 
 /** Columns and rows of a ridge per detail level (saver, balanced, high). */
 const ACROSS = [44, 72, 100];
 const UP = [3, 5, 6];
-/** A ridge runs this far to each side. */
-const WIDE = 24;
-
-/** A soft step from 0 to 1. */
-const step = (a, b, x) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
 
 /**
  * @typedef {object} Ridge
@@ -38,16 +28,20 @@ const step = (a, b, x) => {
  * @property {string} [meets] what its mist goes towards, when that is not the air
  * @property {[number, number]} [path] a path up its side, as (x at the foot, x at the crest)
  * @property {[number, number, number][]} [trees] as (x, share of the way up, size)
- * @property {{ dark: string, light: string }} [leaf] the colours of its trees
+ * @property {{ dark: string, light: string }} [leaf] the colours of its trees and ferns
+ * @property {[number, number, number][]} [trunks] tall trunks that leave the picture, as (x, half width, lean)
+ * @property {{ dark: string, light: string }} [bark] the colours of its trunks
+ * @property {[number, number, number][]} [ferns] as (x, share of the way up, size)
+ * @property {[number, number, number][]} [reeds] as (x, share of the way up, size)
+ * @property {[number, number]} [crown] the width and height of its trees, for slim or pointed ones
+ * @property {boolean} [water] still water: its colours lie in level bands, with glints on it
+ * @property {[number, number, number][]} [crowns] flat round crowns close together, a wood seen from far, as (x, share, size)
+ * @property {[number, number, number][]} [pines] pointed trees, as (x, share of the way up, size)
+ * @property {{ dark: string, light: string }[]} [palette] the colours of crowns and pines, one after another
+ * @property {[number, number, number][]} [lights] lit windows and lanterns, as (x, share of the way up, size)
+ * @property {[number, number, number][]} [tents] striped tents, as (x, share of the way up, size)
+ * @property {[number, number, number][]} [garlands] strings of flags, as (x from, x to, share of the way up)
  */
-
-/** A point of a ridge: `u` across, `v` from its foot (0) to its crest (1). */
-function on(ridge, floor, x, v) {
-  const top = ridge.crest(x);
-  // The foot goes in and out, so that it meets the lawn in a waving line.
-  const foot = ridge.z + Math.sin(x * 1.1 + ridge.z) * 0.45 + Math.sin(x * 0.47) * 0.3;
-  return [x, floor + (top - floor) * Math.sin(v * Math.PI / 2), foot - ridge.deep * (1 - Math.cos(v * Math.PI / 2))];
-}
 
 /** Which way the skin of a ridge looks there. */
 const across = new Vector3();
@@ -111,7 +105,9 @@ function skin(ridge, n, floor, air, detail) {
         const x = column(a, b);
         const v = up(b, x);
         const point = on(ridge, floor, x, v);
-        shade(fields[field], normalAt(ridge, floor, x, v), ridge.haze, air, mix);
+        // Water lies flat: it takes the sky in bands, not the light on a slope.
+        if (ridge.water) mix.copy(fields[b % fields.length]).lerp(air, ridge.haze);
+        else shade(fields[field], normalAt(ridge, floor, x, v), ridge.haze, air, mix);
         // Mist lies in the valley, and the crest catches the light: one ridge stands off the next.
         const low = 1 - step(floor, floor + ridge.mist, point[1]);
         mix.lerp(ridge.meets ? new Color(ridge.meets) : air, low * (ridge.meets ? 0.9 : 0.75));
@@ -124,54 +120,29 @@ function skin(ridge, n, floor, air, detail) {
   return made.build();
 }
 
-/** A round tree with its shadow on the ridge: light on the left, dark below on the right. */
-function tree(made, [x, y, z], size, leaf, haze, air, detail) {
-  const sides = [5, 6, 8][detail.level];
-  const rings = [2, 3, 4][detail.level];
-  const dark = new Color(leaf.dark);
-  const light = new Color(leaf.light);
-  const trunk = new Color('#7a5638').lerp(air, haze);
-  const mix = new Color();
-  const spot = new Vector3();
-  const at = (ring, side) => {
-    const tip = (ring / rings) * Math.PI;
-    const turn = (side / sides) * Math.PI * 2;
-    spot.set(Math.sin(tip) * Math.cos(turn), Math.cos(tip), Math.sin(tip) * Math.sin(turn));
-    const lit = step(-0.35, 0.85, spot.dot(SUN));
-    mix.copy(dark).lerp(light, lit);
-    if (lit > 0.85) mix.lerp(WHITE, (lit - 0.85) * 0.9);
-    return { point: [x + spot.x * size * 0.82, y + size * 1.22 + spot.y * size * 0.95, z + spot.z * size * 0.6], colour: mix.lerp(air, haze).clone() };
-  };
-  for (let r = 0; r < rings; r += 1) {
-    for (let s = 0; s < sides; s += 1) {
-      const quad = [at(r, s), at(r, s + 1), at(r + 1, s + 1), at(r + 1, s)];
-      // At the two tips two corners are one.
-      const faces = r === 0 ? [0, 2, 3] : r === rings - 1 ? [0, 1, 3] : [0, 1, 2, 0, 2, 3];
-      for (const k of faces) made.add(quad[k].point, quad[k].colour);
-    }
+/** What stands on a ridge besides its round trees: trunks and ferns. */
+function stand(made, ridge, floor, air, detail) {
+  for (const [x, wide, lean] of ridge.trunks ?? []) {
+    bole(made, /** @type {[number, number, number]} */ (on(ridge, floor, x, 0)), [wide, lean], ridge, air, detail);
   }
-  const w = size * 0.11;
-  const stem = [[x - w, y - size * 0.1, z], [x + w, y - size * 0.1, z], [x + w, y + size * 0.6, z], [x - w, y + size * 0.6, z]];
-  for (const k of [0, 1, 2, 0, 2, 3]) made.add(stem[k], trunk);
-}
-
-/** The shadow of a tree: a flat oval that lies on the slope, a little to the right. */
-function shadow(made, ridge, floor, x, v, size, air, colour) {
-  const sides = 6;
-  const dim = new Color(colour).multiplyScalar(0.62).lerp(air, ridge.haze);
-  const lift = (px, pv) => {
-    const [a, b, c] = on(ridge, floor, px, Math.max(0, Math.min(1, pv)));
-    return [a, b + 0.015, c + 0.03];
+  /** Battery saver draws every second one. @returns {[[number, number, number], number][]} */
+  const some = (list = []) => list.filter((_, i) => detail.level || i % 2 === 0)
+    .map(([x, v, size]) => [/** @type {[number, number, number]} */ (on(ridge, floor, x, v)), size]);
+  for (const [at, size] of some(ridge.ferns)) fern(made, at, size, ridge.leaf, ridge.haze, air, detail);
+  for (const [at, size] of some(ridge.reeds)) reed(made, at, size, ridge.haze, air, detail);
+  const palette = (ridge.palette ?? []).map(({ dark, light }) => [new Color(dark), new Color(light)]);
+  // The nearest first. A wood keeps all its crowns on Battery saver: they are its ground.
+  const grow = (list, shape) => {
+    [...list ?? []].sort((a, b) => a[1] - b[1]).forEach(([x, v, size], i) => shape(made,
+      /** @type {[number, number, number]} */ (on(ridge, floor, x, v)), size, palette[(i * 7) % palette.length], ridge.haze, air));
   };
-  // How far a step of size is in shares of the way up.
-  const rise = (size * 0.3) / Math.max(0.4, ridge.crest(x) - floor);
-  const centre = lift(x + size * 0.45, v);
-  for (let s = 0; s < sides; s += 1) {
-    const [a, b] = [(s / sides) * Math.PI * 2, ((s + 1) / sides) * Math.PI * 2];
-    made.add(centre, dim);
-    made.add(lift(x + size * (0.45 + Math.cos(a) * 1.05), v + Math.sin(a) * rise), dim);
-    made.add(lift(x + size * (0.45 + Math.cos(b) * 1.05), v + Math.sin(b) * rise), dim);
-  }
+  grow(ridge.pines, pine);
+  grow(ridge.crowns, crown);
+  for (const [at, size] of some(ridge.lights)) lamp(made, at, size, new Color(ridge.fields[0]), ridge.haze, air);
+  (ridge.tents ?? []).forEach(([x, v, size], i) => tent(made,
+    /** @type {[number, number, number]} */ (on(ridge, floor, x, v)), size, i, ridge.haze, air));
+  for (const [from, to, v] of ridge.garlands ?? []) garland(made, on(ridge, floor, from, v), on(ridge, floor, to, v), ridge.haze, air);
+  if (ridge.water) glints(made, ridge, floor, air, detail);
 }
 
 /** A pale path that winds up a ridge and gets narrow with the distance. */
@@ -205,6 +176,13 @@ function path(ridge, floor, [from, to], air) {
 export function ridgeParts(ridge, n, { floor, air, detail }) {
   const haze = new Color(air);
   const parts = ridge.path ? [path(ridge, floor, ridge.path, haze)] : [];
+  // What stands up lies in front of the skin, so it is drawn first.
+  const standing = ['trunks', 'ferns', 'reeds', 'crowns', 'pines', 'lights', 'tents', 'garlands', 'water'];
+  if (standing.some((key) => ridge[key])) {
+    const made = soup();
+    stand(made, ridge, floor, haze, detail);
+    parts.unshift(made.build());
+  }
   if (ridge.trees?.length) {
     const made = soup();
     // The nearest trees first here too.
@@ -212,7 +190,7 @@ export function ridgeParts(ridge, n, { floor, air, detail }) {
     // Battery saver draws every second tree.
     for (const [x, v, size] of list.filter((_, i) => detail.level || i % 2 === 0)) {
       const point = on(ridge, floor, x, v);
-      tree(made, /** @type {[number, number, number]} */ (point), size, ridge.leaf, ridge.haze, haze, detail);
+      tree(made, /** @type {[number, number, number]} */ (point), size, ridge.crown ?? [0.82, 0.95], ridge.leaf, ridge.haze, haze, detail);
       if (detail.level) shadow(made, ridge, floor, x, v, size, haze, ridge.fields[0]);
     }
     parts.push(made.build());

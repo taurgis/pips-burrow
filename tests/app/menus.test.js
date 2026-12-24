@@ -144,3 +144,17 @@ test('a level on its way is let go when the map, the settings or the back button
   await finish();
   assert.deepEqual(seen.played, [3]);
 });
+
+test('the figures of the start screen wait while a level is made ready', async () => {
+  const { prepare, finish } = slow();
+  const made = [];
+  const createStage = () => ({ update: (dt) => made.push(dt) });
+  const { home } = setUp({ soundChosen: true }, {}, { prepare, createStage });
+  const view = home().createStage(null);
+  view.update(1);
+  home().onPlay(1);
+  view.update(2);
+  await finish();
+  view.update(3);
+  assert.deepEqual(made, [1, 3]);
+});

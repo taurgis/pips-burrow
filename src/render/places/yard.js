@@ -78,7 +78,10 @@ export function contactShadows(layout, stones, lawn, detail) {
       });
       return { points, colours: points.map(([px, , pz]) => lawnColour(lawn, px, pz).multiplyScalar(1 - strength)) };
     };
-    return ribbon([ring(1, 0), ring(0.02, 0.5)], [0, 1, 0]);
+    // A fan: the middle once for every side, which leaves out the corners that would have no size.
+    const fan = ribbon([ring(1, 0), ring(0.02, 0.5)], [0, 1, 0]);
+    fan.setIndex([...fan.index.array].filter((_, i) => i % 6 < 3));
+    return fan;
   });
 }
 
@@ -113,20 +116,63 @@ function daisy([x, y, z], petal, heart) {
   return geometry;
 }
 
+/** A leaf of a water lily: flat on the water, round with a notch. */
+function lilyPad([x, y, z], r, turn, dark, light) {
+  const sides = 9;
+  const position = [x, y, z];
+  const colour = [light.r, light.g, light.b];
+  for (let n = 0; n <= sides; n += 1) {
+    // One wedge is left open.
+    const at = turn + (n / sides) * Math.PI * 1.75;
+    position.push(x + Math.cos(at) * r, y, z - Math.sin(at) * r * 0.75);
+    colour.push(dark.r, dark.g, dark.b);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(position.map((_, i) => (i % 3 === 1 ? 1 : 0))), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
+  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
+  geometry.setIndex(Array.from({ length: sides }, (_, n) => [0, n + 1, n + 2]).flat());
+  return geometry;
+}
+
+/**
+ * Where something may stand: on the grass where it is, or, when that is under
+ * water, on the bank in front of it. In the water in front of the hill it
+ * floats: `afloat`.
+ */
+function ashore(water, x, z) {
+  const band = water?.(x).find(([back, front]) => z > back - 0.25 && z < front + 0.25);
+  if (!band) return { z, afloat: false };
+  if (z > 0 && z < band[1] - 0.25) return { z, afloat: true };
+  return { z: band[1] + 0.3, afloat: false };
+}
+
 /**
  * Tufts and small flowers close to the camera, where a tall screen shows much
  * grass: the larger on the picture, the nearer. Low, and far in front of the
- * strip where anybody comes (anchors.js).
+ * strip where anybody comes (anchors.js). Each place has its own spots (`seed`,
+ * `shift`), and where it has water (`water`: the [back, front] of each band at
+ * x) water lilies float there.
  */
-export function frontYard({ floor, blade: greens, petals, heart }, detail) {
-  const rnd = random(977);
+export function frontYard({ floor, blade: greens, petals, heart, seed = 977, shift = 0, water }, detail) {
+  const rnd = random(seed);
   const parts = [];
   const count = [18, 46, 64][detail.level];
+  const [pad, shine] = [new Color(greens.dark), new Color(greens.light)];
+  const lily = (x, z, n) => {
+    const at = /** @type {[number, number, number]} */ ([x, floor + 0.018, z]);
+    parts.push(lilyPad(at, 0.24 + (n % 3) * 0.05, n * 2.3, pad, shine));
+    if (n % 3 === 0) parts.push(daisy([x + 0.03, floor + 0.07, z + 0.02], petals[0], heart));
+  };
   for (let i = 0; i < count; i += 1) {
-    const x = -7 + ((i * 5.6) % 14) + between(rnd, -0.5, 0.5);
+    const x = -7 + ((i * 5.6 + shift) % 14) + between(rnd, -0.5, 0.5);
     // The last third lies behind the hill: it gets small with the distance by itself.
-    const z = i < count * 0.66 ? between(rnd, 5.4, 10) : between(rnd, -5.8, -1.8);
-    if (i % 3) {
+    const drawn = i < count * 0.66 ? between(rnd, 5.4, 10) : between(rnd, -5.8, -1.8);
+    const { z, afloat } = ashore(water, x, drawn);
+    if (afloat) {
+      lily(x, z, i);
+    } else if (i % 3) {
       const blades = detail.level ? 7 : 4;
       for (let n = 0; n < blades; n += 1) {
         const share = n / (blades - 1) - 0.5 + between(rnd, -0.09, 0.09);
@@ -136,8 +182,12 @@ export function frontYard({ floor, blade: greens, petals, heart }, detail) {
     } else {
       const petal = petals[i % petals.length];
       for (let k = 0; k < (detail.level ? 3 : 1); k += 1) {
-        const [px, pz, high] = [x + (k - 1) * 0.3 + between(rnd, -0.22, 0.22), z + between(rnd, -0.6, 0.6), between(rnd, 0.09, 0.2)];
-        parts.push(blade([px, floor, pz], high, 0.01, greens, detail), daisy([px, floor + high, pz + 0.02], petal, heart));
+        const [px, jitter, high] = [x + (k - 1) * 0.3 + between(rnd, -0.22, 0.22), between(rnd, -0.6, 0.6), between(rnd, 0.09, 0.2)];
+        // Behind the hill, never so near that it comes to the cut.
+        const spread = z < 0 ? Math.min(-1.75, z + jitter) : z + jitter;
+        const own = ashore(water, px, spread);
+        if (own.afloat) lily(px, own.z, i + k);
+        else parts.push(blade([px, floor, own.z], high, 0.01, greens, detail), daisy([px, floor + high, own.z + 0.02], petal, heart));
       }
     }
   }
