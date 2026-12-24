@@ -233,10 +233,10 @@
 /**
  * The signs on the hill (`render/figures/marks.js`), in world units: `createMarks({ preset })`. `set` shows
  * exactly what it is given. `arrows`: the ways in, 'on' under a finger, 'help' pointed at, 'soft' when
- * nothing asks for them. `ring`: under who has been chosen outside. `hand` shows a tap, or a finger that
+ * nothing asks for them; 'out' at the other mouth of the way a finger holds, where one will come out. `ring`: under who has been chosen outside. `hand` shows a tap, or a finger that
  * rests there. Call `update` once a frame.
  */
-/** @typedef {{ arrows?: { at: Point, way: 'left'|'right'|'up'|'down', kind: 'soft'|'on'|'help' }[],
+/** @typedef {{ arrows?: { at: Point, way: 'left'|'right'|'up'|'down', kind: 'soft'|'on'|'help'|'out' }[],
  *              ring?: Point | null, hand?: { at: Point, rest?: boolean } | null }} Marks */
 
 /** @typedef {'step'|'hop'|'call'|'splash'|'buzz'|'flutter'|'dig'|'chirp'} GuestSound */
