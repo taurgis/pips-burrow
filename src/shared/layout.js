@@ -38,6 +38,8 @@ const DROP = 1.15;
 const FAR_WALL = 1.69;
 const COVER_Z = 0.6;
 const WALL_THICK = 0.15;
+/** Two rooms: how far the paint and the post stand out from the back wall, far behind everybody. */
+const PAINT = 0.07;
 /** Nobody outside stands nearer to the gate of a shaft than this, when there is room. */
 const CLEAR_OF_GATE = 1.05;
 
@@ -149,6 +151,17 @@ function signAt(places, gates) {
   return free.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle) || b - a)[0] ?? middle;
 }
 
+/** With two rooms each tunnel is painted, and a post stands between the halves (render/scene/ideas/).
+ *  Where a ladder passes there is no paint: who climbs it comes close to the back wall.
+ *  @param {Hill} hill @param {Point[]} spots @param {number[]} gates x of each @returns {Block[]} */
+function paintOf(hill, spots, gates) {
+  if (!hill.level.rooms) return [];
+  return hill.rows.flatMap((row) => {
+    const [from, y] = spots[row[0]];
+    return holed([[from - COLUMN / 2, y, WALL_Z], [spots[row[row.length - 1]][0] + COLUMN / 2, y + ROOF, WALL_Z + PAINT]], gates);
+  });
+}
+
 /** @param {Hill} hill @returns {import('../contracts.js').Layout} */
 export function layoutOf(hill) {
   const rows = hill.level.rows.length;
@@ -251,7 +264,7 @@ export function layoutOf(hill) {
   const wall = [[-edgeX, LAWN, WALL_Z - 0.15], [edgeX, floor(0) + ROOF, WALL_Z]];
   /** @type {Block} */
   const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
-  const ideas = [...pillowsOf(hill, spots), ...framesOf(hill, spots)];
+  const ideas = [...pillowsOf(hill, spots), ...framesOf(hill, spots), ...paintOf(hill, spots, gates)];
   const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign, ...signs, ...ideas];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;

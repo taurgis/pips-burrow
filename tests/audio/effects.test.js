@@ -17,7 +17,7 @@ import { root } from '../helpers/files.mjs';
 import { FakeContext } from './fake-audio.js';
 
 /** Sounds of ideas that are still to be built, each by the package of its idea. */
-const STILL_TO_COME = ['choose', 'shaft', 'bend', 'badger', 'mouse', 'nest', 'bed', 'queue'];
+const STILL_TO_COME = ['choose', 'shaft', 'badger', 'mouse', 'nest', 'bed', 'queue'];
 
 const themes = Object.values(THEMES);
 /** The ways a sound can be asked for that change what it plays. */

@@ -5,7 +5,8 @@
  * the list. Its names leave `STILL_TO_COME` in `tests/audio/effects.test.js`.
  */
 
+import bend from './bend.js';
 import photos from './photos.js';
 
 /** @type {ReadonlyArray<Record<string, object>>} */
-export const IDEA_SOUNDS = Object.freeze([photos]);
+export const IDEA_SOUNDS = Object.freeze([photos, bend]);
