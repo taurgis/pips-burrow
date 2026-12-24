@@ -34,6 +34,9 @@ import { rooms } from './rooms.js';
 import { shaft, shafts } from './shaft.js';
 import { signs } from './signs.js';
 import { uneven } from './uneven.js';
+import { badger } from './badger.js';
+import { ends } from './ends.js';
+import { mouse } from './mouse.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {readonly import('../../../contracts.js').Figure[]} Crew */
@@ -53,4 +56,4 @@ import { uneven } from './uneven.js';
  */
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [signs, uneven, shaft, mixed, photos, shafts, nests, bend, bed, rooms];
+export const IDEAS = [signs, uneven, shaft, mixed, ends, mouse, photos, badger, shafts, nests, bend, bed, rooms];

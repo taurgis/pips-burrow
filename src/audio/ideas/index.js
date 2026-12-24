@@ -10,6 +10,8 @@ import photos from './photos.js';
 import nests from './nests.js';
 import bed from './bed.js';
 import shaft from './shaft.js';
+import badger from './badger.js';
+import mouse from './mouse.js';
 
 /** @type {ReadonlyArray<Record<string, object>>} */
-export const IDEA_SOUNDS = Object.freeze([shaft, photos, nests, bend, bed]);
+export const IDEA_SOUNDS = Object.freeze([shaft, mouse, photos, badger, nests, bend, bed]);

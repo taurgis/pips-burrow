@@ -15,6 +15,9 @@ import { photos } from './photos.js';
 import { rooms } from './rooms.js';
 import { shaft } from './shaft.js';
 import { signs } from './signs.js';
+import { badger } from './badger.js';
+import { ends } from './ends.js';
+import { mouse } from './mouse.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').Layout} Layout */
@@ -77,4 +80,4 @@ import { signs } from './signs.js';
  */
 
 /** @type {readonly BoardIdea[]} */
-export const BOARD_IDEAS = [signs, shaft, mixed, photos, nests, bend, bed, rooms];
+export const BOARD_IDEAS = [signs, shaft, mixed, ends, mouse, photos, badger, nests, bend, bed, rooms];

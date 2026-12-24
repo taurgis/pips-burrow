@@ -114,10 +114,13 @@ First level of a part, a small hill, that idea alone, no other new thing. For th
 | Sleepover | Two tunnels where only two have to change | Logeerfeest! In elke tunnel allemaal anderen. · *Sleepover! Everyone in a tunnel is different.* | Iedereen logeert bij iedereen! · *Everybody stays with everybody!* |
 | | Two of one family together: Die twee zien elkaar elke dag al. · *Those two see each other every day.* A tunnel where all differ: Allemaal anderen! Gezellig. · *All different! How cosy.* | | |
 | One way | Two tunnels, one open left, one open right | Hier kan je maar aan één kant in. · *Only one way in here.* | Rondje gemaakt! · *Round we went!* |
+| | Nothing tapped yet: Bij rood kan je er niet in. · *No way in at the red sign.* Somebody came out at a red sign: Eruit mag daar wel! · *Coming out there is fine!* | | |
 | Mouse | The mouse is in the way, and may stay | Muis is met iedereen bevriend. · *Mouse is friends with everyone.* | Muis woont overal graag. · *Mouse is happy anywhere.* |
+| | Nothing tapped yet: Muis mag in elke tunnel. · *Mouse may be in any tunnel.* A tunnel is right with Mouse in it: Muis mag er gewoon bij! · *Mouse fits right in!* | | |
 | Photo | Three pushes for one photo; the other tunnel is free | Maak de tunnel zoals op de foto. · *Make the tunnel look like the photo.* | Klik! Precies de foto. · *Click! Just like the photo.* |
 | | One is in place: Die zit al goed. · *That one is right already.* A tunnel that matches: Klik! Die tunnel klopt. · *Click! That tunnel matches.* | | |
 | Badger | One push that he stops, one that he goes along with | Das past niet door het gat. · *Badger doesn't fit through the hole.* | Das zit lekker. · *Badger is comfy.* |
+| | Nothing tapped yet: Das blijft binnen. Schuiven kan hij wel. · *Badger stays in. He can shuffle along.* The row took him along: Schuiven kan Das wel. · *Badger can still shuffle along.* | | |
 | Squirrel | The squirrel goes in for Pip and comes out again | Wie van ons gaat erin? · *Which of us goes in?* | Allebei weer buiten! · *Both of us out again!* |
 | Two shafts | Left goes down, right goes up | Twee schachten! Welke neem je? · *Two shafts! Which one?* | Op en neer, dat ging goed! · *Up and down, well done!* |
 | Little one | Pip is inside, all are rabbits, and two little ones each have to move one place, into the nest | Het kleintje slaapt in het nest. · *The little one sleeps in the nest.* | Slaap lekker, kleintje. · *Sleep well, little one.* |
