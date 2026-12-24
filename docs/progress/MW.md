@@ -44,16 +44,15 @@ F1's report found this and it was given to this package. How far a paw that is o
 | Going straight on | 0.00 | 0.10 to 0.15 | 0.014 | 0.025 |
 | Starting and stopping | 0.10 | 0.14 to 0.16 | 0.014 | 0.025 |
 | Turning on the spot | 0.44 | 0.17 to 0.52 (Pip 0.20) | 0.014 | 0.025 |
-| One pose going over into another | 0.13 | 0.06 to 0.15 | 0.050 | 0.233 |
+| One pose going over into another | 0.13 | 0.06 to 0.15 | 0.039 | 0.039 |
 
 The "before" column is from a first version of the measure that sorted the moments a little differently. What changed: a turn on the spot is a little hop, walking goes at one pace with a short start and stop and never fades `k`, nobody turns while standing on a mushroom, and PW changed Pip's walk. The turn to the child at the end of a push now takes about 0.2 s where it took 0.1 s, because a hop that quick read as a snap. No push got longer by it.
 
-**No paw on the floor slides while turning.** A second measure once said 0.44: it counted paws that are in the air during the hop. In that case all four are 0.04 to 0.11 above the floor in the middle of the turn. What is left is one pose going over into another, 0.050 for the small animals and 0.233 for Pip's first step. A measure of paws has to go by their height.
+**No paw on the floor slides while turning.** A second measure once said 0.44: it counted paws that are in the air during the hop. In that case all four are 0.04 to 0.11 above the floor in the middle of the turn. What is left is one pose going over into another, 0.039 for the small animals and for Pip. The last two were 0.050 and 0.233 when this package ended; PW has since lifted Pip's first step. A measure of paws has to go by their height.
 
 `tests/render/travel/paws.test.js` follows the drawn feet of all eleven animals through `planPush`, normal and calm, and fails on a slide or a jump. **0.02 is not reached** in these places, and the test holds them where they are:
 
-- **A small animal changing pose, 0.05:** the figure's blend from one pose into the next lifts the paws too little. About 3 points on a phone.
-- **Pip's first step, 0.233:** setting off from standing, one foot swings forward while it is less than 0.01 above the floor. It reads as one shuffle, about 13 points on a phone.
+- **A pose changing, 0.039:** a figure's blend from one pose into the next lifts the paws a little too little. About 2 points on a phone. The test's limit is 0.055 for the small animals and 0.04 for Pip.
 - **Pip walking, 0.025:** not visible.
 
 Nothing jumps: a joint goes at most 0.14 in one picture beyond its animal on to a ladder, off it, or into bed.
@@ -78,7 +77,6 @@ Nothing jumps: a joint goes at most 0.14 in one picture beyond its animal on to 
 - **I1:** draw the lids (`Layout.hatches`, `Picture.hatches` 0 shut to 1 open), the ladder and the gate. The ladder is the box in `Layout.solids` against the back wall; drawn thicker, Pip's hands go into it.
 - **I6:** draw the round of earth of every `Layout.bends`.
 - **I5:** the bed and the nests lie on their place, their back flat against the wall; a blanket no higher than about 0.4.
-- **PW:** lift the first step out of standing, then lower Pip's `changing` limit in `paws.test.js`.
 - **F1:** lift the paws higher while one pose goes into another, then lower the animals' `changing` limit.
 - **F1's `motion.test.js` was changed here:** `climb` is out of the poses held at `k` 1, because a climber now tips as `k` goes. `paws.test.js` holds the jump instead.
 - **G1 to G4:** a leap or a way round another comes as far forward as z 2.2 (the animal's middle). The free room of `render/places/anchors.js` ends at z 1.72, so what stands beyond it could be walked through, and no test looks there.
