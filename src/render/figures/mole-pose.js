@@ -6,7 +6,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, walk } from './quad-pose.js';
+import {
+  moveWith, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
@@ -67,16 +69,20 @@ export function shape(s, pose, m) {
     const land = ease(0.6, 0.95, k);
     s.headPitch -= s.rpitch * 0.5;
     s.carry = off;
+    // It heaves itself off with its hind feet, its great hands spread wide, and catches itself on them.
+    const push = off * (1 - ease(0.36, 0.62, k));
+    const reach = ease(0.42, 0.66, k) * (1 - ease(0.86, 1, k));
+    tipPaws(s, 'hindPitch', 1.5, push * ease(0.08, 0.3, k));
     for (const [foot, side] of /** @type {const} */ ([['fl', 1], ['fr', -1]])) {
-      s[`${foot}x`] += side * 0.015 * off * (1 - land);
-      s[`${foot}y`] += 0.09 * off * (1 - land);
-      s[`${foot}z`] += 0.02 * off;
+      s[`${foot}y`] += 0.08 * off * (1 - ease(0.4, 0.66, k));
+      swingLeg(plan, s, foot, 0.7, 0.95, reach);
+      s[`${foot}x`] += side * 0.035 * off * (1 - land);
+      s[`${foot}y`] += 0.02 * arch(0.72, 1.01, k);
     }
     for (const foot of ['hl', 'hr']) {
-      s[`${foot}y`] += 0.05 * off * (1 - land);
-      s[`${foot}z`] -= 0.055 * off * (1 - land);
+      swingLeg(plan, s, foot, -0.8, 1.2, push);
+      s[`${foot}y`] += 0.035 * arch(0, 0.8, k);
     }
-    s.hindPitch += 0.6 * off * (1 - land);
     s.tailPitch -= 0.4 * off;
   } else if (how === 'gather' || how === 'curl' || how === 'ball') {
     const much = how === 'gather' ? k : 1;

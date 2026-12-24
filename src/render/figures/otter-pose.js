@@ -8,7 +8,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, walk } from './quad-pose.js';
+import {
+  moveWith, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
@@ -137,22 +139,29 @@ export function shape(s, pose, m) {
     s.sway += 0.08 * Math.sin(turn) * k;
     if (how === 'climb') s.carry = k;
   } else if (how === 'leap') {
-    const off = ease(0, 0.18, k);
-    const land = ease(0.6, 0.96, k);
+    // It pours over: long off its hind feet, round in the air, down onto its hands, its hind feet after.
+    const off = ease(0, 0.16, k);
+    const push = off * (1 - ease(0.4, 0.64, k));
+    const over = arch(0.36, 0.86, k);
+    const reach = ease(0.46, 0.68, k) * (1 - ease(0.86, 1, k));
+    const fold = off * (1 - ease(0.44, 0.64, k));
     s.headPitch -= s.rpitch * 0.6;
     s.carry = off;
-    // Stretched out long as it pushes off, round again as it lands.
-    s.arch += -0.12 * off + 0.6 * land * (1 - ease(0.92, 1, k));
+    s.arch += -0.12 * push + 0.7 * over;
+    tipPaws(s, 'hindPitch', 2.3, push * ease(0.08, 0.3, k));
+    tipPaws(s, 'frontPitch', 0.8, fold);
+    tipPaws(s, 'frontPitch', -0.15, reach);
     for (const foot of ['hl', 'hr']) {
-      s[`${foot}z`] += -0.08 * off * (1 - land);
-      s[`${foot}y`] += 0.04 * off * (1 - land);
+      swingLeg(plan, s, foot, -0.85, 1.18, push);
+      swingLeg(plan, s, foot, 0.5, 0.9, arch(0.6, 1, k));
+      s[`${foot}y`] += 0.04 * arch(0, 0.76, k);
     }
     for (const foot of ['fl', 'fr']) {
-      s[`${foot}y`] += 0.08 * off * (1 - land);
-      s[`${foot}z`] += 0.045 * off * (1 - land) + 0.02 * land;
+      swingLeg(plan, s, foot, 0.9, 0.7, fold);
+      swingLeg(plan, s, foot, 0.75, 1.2, reach);
+      s[`${foot}y`] += 0.02 * arch(0.72, 1.01, k);
     }
-    s.hindPitch += 0.8 * off * (1 - land);
-    s.lean += 0.36 * off * (1 - land);
+    s.lean += 0.34 * push - 0.3 * s.rpitch * off * (1 - ease(0.7, 1, k));
   } else if (how === 'gather') {
     s.arch += 0.75 * k;
     s.headDrop += 0.04 * k;

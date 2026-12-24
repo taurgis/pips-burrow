@@ -53,7 +53,7 @@ function* parts(preset) {
     const front = foot[0] === 'f';
     const [x, , z] = plan.paws[foot];
     const side = Math.sign(x);
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), front ? 0.07 : 0.055, seg.leg, FUR));
+    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), front ? 0.07 : 0.055, seg.leg, FUR, 0.3));
     if (!front) {
       list.push(part(`paw_${foot}`, flat([x, 0.032, z + 0.015], [0.055, 0.032, 0.08], seg.paw, PINK)));
       continue;

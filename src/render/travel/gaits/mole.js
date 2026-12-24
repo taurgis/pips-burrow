@@ -14,6 +14,8 @@ export default Object.freeze({
   speed: 1.7,
   hop: 0.14,
   pivot: 0.3,
+  crouch: 0.2,
+  land: 0.2,
   tumbles: true,
   root(how, k, { far = 0 } = {}) {
     if (how === 'climb') return onLadder(k, far, 0.4, 0.16);

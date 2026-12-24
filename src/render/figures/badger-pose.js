@@ -10,7 +10,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, neutralOf, walk } from './quad-pose.js';
+import {
+  moveWith, neutralOf, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
@@ -89,12 +91,23 @@ export function shape(s, pose, m) {
     s.tailYaw -= Math.sin(turn) * 0.35 * k;
     s.noseY += Math.sin(turn * 2) * 0.004 * k;
   } else if (how === 'leap') {
-    // It never comes down the hill in a game, and if it did it would be a heavy little hop.
+    // A heavy little hop, as of one who seldom jumps: a shove of the hind legs, and down onto its front paws.
     const off = ease(0, 0.2, k);
-    const land = ease(0.6, 0.95, k);
+    const push = off * (1 - ease(0.36, 0.62, k));
+    const reach = ease(0.45, 0.7, k) * (1 - ease(0.86, 1, k));
     s.carry = off;
-    for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.04 * off * (1 - land);
-    s.headPitch -= 0.12 * off * (1 - land);
+    tipPaws(s, 'hindPitch', 1.3, push * ease(0.08, 0.3, k));
+    tipPaws(s, 'frontPitch', -0.1, reach);
+    for (const foot of ['hl', 'hr']) {
+      swingLeg(plan, s, foot, -0.6, 1.15, push);
+      s[`${foot}y`] += 0.035 * arch(0, 0.8, k);
+    }
+    for (const foot of ['fl', 'fr']) {
+      s[`${foot}y`] += 0.05 * off * (1 - ease(0.4, 0.62, k));
+      swingLeg(plan, s, foot, 0.65, 1.12, reach);
+      s[`${foot}y`] += 0.02 * arch(0.72, 1.01, k);
+    }
+    s.headPitch -= s.rpitch * 0.5 + 0.1 * push;
   } else if (how === 'gather' || how === 'curl' || how === 'ball') {
     const much = how === 'gather' ? k : 1;
     s.headPitch += 0.14 * much;

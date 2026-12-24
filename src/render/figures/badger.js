@@ -109,7 +109,7 @@ function* parts(preset) {
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const [x, , z] = plan.paws[foot];
     const front = foot[0] === 'f';
-    feet.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.072, seg.leg, BLACK));
+    feet.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.072, seg.leg, BLACK, 0.3));
     feet.push(part(`paw_${foot}`, flat([x, 0.033, z + 0.014], [0.068, 0.033, 0.082], seg.paw, BLACK)));
     if (!front) continue;
     for (let i = 0; i < seg.claws; i += 1) {
