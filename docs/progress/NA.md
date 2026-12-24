@@ -1,7 +1,7 @@
 # NA Natural movement
 
 ## 1. Status
-Status: built, not on `develop` yet. It waits for the owner to see the films and say yes.
+Status: done. The owner saw the films and said yes.
 
 Every animal in the hill but Pip walks and jumps more like the real one: rabbit, squirrel, toad, mouse, otter, badger, hedgehog, mole, shelduck, bat and the little ones. What was looked up, and what we chose ourselves, is in [research/animals.md](../research/animals.md), "Moving naturally".
 
@@ -10,9 +10,9 @@ Every animal in the hill but Pip walks and jumps more like the real one: rabbit,
 | Asked for | How it was checked |
 | --- | --- |
 | Walks and jumps of all animals compared with the real ones and made more natural | Films of old beside new, from the side, at real speed and slowed down, of every animal; pushes filmed in the game itself; picture rows through a jump |
-| Nobody passes through anybody, nobody sinks into a floor | `npm run clip`: 1320 hills, smallest gap 0.022, deepest 0.019 (0.02 allowed), 0 bad. No limit changed |
+| Nobody passes through anybody, nobody sinks into a floor | `npm run clip`: 1410 hills, smallest gap 0.022, deepest 0.019 (0.02 allowed), 0 bad. No limit changed |
 | Planted feet do not slide, nothing jumps | `tests/render/travel/paws.test.js` and the bat's own tests, limits unchanged |
-| Everything else still works | `npm run verify` green. `npm run e2e` passed (21 of 21) before the last change to wings; run it again before the push |
+| Everything else still works | `npm run verify` green, `npm run e2e` 32 of 32 |
 
 A push still takes at most 5 s (`LONGEST_S`).
 
