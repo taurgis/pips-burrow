@@ -6,15 +6,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DETAIL } from '../../../src/render/engine/geo.js';
+import { autumn } from '../../../src/render/places/autumn.js';
+import { evening } from '../../../src/render/places/evening.js';
+import { feast } from '../../../src/render/places/feast.js';
 import { freeScenery, placeFor } from '../../../src/render/places/index.js';
 import { meadow } from '../../../src/render/places/meadow.js';
 import { patch } from '../../../src/render/places/patch.js';
+import { roots } from '../../../src/render/places/roots.js';
+import { stream, waterAt } from '../../../src/render/places/stream.js';
 import { frontYard } from '../../../src/render/places/yard.js';
 import { ALL, PRESETS, layoutFor, meshes } from './sample.js';
 
 const LAWN = -1.42;
 /** The places with depth painted in. */
-const DEEP = [meadow, patch];
+const DEEP = [meadow, patch, roots, stream, autumn, evening, feast];
 
 test('what grows near the camera is low, and in front of or behind where anybody walks', () => {
   for (const preset of PRESETS) {
@@ -26,6 +31,32 @@ test('what grows near the camera is low, and in front of or behind where anybody
         assert.ok(at.getY(i) - LAWN < 0.5, `${preset}: y ${at.getY(i)}`);
       }
       geometry.dispose();
+    }
+  }
+});
+
+test('at the stream nothing grows in the water: there only lilies float', () => {
+  for (const preset of PRESETS) {
+    for (const geometry of frontYard({ floor: LAWN, ...stream.yard }, DETAIL[preset])) {
+      const at = geometry.attributes.position;
+      for (let i = 0; i < at.count; i += 1) {
+        const wet = waterAt(at.getX(i)).some(([back, front]) => at.getZ(i) > back + 0.15 && at.getZ(i) < front - 0.15);
+        if (wet) assert.ok(at.getY(i) - LAWN < 0.15, `${preset}: ${at.getY(i)} at z ${at.getZ(i)}`);
+      }
+      geometry.dispose();
+    }
+  }
+});
+
+test('what stands far off stands on the ground', () => {
+  for (const { name } of DEEP) {
+    for (const level of ALL.slice(0, 40)) {
+      const front = placeFor(name).front(layoutFor(level), 'balanced');
+      const mark = /** @type {any} */ (meshes(front.object).find((mesh) => mesh.name === 'far mark'));
+      mark.geometry.computeBoundingBox();
+      const foot = mark.geometry.boundingBox.min.y + mark.position.y;
+      assert.ok(foot < LAWN + 0.06, `${name} level ${level.id}: its foot at ${foot}`);
+      front.dispose();
     }
   }
 });

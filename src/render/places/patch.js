@@ -6,12 +6,11 @@
  * the form of a recipe is written there. What moves is in `patch-life.js`.
  */
 
-import { Color } from 'three';
 import { topAt } from './hill.js';
 import { CROPS, sunflowerHead, THINGS } from './patch-flora.js';
 import { PATCH_LAND } from './patch-land.js';
 import { patchGrows, patchLife } from './patch-life.js';
-import { ball, between, plate, stick } from './shapes.js';
+import { ball, between, plate, stick, sunlit } from './shapes.js';
 import { DETAIL } from '../engine/geo.js';
 
 const soft = (dark, light) => ({ dark, light });
@@ -109,12 +108,6 @@ const farMarks = [
   }),
 ];
 
-/** A wall with the light on its left and shade on its right. */
-const sunlit = (lit, shade, middle, wide) => {
-  const [a, b, mixed] = [new Color(lit), new Color(shade), new Color()];
-  return (x, y, z, nx, ny, nz, out) => out.copy(a).lerp(mixed.copy(b), Math.max(0, Math.min(1, (x - middle) / wide + 0.5 + nx * 0.3)));
-};
-
 /** Above this a cloud is the sun. */
 const SUN_FROM = 8.6;
 
@@ -181,6 +174,8 @@ export const patch = {
   relief: true,
   painted: PATCH_LAND,
   yard: {
+    seed: 1009,
+    shift: 1.9,
     blade: soft('#6f8a2a', '#c8da52'),
     petals: [soft('#e8e0c0', '#fffdf0'), soft('#e39a2c', '#ffc34a'), soft('#c5402c', '#f2604c')],
     heart: soft('#d99422', '#ffd23d'),

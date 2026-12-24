@@ -11,7 +11,8 @@ import { HEADROOM, WALL_Z } from './anchors.js';
 import { rowsOf, topAt } from './hill.js';
 import { BARK, GROWTH, MOSS, WOODLAND } from './roots-flora.js';
 import { rootsLife } from './roots-life.js';
-import { ball, between, blend, plate, smoothLine, stick } from './shapes.js';
+import { ball, between, blend, plate, stick, sunlit } from './shapes.js';
+import { ROOTS_LAND } from './roots-land.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -43,56 +44,19 @@ function trunk(x, z, wide, spec, detail, lean = 0) {
     [x + wide * 0.82 + lean, 16], [x - wide * 0.82 + lean, 16], [x - wide * 0.9 + lean * 0.1, 1.4], [x - wide * 1.2, -0.55]], { z0: z - 0.2, z1: z, detail }, spec);
 }
 
-/** A bare branch that leaves a trunk far off. */
-const branch = ([x, y, z], side, long, wide, spec, detail) => [
-  stick([x, y, z], [x + side * long * 0.6, y + long * 0.55, z], wide, spec, detail, wide * 0.55),
-  stick([x + side * long * 0.6, y + long * 0.55, z], [x + side * long, y + long * 1.25, z], wide * 0.55, spec, detail, wide * 0.2),
-];
-
-/** A bank of the wood floor: a wavy band from below the lawn. */
-function bank(y, z, height, phase, spec, detail) {
-  const knots = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 6, y + Math.sin(i * 2.3 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 40 : 16);
-  return plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-}
-
 /** A clump of leaves. */
 const leaves = ([x, y, z], size, spec, detail) => [[0, 0, 1], [-0.75, -0.25, 0.7], [0.78, -0.18, 0.75], [0.2, 0.45, 0.65]].map(([dx, dy, r]) => (
   ball([x + dx * size, y + dy * size, z], [r * size, r * size * 0.66, 0.3], spec, detail, 'mid')));
-
-/** What stays behind every hill among the roots, each part built in a step of its own. */
-const far = [
-  (detail) => [
-    bank(1.05, -12, 0.4, 0.6, soft('#5f8c62', '#7aa772'), detail),
-    ...[-8.6, -5.1, -2.2, 0.9, 4.4, 7.3, 10.8].flatMap((x, i) => {
-      const spec = soft('#4d7058', '#678a6a');
-      const lean = (i % 2 ? 0.7 : -0.5) * (1 + (i % 3) * 0.4);
-      const wide = [0.3, 0.17, 0.46][i % 3];
-      return [trunk(x, -11.4, wide, spec, detail, lean), ...branch([x + lean * 0.2, 1.6 + (i % 4) * 0.9, -11.4], i % 3 ? 1 : -1, 1.1, wide * 0.3, spec, detail)];
-    }),
-  ],
-  (detail) => [bank(0.1, -9, 0.3, 2.2, soft('#3d6a3e', '#568a4a'), detail)],
-  (detail) => [[-6.3, -7.4, 0.55, -1.3], [6.7, -7, 0.68, 1], [-10.6, -8, 0.6, 0.6], [11, -8.4, 0.5, -0.7]].flatMap(([x, z, wide, lean]) => {
-    const spec = soft('#5a4332', '#7f644a');
-    return [
-      trunk(x, z, wide, spec, detail, lean),
-      ...branch([x + lean * 0.2, 2.2 + wide, z], -Math.sign(x), 1.3, wide * 0.3, spec, detail),
-      // Bark: two long furrows.
-      ...[-0.3, 0.35].map((k) => plate([[x + k * wide - 0.03, -0.3], [x + k * wide + 0.03, -0.3], [x + k * wide * 0.8 + lean * 0.35 + 0.02, 5.5], [x + k * wide * 0.8 + lean * 0.35 - 0.02, 5.5]],
-        { z0: z, z1: z + 0.02, detail }, soft('#433023', '#57402e'))),
-    ];
-  }),
-  (detail, rnd) => [-9.5, -6.4, -3.6, 3.9, 7, 10].flatMap((x) => [-1, 0, 1].map((way) => ball(
-    [x + way * 0.45 + between(rnd, -0.2, 0.2), -1.05 + (way ? 0 : 0.3), -7.8], [0.2, 0.75, 0.1], soft('#356b34', '#62a246'), detail, 'mid', [0, 0, -way * 0.7]))),
-];
 
 /** One thing far off, another one for each level, at least `out` from the middle. */
 const farMarks = [
   (side, out, detail) => { // a great hollow tree
     const x = side * (out + 1);
     return [
-      trunk(x, -7.6, 0.85, soft('#4d3728', '#715238'), detail),
+      trunk(x, -7.6, 0.85, sunlit('#8e6c4a', '#47301f', x, 1.8), detail),
+      // Bark, and moss round its foot.
+      ...[-0.55, -0.3, 0.5].map((k) => stick([x + k, -0.7, -7.55], [x + k * 0.86, 6, -7.55], 0.03, '#4a3323', detail, 0.02)),
+      ...[-1.1, 0.2, 1.25].map((dx) => ball([x + dx, -1.3, -7.4], [0.55, 0.24, 0.2], soft('#4f7230', '#8cae44'), detail, 'mid')),
       ball([x, 0.5, -7.5], [0.45, 0.75, 0.08], '#20140c', detail, 'big'),
       ball([x, 0.1, -7.45], [0.24, 0.2, 0.06], '#c9a040', detail, 'mid'),
     ];
@@ -255,9 +219,22 @@ export const roots = {
   tints: TINTS,
   blooms: GROWTH,
   landmarks: WOODLAND,
-  far,
+  far: [],
   farMarks,
   cloud,
+  /** The leaves overhead hang where they are: nothing of them sails. */
+  sunFrom: -Infinity,
+  shrub: /** @type {const} */ ('ferns'),
+  /** Depth painted in: the wood far off, and light and shade close by. */
+  relief: true,
+  painted: ROOTS_LAND,
+  yard: {
+    seed: 1013,
+    shift: 3.7,
+    blade: soft('#2f5a26', '#7fae3e'),
+    petals: [soft('#c9a040', '#f0ce68'), soft('#d8d2b8', '#fffbe8'), soft('#8a6ab0', '#c4a6e8')],
+    heart: soft('#c9781e', '#f4ae38'),
+  },
   lawn: { far: '#4f7a48', near: '#3f6a30', walk: '#a39260' },
   grows: tree,
   living: rootsLife,

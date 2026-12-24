@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Status: the flower meadow and the vegetable garden are built; the owner said yes to the meadow and to doing the other six. Five places follow, each with its own land, plant and shapes.
+Status: done. All seven places have depth, each with its own land, plant and shapes. The owner saw the meadow and said yes to it and to doing the other six.
 
 The owner asked whether the landscapes could look better and more 3D, with an eye on speed, and then whether the background could move gently without drawing the eye. The camera looks almost straight ahead and cannot turn (a ledge would hide the feet), so depth is painted in.
 
@@ -10,22 +10,36 @@ The owner asked whether the landscapes could look better and more 3D, with an ey
 | --- | --- |
 | Land far off: mountains and three rows of rounded ridges with fields, a path and woods, paler the further, lit from the front left | `vista.js`, `meadow-land.js` |
 | The hill: lit from one side, its edge rounded, grass that hangs over the cut, shade under every ledge and inside every tunnel | `relief.js`, `hill.js` |
-| Behind the hill: the grass round the cut as a slope with clumps on it, and a leafy bush in place of the flat small hill | `back.js` |
+| Behind the hill: the grass round the cut as a slope with clumps on it, and a plant of the place where the flat small hill was | `back.js`, `shrubs.js` |
 | The grass: clumps in the lawn, the shadow of the hill, of the mushrooms and of the stones, flowers near the camera | `yard.js` |
 | A windmill, farm, haycocks and trees with a lit and a shaded side, their feet behind the knolls | `meadow.js` |
 | A glow round the sun; clouds that sail by (0.1 to 0.18 units a second) and sails that turn (once in 16 s), both still in calm motion | `kit.js`, `drift.js` |
 
-A recipe takes part with `relief: true` and `painted`. The other five places have neither and look as before.
+A recipe takes part with `relief: true` and `painted`; what grows behind a side of the hill is its `shrub` (`shrubs.js`).
 
 The vegetable garden, on the same recipe:
 
 | What | Where |
 | --- | --- |
 | Land far off: soft blue hills, fields, ripe wheat beside ploughed rows, hedges and an orchard | `patch-land.js` |
-| A berry hedge on stakes behind the hill (`shrub: 'berries'`) | `back.js` |
+| A berry hedge on stakes behind the hill | `shrubs.js` |
 | A shed, greenhouse and apple tree with a lit side, standing on the ground | `patch.js` |
 | Only the clouds sail: what is drawn above `sunFrom` is the sun and stays | `drift.js` |
 | The glow round the sun fades upwards, so the top of the sky stays blue | `kit.js` |
+
+The other five, in the order children meet them:
+
+| Place | Its land far off (`*-land.js`) | Behind the hill | What moves far off |
+| --- | --- | --- | --- |
+| Among the tree roots | Rows of tall trunks in the mist, ferns, mossy banks. The leaves overhead stay still (`sunFrom: -Infinity`) | Ferns | |
+| At the stream | A reed bank, a still lake with glints, slim poplars, sharp blue mountains | Cattails | Clouds; the water mill's wheel turns |
+| Autumn wood | Hills covered in crowns of red, orange and gold, dark pines | Rose hips | Clouds |
+| Evening | Dark hills with firs, mountains, the lit windows of a village | Foxgloves | Clouds |
+| The party | Round hills with striped tents, strings of flags and lanterns | Roses | Clouds |
+
+What the painted land can hold is in the `Ridge` type of `vista.js`; the things that stand on it are drawn by `vista-things.js`.
+
+In every place the flowers near the camera have their own spots (`yard.seed`, `yard.shift`); where there is water (`yard.water`) water lilies float instead. A thing far off that would hang in the air gets a knoll under it (`kit.js`).
 
 ## 2. How it was checked
 
@@ -38,6 +52,7 @@ The vegetable garden, on the same recipe:
 | Calm motion | `relief.test.js`: clouds and sails do not move in it, and do without it |
 | Looks | Meadow, old beside new in the game: start screen and levels at 375x667, 1024x768, 667x375 and 320x568, and in grey: animals, arrows and signs still stand out most. Ten seconds of level 1 filmed. Garden: start screen and levels at 375x667 and 1024x768 |
 | Garden speed | Measured the same way: frame time within 2%, longest loading step slowed six times 38 ms (was 18) |
+| The other five | Old beside new: start screen and a level of each at 375x667 and 1024x768. Every shape of hill and every level on Battery saver within the budgets (most: place 26,230 / 19,610 / 7,908, hill 28,369 / 14,830 / 5,986). Frame time within 6% (High among the roots), otherwise within 4%; longest loading step slowed six times 47 ms |
 
 | A whole frame of level d45 with its animals | Before | After |
 | --- | --- | --- |

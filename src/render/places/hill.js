@@ -14,7 +14,8 @@ import { SPRING } from '../../shared/layout.js';
 import { DETAIL, merge, paint } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
 import { HEADROOM, ROOF, WALL_Z } from './anchors.js';
-import { backOf, backSlope, bush, hump } from './back.js';
+import { backOf, backSlope, hump } from './back.js';
+import { bush } from './shrubs.js';
 import { ball, between, blend, glue, plate, roundRect, smoothLine } from './shapes.js';
 
 /** @typedef {import('../../contracts.js').Layout} Layout */

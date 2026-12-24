@@ -15,8 +15,9 @@
  *   farMarks  [(side, x, detail) => shapes]: one more thing far off, at side * x.
  *             Or { still: shapes, turning: { at, parts } }: parts that go round `at`
  *   cloud     (at, size, detail) => shapes, drawn unlit with the sky
- *   sunFrom   optional: the height above which `cloud` draws the sun
- *   shrub     optional, with relief: what grows behind a side of the hill (`back.js`)
+ *   sunFrom   optional: the height above which `cloud` draws the sun; what is
+ *             above it stays still (-Infinity: all of it)
+ *   shrub     optional, with relief: what grows behind a side of the hill (`shrubs.js`)
  *   lawn      { far, near, walk }: the colours of the grass
  *   grows     optional: (info) => { parts, solid }, what else stands on and
  *             around the hill. `parts` join the small growth, `solid` the hill
@@ -29,7 +30,7 @@
  *             what never moves away there.
  *
  *   relief    optional: true for a place with depth painted in close by
- *             (`relief.js`, `yard.js` and `back.js`): a hill lit from one side
+ *             (`relief.js`, `yard.js`, `back.js` and `shrubs.js`): a hill lit from one side
  *             with shade and hanging grass, a leafy bush, shadows on the lawn,
  *             clumps in it, flowers near the camera and a glow in the sky
  *   painted   optional: { air, ridges } the land far off (`vista.js`), in place
@@ -58,7 +59,7 @@ import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
 import { createLamps } from './lamps.js';
 import { createLiving } from './living.js';
 import { hillRelief } from './relief.js';
-import { glue, random } from './shapes.js';
+import { glue, plate, random } from './shapes.js';
 import { paintedMesh, ridgeParts } from './vista.js';
 import { contactShadows, footShadow, frontYard, lawnColour } from './yard.js';
 
@@ -113,7 +114,7 @@ function hourAt(hours, share) {
 
 /** A wall of sky far behind everything, light below and deeper above, with the clouds of this level. */
 function skyOf(recipe, look, hour, detail) {
-  const across = recipe.relief ? [20, 36, 48][detail.level] : 1;
+  const across = recipe.relief ? [16, 36, 48][detail.level] : 1;
   const wall = new PlaneGeometry(120, 60, across, 24);
   wall.translate(0, 4, -16);
   wall.deleteAttribute('uv');
@@ -142,11 +143,30 @@ function skyOf(recipe, look, hour, detail) {
   return mesh;
 }
 
+/**
+ * A far mark that would hang in the air over the painted land gets a knoll of
+ * that land's grass under it, so that it stands.
+ */
+function onKnoll(recipe, parts, detail) {
+  const mark = glue(parts);
+  mark.computeBoundingBox();
+  const { min, max } = mark.boundingBox;
+  if (min.y <= LAWN + 0.05) return mark;
+  const [from, to] = [min.x - 0.7, max.x + 0.7];
+  // A round back, a little up over the foot of what stands on it.
+  const back = Array.from({ length: 13 }, (_, i) => /** @type {[number, number]} */ (
+    [from + ((to - from) * i) / 12, LAWN + (min.y + 0.14 - LAWN) * Math.sin((i / 12) * Math.PI) ** 0.4]));
+  const [dark, light] = recipe.painted.ridges[0].fields;
+  const knoll = plate(back, { z0: max.z + 0.02, z1: max.z + 0.06, detail }, { dark, light });
+  return glue([mark, knoll]);
+}
+
 /** The one thing far off of this level, beside the hill, and what of it turns round. */
 function farOf(recipe, look, half, detail) {
   // It stands far behind, so it needs more room than the hill takes to be seen beside it.
   const made = recipe.farMarks[look.far](look.flip, (half + 0.9) * 1.2, detail);
-  const mesh = new Mesh(glue(made.still ?? made), plainMaterial);
+  const still = made.still ?? made;
+  const mesh = new Mesh(recipe.painted ? onKnoll(recipe, still, detail) : glue(still), plainMaterial);
   mesh.name = 'far mark';
   if (!made.turning) return { mesh, turn: null };
   const { at, parts } = made.turning;

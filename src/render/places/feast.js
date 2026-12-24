@@ -11,9 +11,10 @@
 
 import { BufferAttribute, BufferGeometry, ShapeUtils, Vector2 } from 'three';
 import { DETAIL, paint } from '../engine/geo.js';
+import { FEAST_LAND } from './feast-land.js';
 import { feastLife, frameOf, GARLAND, garlandAt } from './feast-life.js';
 import { BLOOMS } from './flora.js';
-import { ball, between, plate, smoothLine, stick } from './shapes.js';
+import { ball, between, plate, stick } from './shapes.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -60,13 +61,6 @@ const FLOWERS = [poppy, paper('rosette', 0.4, 16, 0.3, '#f787c0'), buttercup, pa
 
 /* ------------------------------------------------------------- far off */
 
-function ridge(y, z, height, phase, spec, detail) {
-  const knots = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 6, y + Math.sin(i * 1.9 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 48 : 16);
-  return plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-}
-
 const CROWN = soft('#553f6e', '#7a5a8a');
 
 /** A round tree. */
@@ -80,8 +74,6 @@ function tree([x, y, z], size, detail) {
 }
 
 const far = [
-  (detail) => [ridge(1.35, -12, 0.55, 1.6, soft('#8a6a9c', '#a582ae'), detail)],
-  (detail) => [ridge(0.35, -9, 0.42, 4.1, soft('#655488', '#7f6c9c'), detail)],
   (detail, rnd) => [[-5.4, -5, 1.2], [5.9, -5.7, 1.35], [-8.6, -6.4, 1.45], [9.1, -4.8, 1.15], [-11.6, -5, 1.1], [12.1, -6, 1.3]]
     .flatMap(([x, z, size]) => tree([x + between(rnd, -0.3, 0.3), -1.45, z], size, detail)),
 ];
@@ -311,6 +303,17 @@ export const feast = {
   far,
   farMarks,
   cloud,
+  shrub: /** @type {const} */ ('roses'),
+  /** Depth painted in: the hills that celebrate far off, and light and shade close by. */
+  relief: true,
+  painted: FEAST_LAND,
+  yard: {
+    seed: 1033,
+    shift: 11.2,
+    blade: soft('#3a7048', '#8cc888'),
+    petals: [soft('#e0c8e0', '#fff0fa'), soft('#d8486a', '#ff7a98'), soft('#d9a92a', '#ffd84e')],
+    heart: soft('#d99422', '#ffd23d'),
+  },
   lawn: { far: '#5f8c64', near: '#44704a', walk: '#6e8c58' },
   grows,
   living: feastLife,

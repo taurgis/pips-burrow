@@ -9,7 +9,8 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import { paint, ring } from '../engine/geo.js';
 import { BLOOMS, LANDMARKS } from './stream-flora.js';
 import { BROOK, createStreamLiving } from './stream-living.js';
-import { ball, between, blade, plate, random, smoothLine, stick } from './shapes.js';
+import { ball, between, blade, plate, random, stick, sunlit } from './shapes.js';
+import { STREAM_LAND } from './stream-land.js';
 
 const soft = (dark, light) => ({ dark, light });
 /** The height of the lawn (shared/layout.js). */
@@ -40,8 +41,7 @@ const HOURS = [
 /* ------------------------------------------------------------- water */
 
 /** A flat ribbon on the ground from `back(x)` to `front(x)`, for the water and its banks. */
-function ribbon(back, front, y, spec, detail, from = -24, to = 24) {
-  const steps = detail.level ? 96 : 48;
+function ribbon(back, front, y, spec, detail, from = -24, to = 24, steps = detail.level ? 96 : 48) {
   const at = [];
   const index = [];
   for (let i = 0; i <= steps; i += 1) {
@@ -75,13 +75,19 @@ function brook(back, front, detail, rnd, { banks = true, lines = 40, reach = 9 }
     const long = between(rnd, 0.18, 0.55);
     const z = back(x) + between(rnd, 0.15, 0.9) * (front(x) - back(x));
     const bright = i % 3 === 0 ? '#d9f7ff' : '#6cc4da';
-    parts.push(ribbon(() => z - 0.03, () => z + 0.03, LAWN + 0.012, bright, { ...detail, level: 0 }, x, x + long));
+    // Straight, so two triangles are enough.
+    parts.push(ribbon(() => z - 0.03, () => z + 0.03, LAWN + 0.012, bright, detail, x, x + long, 1));
   }
   return parts;
 }
 
 export const nearEdge = (x) => BROOK.near + Math.sin(x * 1.3) * 0.1 + Math.sin(x * 2.9) * 0.06;
 const farEdge = (x) => BROOK.far + Math.sin(x * 0.8 + 1) * 0.3;
+/** The brook behind the hill. */
+const behindBack = (x) => -5.2 + Math.sin(x * 0.55) * 0.5;
+const behindFront = (x) => -3.4 + Math.sin(x * 0.7 + 2) * 0.45;
+/** The water at x, each band as [back, front]: nothing grows there. */
+export const waterAt = (x) => [[behindBack(x), behindFront(x)], [nearEdge(x), farEdge(x)]];
 
 /** The brook in front of the hill, with stones along it, all too low to hide a foot. */
 function frontBrook(detail, rnd) {
@@ -96,14 +102,6 @@ function frontBrook(detail, rnd) {
 }
 
 /* ------------------------------------------------------------- far off */
-
-/** A far ridge: a wavy band from below the lawn. */
-function ridge(y, z, height, phase, spec, detail) {
-  const knots = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ (
-    [-24 + i * 6, y + Math.sin(i * 1.7 + phase) * height]));
-  const line = smoothLine(knots, detail.level ? 48 : 16);
-  return plate([[-24, -3], ...line, [24, -3]], { z0: z - 0.1, z1: z, detail }, spec);
-}
 
 /** A willow: a short trunk, a round head and strands that hang down to the grass. */
 function willow([x, y, z], size, rnd, detail) {
@@ -134,28 +132,24 @@ function cattails(x, z, detail, rnd) {
   }).flat();
 }
 
-const HAZE = soft('#86bfb4', '#aedbcc');
-
 /** What stays behind and before every hill at the stream, each part built in a step of its own. */
 const far = [
   (detail, rnd) => frontBrook(detail, rnd),
   (detail, rnd) => [
-    ...brook((x) => -5.2 + Math.sin(x * 0.55) * 0.5, (x) => -3.4 + Math.sin(x * 0.7 + 2) * 0.45, detail, rnd, { lines: 26, reach: 14 }),
+    ...brook(behindBack, behindFront, detail, rnd, { lines: 26, reach: 14 }),
     ...[-7.6, -4.4, 4.7, 7.9].flatMap((x) => cattails(x, -5.5, detail, rnd)),
   ],
-  (detail) => [ridge(1.2, -12, 0.45, 2.1, soft('#a7d3d6', '#c3e6e4'), detail)],
-  (detail) => [ridge(0.25, -9.4, 0.4, 0.3, HAZE, detail)],
   (detail, rnd) => [[-5.9, -6.4, 1.15], [6.3, -6.2, 1.25], [-10, -7, 1.35], [10.4, -6.8, 1.15]]
     .flatMap(([x, z, size]) => willow([x + between(rnd, -0.3, 0.3), LAWN, z], size, rnd, detail)),
 ];
 
-/** Where a far mark stands: `side` -1 or 1, and how high the ground there is. */
-const at = (side, x, z) => /** @type {[number, number, number]} */ ([side * x, 0.25, z]);
+/** Where a far mark stands: `side` -1 or 1, on the bank before the reeds, its middle `up` over the grass. */
+const at = (side, x, z, up) => /** @type {[number, number, number]} */ ([side * x, LAWN + up, z + 1.7]);
 
 /** One thing far off, another one for each level, at least `out` from the middle. */
 const farMarks = [
   (side, out, detail) => { // a wooden footbridge
-    const [x, y, z] = at(side, out + 0.9, -8);
+    const [x, y, z] = at(side, out + 0.9, -8, 0.38);
     const arch = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ ([x - 1.2 + i * 0.3, y - 0.2 + Math.sin((i / 8) * Math.PI) * 0.6]));
     return [
       plate([...arch, ...arch.slice().reverse().map(([u, v]) => /** @type {[number, number]} */ ([u, v - 0.18]))], { z0: z, z1: z + 0.3, detail }, WOOD),
@@ -165,20 +159,27 @@ const farMarks = [
     ];
   },
   (side, out, detail) => { // a water mill
-    const [x, y, z] = at(side, out + 1, -8.4);
-    const wheel = [x - side * 0.85, y + 0.25, z + 0.55];
-    return [
-      plate([[x - 0.75, y - 0.5], [x + 0.75, y - 0.5], [x + 0.75, y + 0.95], [x - 0.75, y + 0.95]], { z0: z, z1: z + 0.3, detail }, soft('#b9b0a4', '#e6ded0')),
-      plate([[x - 0.95, y + 0.9], [x + 0.95, y + 0.9], [x, y + 1.8]], { z0: z - 0.05, z1: z + 0.36, detail }, soft('#3f6f82', '#6da4b8')),
+    // On the bank of the brook behind the hill, its wheel in the water.
+    const x = side * (out + 1);
+    const z = behindBack(x - side * 0.85) - 0.35;
+    const y = LAWN + 1.35;
+    const wall = sunlit('#efe6d6', '#9a93a0', x, 1.5);
+    const still = [
+      plate([[x - 0.75, LAWN], [x + 0.75, LAWN], [x + 0.75, y + 0.95], [x - 0.75, y + 0.95]], { z0: z, z1: z + 0.3, detail }, wall),
+      plate([[x - 0.95, y + 0.9], [x + 0.95, y + 0.9], [x, y + 1.8]], { z0: z - 0.05, z1: z + 0.36, detail }, sunlit('#6fa8bc', '#33586c', x, 1.9)),
       plate([[x - 0.14, y + 0.3], [x + 0.14, y + 0.3], [x + 0.14, y + 0.66], [x - 0.14, y + 0.66]], { z0: z + 0.3, z1: z + 0.33, detail }, '#4a4458'),
-      ring({ c: wheel, radius: 0.62, tube: 0.07, seg: detail.ring }, WOOD),
-      ...[0, 1, 2, 3].map((i) => stick(
-        [wheel[0] - Math.cos(i * 0.785) * 0.62, wheel[1] - Math.sin(i * 0.785) * 0.62, wheel[2]],
-        [wheel[0] + Math.cos(i * 0.785) * 0.62, wheel[1] + Math.sin(i * 0.785) * 0.62, wheel[2]], 0.035, WOOD, detail)),
     ];
+    // The wheel goes round its own middle.
+    const parts = [
+      ring({ c: [0, 0, 0], radius: 0.62, tube: 0.07, seg: detail.ring }, WOOD),
+      ...[0, 1, 2, 3].map((i) => stick(
+        [-Math.cos(i * 0.785) * 0.62, -Math.sin(i * 0.785) * 0.62, 0],
+        [Math.cos(i * 0.785) * 0.62, Math.sin(i * 0.785) * 0.62, 0], 0.035, WOOD, detail)),
+    ];
+    return { still, turning: { at: /** @type {[number, number, number]} */ ([x - side * 0.85, LAWN + 0.52, z + 0.55]), parts } };
   },
   (side, out, detail) => { // a rowing boat drawn up, with its oar
-    const [x, y, z] = at(side, out + 0.7, -7.6);
+    const [x, y, z] = at(side, out + 0.7, -7.6, 0.15);
     return [
       plate([[x - 1.1, y + 0.3], [x - 0.7, y - 0.15], [x + 0.6, y - 0.15], [x + 1.15, y + 0.4]], { z0: z, z1: z + 0.4, bevel: 0.08, detail }, soft('#a8483a', '#d9705a')),
       plate([[x - 1.1, y + 0.26], [x + 1.13, y + 0.36], [x + 1.15, y + 0.44], [x - 1.12, y + 0.34]], { z0: z + 0.38, z1: z + 0.44, detail }, soft('#d9cbb0', '#f7ead0')),
@@ -187,14 +188,14 @@ const farMarks = [
     ];
   },
   (side, out, detail) => { // a stone bridge with one arch
-    const [x, y, z] = at(side, out + 1.1, -8.2);
+    const [x, y, z] = at(side, out + 1.1, -8.2, 0.45);
     const arch = Array.from({ length: 9 }, (_, i) => /** @type {[number, number]} */ ([x + Math.cos(Math.PI * (1 - i / 8)) * 0.7, y - 0.3 + Math.sin((i / 8) * Math.PI) * 0.65]));
     return [
       plate([[x - 1.45, y - 0.45], ...arch, [x + 1.45, y - 0.45], [x + 1.3, y + 0.55], [x, y + 0.85], [x - 1.3, y + 0.55]], { z0: z, z1: z + 0.3, detail }, soft('#9ba3ac', '#d2d8de')),
       ...[-1, -0.35, 0.35, 1].map((dx) => ball([x + dx, y + 0.82 - Math.abs(dx) * 0.2, z + 0.15], [0.16, 0.11, 0.14], STONE, detail, 'small')),
     ];
   },
-  (side, out, detail) => willow(at(side, out + 0.8, -7.4), 1.3, random(61), detail), // one great willow
+  (side, out, detail) => willow(at(side, out + 0.8, -7.4, 0), 1.3, random(61), detail), // one great willow
 ];
 
 /** A long flat cloud. */
@@ -215,6 +216,18 @@ export const stream = {
   far,
   farMarks,
   cloud,
+  shrub: /** @type {const} */ ('reeds'),
+  /** Depth painted in: the lake and the mountains far off, and light and shade close by. */
+  relief: true,
+  painted: STREAM_LAND,
+  yard: {
+    seed: 1019,
+    shift: 5.3,
+    water: waterAt,
+    blade: soft('#217a68', '#7ccfa8'),
+    petals: [soft('#cfe6ee', '#ffffff'), soft('#4f7fd0', '#8ab4ff'), soft('#d9a92a', '#ffd84e')],
+    heart: soft('#d99422', '#ffd23d'),
+  },
   lawn: { far: '#8fcdb6', near: '#3f9a79', walk: '#6cbb96' },
   /** Dragonflies, a trout and glints instead of the meadow's butterflies. */
   living: createStreamLiving,

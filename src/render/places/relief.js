@@ -125,14 +125,12 @@ function lip(line, roof, grass, face, detail) {
     const [nx, ny] = inward(line, i);
     return [line[i][0] + nx * (deep(i) - 0.03), line[i][1] + ny * (deep(i) - 0.03)];
   }, (i) => side(i % 2 ? mid : low, i), face);
-  return [
-    ...tufts,
-    ribbon(turf, [0, 0, 1], front),
-    ribbon([
-      row(deep, back, (i, y) => face(y).lerp(EARTH_SHADE, 0.55), half),
-      row((i) => deep(i) + 0.17, back, (i, y) => face(y), half),
-    ], [0, 0, 1], back),
-  ];
+  // Battery saver's hills have no corners to spare for its shadow.
+  const shadow = detail.level ? [ribbon([
+    row(deep, back, (i, y) => face(y).lerp(EARTH_SHADE, 0.55), half),
+    row((i) => deep(i) + 0.17, back, (i, y) => face(y), half),
+  ], [0, 0, 1], back)] : [];
+  return [...tufts, ribbon(turf, [0, 0, 1], front), ...shadow];
 }
 
 /** Every ledge throws its shade on the earth below it, a little to the right. */
