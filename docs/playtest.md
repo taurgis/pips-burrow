@@ -1,6 +1,6 @@
 # Child test · *Kindertest*
 
-One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds levels 1 to 50; this test is about the first ten.
+One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds levels 1 to 110; this test is about the first ten.
 
 **Before:** open the page once on the device (add it to the home screen if you like), answer "Sound on?", and hand it over. To start again from nothing: under the gear, "Grown-ups corner", "Saves", "Start over".
 
@@ -13,6 +13,7 @@ One adult, one child of about 7, ten minutes, on a real phone or tablet: <https:
 | Level 3 | Rests its finger, and later does so by itself | Only taps, and is surprised by who comes |
 | Level 5 | Leaves the moles alone | Pushes in every tunnel |
 | Level 7 | Tries the other side | Repeats the same push |
+| An animal it wants out | Taps the other side, or rests a finger and slides across | Keeps touching that animal itself, also after level 7 |
 | While it moves | Watches, or taps through it and knows what happened | Sighs, looks away, asks if it still works |
 | All of them | Starts the next one by itself, also after 9 | Wants to stop, or looks for something else |
 
@@ -35,7 +36,7 @@ One adult, one child of about 7, ten minutes, on a real phone or tablet: <https:
 
 ## In het Nederlands
 
-Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Er staan levels 1 tot 50 in; deze test gaat over de eerste tien.
+Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Er staan levels 1 tot 110 in; deze test gaat over de eerste tien.
 
 **Vooraf:** open de pagina een keer op het toestel (zet ze gerust op het beginscherm), beantwoord "Geluid aan?" en geef het toestel door. Helemaal opnieuw: onder het tandwiel, "Ouderhoek", "Opslag", "Opnieuw beginnen".
 
@@ -48,6 +49,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte tele
 | Level 3 | Laat de vinger rusten, en doet dat later uit zichzelf | Tikt alleen, en is verrast door wie er komt |
 | Level 5 | Laat de mollen met rust | Duwt in elke tunnel |
 | Level 7 | Probeert de andere kant | Herhaalt dezelfde duw |
+| Een dier dat eruit moet | Tikt aan de andere kant, of laat de vinger rusten en schuift over | Blijft op dat dier zelf tikken, ook na level 7 |
 | Terwijl iets beweegt | Kijkt, of tikt erdoorheen en weet wat er gebeurde | Zucht, kijkt weg, vraagt of het nog werkt |
 | Bij alle levels | Begint zelf aan het volgende, ook na 9 | Wil stoppen, of zoekt iets anders |
 

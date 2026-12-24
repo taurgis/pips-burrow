@@ -17,11 +17,12 @@ import { BOARD_IDEAS } from './ideas/index.js';
  * @param {import('../../contracts.js').Engine} deps.engine
  * @param {ReturnType<typeof import('./scenery.js').createScenery>} deps.scenery
  * @param {ReturnType<typeof import('./cast.js').createCast>} deps.cast
+ * @param {ReturnType<typeof import('./things.js').createThings>} deps.things
  * @param {Place} place
  * @param {Level} [level] without one: only the place
  * @yields {() => unknown}
  */
-export function* prepareSteps({ engine, scenery, cast }, place, level) {
+export function* prepareSteps({ engine, scenery, cast, things }, place, level) {
   const { preset } = engine;
   yield* place.steps?.(preset) ?? [];
   yield () => scenery.make(place);
@@ -33,7 +34,9 @@ export function* prepareSteps({ engine, scenery, cast }, place, level) {
   for (const idea of BOARD_IDEAS) {
     if (idea.uses(level)) yield* idea.steps?.(preset, (object) => () => engine.warm?.(object)) ?? [];
   }
-  yield* place.frontSteps?.(layoutOf(readLevel(level)), preset) ?? [];
+  const layout = layoutOf(readLevel(level));
+  yield* things.steps(level, layout);
+  yield* place.frontSteps?.(layout, preset) ?? [];
 }
 
 /**

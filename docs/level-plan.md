@@ -49,7 +49,7 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 - The table says what returns; which level does what is up to the level package. A possible answer for every level is in [`reference/level-variety/data/levels200.json`](reference/level-variety/README.md), the recipes in `tools/places.mjs`.
 - **Fourteen things may be too many for a child of 7.** If the child test says so, drop the queue first and then the two rooms. Their levels become levels with the other ideas of that part.
 
-**The last three parts bring nothing new, so they need the best levels.** Each has a theme: 18 "everybody visits everybody" (sleepovers and photos), 19 "the old hill" (high and odd shapes), 20 "one last time" (the first level of each idea, seen again as a harder one). At 200 everybody is there, on the highest hill, and everybody can do it.
+**The last three parts bring nothing new, so they need the best levels.** Each has a theme: 18 "everybody visits everybody" (sleepovers and photos), 19 "the old hill" (high and odd shapes), 20 "one last time" (the first level of each idea, seen again as a harder one). At 200 there is a last party on the highest hill, with as many as one hill holds (four families, Mouse, the squirrel and Pip), and everybody can do it.
 
 ## 3. Which ideas go together
 

@@ -32,6 +32,8 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {readonly import('../contracts.js').Level[]} deps.levels
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {(levelId: number) => void} deps.onPlay
+ * @param {(levelId: number) => Promise<void>|null} [deps.prepare] makes a level
+ *   ready while the screen that asked for it is still there; null: nothing to wait for
  * @param {() => boolean} deps.playing a level is on the screen
  * @param {() => void} deps.onUpdate
  * @param {() => void} deps.onSettled the start screen is all there: heavy work may begin
@@ -41,13 +43,31 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {typeof SCREENS} [deps.screens]
  */
 export function createMenus({
-  root, back, reader, install, levels, state, onPlay, playing, onUpdate, onSettled, onForget, sfx, createStage,
+  root, back, reader, install, levels, state, onPlay, prepare = () => null, playing, onUpdate, onSettled, onForget, sfx, createStage,
   screens = SCREENS,
 }) {
   let updateReady = false;
   /** A crash that no grown-up has been asked about yet. */
   let crashed = false;
   let leaveSettings = () => {};
+  /** Counts what was asked for: a level that is still being made ready opens only if nothing came after it. */
+  let asked = 0;
+  let opening = false;
+
+  /** A level that is on its way is let go. */
+  function stay() {
+    asked += 1;
+    opening = false;
+  }
+
+  /** Another screen, or the device's back button, over a level that is on its way. */
+  function layer(name, onBack) {
+    stay();
+    return back.push(name, () => {
+      stay();
+      onBack();
+    });
+  }
 
   const prompts = screens.createPrompts({
     onLayer: back.push,
@@ -81,7 +101,7 @@ export function createMenus({
    * @param {{ part?: string }} [options] which part of the corner
    */
   function openSettings(name, options) {
-    openLayer(back.push, 'settings', (leave) => {
+    openLayer(layer, 'settings', (leave) => {
       leaveSettings = leave;
       settings.open(name, options);
       return settings;
@@ -102,12 +122,27 @@ export function createMenus({
 
   /** Today's time is used up: Play says so, and a grown-up can add some right there. */
   function play(levelId) {
+    // A second tap on the way changes nothing.
+    if (opening) return;
     if (limitReached(state().save)) {
       prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
       return;
     }
-    home.close();
-    onPlay(levelId);
+    const open = () => {
+      opening = false;
+      home.close();
+      onPlay(levelId);
+    };
+    const wait = prepare(levelId);
+    if (!wait) {
+      open();
+      return;
+    }
+    opening = true;
+    const mine = ++asked;
+    wait.then(() => {
+      if (mine === asked) open();
+    });
   }
 
   const home = screens.createHome(root, {
@@ -137,7 +172,7 @@ export function createMenus({
     onSfx: (name) => sfx(name, { keep: true }),
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
-    onLayer: back.push,
+    onLayer: layer,
     createStage,
     onSettled,
   });

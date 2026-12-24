@@ -116,7 +116,7 @@ export function createBoard(engine, { report } = {}) {
         : lampsOf(hill, state, lean.peek?.ok ? lean.peek.closed : []));
     });
     guard.safely('signs', () => things.show({
-      layout, quiet: Boolean(move), held: lean.push, help, outside: state.out.length, chosen,
+      layout, quiet: Boolean(move), held: lean.push, comes: Boolean(lean.peek?.ok), help, outside: state.out.length, chosen,
       hand: teach.sign(layout),
     }));
   }
@@ -209,7 +209,7 @@ export function createBoard(engine, { report } = {}) {
   }
   engine.canvas.addEventListener?.('pointerdown', touched);
 
-  const deps = { engine, scenery, cast };
+  const deps = { engine, scenery, cast, things };
 
   return {
     load,

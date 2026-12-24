@@ -83,6 +83,7 @@ function boot() {
     onForget: () => level.stage?.game.forget(),
     state: () => state,
     playing: () => playing,
+    prepare: (levelId) => level.ready(levelId),
     onPlay(levelId) {
       const ready = level.open();
       if (!ready) return;

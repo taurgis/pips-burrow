@@ -2,8 +2,9 @@
  * @file One way on the board (docs/design.md section 4): where nobody may go in,
  * a round red sign with a white bar stands where the arrow of that mouth would
  * be. Like the arrows it faces the viewer, and like them it is away while a push
- * plays, so that it never lies over somebody who comes out. A sign that is asked
- * anyway wobbles.
+ * plays, so that it never lies over somebody who comes out. While a finger holds
+ * the way from its other end, the sign makes way for the arrow that says: somebody
+ * comes out here. A sign that is asked anyway wobbles.
  *
  * Its shape reads without colour too: an arrow is a light disc with a dark point,
  * this is a dark disc with a light bar.
@@ -75,6 +76,9 @@ export const ends = {
     /** The sign that wobbles, and for how long it has. */
     let shaken = -1;
     let since = 0;
+    /** The sign that has made way for an arrow out. */
+    let aside = -1;
+    let still = false;
     /** While a push plays: the state it leads to, and the seconds that it has left. */
     let away = /** @type {{ to: State, left: number }|null} */ (null);
 
@@ -84,7 +88,7 @@ export const ends = {
         const arch = i === shaken ? Math.sin(Math.PI * k) : 0;
         dummy.position.set(at[0], at[1], at[2]);
         dummy.rotation.set(0, 0, calm ? 0 : Math.sin(k * Math.PI * 6) * arch * SWING);
-        dummy.scale.setScalar(1 + (calm ? SWELL * arch : 0));
+        dummy.scale.setScalar(i === aside ? 0 : 1 + (calm ? SWELL * arch : 0));
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
       });
@@ -101,11 +105,18 @@ export const ends = {
         shaken = -1;
         mesh.visible = false;
       },
+      exit(mouth) {
+        const next = signs.findIndex((sign) => sign.way === mouth?.way && sign.side === mouth.side);
+        if (next === aside) return;
+        aside = next;
+        place(still);
+      },
       refuse(push) {
         shaken = signs.findIndex((sign) => sign.way === push.way && sign.side === push.side);
         since = 0;
       },
       update(_picture, state, dt, calm) {
+        still = calm;
         if (away) {
           away.left -= dt;
           // A finger may end a push before its time: then the state is there already.
