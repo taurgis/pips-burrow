@@ -124,15 +124,25 @@ test('off the plan, help waits until the way is found; without one it says a ste
   assert.deepEqual(nextHelp(session.hill, session.state, [], 3), { back: true });
 });
 
+/** Milliseconds of processor time this thread has had. The clock on the wall also counts the time in
+ *  which the other test files, or anything else on the machine, had the processor: that is no part of
+ *  what a look costs. An older Node 22 knows only the time of the whole process, which is never less.
+ *  This is milder on a busy machine: a look stops by the clock (core/solver.js), so it then does less
+ *  work, and one that does a little too much may pass there. A quiet machine sees it. */
+function busy() {
+  const { user, system } = (process.threadCpuUsage ?? process.cpuUsage).call(process);
+  return (user + system) / 1000;
+}
+
 /** Taps help until the push comes, and takes a step back when it says so, until the level is solved. */
 function follow(session, say, tally) {
   for (let taps = 0; !session.solved; taps += 1) {
     assert.ok(taps < 600, `${say}: help goes round`);
     let ready = false;
     while (!ready) {
-      const from = performance.now();
+      const from = busy();
       ready = session.look(4);
-      const ms = performance.now() - from;
+      const ms = busy() - from;
       tally.looks += 1;
       tally.times.push(ms);
     }
