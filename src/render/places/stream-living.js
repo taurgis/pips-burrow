@@ -24,9 +24,9 @@ import { INK, KINDS, flightAt, makeDragonfly, oval, paintDragonfly, restHeading,
 /** @typedef {[number, number, number]} At */
 
 /** From where to where the brook lies, in depth. stream.js draws the water. */
-export const BROOK = Object.freeze({ near: 2.7, far: 6.2 });
+export const BROOK = Object.freeze({ near: 3.05, far: 6.45 });
 /** Where the trout leaps, and how high: low enough to stay below the walkers' feet. */
-const LEAP = Object.freeze({ z: 4.2, high: 0.3, long: 0.5, air: 0.75 });
+const LEAP = Object.freeze({ z: 4.45, high: 0.3, long: 0.5, air: 0.75 });
 const APPROACH = 0.7;
 const SPLASH = 1.3;
 const HIDDEN = (lawn) => () => [0, lawn - 0.5, -3];

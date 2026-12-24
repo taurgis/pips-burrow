@@ -80,7 +80,7 @@ function brook(back, front, detail, rnd, { banks = true, lines = 40, reach = 9 }
   return parts;
 }
 
-const nearEdge = (x) => BROOK.near + Math.sin(x * 1.3) * 0.1 + Math.sin(x * 2.9) * 0.06;
+export const nearEdge = (x) => BROOK.near + Math.sin(x * 1.3) * 0.1 + Math.sin(x * 2.9) * 0.06;
 const farEdge = (x) => BROOK.far + Math.sin(x * 0.8 + 1) * 0.3;
 
 /** The brook in front of the hill, with stones along it, all too low to hide a foot. */

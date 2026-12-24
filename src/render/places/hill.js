@@ -211,6 +211,8 @@ function floor([from, to], look, rnd, detail) {
   }
   for (const [end, way] of [[x0, 1], [x1, -1]]) {
     for (let i = 0; i < 3; i += 1) {
+      // A shaft may leave a sliver of floor: a tuft that does not fit on it would hang over the hole.
+      if (0.19 + i * 0.13 > x1 - x0) break;
       small.push(ball([end + way * (0.1 + i * 0.13), y1 - 0.09 - (i % 2) * 0.03, z1 - 0.01],
         [0.09, 0.06, 0.028], grass.lip, detail, 'tiny'));
     }

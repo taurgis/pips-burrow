@@ -79,7 +79,7 @@ Nothing jumps: a joint goes at most 0.14 in one picture beyond its animal on to 
 - **I5:** the bed and the nests lie on their place, their back flat against the wall; a blanket no higher than about 0.4.
 - **F1:** lift the paws higher while one pose goes into another, then lower the animals' `changing` limit.
 - **F1's `motion.test.js` was changed here:** `climb` is out of the poses held at `k` 1, because a climber now tips as `k` goes. `paws.test.js` holds the jump instead.
-- **G1 to G4:** a leap or a way round another comes as far forward as z 2.2 (the animal's middle). The free room of `render/places/anchors.js` ends at z 1.72, so what stands beyond it could be walked through, and no test looks there.
+- **G1 to G4:** a leap or a way round another comes as far forward as z 2.2 (the animal's middle). The free room of `render/places/anchors.js` ends at z 1.72, so what stands beyond it could be walked through, and no test looks there. (Done by G3: `walkways` in `anchors.js` reaches z 2.7, and `tests/render/places/room.test.js` holds the travels and every place to it.)
 - **Everybody who reads the contract:** `Layout.hatches`, `Layout.bends` and `sample(t).hatches` are new.
 
 ## 6. For the other Pip games

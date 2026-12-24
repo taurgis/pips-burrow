@@ -26,7 +26,7 @@ const RUSTLE = 1;
 const OPEN_S = 0.55;
 /** In front of the walkers: low enough to hide no foot, far enough to be seen. */
 const HEAP_Z = 3.6;
-const HUSK_Z = 3.3;
+const HUSK_Z = 3.9;
 
 const oval = (cx, cy, rx, ry, n = 10) => Array.from({ length: n }, (_, i) => {
   const a = (i / n) * Math.PI * 2;

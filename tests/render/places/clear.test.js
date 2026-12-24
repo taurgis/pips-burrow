@@ -44,6 +44,9 @@ function points(layout) {
   layout.floors.forEach(([low, high], i) => fill(low[0] + 0.1, high[0] - 0.1, 0.12, (x) => add(`ledge ${i}`, x, high[1] - 0.05, high[2] + 0.005)));
   fill(grass.x[0], grass.x[1], 0.12, (x) => fill(grass.y[0] + 0.03, grass.y[1], 0.12, (y) => (
     add('grass', x, y, 1.2, ['mushrooms', 'lawn']))));
+  // Who walks round somebody comes forward to here (render/travel/), and is not to be hidden either.
+  fill(grass.x[0], grass.x[1], 0.12, (x) => fill(grass.y[0] + 0.1, grass.y[1], 0.12, (y) => (
+    add('way round', x, y, 2.2, ['mushrooms', 'lawn']))));
   layout.springs.forEach(([x, y, z], side) => fill(-0.3, 0.3, 0.1, (dx) => fill(0.1, SPRING.top - 0.03, 0.08, (dy) => (
     add(`mushroom ${side}`, x + dx, y + dy, z + SPRING.halfZ, ['mushrooms'])))));
   return list;
