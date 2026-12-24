@@ -24,8 +24,11 @@ const LAMP = '#ffd23e';
 const FOX = '#f08a24';
 const PALE = '#fff6e4';
 const SCARF = '#2f9fc4';
-const SQUIRREL = '#a8461f';
-const TUFT = '#4a1d0c';
+/** The squirrel's colours are those of its figure (figures/squirrel.js). */
+const SQUIRREL = '#d9602a';
+const SQUIRREL_RIM = '#a2421a';
+const BUSH = '#e47b36';
+const TUFT = '#5f2410';
 
 /** The layers of the picture, from the board to the front, each a little thicker than the one behind. */
 const LAYER = [0.003, 0.006, 0.009, 0.012, PICTURE.depth];
@@ -71,14 +74,19 @@ function pip(x, y, detail) {
 
 /** The squirrel: a round head, small ears with dark tufts and a big curled tail behind. */
 function squirrel(x, y, detail) {
-  const tail = /** @type {[number, number][]} */ ([[0.06, -0.21], [0.24, -0.19], [0.33, -0.04], [0.31, 0.14],
-    [0.2, 0.25], [0.09, 0.22], [0.11, 0.13], [0.18, 0.13], [0.2, 0.02], [0.13, -0.08]]);
+  const rim = /** @type {[number, number][]} */ ([[0.05, -0.22], [0.24, -0.21], [0.355, -0.08], [0.37, 0.085], [0.33, 0.205],
+    [0.23, 0.282], [0.11, 0.282], [0.045, 0.215], [0.09, 0.13], [0.15, 0.118], [0.158, 0.03], [0.1, -0.085]]);
+  const tail = /** @type {[number, number][]} */ ([[0.07, -0.2], [0.23, -0.19], [0.33, -0.07], [0.345, 0.08], [0.31, 0.19],
+    [0.22, 0.26], [0.12, 0.26], [0.07, 0.21], [0.11, 0.15], [0.175, 0.14], [0.183, 0.03], [0.12, -0.09]]);
+  const place = (/** @type {[number, number][]} */ points) => points.map(([dx, dy]) => /** @type {[number, number]} */ ([x + dx, y + dy]));
   const ear = (/** @type {number} */ side) => [
     flat([[x + side * 0.14, y + 0.07], [x + side * 0.13, y + 0.2], [x + side * 0.03, y + 0.13]], 1, SQUIRREL, detail),
     flat([[x + side * 0.15, y + 0.17], [x + side * 0.15, y + 0.27], [x + side * 0.095, y + 0.185]], 2, TUFT, detail),
   ];
   return [
-    flat(tail.map(([dx, dy]) => [x + dx, y + dy]), 0, TUFT, detail),
+    flat(place(rim), 0, SQUIRREL_RIM, detail),
+    // Proud of its rim, but still behind the head.
+    plate(place(tail), { z0: LAYER[0], z1: (LAYER[0] + LAYER[1]) / 2, detail }, BUSH),
     flat(oval(x, y, 0.155, 0.145, detail), 1, SQUIRREL, detail),
     ...ear(-1), ...ear(1),
     flat(oval(x, y - 0.065, 0.1, 0.062, detail), 2, PALE, detail),
@@ -98,7 +106,7 @@ export function queuePicture(level, preset) {
     ...pip(0.1, grass + 0.23, detail),
     ...paw(0.38, grass + 0.04, 0.06, DARK, LAYER[3], detail),
     ...paw(0.52, grass + 0.04, 0.06, DARK, LAYER[3], detail),
-    ...squirrel(0.73, grass + 0.21, detail),
+    ...squirrel(0.72, grass + 0.21, detail),
   ];
   const object = new Group();
   object.name = 'queue picture';
