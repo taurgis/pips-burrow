@@ -12,9 +12,8 @@ import { t } from '../../i18n/index.js';
 import { guestOfPart } from '../../shared/guests.js';
 import { didLine, guestName } from '../base/hill-words.js';
 import { el } from '../base/dom.js';
-import { icon } from '../base/icons.js';
 import { treasureArt } from '../base/treasure-art.js';
-import { createCard } from './card.js';
+import { createCard, createEndWays, createWay } from './card.js';
 import { createAdded, createMoreTime, createRest, createText } from './rest.js';
 
 /**
@@ -47,31 +46,24 @@ function partCard(result, part, callbacks) {
   const line = end ? t('play.everyone') : guestName(guestOfPart(part)?.name ?? 'bumblebee');
   const picture = el('div', { class: 'play-picture', 'aria-hidden': 'true' });
 
-  const way = (key, art, text, onClick) => el('button', { class: 'btn play-way', 'data-key': key, onClick }, [
-    icon(art, 'play'), el('span', { class: 'play-word', text }),
-  ]);
-
   /** What stands under the line. It changes when a grown-up adds time. */
   function content(rest, added) {
     const tired = rest === 'limit';
     const nodes = [];
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
-    const home = way('home', 'home', t(tired ? 'play.home' : 'play.done'), () => callbacks.onHome());
+    const home = createWay('home', 'home', t(tired ? 'play.home' : 'play.done'), () => callbacks.onHome());
     // Done for now comes first in reading order; neither is made to look like the thing to do.
-    const on = tired ? null : way(result.last ? 'map' : 'next', result.last ? 'globe' : 'next', t(result.last ? 'play.map' : 'play.goOn'),
+    const on = tired ? null : createWay(result.last ? 'map' : 'next', result.last ? 'globe' : 'next', t(result.last ? 'play.map' : 'play.goOn'),
       () => (result.last ? callbacks.onMap() : callbacks.onNext()));
     nodes.push(el('div', { class: 'play-ways' }, on ? [home, on] : [home]));
-    // At the end of the journey the child's own hills are another way on.
-    if (result.last && !tired && callbacks.hasMine?.()) {
-      nodes.push(el('div', { class: 'play-ways' }, [way('mine', 'spark', t('play.mineAll'), () => callbacks.onMine?.())]));
-    }
+    if (result.last && !tired) nodes.push(createEndWays(callbacks));
     if (tired) nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
     return { nodes, primary: on ?? home };
   }
 
   let shown = content(result.rest, false);
-  const node = el('div', { class: 'card play-card play-card--part', role: 'dialog', 'aria-label': title }, [
+  const node = el('div', { class: `card play-card play-card--part${end ? ' play-card--end' : ''}`, role: 'dialog', 'aria-label': title }, [
     el('h2', { text: title }), picture, createText(line, callbacks), ...shown.nodes,
   ]);
 

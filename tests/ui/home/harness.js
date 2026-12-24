@@ -133,6 +133,8 @@ export function open(state = {}, { noStage = false, hill } = {}) {
     },
     onUpdate: call('update'),
     onSfx: call('sfx'),
+    // Only where a test says that the app can make hills.
+    ...now.withMine ? { onMine: call('mine') } : {},
     onReadAloud: call('read'),
     canReadAloud: () => true,
     onSettled: call('settled'),

@@ -233,14 +233,14 @@ At most one of all these after a level. A level that was solved before never cou
 
 | Screen | Contents |
 | --- | --- |
-| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the map and Pip's hill. Two columns on a device on its side. Pip sits before a small hill in the light of the place of the next level, with up to three guests; the button for the hill comes with the first guest or treasure. Now and then an animal goes into the hill and comes out again, one at a time. In calm motion nobody passes |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the map and Pip's hill. With every level solved the second line says "My hills" and Play leads there. Two columns on a device on its side. Pip sits before a small hill in the light of the place of the next level, with up to three guests; the button for the hill comes with the first guest or treasure. Now and then an animal goes into the hill and comes out again, one at a time. In calm motion nobody passes |
 | Map | One winding path through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, and tapping it shows their levels. A finished part has a light in its hole |
 | Game | Top: Home and the level, and after a long search a small "Another level". Bottom, from left to right: a small Again, Step back beside it, and the help button with Pip's face. A button that is not of use yet keeps its place. Left-handed turns this round; a phone or tablet on its side has them in a column, and Pip's words in the other column. On an upright screen Pip's words take the top row beside Home, over the level number (and over "Another level", for as long as he speaks), and the camera keeps that room free, so that they never lie on the hill (`tests/e2e/words.e2e.mjs`) |
 | Solved | Low card at the edge. The hill stays in view |
 | End of a part | Calm. The guest moves into Pip's hill, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On we go" |
-| End of the journey | The card of the last part to be finished: the whole hill, Pip cheers, and "Done for now" beside "Map". Nothing says that there is more; a child with hills of their own gets a third button to them |
+| End of the journey | The card of the last part to be finished: the whole hill, Pip cheers, and "Done for now" beside "Map", with "My hills" and "Pip's hill" under them. A level played again after that ends with the same two ways. Nothing says that there is more |
 | Pip's hill | The guests and treasures that were earned, each guest in a burrow of its own. Tapping one makes it do something and says what it was for |
-| My hills | Six hills of the child's own, below. A button on the map leads there once level 10 is solved. Nothing announces it |
+| My hills | Six hills of the child's own, below. A button on the map leads there once level 10 is solved. Nothing announces it until the journey is done |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games |
 
 **Which level is open.** Nobody has to solve a level to go on.
@@ -274,6 +274,7 @@ Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variet
 - Arrows are round, yellow and near the mouth of each way in. Signs, photos and the board of the goal never cover an animal.
 - **Every home that is right sounds one step higher** than the one before. That follows from the child's own pushes. No fireworks that did not.
 - Every sound tells something: a soft scrape when somebody goes in, a shuffle when the row moves up, a pop at the other end with the weight of who it is, a spring for the mushroom, a chime for the lamps.
+- Who goes over the grass as a ball has a sound of their own: a hedgehog rattles through it, an otter slides with a wet swish.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
 - Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, confetti, leaves and passers-by. Everybody still walks in and comes out, because that shows what happens.
 

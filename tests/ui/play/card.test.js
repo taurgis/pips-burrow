@@ -49,9 +49,13 @@ test('the card stays while a tap ends the party, and the offer goes with it', ()
   assert.equal(at.byClass('play-bubble').hidden, true);
 });
 
-test('after the last level the way on is the map, with words of its own', () => {
+test('after the last level: the map, the own hills and Pip’s hill, with words of its own', () => {
   const at = solved({ last: true });
-  assert.deepEqual(keys(at), ['replay', 'map']);
+  assert.deepEqual(keys(at), ['replay', 'map', 'mine', 'hill']);
+  at.find('mine').click();
+  at.find('hill').click();
+  assert.equal(at.called('mine').length, 1);
+  assert.equal(at.called('hill').length, 1);
   assert.match(at.words(card(at)), /The whole journey is done!/);
   at.find('map').click();
   assert.equal(at.called('map').length, 1);

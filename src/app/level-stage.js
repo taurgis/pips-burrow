@@ -25,7 +25,7 @@ const STEP_BUDGET_MS = 8;
  * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {{ audio: import('../contracts.js').Audio, board: import('../contracts.js').Board | null }} deps.parts
  *   what the saved choices are applied to; the board is put in it once it is made
- * @param {Pick<Parameters<typeof createGame>[0], 'root'|'audio'|'reader'|'restNow'|'onMoreTime'|'onHome'|'onMap'|'showPart'|'hasMine'|'onMine'>} deps.game
+ * @param {Pick<Parameters<typeof createGame>[0], 'root'|'audio'|'reader'|'restNow'|'onMoreTime'|'onHome'|'onMap'|'showPart'|'onMine'|'onHill'>} deps.game
  */
 export function createLevelStage({ canvas, levels, state, parts, game: given }) {
   let engine = null;

@@ -6,28 +6,9 @@
  */
 
 import { INK } from '../../shared/colors.js';
+import { circle, line, node, picture, shape } from '../base/signs.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
-
-/** @param {string} tag @param {Record<string, string|number>} attributes */
-function node(tag, attributes) {
-  const element = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  return element;
-}
-
-/** @param {string} viewBox @param {string} classes @param {Element[]} children */
-function picture(viewBox, classes, children) {
-  const svg = node('svg', { viewBox, class: classes, 'aria-hidden': 'true', focusable: 'false' });
-  svg.append(...children);
-  return svg;
-}
-
-/** A shape with the ink line of the series. */
-const shape = (d, fill, extra = {}) => node('path', { d, fill, stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round', ...extra });
-/** A stroke without a fill. */
-const line = (d, stroke, width = 2) => node('path', { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-const circle = (cx, cy, r, fill, extra = {}) => node('circle', { cx, cy, r, fill, ...extra });
+export { hillSign, mineSign } from '../base/signs.js';
 
 /** A lantern with its light, 14 wide and 20 high, hanging from `x`, `y`. */
 const lantern = (x, y) => [
@@ -47,16 +28,6 @@ export const mapSign = () => picture('0 0 48 48', 'home-sign', [
   circle(14, 9, 6, '#ff6f61', { stroke: INK, 'stroke-width': 2.5 }),
 ]);
 
-/** A hill with three holes and somebody looking out: the button for Pip's hill. */
-export const hillSign = () => picture('0 0 48 48', 'home-sign', [
-  shape('M2 44C2 24 12 8 24 8s22 16 22 36z', '#8a5a3b'),
-  shape('M9 17c4-6 9-9 15-9s11 3 15 9c-5 2-10-1-15 1s-10 0-15-1z', '#7cbf4f'),
-  shape('M9 40c0-9 12-9 12 0z', '#4a2f22'),
-  shape('M28 40c0-9 12-9 12 0z', '#4a2f22'),
-  shape('M18 30c0-9 12-9 12 0z', '#4a2f22'),
-  circle(22, 27, 1.4, '#fffbf1'), circle(26, 27, 1.4, '#fffbf1'),
-]);
-
 /**
  * A little hill with a hole, for a part on the map. When the part is finished a
  * lantern burns in it. @param {boolean} lit
@@ -69,16 +40,6 @@ export function holeStop(lit) {
     shape('M9 18c4-6 9-10 15-10s11 4 15 10c-5 3-10-1-15 1s-10 1-15-1z', '#7cbf4f'),
     shape('M12 45V32c0-16 24-16 24 0v13z', '#4a2f22'),
     inside,
-  ]);
-}
-
-/** The child's own hill: a little hill with a flag that they planted. */
-export function mineSign() {
-  return picture('0 0 48 48', 'home-mine-sign', [
-    line('M24 20V5', INK, 3),
-    shape('M25 5h15l-5 5.5 5 5.5H25z', '#ffd257'),
-    shape('M3 45c0-16 9-27 21-27s21 11 21 27z', '#7cbf4f'),
-    shape('M17 45v-7c0-10 14-10 14 0v7z', '#4a2f22'),
   ]);
 }
 

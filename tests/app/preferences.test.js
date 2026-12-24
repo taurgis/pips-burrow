@@ -1,6 +1,7 @@
 /** The saved choices on a board that may not be there yet. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import '../../src/ui/home/index.js';
 import { applyPreferences, applyToBoard } from '../../src/app/preferences.js';
 import { installBrowser } from './fake-browser.js';
 
@@ -25,4 +26,14 @@ test('a new board keeps the quality it picked itself when the choice is automati
   const { seen, board, save } = setUp();
   applyToBoard({ ...save, quality: 'auto' }, board);
   assert.deepEqual(seen.map(([what]) => what), ['calm']);
+});
+
+test('what the page says about itself is in the language of the game', () => {
+  const { audio, save } = setUp();
+  const meta = { content: '', setAttribute: (_, value) => { meta.content = value; } };
+  document.querySelector = () => meta;
+  applyPreferences({ ...save, localeChosen: true, locale: 'nl' }, null, { audio, board: null });
+  assert.match(meta.content, /zonder internet/);
+  applyPreferences({ ...save, localeChosen: true, locale: 'de' }, null, { audio, board: null });
+  assert.match(meta.content, /ohne Internet/);
 });

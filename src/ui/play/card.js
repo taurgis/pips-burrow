@@ -8,6 +8,7 @@ import './card.css';
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { hillSign, mineSign } from '../base/signs.js';
 import { createAdded, createMoreTime, createRest, createText } from './rest.js';
 
 /** @typedef {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} Result */
@@ -18,6 +19,21 @@ import { createAdded, createMoreTime, createRest, createText } from './rest.js';
  *  aloud with it, when that is not the line or the title. */
 /** @typedef {{ node: HTMLElement, primary: HTMLElement, say?: string,
  *              mood?: import('../../contracts.js').PipMood, dispose?(): void }} Card */
+
+/** One of two ways on that look alike (`part-end.css`).
+ *  @param {string} key @param {Parameters<typeof icon>[0]|Node} art an icon, or a drawing @param {string} text
+ *  @param {() => void} onClick */
+export const createWay = (key, art, text, onClick) => el('button', { class: 'btn play-way', 'data-key': key, onClick }, [
+  art instanceof Object ? art : icon(art, 'play'), el('span', { class: 'play-word', text }),
+]);
+
+/** After the last level of the journey: what stays new, and where everybody lives.
+ *  @param {import('../../contracts.js').PlayCallbacks} callbacks */
+export const createEndWays = (callbacks) => el('div', { class: 'play-ways' }, [
+  // The signs of the map and the start screen: a child knows the two hills by them.
+  createWay('mine', mineSign(), t('play.mineAll'), () => callbacks.onMine?.()),
+  createWay('hill', hillSign(), t('hill.title'), () => callbacks.onHill?.()),
+]);
 
 /**
  * @param {Result} result
@@ -57,6 +73,7 @@ export function createCard(result, words, callbacks) {
       }
     }
     nodes.push(el('div', { class: 'play-choices' }, choices));
+    if (result.last && !tired) nodes.push(createEndWays(callbacks));
     // The sum for grown-ups comes first; then the card goes on.
     if (tired) nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
     return { nodes, primary };
@@ -64,7 +81,7 @@ export function createCard(result, words, callbacks) {
 
   let shown = content(result.rest, false);
   const node = el('div', {
-    class: 'card play-card', role: 'dialog',
+    class: result.last ? 'card play-card play-card--end' : 'card play-card', role: 'dialog',
     'aria-label': result.rest === 'limit' ? t('play.tired') : words.title,
   }, shown.nodes);
   /** @type {Card} */

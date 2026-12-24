@@ -7,13 +7,12 @@
 
 import { getLocale, t } from '../../i18n/index.js';
 import { LOCALES } from '../../i18n/locale-list.js';
-import { nextLevel } from '../../shared/campaign.js';
 import { wordmark } from '../base/brand.js';
 import { el } from '../base/dom.js';
 import '../base/hill-words.js';
 import { icon } from '../base/icons.js';
-import { hillSign, mapSign, placeSign } from './art.js';
-import { guestsBeside, partsOf } from './progress.js';
+import { hillSign, mapSign, mineSign, placeSign } from './art.js';
+import { guestsBeside, partsOf, waitingLevel } from './progress.js';
 
 /**
  * @param {Object} deps
@@ -25,19 +24,26 @@ import { guestsBeside, partsOf } from './progress.js';
  */
 export function createStart({ callbacks, go, hasHill, stage: host, from }) {
   const { levels, solved, feats, newest, updateReady, quality } = callbacks.getState();
-  // With every level solved, the journey starts again at level 1.
-  const next = nextLevel(solved, levels.length);
-  const { place } = levels.find((level) => level.id === next);
+  // With every level solved there is no next one: Play leads to what stays new,
+  // the child's own hills, in the light of where the journey ended.
+  const next = waitingLevel(levels, solved);
+  const { place } = next === null ? levels.at(-1) : levels.find((level) => level.id === next);
   const guests = guestsBeside(partsOf(levels, solved), newest);
 
   const play = el('button', {
     class: 'btn btn--primary home-play', 'data-key': 'play',
-    onClick: () => callbacks.onPlay(next),
+    onClick: () => {
+      if (next !== null) callbacks.onPlay(next);
+      else if (callbacks.onMine) callbacks.onMine();
+      else go('map');
+    },
   }, [
     icon('play', 'home'),
     el('span', { class: 'home-play-text' }, [
       el('span', { text: t('home.play') }),
-      el('span', { class: 'home-play-level' }, [placeSign(place), el('span', { text: t('home.level', { number: next }) })]),
+      el('span', { class: 'home-play-level' }, next === null
+        ? [mineSign(), el('span', { text: t('home.mine') })]
+        : [placeSign(place), el('span', { text: t('home.level', { number: next }) })]),
     ]),
   ]);
 

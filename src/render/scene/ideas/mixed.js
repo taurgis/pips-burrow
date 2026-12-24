@@ -28,7 +28,10 @@ const PILLOW_RIM = '#5468ad';
 const PILLOW_FILL = '#93a6dd';
 const SLOT_RIM = '#3b2416';
 const SLOT = '#8a5a3a';
-const FADED = '#a39a92';
+/** Where not: a pale wall, grey faces dark enough to be seen on it, and a red cross over both. */
+const FADED = '#d8d1c8';
+const FADE_TO = '#8d857e';
+const NOT = '#b3232f';
 const HEART = '#e2527a';
 const WHITE = '#fffaf0';
 /** How far a face on the board stands out of its pillow, and where each layer of the picture begins. */
@@ -75,16 +78,16 @@ function face(animal, size, x, y, z, deep, detail) {
   });
 }
 
-/** A faded face: grey and pale, so that it is seen as what does not count. */
+/** A faded face: grey, so that it is seen as what does not count. */
 function fade(shapes) {
-  const grey = new Color(FADED);
+  const grey = new Color(FADE_TO);
   const colour = new Color();
   for (const shape of shapes) {
     const at = shape.attributes.color;
     for (let i = 0; i < at.count; i += 1) {
       colour.fromBufferAttribute(at, i);
       const l = colour.r * 0.3 + colour.g * 0.6 + colour.b * 0.1;
-      colour.setRGB(l, l, l).lerp(grey, 0.45);
+      colour.setRGB(l, l, l).lerp(grey, 0.12);
       at.setXYZ(i, colour.r, colour.g, colour.b);
     }
   }
@@ -103,23 +106,27 @@ function row(animals, cx, width, faded, detail) {
   const size = Math.min(0.42, each * 0.92);
   return animals.flatMap((animal, i) => {
     const x = cx - width / 2 + each * (i + 0.5);
-    const faces = face(animal, size, x, 0.04, 3 * LAYER, 2 * LAYER, detail);
+    // Faded ones lie flatter, so that the cross goes over them.
+    const faces = face(animal, size, x, 0.04, 3 * LAYER, (faded ? 1 : 2) * LAYER, detail);
     const soft = pillow(x, -PICTURE.height / 2 + 0.14, each * 0.46, 0.09, 2 * LAYER, 3 * LAYER, detail);
     return faded ? fade([...soft, ...faces]) : [...soft, ...faces];
   });
 }
 
-/** A cross of two bars in a white ring: not this. */
-function cross(cx, cy, r, z, detail) {
-  const bar = (turn) => {
-    const geometry = new BoxGeometry(r * 1.5, r * 0.34, LAYER / 2).rotateZ(turn).translate(cx, cy, z + LAYER / 4);
+/** A big red cross with a white edge over the whole slot: not this. */
+function cross(cx, w, h, z) {
+  const long = Math.hypot(w, h) * 0.78;
+  const lean = Math.atan2(h, w);
+  const bar = (turn, length, thick, at, colour) => {
+    const geometry = new BoxGeometry(length, thick, LAYER / 2).rotateZ(turn).translate(cx, 0, at + LAYER / 4);
     geometry.deleteAttribute('uv');
-    return paint(geometry, SLOT_RIM);
+    return paint(geometry, colour);
   };
-  return [
-    plate(roundRect(cx - r, cy - r, cx + r, cy + r, r, detail), { z0: z - LAYER / 2, z1: z, detail }, WHITE),
-    bar(Math.PI / 4), bar(-Math.PI / 4),
-  ];
+  // Both white edges lie under both bars, so that the middle of the cross is whole.
+  return [-lean, lean].flatMap((turn) => [
+    bar(turn, long + 0.03, 0.074, z, WHITE),
+    bar(turn, long, 0.042, z + LAYER / 2, NOT),
+  ]);
 }
 
 /** A heart: this is how it has to be. */
@@ -132,7 +139,7 @@ function heart(cx, cy, r, z, detail) {
     points.push([cx + r * (Math.sin(t) ** 3), cy + (r / 16) * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]);
   }
   return [
-    // On white, like the cross on the other side: in grey a red heart alone is lost on the dark slot.
+    // On white: in grey a red heart alone is lost on the dark slot.
     plate(roundRect(cx - r * 1.35, cy - r * 1.35, cx + r * 1.35, cy + r * 1.35, r * 1.35, detail), { z0: z - LAYER / 2, z1: z, detail }, WHITE),
     plate(points, { z0: z, z1: z + LAYER, detail }, HEART),
   ];
@@ -152,7 +159,7 @@ function goal(level, preset) {
   const parts = [
     ...slot(not, notW, h, FADED, detail),
     ...row([animals[0], animals[0]], not, notW - 0.1, true, detail),
-    ...cross(not + notW / 2 - 0.12, h / 2 - 0.12, 0.11, 4.5 * LAYER, detail),
+    ...cross(not, notW - 0.1, h - 0.1, 4 * LAYER),
     ...slot(yes, yesW, h, SLOT, detail),
     ...row(animals, yes, yesW - 0.24, false, detail),
     ...heart(half - 0.13, h / 2 - 0.13, 0.09, 4 * LAYER, detail),

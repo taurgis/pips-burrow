@@ -13,7 +13,7 @@
  * - `gap`: seconds in which a second call is not heard (without it, 0.05).
  */
 import { midiToFrequency } from '../music/theory.js';
-import { note, noise, glide, whoosh, tone } from '../steps.js';
+import { note, noise, glide, whoosh, tone, bubble } from '../steps.js';
 import { voiceOf, weightOf, WHO } from './animals.js';
 
 const hz = midiToFrequency;
@@ -101,14 +101,20 @@ export const BOARD_SOUNDS = {
       ];
     },
   },
-  // A hedgehog rolls: spines through the grass, faster at first.
+  // On the grass as a ball: a hedgehog rolls, spines through the grass, faster at
+  // first; an otter slides on its belly, one wet smooth glide with a few drops.
   roll: {
+    by: 'animal', forms: [{ animal: 'hedgehog' }, { animal: 'otter' }],
     trim: 1.69, target: -27, limits: [1, 0.01, 0.3],
-    plan: (k, rng) => [
+    plan: (k, rng, { animal } = {}) => (animal === 'otter' ? [
+      whoosh(0, 0.34, 900, around(rng, 2400), 0.22, 2.2),
+      whoosh(0.26, 0.42, around(rng, 2400), 700, 0.195, 2.2),
+      ...[0.05, 0.3, 0.52].map((at) => bubble(at + rng() * 0.03, around(rng, 900, 0.15), 0.049)),
+    ] : [
       whoosh(0, 0.62, 2600, 1500, 0.09, 0.8),
       ...[0, 0.06, 0.12, 0.19, 0.27, 0.36, 0.46, 0.57].map((at, i) => (
         noise(at, 0.035, around(rng, 2600, 0.25), 0.2 - i * 0.012))),
-    ],
+    ]),
   },
   // Turning round in the tunnel, a mole head over heels: a swish up and over.
   turn: {

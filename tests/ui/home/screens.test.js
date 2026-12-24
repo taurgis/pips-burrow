@@ -18,17 +18,19 @@ const hill = ({ back }) => {
 const STATES = [
   { name: 'nothing solved', solved: [], next: 1, place: 'meadow', beside: [], signs: 1, done: 0 },
   { name: 'half solved', solved: upTo(100), next: 101, place: 'stream', beside: ['burrowingOwl', 'platypus', 'puffin'], signs: 11, done: 10 },
-  { name: 'everything solved', solved: upTo(200), next: 1, place: 'meadow', beside: ['vixen', 'meerkats', 'beeEater'], signs: 20, done: 20 },
+  { name: 'everything solved', solved: upTo(200), next: null, place: 'feast', beside: ['vixen', 'meerkats', 'beeEater'], signs: 20, done: 20 },
 ];
 
 for (const { name, solved, next, place, beside, signs, done } of STATES) {
-  test(`${name}: one tap from the start to the next level`, () => {
+  test(`${name}: one tap from the start to what comes next`, () => {
     const at = open({ solved });
     at.home.open('start');
     assert.equal(document.activeElement, at.find('play'));
     assert.deepEqual(at.drawn.at(-1), ['showPip', place, beside]);
     at.tap('play');
-    assert.deepEqual(at.called('play'), [['play', next]]);
+    // After the last level Play opens no level; without a maker it shows the map.
+    assert.deepEqual(at.called('play'), next === null ? [] : [['play', next]]);
+    if (next === null) assert.ok(starts(at, 'part-').length);
   });
 
   test(`${name}: the map has a hill for every part that can be played, lit when finished`, () => {
@@ -203,4 +205,14 @@ test('the canvas is told the chosen picture quality', () => {
   const at = open({ quality: 'saver' });
   at.home.open('start');
   assert.deepEqual(at.drawn[0], ['setQuality', 'saver']);
+});
+
+test('with every level solved Play leads to the own hills, and says so', () => {
+  const at = open({ solved: upTo(200), withMine: true });
+  at.home.open('start');
+  assert.ok(at.words().includes(messages.nl.mine));
+  assert.equal(at.words().some((word) => word.startsWith('Level')), false);
+  at.tap('play');
+  assert.deepEqual(at.called('mine'), [['mine']]);
+  assert.deepEqual(at.called('play'), []);
 });

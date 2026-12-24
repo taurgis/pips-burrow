@@ -26,15 +26,22 @@ test('the last level of the journey ends it, and offers no next level', { timeou
   await page.tap(`.play-card ${key('map')}`);
   await page.waitForSelector(key('part-20'));
 
-  // With everything solved, Play starts again at level 1, and the card after it
-  // still has the map as its way on.
+  // With everything solved Play leads to the own hills, not back to level 1.
   await page.reload();
   await page.waitForFunction(() => window.__pip);
   await shot(page, 'journey-start');
   await page.tap(key('play'));
+  await page.waitForSelector('.make-list');
+  // Back from there is the map; a level played again ends with the three ways on.
+  await page.tap(key('back'));
+  await page.tap(key('part-1'));
+  await page.tap(key('level-1'));
   await rush(page, LEVELS[0]);
   await page.waitForSelector(key('replay'));
   assert.equal(await page.locator(key('next')).count(), 0);
+  await shot(page, 'journey-again');
+  await page.tap(`.play-card ${key('hill')}`);
+  await page.waitForSelector('.home--hill');
   assert.deepEqual(await solved(page), before(LAST + 1));
   assert.deepEqual(problems, []);
   await context.close();

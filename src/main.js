@@ -59,7 +59,7 @@ function boot() {
       onMoreTime: (granted) => menus.moreTime(granted),
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
-      hasMine: () => state.save.hills.some(Boolean),
+      onHill: () => leaveGame('hill'),
       onMine() {
         leaveGame();
         menus.mine();
@@ -128,7 +128,7 @@ function boot() {
   // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
   watchButtons(document, () => audio.sfx('button', { keep: true }));
 
-  /** @param {'start'|'map'} [name] */
+  /** @param {'start'|'map'|'hill'} [name] */
   function showHome(name) {
     playing = false;
     level.stage?.input.setEnabled(false);

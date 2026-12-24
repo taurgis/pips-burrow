@@ -1,6 +1,6 @@
 /** @file Apply the saved choices to the page, the sound and the board. */
 
-import { detectLocale, setLocale } from '../i18n/index.js';
+import { detectLocale, setLocale, t } from '../i18n/index.js';
 import { applyCalm, isCalm } from '../ui/base/calm.js';
 
 /**
@@ -11,6 +11,8 @@ import { applyCalm, isCalm } from '../ui/base/calm.js';
  */
 export function applyPreferences(save, previous, { audio, board }) {
   setLocale(save.localeChosen ? save.locale : detectLocale());
+  // The title is the game's name in every language; what it says about itself is not.
+  document.querySelector?.('meta[name="description"]')?.setAttribute('content', t('home.pageAbout'));
   applyCalm(save.calm);
   document.documentElement.classList.toggle('left-handed', Boolean(save.leftHanded));
   audio.setVolumes(save.mix);

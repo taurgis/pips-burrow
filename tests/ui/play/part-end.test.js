@@ -48,12 +48,16 @@ test('a card that goes before its picture is there shows none', async () => {
   assert.deepEqual(at.shown, []);
 });
 
-test('after the last part the whole hill is there, with the way home and to the map', async () => {
+test('after the last part the whole hill is there, with the ways home, to the map and to both hills', async () => {
   const at = solved({ earned: { part: 20 }, last: true });
   await tick();
   assert.deepEqual(at.shown[0].slice(1), [20, true]);
   assert.match(at.words(card(at)), /Everybody lives with Pip now!/);
-  assert.deepEqual(keys(at), ['home', 'map']);
+  assert.deepEqual(keys(at), ['home', 'map', 'mine', 'hill']);
+  button(at, 'mine').click();
+  button(at, 'hill').click();
+  assert.equal(at.called('mine').length, 1);
+  assert.equal(at.called('hill').length, 1);
 });
 
 test('with the day used up there is the guest and the way home', async () => {

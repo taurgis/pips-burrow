@@ -48,7 +48,7 @@ export function open({
       return help();
     },
     onNext: record('next'), onOther: record('other'), onAgain: record('again'),
-    onHome: record('home'), onMap: record('map'), onMoreTime: record('moreTime'),
+    onHome: record('home'), onMap: record('map'), onMine: record('mine'), onHill: record('hill'), onMoreTime: record('moreTime'),
     known: () => 0, onKnown: record('known'),
     onReadAloud: record('read'), canReadAloud: () => read, readingSilenced: () => silenced,
     leftHanded: () => leftHanded, locate: () => ({ x: 0, y: 0 }), onPipSay: record('say'), skip, canOther, showPart,

@@ -49,13 +49,13 @@ const LOOK_MS = 4;
  * @param {import('../contracts.js').PlayCallbacks['showPart']} [deps.showPart] the picture at the end of a part
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
- * @param {() => boolean} [deps.hasMine] the child has hills of their own
  * @param {() => void} [deps.onMine]
+ * @param {() => void} [deps.onHill]
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
-  known, onKnown, onHome, onMap, showPart, hasMine, onMine, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
+  known, onKnown, onHome, onMap, showPart, onMine, onHill, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
   prepareAhead,
 }) {
   /** @type {Level|null} */
@@ -119,8 +119,8 @@ export function createGame({
     canOther: () => elsewhere() !== null,
     onAgain: () => (own ? begin(level, own.place, false, own) : start(level.id)),
     onHome: () => (own ? own.onLeave() : onHome()),
-    hasMine: () => Boolean(hasMine?.()),
     onMine: () => onMine?.(),
+    onHill: () => onHill?.(),
     onMap: () => onMap(),
     onMoreTime,
     known,

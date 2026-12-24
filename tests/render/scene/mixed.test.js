@@ -1,7 +1,7 @@
 /** The sleepover on the board. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Box3, Group } from 'three';
+import { Box3, Color, Group } from 'three';
 import { EXAMPLES, LEVELS } from '../../../docs/reference/rules/levels.mjs';
 import { act, pushes, start } from '../../../src/core/rules.js';
 import { PICTURE } from '../../../src/render/scene/goal-board.js';
@@ -118,4 +118,24 @@ test('the board plays sleepover together with every idea that the drafts put bes
   });
   assert.ok(found.length >= 3, String(found.length));
   for (const level of found) boardPlays(level);
+});
+
+/** How light a colour is without its hue, as a ratio to compare (WCAG). */
+const light = (colour) => 0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b + 0.05;
+const contrast = (a, b) => Math.max(light(a), light(b)) / Math.min(light(a), light(b));
+
+test('the crossed-out pair on the board is read without colour: faces and cross on a pale wall', () => {
+  const [wall, not, white] = ['#d8d1c8', '#b3232f', '#fffaf0'].map((hex) => new Color(hex));
+  assert.ok(contrast(wall, not) >= 3.5, `the cross on the wall: ${contrast(wall, not).toFixed(1)}`);
+  assert.ok(contrast(white, not) >= 4.5, `the cross on its edge: ${contrast(white, not).toFixed(1)}`);
+  // And it is drawn: the colour of the cross stretches over most of the left slot.
+  const xs = [];
+  goalOf(example, 'high').object.traverse((node) => {
+    if (!node.isMesh) return;
+    const { position, color } = node.geometry.attributes;
+    for (let i = 0; i < position.count; i += 1) {
+      if (Math.hypot(color.getX(i) - not.r, color.getY(i) - not.g, color.getZ(i) - not.b) < 0.02) xs.push(position.getX(i));
+    }
+  });
+  assert.ok(Math.max(...xs) - Math.min(...xs) > 0.45, 'the cross spans the pair');
 });

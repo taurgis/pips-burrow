@@ -86,7 +86,7 @@
 .home .btn--primary .home-icon { width: 36px; height: 36px; }
 .home-play-text { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .home-play-level { display: flex; align-items: center; gap: var(--space-1); font-size: 18px; }
-.home-play-level .home-grows { width: 26px; height: 26px; }
+.home-play-level .home-grows, .home-play-level .home-mine-sign { width: 26px; height: 26px; }
 .home-places { display: flex; justify-content: center; gap: var(--space-3); width: 100%; max-width: 320px; }
 /* A button of one word does not break that word. */
 .home-places .btn { flex: 0 1 152px; flex-direction: column; gap: 2px; min-width: min-content; min-height: 76px; padding: var(--space-1); font-family: var(--display); }
@@ -159,7 +159,7 @@
   .home-top .home-icon { width: 32px; height: 32px; }
   .home-lang-name { display: inline; }
   .home-play-level { font-size: 24px; }
-  .home-play-level .home-grows { width: 34px; height: 34px; }
+  .home-play-level .home-grows, .home-play-level .home-mine-sign { width: 34px; height: 34px; }
   .home-actions { gap: var(--space-4); max-width: 520px; }
   .home .btn--primary { min-width: 320px; min-height: 116px; font-size: 42px; }
   .home-places { gap: var(--space-4); max-width: 420px; }

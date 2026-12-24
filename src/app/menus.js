@@ -265,10 +265,10 @@ export function createMenus({
       const heard = (name) => sfx(`guest-${name}`);
       return home.picture(parent, (view) => view.showHill(hill, heard), quality);
     },
-    /** @param {'start'|'map'} [name] the map lies over the start screen */
+    /** @param {'start'|'map'|'hill'} [name] the map and Pip's hill lie over the start screen */
     showHome(name = 'start') {
       home.open('start');
-      if (name === 'map') home.open('map');
+      if (name !== 'start') home.open(name);
       askAboutCrash();
     },
     /** A choice was applied, maybe one that the start screen shows. */

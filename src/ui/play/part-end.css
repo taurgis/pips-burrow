@@ -29,3 +29,23 @@
 @media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
   .play-card--part.play-card { width: 340px; }
 }
+
+/* The last card of the journey has more ways on than the others. */
+.play-card .play-way > svg.home-mine-sign, .play-card .play-way > svg.home-sign { width: 34px; height: 34px; }
+/* Beside the board: always two ways side by side, or they do not fit under each other. */
+@media (orientation: landscape) {
+  .play-card--end .play-ways { flex-direction: row; flex-wrap: nowrap; }
+  .play-card--end .play-ways .play-way { flex: 1 1 0; font-size: 14px; }
+  .play-card--end .play-choices { flex-wrap: nowrap; }
+  .play-card--end .play-choices .play-main { order: 0; flex: 1 1 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-card--end h2 { font-size: 16px; }
+  .play-card--end .play-picture { height: min(80px, 20vh); }
+  .play-card--end .play-ways .play-way { min-height: var(--button-small); }
+  .play-card--end .play-way > svg { width: 22px; height: 22px; }
+  .play-card .play-way > svg.home-mine-sign, .play-card .play-way > svg.home-sign { width: 24px; height: 24px; }
+}
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
+  .play-card--end .play-ways .play-way { font-size: 18px; }
+}

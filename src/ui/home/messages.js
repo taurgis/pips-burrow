@@ -6,6 +6,7 @@ import west from './messages-west.js';
 export default {
   nl: {
     name: 'Pip’s Burrow',
+    pageAbout: 'Een 3D-holenpuzzel voor kinderen. Geen reclame, geen tracking, werkt zonder internet.',
     play: 'Spelen',
     level: 'Level {number}',
     map: 'Kaart',
@@ -26,6 +27,7 @@ export default {
   },
   en: {
     name: 'Pip’s Burrow',
+    pageAbout: 'A 3D burrow puzzle for children. No ads, no tracking, plays offline.',
     play: 'Play',
     level: 'Level {number}',
     map: 'Map',
