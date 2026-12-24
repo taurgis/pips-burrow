@@ -162,11 +162,12 @@
 * which the place draws as given; two where a shaft goes through. `solids`: the floors, the roof, the back
 * wall, the grass and the front of a bend, for the gap test.
  * `size`: half of the width of the hill and its height above the grass. `lawn`: the height of the grass.
- * `board`: the board above the hill that shows a goal, in a level that has one.
+ * `board`: the board above the hill that shows a goal, in a level that has one. `signs`: the name signs
+ * on the fronts of the floors, from the top down, one for each row that has a letter in `level.signs`.
  */
 /** @typedef {{ hill: Hill, spots: Point[], mouths: [Point, Point][], outside: Point[], springs: [Point, Point],
  *              floors: Block[], solids: Block[], size: [number, number], lawn: number, hatches?: Block[], board?: Block,
- *              bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
+ *              signs?: Block[], bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from level to

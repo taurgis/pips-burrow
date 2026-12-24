@@ -87,6 +87,7 @@ A hill with four full tunnels has far more positions than can be looked at. So t
 | `host.js` | Pip as the guide: his moods outside and from inside a tunnel, looking at who comes out |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a tap or a finger that rests |
 | `goal-board.js` | The board above the hill that hangs up the picture of a goal |
+| `faces.js` | Small flat faces of the families, the mouse and the badger, for a name sign or a picture |
 | `effects.js`, `prepare.js` | Puffs of earth and confetti; work done ahead, and the first level drawn once behind the start screen |
 | `react.js` | A head that shakes or a wave |
 | `cheer.js` | A family that is together, and everybody at the end, each in their own way |

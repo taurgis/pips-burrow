@@ -48,6 +48,10 @@ export const BOARD = Object.freeze({ width: 2.4, height: 0.8, above: 0.15, above
  *  thin as a ladder. What grows on top of the hill keeps out from in front of it (places/dress.js). */
 const BOARD_FRONT = WALL_Z + 0.065;
 
+/** A name sign hangs on the front of the floor under its tunnel, no higher than that floor is thick, so
+ *  that it covers nobody. */
+export const SIGN = Object.freeze({ width: 0.56, height: 0.37, thick: 0.05 });
+
 /** The cap of a mushroom: `top` above the grass, half as wide and as deep; a bounce presses it down by `press`. */
 export const SPRING = Object.freeze({ top: 0.42, halfX: 0.4, halfZ: 0.34, press: 0.12 });
 
@@ -106,6 +110,17 @@ function placesOutside(count, gates, half) {
     if (inside(xs) && room(xs) > room(best) + 0.001) best = xs;
   }
   return best.map((x) => /** @type {Point} */ ([x, LAWN, GRASS_Z]));
+}
+
+/** Where the sign of a tunnel hangs: in the middle, or beside a shaft, whose hole goes through the floor.
+ *  @param {number[]} places x of each place @param {number[]} gates x of each */
+function signAt(places, gates) {
+  const [low, high] = [Math.min(...places), Math.max(...places)];
+  const apart = HOLE + SIGN.width / 2 + 0.02;
+  const middle = (low + high) / 2;
+  const free = [middle, ...gates.flatMap((x) => [x - apart, x + apart])]
+    .filter((x) => x >= low && x <= high && gates.every((gate) => Math.abs(x - gate) >= apart - 1e-9));
+  return free.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle) || b - a)[0] ?? middle;
 }
 
 /** @param {Hill} hill @returns {import('../contracts.js').Layout} */
@@ -195,6 +210,14 @@ export function layoutOf(hill) {
   const sign = !board ? [] : [board, ...[-BOARD.post, BOARD.post].map((x) => (
     /** @type {Block} */ ([[x - 0.06, roofTop - 0.1, WALL_Z], [x + 0.06, under, WALL_Z + 0.02]])))];
 
+  /** The name signs, from the top down, of the rows that have one (`level.signs`). */
+  const signs = hill.rows.flatMap((row, r) => {
+    if ((hill.level.signs?.[r] ?? '.') === '.') return [];
+    const x = signAt(row.map((spot) => spots[spot][0]), gates);
+    return [/** @type {Block} */ ([[x - SIGN.width / 2, floor(r) - SIGN.height - 0.005, FRONT_Z],
+      [x + SIGN.width / 2, floor(r) - 0.005, FRONT_Z + SIGN.thick]])];
+  });
+
   const standing = (hill.level.out ?? 'p').length;
   const reach = Math.max(half + LEDGE, ...turns.map((turn) => Math.abs(turn.wall) + WALL_THICK));
   const edgeX = Math.max(half + MUSHROOM + 2, reach + 1);
@@ -202,7 +225,7 @@ export function layoutOf(hill) {
   const wall = [[-edgeX, LAWN, WALL_Z - 0.15], [edgeX, floor(0) + ROOF, WALL_Z]];
   /** @type {Block} */
   const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
-  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign];
+  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign, ...signs];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
   return {
@@ -217,6 +240,7 @@ export function layoutOf(hill) {
     lawn: LAWN,
     hatches,
     ...(board ? { board } : {}),
+    ...(signs.length ? { signs } : {}),
     bends: turns.map(({ rows: joined, side, x, wall: far }) => ({ rows: joined, side, x, wall: far })),
   };
 }
