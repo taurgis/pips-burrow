@@ -31,6 +31,14 @@ function wayOfRow(layout, row) {
  * @returns {Target|null}
  */
 export function targetAt(layout, plane, { outside, pip }) {
+  // A finger on the arrow at the foot of a shaft means the shaft, also when somebody stands right before it:
+  // between two shafts in a narrow hill there is no other place to stand.
+  for (let way = 0; way < layout.hill.ways.length; way += 1) {
+    if (layout.hill.ways[way].kind !== 'shaft') continue;
+    const [ax, ay, az] = arrowAt(layout, { way, side: 1 });
+    const [x, y] = plane(az);
+    if (Math.hypot(x - ax, y - ay) < 0.3) return open(layout, way, 1);
+  }
   const [fx, fy] = plane(layout.outside[0][2]);
   for (let place = 0; place < outside; place += 1) {
     const [x, y] = layout.outside[place];

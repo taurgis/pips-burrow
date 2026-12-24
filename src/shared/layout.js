@@ -146,15 +146,16 @@ function placesOutside(count, gates, half) {
 
 /** A ladder against the back wall, sticking out above the hill; at its foot the frame of a gate round it,
  *  as flat as the ladder, under the lowest floor; and the cut edges of every floor and roof that the hole
- *  goes through, on their fronts.
- *  @param {number} x of the column @param {number[][]} slabs top and thickness, the roof first */
+ *  goes through, on their fronts. A short tunnel may not reach the shaft, and then has no edge.
+ *  @param {number} x of the column @param {Block[]} slabs the roof and the floors before their holes, the roof first */
 function shaftParts(x, slabs) {
-  const [roofTop] = slabs[0];
+  const roofTop = slabs[0][1][1];
   return {
     ladder: /** @type {Block} */ ([[x - 0.3, LAWN, WALL_Z], [x + 0.3, roofTop + 1, WALL_Z + LADDER_THICK]]),
     gate: /** @type {Block} */ ([[x - GATE_HALF, LAWN, WALL_Z], [x + GATE_HALF, LAWN + 1.27, WALL_Z + LADDER_THICK]]),
-    edges: /** @type {Block[]} */ (slabs.flatMap(([top, thick]) => [-HOLE, HOLE].map((side) => (
-      [[x + side - 0.035, top - thick, FRONT_Z], [x + side + 0.035, top, FRONT_Z + 0.03]])))),
+    edges: /** @type {Block[]} */ (slabs.flatMap(([from, to]) => [x - HOLE, x + HOLE]
+      .filter((cut) => cut > from[0] && cut < to[0])
+      .map((cut) => [[cut - 0.035, from[1], FRONT_Z], [cut + 0.035, to[1], FRONT_Z + 0.03]]))),
   };
 }
 
@@ -248,7 +249,7 @@ export function layoutOf(hill) {
     ]);
   });
   /** What each shaft puts up, from the left (`shaftParts`). */
-  const shafts = gates.map((x) => shaftParts(x, [[roofTop, ROOF_THICK], ...hill.rows.map((_, r) => [floor(r), SLAB])]));
+  const shafts = gates.map((x) => shaftParts(x, [wholeRoof, ...wholeFloors]));
   /** What a bed or a nest puts up on its place: a plate against the back wall. Everything else of it is
    *  flat. Where a ladder passes, the plate is as thin as the ladder. */
   const plate = (/** @type {number} */ spot, /** @type {number} */ height) => {
