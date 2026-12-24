@@ -149,12 +149,13 @@ Pip travels from the flower meadow to the party on the hill.
 | Stream | `stream` | 9-11 | Blue-green, glittering water | A brook, reeds, dragonflies | A fish jumps; a dragonfly lands on a reed | `stream` |
 | Autumn wood | `autumn` | 12-14 | Orange and gold | Falling leaves behind the hill | A chestnut pops open; a heap of leaves rustles | `autumn` |
 | Evening | `evening` | 15-17 | Purple, small lights from the holes | Moon, stars, fireflies | An owl turns its head; a firefly blinks back | `evening` |
-| Party on the hill | `feast` | 18-20 | Evening sky with garlands | All friends look on | A lantern swings; a friend waves | `feast` |
+| Party on the hill | `feast` | 18-20 | Evening sky with garlands | Small birds and friends from Pip's hill look on | A lantern swings; a bird waves | `feast` |
 
 - **Leaves, light and scenery never come in front of a tunnel.** The animals read equally well everywhere.
 - **The hill is dressed anew for each level.** From a small set of its own, a place puts other flowers, stones, vegetables or mushrooms on and around the hill, and the light moves on a little from its first level to its last. The same level always looks the same.
 - What answers a tap does it once, small and quiet, without a word, a counter or a reward. It is there to be found.
 - What moves takes turns, one at a time, and rests in calm motion.
+- **At the party friends look on:** two or three guests of Pip's hill, another choice each level, each living its own quiet day, below the grass on an upright screen and beside the hill on a wide one. Only where there is room to see them whole and they cover nothing; a phone on its side often has none. The small birds are always there.
 
 ## 7. How the animals move
 

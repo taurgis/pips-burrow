@@ -64,7 +64,7 @@ export function friendsAt(id, preset) {
 function slots(layout, shape) {
   const low = layout.springs[1][0] - 0.66;
   const beside = shape.half + 0.56 + 0.5;
-  const front = [5.6, 4.4, 3.5].flatMap((z) => [0, 0.7].flatMap((inward) => [-1, 1].map((side) => (
+  const front = [5.6, 4.4, 3.5, 6.6].flatMap((z) => [0, 0.7, -0.6].flatMap((inward) => [-1, 1].map((side) => (
     { x: side * (low - inward), z }))));
   const by = [-0.6, -1.8, 1.4, 3, -3.2, -4.6].flatMap((z) => [0.7, 1.3, 2.1].flatMap((out) => [-1, 1].map((side) => (
     { x: shape.middle + side * (beside + out), z }))));
@@ -127,7 +127,7 @@ export function partyFriends(info, shape) {
       // Battery saver draws no line round a figure, so it is not made to be drawn.
       if (preset === 'saver') friend.figure.object.getObjectByName('guest ink').removeFromParent();
       friend.stand.add(friend.figure.object);
-      seen = '';
+      seated = false;
     });
     friend.stand.visible = false;
     object.add(friend.stand);
@@ -135,11 +135,15 @@ export function partyFriends(info, shape) {
   });
   const places = slots(layout, shape);
   let seen = '';
+  let seated = false;
 
   /** A friend's place and size if it may stand there, or null. */
   function fitsAt(camera, friend, place, size, taken) {
     const [x0, x1, y0, y1, z0, z1] = FOOTPRINT[friend.name];
     const [x, z] = [place.x - ((x0 + x1) / 2) * size, place.z - ((z0 + z1) / 2) * size];
+    // Where everybody walks and stands, nothing of a place rises out of the grass.
+    const walk = layout.springs[1][0] + 0.5;
+    if (z + z0 * size < 2.7 && z + z1 * size > 0.47 && x + x0 * size < walk && x + x1 * size > -walk) return null;
     const rect = onScreen(camera, [x + x0 * size, x + x1 * size], [layout.lawn + y0 * size, layout.lawn + y1 * size], [z + z0 * size, z + z1 * size]);
     const whole = rect[0] > -0.98 && rect[1] < 0.98 && rect[2] > -0.98 && rect[3] < 0.98;
     return whole && !taken.some((other) => meets(rect, other)) ? { x, z, size, rect } : null;
@@ -173,12 +177,19 @@ export function partyFriends(info, shape) {
     object,
     /** For a test. */
     friends,
-    /** Who stands where follows the camera; to be called before a picture is drawn. */
+    /**
+     * Who stands where follows the camera; to be called before a picture is
+     * drawn. Nobody is moved while the camera is, as when a level comes in.
+     */
     look(camera) {
       const now = `${camera.projectionMatrix.elements.join()} ${camera.matrixWorld.elements.join()}`;
-      if (now === seen) return;
-      seen = now;
-      seat(camera);
+      if (now !== seen) {
+        seen = now;
+        seated = false;
+      } else if (!seated) {
+        seated = true;
+        seat(camera);
+      }
     },
     /** @param {number} dt seconds @param {boolean} [calm] */
     update(dt, calm = false) {

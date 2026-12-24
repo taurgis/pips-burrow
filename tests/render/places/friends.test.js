@@ -92,9 +92,10 @@ test('a friend is whole on the screen or not there, and in front of nothing', ()
   const found = Object.fromEntries(Object.keys(SCREENS).map((screen) => [screen, 0]));
   for (const level of PARTY) {
     const { layout, shape, party } = made(level);
-    const rooms = clearings(layout);
     for (const [screen, size] of Object.entries(SCREENS)) {
       const camera = cameraFor(layout, size);
+      // twice: they are only moved when the camera rests
+      party.look(camera);
       party.look(camera);
       const taken = keepOut(camera, layout, shape);
       for (const friend of party.friends.filter((one) => one.stand.visible)) {
@@ -109,6 +110,8 @@ test('a friend is whole on the screen or not there, and in front of nothing', ()
           assert.ok(!(rect[0] < other[1] && other[0] < rect[1] && rect[2] < other[3] && other[2] < rect[3]), `${where} is over something`);
         }
         taken.push(rect);
+        const walk = layout.springs[1][0] + 0.5;
+        const rooms = [...clearings(layout), { x: [-walk, walk], y: [layout.lawn + 0.04, layout.lawn + 9], z: [0.47, 2.7] }];
         for (const room of rooms) {
           const meets = [room.x, room.y, room.z].every(([low, high], i) => box[i][0] < high && low < box[i][1]);
           assert.ok(!meets, `${where} stands where somebody goes`);
