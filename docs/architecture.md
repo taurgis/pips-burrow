@@ -110,7 +110,8 @@ The demand of the owner, solved in numbers before it is drawn.
 - **A step back** is the same push from the other side, played in half the time, and it does not mind a closed end. It starts from rest: a push that still moves is finished first. `from` is only for poses near to where somebody stands, such as a lean.
 - **Time.** A push takes at most 5 seconds; one that would take longer is played a little quicker.
 - **A push** is told in `travel/push.js`, with the ways on the grass in `grass.js` and one place on in `legs.js`, built from pieces (`track.js`). Walking goes at one pace with a short start and stop, so that whoever has far to go is not walked into. A turn on the spot is a little hop and nobody turns while standing on a mushroom, so that no paw is dragged round; `tests/render/travel/paws.test.js` follows the feet through pushes.
-- **Gaits** (`travel/gaits/<animal>.js`): stride, feet, speed, hop, and how the whole body moves in a pose. The figures draw with these numbers and `body.js` moves the balls with them.
+- **Gaits** (`travel/gaits/<animal>.js`): stride, feet, speed, hop, how long it crouches before a jump and gives after it (`crouch`, `land`), and how the whole body moves in a pose. The figures draw with these numbers and `body.js` moves the balls with them.
+- **Legs that are off the floor** are swung from shoulder or hip and keep their length (`swingLeg` in `figures/quad-pose.js`, at most 1.25 times as long as at rest): a leg that is drawn out looks like elastic.
 
 **The gap test** (`tests/render/travel/`, `tools/clip.mjs`). Each animal is a string of balls for each `how`, taken from the drawn shape, and F1's own test keeps every drawn vertex within 0.03 of them. Measured 25 times a second:
 

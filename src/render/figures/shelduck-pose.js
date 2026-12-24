@@ -212,19 +212,23 @@ export function shape(s, pose, m) {
     const fold = how === 'climb' ? 0 : ease(0.86, 1, k);
     const open = off * (1 - fold);
     const beat = how === 'climb' ? (pose.far ?? 0) * 3 : k * 3;
+    // Off the floor it shoves with its legs, which trail behind it, nose up, its neck stretched ahead.
+    const push = how === 'climb' ? 0 : off * (1 - ease(0.24, 0.52, k));
     if (m.calm) s.spread += 0.3 * open;
     else {
       s.spread += open;
-      s.flap += (0.2 + 0.58 * Math.sin(beat * Math.PI * 2)) * open;
-      s.by += -0.012 * Math.sin(beat * Math.PI * 2) * open;
+      // The wings go up high first and beat down hard; the body rises with each stroke down.
+      s.flap += (0.2 + 0.64 * Math.cos(beat * Math.PI * 2)) * open;
+      s.by += 0.016 * Math.sin(beat * Math.PI * 2) * open;
     }
     // Upright to brake before it lands.
-    s.pitch += (0.1 * off - 0.38 * land) * (1 - fold);
-    s.headPitch += 0.2 * land * (1 - fold) - 0.05 * off;
+    s.pitch += (0.1 * off - 0.3 * push - 0.48 * land) * (1 - fold);
+    s.headPitch += 0.26 * land * (1 - fold) - 0.05 * off + 0.24 * push;
+    s.headFwd += 0.025 * push;
     const air = off * (1 - ease(0.8, 1, how === 'climb' ? 0 : k));
     for (const foot of ['fl', 'fr']) {
       s[`${foot}y`] += 0.06 * air;
-      s[`${foot}z`] += -0.05 * off * (1 - land) * air + 0.06 * land * air;
+      s[`${foot}z`] += -0.05 * off * (1 - land) * air - 0.06 * push + 0.065 * land * air;
     }
     s.footL = 0.55 * air * (1 - land) - 0.25 * land * air;
     s.footR = s.footL;

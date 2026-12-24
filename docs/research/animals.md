@@ -80,6 +80,22 @@ Drawn flat, in the two places of parts 15 to 20. A real owl, firefly or small bi
 - **Little mole:** young moles are [born bare and blind, furred at two weeks, and leave the nest at about five](https://animaldiversity.org/accounts/Talpa_europaea). The game's little one is one of that age: a small mole with a shorter snout.
 - **Hoglet:** [born with white spines, the brown ones follow](https://wildlifeonline.me.uk/animals/article/european-hedgehog-breeding-biology-birth-development-of-hoglets), and it can roll up tightly at three to four weeks. So its spines are part white. That it walks as its mother does has no source of its own.
 
+## Moving naturally (2026-12-24)
+
+The owner asked for every walk and jump to be compared with the real animal once more and made more natural. Pip was looked at separately.
+
+| What a real one does | Source | In the game |
+| --- | --- | --- |
+| A small mammal's back is longest just after the hind feet leave the ground, and most bent late in the swing | [spine movements](https://cob.silverchair.com/jeb/article-split/209/19/3925/16373/Sagittal-spine-movements-of-small-therian-mammals) | Rabbit and squirrel have a hind end that moves along the back; the mouse's back is drawn out and bunched |
+| A toad reaches its arms forward and down before it lands and touches with them first; the hind legs stay stretched, then fold | [landing](https://pmc.ncbi.nlm.nih.gov/articles/PMC5278434/) | All that jump on four legs land on their front feet and swing the hind feet in after |
+| A squirrel pushes off with its hind legs and steers and balances with its tail | [notes](https://sites.nd.edu/biomechanics-in-the-wild/?p=4372) | Its tail goes back, sleeker, and turns up at the tip |
+
+- **A leg is never drawn out.** It swings from shoulder or hip and keeps its length. A first try that stretched it looked like elastic (the owner saw it at once).
+- **The jump takes its time:** a longer crouch before and a give after it, different for each animal. The pace of a push stays as it was.
+- **Our own choice:** an animal stays within 0.46 of its middle, so a rabbit or a squirrel in the air is shorter than a real one, and the squirrel's tail cannot stream out flat.
+- **Our own choice:** badger, hedgehog and mole hardly jump in life. They make a short, heavy hop. Nothing was found that shows one of them jumping.
+- **Our own choice:** the duck's wing beats and the bat's vault off its wrists. No study of a shelduck or of a long-eared bat taking off from the ground was read.
+
 ## Kept apart
 
 What worked in the sketch. The numbers in the game are in [architecture.md](../architecture.md) section 2.
