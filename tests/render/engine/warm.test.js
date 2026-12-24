@@ -38,3 +38,17 @@ test('one part is drawn into one pixel, hidden and empty ones too, and then all 
     [true, false, false, 0, 0]);
   assert.equal(nobody.frustumCulled, true);
 });
+
+test('a mesh that holds the warmed part, such as a mill round its wheel, is shown again after', () => {
+  const scene = new Scene();
+  const look = new MeshBasicMaterial();
+  const mill = new Mesh(new BoxGeometry(), look);
+  const wheel = new Mesh(new BoxGeometry(), look);
+  mill.add(wheel);
+  scene.add(mill);
+  const renderer = { shadowMap: {}, setScissorTest() {}, setScissor() {}, render() {} };
+
+  warmDraw(renderer, scene, null, wheel);
+
+  assert.deepEqual([mill.visible, wheel.visible], [true, true]);
+});

@@ -30,5 +30,6 @@ export function warmDraw(renderer, scene, camera, part) {
   renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   renderer.setScissorTest(false);
-  for (const step of undo) step();
+  // Backwards: a mesh that holds the part was hidden first and then shown.
+  for (const step of undo.reverse()) step();
 }
