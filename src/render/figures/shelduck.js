@@ -103,13 +103,13 @@ function bend(rig, s) {
   for (const [name] of JOINTS) {
     if (name === 'root') continue;
     const { bone, rest, parent } = rig[name];
-    const { move = [0, 0, 0], turns = [], aim } = all[name] ?? {};
+    const { move = [0, 0, 0], turns = [], aim, size = [1, 1, 1] } = all[name] ?? {};
     bone.position.set(rest[0] - parent[0] + move[0], rest[1] - parent[1] + move[1], rest[2] - parent[2] + move[2]);
     bone.quaternion.identity();
     for (const [axis, angle] of turns) bone.quaternion.premultiply(one.setFromAxisAngle(AXES[axis], angle));
     // A piece of a leg is built pointing down: turn it from there to where it has to point.
     if (aim) bone.quaternion.setFromUnitVectors(DOWN, way.set(...aim).normalize());
-    bone.scale.set(1, 1, 1);
+    bone.scale.set(...size);
   }
   rig.body.bone.scale.set(1 + s.squash * 0.35, 1 - s.squash, 1 + s.squash * 0.25);
   rig.eyes.bone.scale.set(1, Math.max(0.08, s.eyes), 1);

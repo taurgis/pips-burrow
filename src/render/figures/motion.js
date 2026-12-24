@@ -60,3 +60,10 @@ export function lookAbout(s, { t, seed }, every = 4.3, far = 0.5) {
   const side = chance(seed + 7, Math.floor(t / every + seed * 0.37)) < 0.5 ? -1 : 1;
   s.headYaw += side * far * ease(0, 0.25, k) * (1 - ease(0.75, 1, k));
 }
+
+/** A wing beat: 1 is up, -1 down, `beats` counted from a start with the wings up. The stroke down is quicker
+ *  than the way up again, as in any flying animal. @param {number} beats @returns {number} */
+export function wingBeat(beats) {
+  const v = beats - Math.floor(beats);
+  return v < 0.45 ? Math.cos((Math.PI * v) / 0.45) : -Math.cos((Math.PI * (v - 0.45)) / 0.55);
+}

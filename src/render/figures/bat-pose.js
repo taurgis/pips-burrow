@@ -9,7 +9,7 @@
  */
 
 import {
-  arch, blink, breathe, clamp01, ease, lookAbout, now,
+  arch, blink, breathe, clamp01, ease, lookAbout, now, wingBeat,
 } from './motion.js';
 import { turned } from './balls.js';
 import { neutralOf, walk } from './quad-pose.js';
@@ -52,7 +52,7 @@ const UP = 1.2;
 /** A number of each kind that a bat has beside those of any animal on four legs.
  *  @returns {import('./quad-pose.js').Shape} */
 export const neutral = () => ({
-  ...neutralOf(plan), hang: 0, hangPitch: UP, wingL: 0, wingR: 0, flap: 0.25, sweep: 0, wingPitch: -0.55, cape: 0,
+  ...neutralOf(plan), hang: 0, hangPitch: UP, wingL: 0, wingR: 0, span: 1, chord: 1, flap: 0.25, sweep: 0, wingPitch: -0.55, cape: 0,
 });
 
 /**
@@ -207,7 +207,8 @@ export function reach(s) {
  */
 export function wingPoint(s, side, [x, y, z]) {
   const open = side > 0 ? s.wingL : s.wingR;
-  const flat = turned([side * x * open, y * open, z * open], s.wingPitch, -side * s.sweep, side * s.flap);
+  const much = open * s.span;
+  const flat = turned([side * x * much, y * much, z * much * s.chord], s.wingPitch, -side * s.sweep, side * s.flap);
   return /** @type {Triple} */ ([side * SHOULDER[0] + flat[0], SHOULDER[1] + flat[1] + s.bob, SHOULDER[2] + flat[2] + s.fwd]);
 }
 
@@ -247,18 +248,25 @@ export function shape(s, pose, m) {
     // In a shaft its long ears lie along its back.
     if (how === 'climb') s.earBack += 1.0 * k;
   } else if (how === 'leap') {
-    // It lets itself fall, opens its wings and flutters down. In calm motion they stay folded.
+    // It lets itself fall, opens its wings wide and takes two beats. In calm motion they stay folded.
     const off = ease(0, 0.18, k);
     const land = ease(0.65, 0.96, k);
     s.carry = off;
     if (!m.calm) {
-      const open = ease(0.06, 0.24, k) * (1 - ease(0.74, 0.94, k));
+      const open = ease(0.02, 0.17, k) * (1 - ease(0.82, 0.98, k));
       s.wingL = open;
       s.wingR = open;
-      // Wide strokes, from high above its back to below its belly, so that they show from the side.
-      // High first, then down hard.
-      s.flap = 0.35 + Math.cos(k * Math.PI * 6) * 0.95 * open;
-      s.sweep = 0.18 * Math.sin(k * Math.PI * 6) * open;
+      // In the air a bat is mostly wing: swept back, high above its back and then down hard, so that they
+      // show from the side. Raised or lowered they are longer than flat: there is more room upward than out
+      // to the sides, towards its neighbours.
+      const beat = wingBeat(2 * clamp01((k - 0.06) / 0.86));
+      s.flap = 0.3 + 0.95 * beat * open;
+      s.sweep = (-0.6 - 0.18 * beat) * open;
+      s.span = 1 + 0.7 * open * ease(0.22, 1.2, s.flap);
+      // A bat's wing is broad: its skin reaches back along the body to its feet.
+      s.chord = 1 + 0.5 * open;
+      // Its long ears lie back in the air, out of the way of its wings.
+      s.earBack += 0.9 * open;
     }
     for (const foot of ['hl', 'hr']) {
       s[`${foot}y`] += 0.06 * off * (1 - land);
