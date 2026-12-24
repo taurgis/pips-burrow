@@ -47,7 +47,7 @@ for (const [name, viewport] of [['phone', PORTRAIT], ['tablet', LANDSCAPE]]) {
     const shown = privacy.locator('section.current');
     assert.equal(await shown.getAttribute('lang'), 'nl', 'in the language of the game');
     assert.equal(await shown.count(), 1);
-    assert.ok(await privacy.locator('.contact').isVisible());
+    assert.ok(await privacy.locator('.contact a[href^="mailto:"]').isVisible());
     await shot(privacy, `privacy-page-${name}`);
     await privacy.close();
 

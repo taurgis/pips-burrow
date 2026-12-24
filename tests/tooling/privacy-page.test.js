@@ -24,7 +24,7 @@ test('every build has one section and one menu link for every language of the ga
       assert.equal(page.split(`data-lang="${id}"`).length, 2, `link ${id}`);
     }
     assert.equal(sections(page).length, LOCALE_IDS.length);
-    assert.equal(page.split('<p class="contact"').length, 2, 'one line for the person responsible');
+    assert.match(page, /<a href="mailto:[^"]+">/, 'a way to write to the person responsible');
     assert.doesNotMatch(page, /<!--/, 'no mark is left');
   }
 });

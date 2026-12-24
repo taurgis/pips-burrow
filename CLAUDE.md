@@ -21,7 +21,7 @@ Read this, then your package in `docs/plan.md`, then the sections it links to, t
 10. Checked strictly, played kindly. A level is only accepted by `npm run levels check`, holding shows what will happen, a finger never has to aim, and no position is ever lost.
 
 ## This repository is public
-- No names or addresses of people, no links to conversations, projects or private files, in code, documents, commits or comments. The only names are the author in `LICENSE` and the attribution lines of a commit.
+- No names or addresses of people, no links to conversations, projects or private files, in code, documents, commits or comments. The only names are the author in `LICENSE`, the attribution lines of a commit, and the person responsible on the privacy page: the owner chose that, and it stands in `tools/privacy/page.html` and nowhere else.
 - **A commit message ends with its `Co-Authored-By:` line and nothing after it.** No `Claude-Session:` line, also when your tools propose one. Look at `git log -1` before you push.
 - No doubts about names or brands. Put such a question to the owner.
 - The tunes come from AI-made tracks. README and `THIRD_PARTY_NOTICES.txt` say so, and must keep saying so.
