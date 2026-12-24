@@ -192,6 +192,9 @@ function enclosed([x, y], points) {
   return odd;
 }
 
+/** The rings of each home, which the measuring asks for over and over. */
+const measured = new WeakMap();
+
 /**
  * How deep a point lies in the earth of a home; 0 outside it.
  * @param {Earth} earth @param {number[]} point
@@ -201,7 +204,8 @@ export function depthIn(earth, [px, py, pz]) {
   const [x, y, z] = [px - at.x, py, pz - at.z];
   const k = (front - z) / deep;
   if (k <= 0 || k >= 1 || y <= 0) return 0;
-  const { inner, outer, closed } = rings(earth, 14);
+  if (!measured.has(earth)) measured.set(earth, rings(earth, 14));
+  const { inner, outer, closed } = measured.get(earth);
   const middle = (Math.min(...earth.outline.map((p) => p[0])) + Math.max(...earth.outline.map((p) => p[0]))) / 2;
   // The rings in between are straight, so the scale is too.
   const [a, b] = k < RINGS[1] ? [RINGS[0], RINGS[1]] : [RINGS[1], RINGS[2]];

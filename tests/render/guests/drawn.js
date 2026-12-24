@@ -26,6 +26,34 @@ export function one(name, preset = 'saver') {
     return Array.from({ length: count }, (_, i) => (skeleton.bones[index.getX(i)].scale.x < 0.05
       ? null : mesh.getVertexPosition(i, new Vector3())));
   }
+  const places = mesh.geometry.getAttribute('position').array;
+  const weights = mesh.geometry.getAttribute('skinWeight').array;
+  const matrices = skeleton.bones.map(() => new Matrix4());
+  /**
+   * The same places as `vertices`, without a new point for each, for tests that
+   * look at very many pictures: three numbers a vertex, NaN where shrunk away.
+   * @param {Float64Array} [into]
+   */
+  function posed(into = new Float64Array(count * 3)) {
+    guest.object.updateMatrixWorld(true);
+    skeleton.bones.forEach((b, i) => matrices[i].multiplyMatrices(b.matrixWorld, skeleton.boneInverses[i]));
+    for (let i = 0; i < count; i += 1) {
+      const a = index.getX(i);
+      if (skeleton.bones[a].scale.x < 0.05) {
+        into.fill(Number.NaN, i * 3, i * 3 + 3);
+        continue;
+      }
+      const [x, y, z] = [places[i * 3], places[i * 3 + 1], places[i * 3 + 2]];
+      const m = matrices[a].elements;
+      const k = weights[i * 4 + 1];
+      const n = k ? matrices[index.getY(i)].elements : m;
+      for (let r = 0; r < 3; r += 1) {
+        const one_ = m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r];
+        into[i * 3 + r] = k ? one_ * (1 - k) + (n[r] * x + n[4 + r] * y + n[8 + r] * z + n[12 + r]) * k : one_;
+      }
+    }
+    return into;
+  }
   const at = (name_) => skeleton.bones.findIndex((b) => b.name === name_);
   const bone = (name_) => skeleton.bones[at(name_)];
   /** Where the pivot of a part is now. */
@@ -43,11 +71,21 @@ export function one(name, preset = 'saver') {
     const position = mesh.geometry.getAttribute('position');
     return Array.from({ length: count }, (_, i) => new Vector3().fromBufferAttribute(position, i));
   };
-  return { guest, mesh, vertices, pivot, toRest, bone, part, own, built };
+  return { guest, mesh, vertices, posed, pivot, toRest, bone, part, own, built };
 }
 
 /** The furthest any vertex went from one picture to the next, of those seen in both. */
 export const furthest = (a, b) => a.reduce((most, v, i) => (v && b[i] ? Math.max(most, v.distanceTo(b[i])) : most), 0);
+
+/** `furthest` for two pictures of `posed`. */
+export function farthest(a, b) {
+  let most = 0;
+  for (let i = 0; i < a.length; i += 3) {
+    const d = (a[i] - b[i]) ** 2 + (a[i + 1] - b[i + 1]) ** 2 + (a[i + 2] - b[i + 2]) ** 2;
+    if (d > most) most = d;
+  }
+  return Math.sqrt(most);
+}
 
 /** Every picture of one thing, at 60 a second. */
 export function film(name, what, seconds, look, step = FRAME) {

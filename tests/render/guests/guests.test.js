@@ -8,7 +8,7 @@ import { createGuest, guestSteps, KINDS } from '../../../src/render/guests/index
 import { SOUNDS } from '../../../src/audio/effects.js';
 import { GUESTS } from '../../../src/shared/guests.js';
 import { depthIn } from '../../../src/render/guests/burrow.js';
-import { film, FRAME, furthest, MADE, one, whole } from './drawn.js';
+import { farthest, film, FRAME, furthest, MADE, one, whole } from './drawn.js';
 
 /**
  * One guest's share: two calls (itself and its ink line) and these triangles, ink
@@ -22,6 +22,8 @@ const PRESETS = /** @type {(keyof typeof BUDGET)[]} */ (['high', 'balanced', 'sa
 
 /** Nobody goes further than this from one picture to the next. */
 const STEP = 0.08;
+/** No part may be deeper in the earth than this: the tip of a toe or of a feeler brushes. */
+const BRUSH = 0.03;
 
 test('every kind is a guest of a part', () => {
   const names = GUESTS.map((guest) => guest.name);
@@ -101,7 +103,7 @@ function tapping(clock, long) {
 /** Moments at which a tap may find a guest. */
 const CLOCKS = [0.4, 3.3, 7.1, 9.5, 12.9];
 
-test('a tap, a tap on top of it and the day that goes on after it begin without a jump', () => {
+test('a tap on top of a tap and the day that goes on after it begin without a jump', () => {
   for (const name of MADE) {
     const { guest, vertices } = one(name);
     for (const clock of CLOCKS) {
@@ -115,6 +117,46 @@ test('a tap, a tap on top of it and the day that goes on after it begin without 
     }
   }
 });
+
+/** A tap may come at any moment: every `EVERY` seconds, watched until it has gone over. */
+const EVERY = 0.2;
+const WATCH = 2;
+
+for (const name of MADE) {
+  test(`${name}: a tap at every moment neither hurries it nor puts it into its home`, (t) => {
+    const { guest, posed, own, part } = one(name);
+    const { earth = [] } = KINDS[name];
+    let most = 0;
+    let [now, before] = [posed(), posed()];
+    for (const [what, long] of /** @type {const} */ ([['live', 30], ['act', guest.long], ['arrive', guest.arrive.long]])) {
+      for (let at = 0; at < long; at += EVERY) {
+        // Calm first, so that nothing is left of the tap before.
+        guest.pose('live', 0, true);
+        guest.pose(what, at);
+        posed(before);
+        for (let frame = 0; frame <= WATCH * 60; frame += 1) {
+          guest.pose('act', frame * FRAME);
+          posed(now);
+          const where = () => `${name}: ${(frame * FRAME).toFixed(2)} s after a tap at ${at.toFixed(1)} s of ${what}`;
+          const step = farthest(before, now);
+          if (step > most) most = step;
+          if (step >= STEP * 1.6) assert.fail(`${where()}, ${step.toFixed(3)}`);
+          if (frame % 4 === 0) {
+            for (let i = 0; i < own.length; i += 1) {
+              if (!own[i] || Number.isNaN(now[i * 3])) continue;
+              for (const home of earth) {
+                const depth = depthIn(home, [now[i * 3], now[i * 3 + 1], now[i * 3 + 2]]);
+                if (depth > BRUSH) assert.fail(`${where()}: ${part[i]} ${depth.toFixed(3)} into the earth`);
+              }
+            }
+          }
+          [before, now] = [now, before];
+        }
+      }
+    }
+    t.diagnostic(`${name}: ${most.toFixed(3)}`);
+  });
+}
 
 test('a picture follows from the time alone', () => {
   for (const name of MADE) {
@@ -143,9 +185,6 @@ test('nobody goes into the ground, but into its own water', () => {
     }
   }
 });
-
-/** No part may be deeper in the earth than this: the tip of a toe or of a feeler brushes. */
-const BRUSH = 0.03;
 
 test('nobody goes through its home, also not when tapped again and again', (t) => {
   for (const name of MADE) {

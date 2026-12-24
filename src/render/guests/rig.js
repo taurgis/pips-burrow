@@ -6,7 +6,11 @@
  * that live in the ground.
  *
  * A guest stands with the ground at y = 0 and faces +z, with its home beside it
- * or behind it. A kind of guest is:
+ * or behind it. A tap that finds it elsewhere goes over from how it stood:
+ * straight out of its hole first, then round (the way it began, so that it never
+ * flips) and over to where the tap wants it.
+ *
+ * A kind of guest is:
  * - `long`, `sounds`: what it does at a tap.
  * - `arrive`: `{ long, from, sounds }`, how it comes and takes its home. `from`
  *   is where it is at first, away from where it lives.
@@ -49,6 +53,8 @@ import { actorInk, plainMaterial } from '../engine/materials.js';
 export const BLEND_S = 0.3;
 /** Ground a second at which it hops back, when a tap finds it somewhere else. */
 const HOP_SPEED = 2.2;
+/** How far before the face of its home somebody can turn and go where it likes. */
+const CLEAR = 0.5;
 /**
  * The ink line of the figures keeps above the ground for whoever stands on it. A
  * guest goes into water and into its home, so its line rests far below, where
@@ -130,6 +136,19 @@ const smooth = (k) => {
 };
 
 /**
+ * How far out somebody has to back, as a z, who is in or right before the hole
+ * of a home; null when there is no hole about. Going straight to its place from
+ * there, it would cut through the earth beside the door.
+ * @param {Kind} kind @param {Vector3} at
+ */
+function doorway(kind, at) {
+  for (const { hole, front, at: home = { x: 0, z: 0 } } of kind.earth ?? []) {
+    if (Math.abs(at.x - home.x - hole.x) < hole.wide && at.z - home.z < front + CLEAR) return home.z + front + CLEAR;
+  }
+  return null;
+}
+
+/**
  * @param {Kind} kind @param {Shape} shape
  * @returns {Guest}
  */
@@ -165,6 +184,32 @@ export function createRigged(kind, shape) {
   /** @type {number|null} when the going over began, on the clock of what is done now */
   let since = null;
   let over = BLEND_S;
+  /** Seconds of backing out of its hole before that, and where that ends. */
+  let out = 0;
+  let outTo = 0;
+  /** For each bone, the turn from what it does now back to how it stood, and which way round. */
+  const round = bones.map(() => new Vector3());
+  const back = new Quaternion();
+  const axis = new Vector3();
+
+  /**
+   * That turn, as an axis times an angle. It is the shorter way when the going
+   * over begins, and stays the same way round while the new pose moves on:
+   * chosen afresh each picture, a guest would flip when the two pass opposite.
+   */
+  function wayBack(i, to, begins) {
+    back.copy(to).invert().premultiply(from[i].turn);
+    const sin = Math.hypot(back.x, back.y, back.z);
+    if (sin < 1e-9) return round[i].set(0, 0, 0);
+    const side = back.w < 0 ? -1 : 1;
+    const angle = 2 * Math.atan2(sin, side * back.w);
+    axis.set(back.x, back.y, back.z).multiplyScalar(side / sin);
+    // The same turn the other way round is the angle less a whole circle.
+    const other = angle - Math.PI * 2;
+    const before = round[i];
+    const nearer = !begins && Math.abs(before.dot(axis) - other) < Math.abs(before.dot(axis) - angle);
+    return round[i].copy(axis).multiplyScalar(nearer ? other : angle);
+  }
 
   /** Remember how it stands, when something else begins and may not jump. */
   function note(what, t) {
@@ -189,18 +234,30 @@ export function createRigged(kind, shape) {
   function blend(t) {
     if (since === null) return;
     const home = bones[root];
-    // Somebody who is far off, or faces another way, takes longer.
-    if (!over) over = Math.max(BLEND_S, from[root].at.distanceTo(home.position) / HOP_SPEED * 1.5, from[root].turn.angleTo(home.quaternion) * 0.3);
-    const k = smooth((t - since) / over);
+    const begins = !over;
+    if (begins) {
+      const door = doorway(kind, from[root].at);
+      outTo = door === null ? from[root].at.z : Math.max(door, home.position.z, from[root].at.z);
+      out = outTo > from[root].at.z + 0.01 ? Math.max(BLEND_S, (outTo - from[root].at.z) / HOP_SPEED * 1.5) : 0;
+      const start = axis.copy(from[root].at).setZ(outTo);
+      // Somebody who is far off, or faces another way, takes longer.
+      over = Math.max(BLEND_S, start.distanceTo(home.position) / HOP_SPEED * 1.5, from[root].turn.angleTo(home.quaternion) * 0.3);
+    }
+    const k = smooth((t - since - out) / over);
     if (t < since || k >= 1) {
       since = null;
       return;
     }
-    const far = from[root].at.distanceTo(home.position);
+    // First straight back out, as it stands, and only then round and over there.
+    const backed = out ? smooth((t - since) / out) : 0;
+    const goes = from[root].at.z + (outTo - from[root].at.z) * backed;
+    const far = Math.hypot(home.position.x - from[root].at.x, home.position.y - from[root].at.y, home.position.z - outTo);
     bones.forEach((b, i) => {
       b.position.lerpVectors(from[i].at, b.position, k);
-      // The other way about: a quaternion may not be told to go over into itself.
-      b.quaternion.slerp(from[i].turn, 1 - k);
+      if (i === root) b.position.z += (goes - from[i].at.z) * (1 - k);
+      const turn = wayBack(i, b.quaternion, begins);
+      const angle = turn.length();
+      if (angle > 1e-9) b.quaternion.premultiply(back.setFromAxisAngle(axis.copy(turn).divideScalar(angle), angle * (1 - k)));
       b.scale.lerpVectors(from[i].size, b.scale, k);
     });
     // It hops over there; it does not slide.
