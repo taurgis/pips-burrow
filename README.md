@@ -23,6 +23,7 @@ A 3D puzzle game for children of about 7. A hill is full of tunnels, and the ani
 npm install && npm run dev              # the game, on this machine
 npm run verify                          # lint, types, tests, build and the level check
 npm run e2e                             # the game in a real browser
+npm run images                          # redraw the icons, launch pictures and the name
 node docs/reference/rules/check.mjs     # the rules, the first ten levels and 392 drafts
 ```
 
