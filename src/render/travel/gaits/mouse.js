@@ -16,6 +16,8 @@ export default Object.freeze({
   speed: 1.9,
   hop: 0.13,
   pivot: 0.17,
+  crouch: 0.18,
+  land: 0.16,
   root(how, k, { far = 0 } = {}) {
     if (how === 'climb') return onLadder(k, far, STRIDE, 0.165);
     if (how === 'go') {
@@ -26,7 +28,7 @@ export default Object.freeze({
     if (how === 'gather') return { sx: 1 + 0.03 * k, sy: 1 - 0.12 * k };
     if (how === 'leap') {
       const air = ease(k / 0.18) * (1 - ease((k - 0.85) / 0.15));
-      return { pitch: (-0.4 + 0.75 * ease(k / 0.95)) * air };
+      return { pitch: (-0.55 + 1.0 * ease(k / 0.95)) * air };
     }
     return null;
   },

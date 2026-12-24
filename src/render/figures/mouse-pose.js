@@ -8,7 +8,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, neutralOf, walk } from './quad-pose.js';
+import {
+  liftWith, moveWith, neutralOf, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @type {import('./quad-pose.js').Plan} */
@@ -106,6 +108,63 @@ function sway(s, { t, seed, calm, still }) {
   s.tailYaw += Math.sin(t * 1.1 + seed * 2) * 0.1;
 }
 
+/** A bound: the back long just after the hind feet push off, bunched before they come down again, and
+ *  they swing wide past the hands. */
+function bound(s, far, k) {
+  walk(s, gait, LIFT, far, k);
+  liftWith(s, gait, far, k);
+  const e = Math.cos(2 * Math.PI * (far / gait.stride - 0.38));
+  s.long += 0.06 * Math.max(0, e) * k;
+  s.fwd += 0.018 * Math.max(0, e) * k;
+  s.squash += 0.06 * Math.max(0, -e) * k;
+  for (const [foot, side] of /** @type {const} */ ([['hl', 1], ['hr', -1]])) {
+    const g = (far / gait.stride + gait.phase[foot === 'hl' ? 'HL' : 'HR']) % 1;
+    if (g < gait.duty) continue;
+    const swing = Math.sin((Math.PI * (g - gait.duty)) / (1 - gait.duty)) * k;
+    s[`${foot}z`] += 0.035 * swing;
+    s[`${foot}x`] += side * 0.02 * swing;
+  }
+}
+
+/**
+ * A jump (docs/research/animals.md): off its long hind legs, which trail behind, hands tucked and tail
+ * streaming; it gathers over the top, takes the ground with its hands and swings its hind feet in after.
+ */
+function leap(s, k) {
+  const off = ease(0, 0.14, k);
+  const push = off * (1 - ease(0.42, 0.66, k));
+  const tuck = arch(0.46, 0.8, k);
+  const reach = ease(0.5, 0.7, k) * (1 - ease(0.86, 1, k));
+  const fold = off * (1 - ease(0.45, 0.66, k));
+  const under = arch(0.78, 1, k);
+  s.headPitch -= s.rpitch * 0.55;
+  s.carry = off;
+  s.long += 0.1 * push;
+  s.fwd += 0.04 * push;
+  s.squash += 0.08 * tuck;
+  s.bob += 0.04 * push + 0.02 * reach;
+  tipPaws(s, 'hindPitch', 2.4, push * ease(0.08, 0.3, k));
+  tipPaws(s, 'hindPitch', 0.2, tuck);
+  tipPaws(s, 'frontPitch', 0.9, fold);
+  tipPaws(s, 'frontPitch', -0.15, reach);
+  for (const foot of ['hl', 'hr']) {
+    swingLeg(plan, s, foot, -0.95, 1.2, push);
+    swingLeg(plan, s, foot, 0.4, 0.8, tuck);
+    swingLeg(plan, s, foot, 0.65, 0.9, under);
+    s[`${foot}y`] += 0.045 * arch(0, 0.76, k);
+  }
+  for (const foot of ['fl', 'fr']) {
+    swingLeg(plan, s, foot, 1.0, 0.7, fold);
+    swingLeg(plan, s, foot, 0.8, 1.2, reach);
+    s[`${foot}y`] += 0.02 * arch(0.72, 1.01, k);
+  }
+  s.earBack += 0.5 * push - 0.2 * reach;
+  // The tail stays out behind, level, as it goes and comes.
+  const out = off * (1 - ease(0.72, 1, k));
+  s.tailPitch += (0.2 - s.rpitch * 0.8) * out;
+  s.tipPitch += 0.2 * arch(0.1, 0.9, k) - 0.15 * out;
+}
+
 /**
  * @param {import('./quad-pose.js').Shape} s starts at rest
  * @param {import('../../contracts.js').Pose} pose
@@ -122,7 +181,7 @@ export function shape(s, pose, m) {
     idle(s, m);
   } else if (how === 'go') {
     const far = pose.far ?? 0;
-    walk(s, gait, LIFT, far, k);
+    bound(s, far, k);
     const turn = (far / gait.stride) * Math.PI * 2;
     s.headPitch -= s.rpitch * 0.7;
     s.earBack += 0.3 * k;
@@ -130,23 +189,7 @@ export function shape(s, pose, m) {
     s.tailPitch += (0.14 + 0.16 * Math.sin(turn + 1.2)) * k;
     s.tipPitch += 0.2 * Math.sin(turn) * k;
   } else if (how === 'leap') {
-    const off = ease(0, 0.18, k);
-    const land = ease(0.6, 0.96, k);
-    s.headPitch -= s.rpitch * 0.6;
-    s.carry = off;
-    const push = off * (1 - ease(0.3, 0.62, k));
-    for (const foot of ['hl', 'hr']) {
-      s[`${foot}z`] += -0.08 * push + 0.045 * land * (1 - ease(0.9, 1, k));
-      s[`${foot}y`] += 0.045 * off * (1 - land);
-    }
-    for (const foot of ['fl', 'fr']) {
-      s[`${foot}y`] += 0.065 * off * (1 - land);
-      s[`${foot}z`] += 0.045 * land * (1 - ease(0.9, 1, k));
-    }
-    s.hindPitch += 0.8 * push - 0.25 * land * (1 - ease(0.9, 1, k));
-    s.earBack += 0.5 * push;
-    s.tailPitch += 0.45 * off * (1 - ease(0.7, 1, k));
-    s.tipPitch += 0.2 * arch(0.1, 0.9, k);
+    leap(s, k);
   } else if (how === 'gather' || how === 'curl' || how === 'ball') {
     const much = how === 'gather' ? k : 1;
     s.headPitch += 0.1 * much;

@@ -64,7 +64,7 @@ function parts(preset) {
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const hind = foot[0] === 'h';
     const [x, , z] = plan.paws[foot];
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.052 : 0.044, seg.leg, FUR));
+    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.052 : 0.044, seg.leg, FUR, 0.3));
     // Broad webbed feet.
     list.push(part(`paw_${foot}`, flat([x, 0.024, z + 0.018], hind ? [0.066, 0.024, 0.072] : [0.056, 0.024, 0.058], seg.paw, DARK)));
   }

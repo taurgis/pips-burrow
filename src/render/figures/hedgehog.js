@@ -89,7 +89,7 @@ function* parts(preset) {
   }
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const [x, , z] = plan.paws[foot];
-    rest.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.045, seg.leg, SKIN));
+    rest.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), 0.045, seg.leg, SKIN, 0.3));
     rest.push(part(`paw_${foot}`, flat([x, 0.027, z + 0.018], [0.047, 0.027, 0.068], seg.paw, SKIN)));
   }
   yield rest;

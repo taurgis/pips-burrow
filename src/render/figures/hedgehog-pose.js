@@ -6,7 +6,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, walk } from './quad-pose.js';
+import {
+  moveWith, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** How far the ball reaches from its middle, spines and all. */
@@ -112,13 +114,17 @@ export function shape(s, pose, m) {
     s.pitch += pitch;
     s.headPitch -= pitch * 0.5;
     s.carry = off;
+    // Hedgehogs hardly jump: a shove with the little hind legs, and down onto the front feet.
+    const push = off * (1 - ease(0.36, 0.62, k));
+    const reach = ease(0.45, 0.7, k) * (1 - ease(0.86, 1, k));
+    tipPaws(s, 'hindPitch', 1.2, push * ease(0.08, 0.3, k));
+    for (const foot of ['hl', 'hr']) {
+      swingLeg(plan, s, foot, -0.7, 1.2, push);
+      s[`${foot}y`] += 0.035 * arch(0, 0.8, k);
+    }
     for (const foot of ['fl', 'fr']) {
       s[`${foot}y`] += 0.045 * off * (1 - land);
-      s[`${foot}z`] += 0.035 * off;
-    }
-    for (const foot of ['hl', 'hr']) {
-      s[`${foot}y`] += 0.04 * off * (1 - land);
-      s[`${foot}z`] -= 0.04 * off * (1 - land);
+      swingLeg(plan, s, foot, 0.65, 1.15, reach);
     }
   } else if (how === 'gather') {
     s.headPitch += 0.2 * k;

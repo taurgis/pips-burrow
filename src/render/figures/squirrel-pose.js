@@ -36,7 +36,7 @@ export const extras = {
   /** @param {Record<string, number>} s
    *  @returns {Record<string, import('./chain.js').Frame>} */
   frames: (s) => ({
-    tail: { move: [0, s.rumpY, s.rumpZ], turns: [['x', s.lean], ['y', s.tailYaw]] },
+    tail: { move: [0, s.rumpY, s.rumpZ], turns: [['x', s.lean], ['y', s.tailYaw]], size: 1 - s.sleek },
     tail2: { turns: [['x', s.bend], ['z', s.sway]] },
     tail3: { turns: [['x', s.curl], ['z', s.sway]] },
   }),
@@ -90,7 +90,7 @@ export function shape(s, pose, m) {
   const { how } = pose;
   const k = clamp01(pose.k ?? 0);
   Object.assign(s, {
-    lean: 0, bend: 0, curl: 0, sway: 0,
+    lean: 0, bend: 0, curl: 0, sway: 0, sleek: 0,
   });
   breathe(s, m);
   moveWith(s, gait, pose, m.calm);
@@ -177,6 +177,14 @@ export function shape(s, pose, m) {
     s.bend += 0.14 * off + 0.12 * pump;
     s.curl += -0.1 * off + 0.15 * pump;
     s.tailYaw += (m.calm ? 0 : 0.1 * pump);
+    // The tail streams out behind to steer, sleek and low at its root and turned up at the tip, where it
+    // has no room to go further; it curls up over the back again after the landing.
+    const stream = ease(0.05, 0.3, k) * (1 - ease(0.66, 0.92, k));
+    s.lean -= 0.85 * stream;
+    s.bend += 0.85 * stream;
+    s.fwd += 0.03 * stream;
+    s.headFwd -= 0.05 * stream;
+    s.sleek = 0.12 * stream;
   } else if (how === 'gather') {
     s.rumpZ += 0.03 * k;
     s.bob -= 0.02 * k;
@@ -210,7 +218,8 @@ export function shape(s, pose, m) {
     const hop = arch(0, 1, k);
     s.bob += 0.04 * hop;
     for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.06 * hop;
-    s.sway += 0.18 * Math.sin(k * Math.PI * 2);
+    // Its tail goes over to one side as it comes round, so that the tip does not stand between its ears.
+    s.sway += SIDEWAYS * ease(0, 0.5, k) + 0.18 * Math.sin(k * Math.PI * 2);
     s.fwd += 0.04 * hop;
     s.lean -= 0.1 * hop;
   } else if (how === 'cheer') {

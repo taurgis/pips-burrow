@@ -80,7 +80,7 @@ export const squirrel = {
   name: 'squirrel',
   joints: [...jointsOf(plan), ...extras.joints],
   neutral: {
-    ...neutralOf(plan), lean: 0, bend: 0, curl: 0, sway: 0,
+    ...neutralOf(plan), lean: 0, bend: 0, curl: 0, sway: 0, sleek: 0,
   },
   parts,
   shape,

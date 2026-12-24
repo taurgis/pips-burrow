@@ -10,8 +10,9 @@ import { neutralOf } from './quad-pose.js';
 
 /** @typedef {[number, number, number]} Triple */
 /** @typedef {[number, number, number, number]} Ball */
-/** A joint moved by `move`, then turned about its own place, one turn after the other.
- *  @typedef {{ move?: Triple, turns?: ['x'|'y'|'z', number][] }} Frame */
+/** A joint moved by `move`, then turned about its own place, one turn after the other; `size` draws it and
+ *  what hangs on it smaller or larger, about its place.
+ *  @typedef {{ move?: Triple, turns?: ['x'|'y'|'z', number][], size?: number }} Frame */
 /** `joints`: `[name, parent, place at rest]`, parents first; `body` is the one they start from.
  *  @typedef {{ joints: [string, string, Triple][], frames(s: Record<string, number>): Record<string, Frame> }} Extras */
 /** @typedef {import('./balls.js').Posed & { extras: Extras }} Posed */
@@ -33,13 +34,23 @@ function onChain(/** @type {Extras} */ extras, frames, joint, /** @type {Triple}
     const found = extras.joints.find(([each]) => each === name);
     if (!found) throw new Error(`no joint ${name}`);
     const [, parent, at] = found;
-    const { move = [0, 0, 0], turns = [] } = frames[name] ?? {};
-    let own = /** @type {Triple} */ ([p[0] - at[0], p[1] - at[1], p[2] - at[2]]);
+    const { move = [0, 0, 0], turns = [], size = 1 } = frames[name] ?? {};
+    let own = /** @type {Triple} */ ([(p[0] - at[0]) * size, (p[1] - at[1]) * size, (p[2] - at[2]) * size]);
     for (const turn of turns) own = turned(own, turn);
     p = [at[0] + move[0] + own[0], at[1] + move[1] + own[1], at[2] + move[2] + own[2]];
     name = parent;
   }
   return p;
+}
+
+/** How large a joint is drawn, with all that it hangs on. */
+function sizeOf(/** @type {Extras} */ extras, frames, joint) {
+  let size = 1;
+  for (let name = joint; name !== 'body';) {
+    size *= frames[name]?.size ?? 1;
+    name = extras.joints.find(([each]) => each === name)?.[1] ?? 'body';
+  }
+  return size;
 }
 
 /** Whether one ball says hardly anything that another does not. */
@@ -88,7 +99,7 @@ export function chainBalls(animal, posed, spec, chain, stages = []) {
       });
       const frames = posed.extras.frames(s);
       const points = Object.entries(chain).flatMap(([joint, list]) => list.map(([x, y, z, r]) => (
-        /** @type {Ball} */ ([...onChain(posed.extras, frames, joint, [x, y, z]), r]))));
+        /** @type {Ball} */ ([...onChain(posed.extras, frames, joint, [x, y, z]), r * sizeOf(posed.extras, frames, joint)]))));
       // The same body moves them, so they are only one more part of it.
       add(quadBalls(animal, variant, {
         body: points, head: [], front: [], hind: [], leg: 0,

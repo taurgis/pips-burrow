@@ -15,7 +15,8 @@ export function bendChain(extras, rig, s) {
   const frames = extras.frames(s);
   for (const [name] of extras.joints) {
     const { bone, rest, parent } = rig[name];
-    const { move = [0, 0, 0], turns = [] } = frames[name] ?? {};
+    const { move = [0, 0, 0], turns = [], size = 1 } = frames[name] ?? {};
+    bone.scale.setScalar(size);
     bone.position.set(rest[0] - parent[0] + move[0], rest[1] - parent[1] + move[1], rest[2] - parent[2] + move[2]);
     bone.quaternion.identity();
     for (const [axis, angle] of turns) bone.quaternion.premultiply(one.setFromAxisAngle(AXES[axis], angle));

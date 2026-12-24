@@ -121,32 +121,33 @@ function binky(s, k) {
  */
 function leap(s, k, free) {
   const off = ease(0, 0.12, k);
-  const push = off * (1 - ease(0.34, 0.6, k));
-  const tuck = arch(0.36, 0.76, k);
+  const push = off * (1 - ease(0.46, 0.68, k));
+  const tuck = arch(0.46, 0.8, k);
   // Coming down, the hind end is still up: the hind feet hang behind, then swing in past.
-  const trail = ease(0.62, 0.74, k) * (1 - ease(0.8, 0.9, k));
+  const trail = ease(0.66, 0.76, k) * (1 - ease(0.82, 0.9, k));
   const under = arch(0.8, 1, k);
   const reach = ease(0.5, 0.7, k) * (1 - ease(0.86, 1, k));
   const fold = off * (1 - ease(0.45, 0.66, k));
   s.headPitch -= s.rpitch * 0.55;
   s.carry = off;
   s.long += 0.09 * push;
-  s.rumpZ += -0.055 * push + 0.045 * tuck;
+  s.rumpZ += -0.055 * push * (1 - Math.abs(free)) + 0.045 * tuck;
   s.rumpY += 0.04 * tuck;
-  s.fwd += 0.1 * push;
+  s.fwd += (0.09 - 0.045 * Math.abs(free)) * push;
   s.squash += 0.07 * tuck;
   // The body rides up off the legs as they drive and as the front paws reach.
   s.bob += 0.075 * push + 0.03 * reach;
   // The heel comes up first, the toes leave last.
-  tipPaws(s, 'hindPitch', 1.9, push * ease(0.08, 0.3, k));
+  tipPaws(s, 'hindPitch', 2.5, push * ease(0.08, 0.3, k));
   tipPaws(s, 'hindPitch', 0.2, tuck);
   tipPaws(s, 'hindPitch', 0.9, trail);
   tipPaws(s, 'frontPitch', 0.9, fold);
   tipPaws(s, 'frontPitch', -0.15, reach);
   for (const foot of ['hl', 'hr']) {
-    swingLeg(plan, s, foot, -0.65, 1.25, push);
+    // A kick to the side takes some of the room behind.
+    swingLeg(plan, s, foot, -0.96, 1.05, push * (1 - 0.5 * Math.abs(free)));
     // Clear of the floor while its long foot points down.
-    s[`${foot}y`] += 0.085 * arch(0, 0.52, k);
+    s[`${foot}y`] += 0.077 * arch(0, 0.76, k);
     swingLeg(plan, s, foot, 0.45, 0.8, tuck);
     swingLeg(plan, s, foot, -0.55, 1.05, trail);
     swingLeg(plan, s, foot, 0.65, 0.9, under);
@@ -160,8 +161,8 @@ function leap(s, k, free) {
   for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.025 * arch(0.72, 1.01, k);
   const twist = free * arch(0.15, 0.75, k);
   s.headYaw -= 0.5 * twist;
-  s.hlx += 0.05 * twist;
-  s.hrx += 0.05 * twist;
+  s.hlx += 0.02 * twist;
+  s.hrx += 0.02 * twist;
   s.hly += 0.03 * Math.abs(twist);
 }
 
