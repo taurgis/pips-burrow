@@ -11,6 +11,7 @@ import { crewOf, readLevel } from '../../shared/hill.js';
 import { COLUMN, layoutOf } from '../../shared/layout.js';
 import { createCast } from './cast.js';
 import { createCheer } from './cheer.js';
+import { createSleep } from './sleep.js';
 import { createEffects } from './effects.js';
 import { createFit } from './fit.js';
 import { frameOf } from './frame.js';
@@ -60,6 +61,7 @@ export function createBoard(engine, { report } = {}) {
   const lean = createLean();
   const reactions = createReactions();
   const cheer = createCheer();
+  const sleep = createSleep();
   const host = createHost();
   const teach = createTeach();
 
@@ -98,6 +100,9 @@ export function createBoard(engine, { report } = {}) {
     frame = frameOf({ layout, crew, state }, { lean, move, guard });
     const { poses, springs } = frame;
     guard.safely('cheer', () => cheer.apply(poses));
+    guard.safely('sleep', () => {
+      if (sleep.apply(poses, { pipId: cast.pipId, outside: state.out, calm })) cast.pip?.setPose(null);
+    });
     guard.safely('react', () => reactions.apply(poses, calm));
     guard.safely('host', () => host.apply(poses, {
       pipId: cast.pipId, popped: move?.turn[move.backwards ? 'came' : 'popped'], pointed: pointedAt(), outside: layout.outside[0],
@@ -290,7 +295,7 @@ export function createBoard(engine, { report } = {}) {
       return fit.arrive(calm);
     },
     rest() {
-      cast.pip?.setPose('wave');
+      if (!sleep.asleep) cast.pip?.setPose('wave');
       stir(REST_S + 0.5);
       return new Promise((resolve) => { resting.push({ left: calm ? REST_CALM_S : REST_S, resolve }); });
     },
@@ -333,7 +338,7 @@ export function createBoard(engine, { report } = {}) {
       stir();
     },
     pipMood(mood) {
-      cast.pip?.setPose(mood);
+      if (!sleep.asleep) cast.pip?.setPose(mood);
       host.mood(mood);
       stir(mood === 'talk' ? 2.6 : 1);
     },
@@ -347,6 +352,7 @@ export function createBoard(engine, { report } = {}) {
       lean.step(dt, calm);
       reactions.step(dt);
       cheer.step(dt);
+      sleep.step(dt);
       host.step(dt);
       if (moves.step(dt)) finish();
       else paint();

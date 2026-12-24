@@ -38,15 +38,13 @@ function planned(level) {
 
 const example = (id) => /** @type {any} */ (EXAMPLES.find((level) => level.id === id));
 const draft = (id, list = drafts) => planned(list.find((level) => level.id === id));
-/** The same hill with rabbits where the otters are: the drawn otter dips into floors by itself. */
-const noOtters = (level) => planned({ ...level, rows: level.rows.map((row) => row.replaceAll('o', 'r')) });
 
 // The drafts with signs, with the mouse, with one way and with two outside are among them.
 const NESTS = [example(111), ...[111, 112, 113, 114, 115, 117, 119, 120, 164].map((id) => draft(id)),
   ...[115, 120, 199].map((id) => draft(id, families))];
 // With the mouse, a bend and a shaft; then a short tunnel and one way, which no draft has with a bed.
-const BED = [example(141), ...[141, 142, 144, 145, 147, 149, 171, 181, 193, 194].map((id) => draft(id)),
-  ...[186, 187].map((id) => noOtters(drafts.find((level) => level.id === id))),
+const BED = [example(141),
+  ...[141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 171, 181, 186, 187, 193, 194].map((id) => draft(id)),
   planned({ id: 901, place: 'evening', rows: ['rmr', 'pm.'], out: 'r', bed: [1, 0], role: 'show', dots: 1 }),
   planned({ ...drafts.find((level) => level.id === 194), id: 902, ends: ['>', '', '<'] })];
 
