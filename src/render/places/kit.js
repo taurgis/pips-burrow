@@ -12,7 +12,8 @@
  *   landmarks the one big thing on top, { name, shapes(at, rnd, detail, colours) },
  *             at most 0.62 tall
  *   far       [(detail, rnd) => shapes]: what stands behind, each built in a step
- *   farMarks  [(side, x, detail) => shapes]: one more thing far off, at side * x
+ *   farMarks  [(side, x, detail) => shapes]: one more thing far off, at side * x.
+ *             Or { still: shapes, turning: { at, parts } }: parts that go round `at`
  *   cloud     (at, size, detail) => shapes, drawn unlit with the sky
  *   lawn      { far, near, walk }: the colours of the grass
  *   grows     optional: (info) => { parts, solid }, what else stands on and
@@ -26,9 +27,9 @@
  *             what never moves away there.
  *
  *   relief    optional: true for a place with depth painted in close by
- *             (`relief.js`): the edge of the mound, shade under the ledges and
- *             the hill, clumps in the lawn, flowers near the camera and a glow
- *             in the sky
+ *             (`relief.js`, `yard.js` and `back.js`): a hill lit from one side
+ *             with shade and hanging grass, a leafy bush, shadows on the lawn,
+ *             clumps in it, flowers near the camera and a glow in the sky
  *   painted   optional: { air, ridges } the land far off (`vista.js`), in place
  *             of `far`
  *
@@ -49,13 +50,15 @@ import { DETAIL, merge } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
 import { HEADROOM } from './anchors.js';
 import { behindBoard, boardRoom, hideBehind } from './behind.js';
+import { driftingClouds } from './drift.js';
 import { dressParts, lookOf } from './dress.js';
 import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
 import { createLamps } from './lamps.js';
 import { createLiving } from './living.js';
-import { footShadow, frontYard, hillRelief, lawnColour } from './relief.js';
+import { hillRelief } from './relief.js';
 import { between, glue, random } from './shapes.js';
 import { paintedMesh, ridgeParts } from './vista.js';
+import { contactShadows, footShadow, frontYard, lawnColour } from './yard.js';
 
 const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk]);
 
@@ -128,22 +131,31 @@ function skyOf(recipe, look, hour, detail) {
   wall.setAttribute('tint', new BufferAttribute(new Float32Array(at.count), 1));
   const rnd = look.random(19);
   const clouds = [];
-  for (const [x, y, size] of [[-look.flip * 3.4, 7.2, 0.85], [look.flip * 2.4, 9.6, 1.1], [look.flip * 6.5, 5, 0.7]]) {
+  for (const [x, y, size] of recipe.relief ? [] : [[-look.flip * 3.4, 7.2, 0.85], [look.flip * 2.4, 9.6, 1.1], [look.flip * 6.5, 5, 0.7]]) {
     clouds.push(...recipe.cloud([x + between(rnd, -1, 1), y + between(rnd, -0.7, 0.7), -13], size * between(rnd, 0.75, 1.15), detail));
   }
-  const geometry = glue([wall, ...clouds]);
+  // With relief the clouds sail by, as a drawing of their own (drift.js).
+  const geometry = recipe.relief ? wall : glue([wall, ...clouds]);
   const mesh = new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   mesh.name = 'sky';
   return mesh;
 }
 
-/** The one thing far off of this level, beside the hill. */
+/** The one thing far off of this level, beside the hill, and what of it turns round. */
 function farOf(recipe, look, half, detail) {
   // It stands far behind, so it needs more room than the hill takes to be seen beside it.
-  const parts = recipe.farMarks[look.far](look.flip, (half + 0.9) * 1.2, detail);
-  const mesh = new Mesh(glue(parts), plainMaterial);
+  const made = recipe.farMarks[look.far](look.flip, (half + 0.9) * 1.2, detail);
+  const mesh = new Mesh(glue(made.still ?? made), plainMaterial);
   mesh.name = 'far mark';
-  return mesh;
+  if (!made.turning) return { mesh, turn: null };
+  const { at, parts } = made.turning;
+  const wheel = new Mesh(glue(parts), plainMaterial);
+  wheel.name = 'far mark';
+  wheel.position.set(...at);
+  mesh.add(wheel);
+  /** @param {number} dt seconds */
+  const turn = (dt) => { wheel.rotation.z += dt * 0.4; };
+  return { mesh, turn };
 }
 
 /**
@@ -198,7 +210,7 @@ function perchesOf(layout, dressed, shape, line) {
 }
 
 /** In how many pieces a front is made: it stops after each, so that none takes long on a slow device. */
-const PIECES = 8;
+const PIECES = 9;
 
 /**
  * The front of a level, made piece by piece.
@@ -222,12 +234,16 @@ function* making(recipe, layout, preset) {
   };
   const own = recipe.grows?.({ ...info, rnd: look.random(29) });
   yield;
+  // It paints the hill's shapes too, so it comes before they are glued.
+  const relief = recipe.relief ? [
+    ...hillRelief(layout, look, hill, detail), footShadow(layout, shape, recipe.lawn, detail),
+    ...contactShadows(layout, dressed.stones, recipe.lawn, detail),
+  ] : [];
+  yield;
   const ink = preset === 'high';
   const room = boardRoom(layout);
   const solid = solidMesh(behindBoard([...hill.parts, ...dressed.solid, ...(own?.solid ?? [])], room), 'hill', ink);
   yield;
-  const relief = recipe.relief
-    ? [...hillRelief(layout, look, hill, detail), footShadow(layout, shape, recipe.lawn, detail)] : [];
   const growth = solidMesh(behindBoard([...hill.small, ...dressed.parts, ...(own?.parts ?? []), ...relief], room), 'growth', false);
   yield;
   const lamps = createLamps(layout, look, preset);
@@ -247,7 +263,10 @@ function* making(recipe, layout, preset) {
     blade: look.colours.grass.blade.light,
     rnd,
   });
-  object.add(skyOf(recipe, look, hour, detail), farOf(recipe, look, shape.half, detail), solid, growth, lamps.mesh, caps.mesh, living.mesh);
+  const far = farOf(recipe, look, shape.half, detail);
+  const clouds = recipe.relief ? driftingClouds(recipe, look, detail) : null;
+  object.add(skyOf(recipe, look, hour, detail), far.mesh, solid, growth, lamps.mesh, caps.mesh, living.mesh);
+  if (clouds) object.add(clouds.mesh);
   // What moves passes behind the board too.
   hideBehind(living.mesh, room);
   // The place lights the scene it is drawn in, so that no one has to be told.
@@ -256,7 +275,12 @@ function* making(recipe, layout, preset) {
     object,
     lamps: lamps.set,
     press: caps.press,
-    update: living.update,
+    update(dt, calm = false) {
+      living.update(dt, calm);
+      if (calm) return;
+      clouds?.update(dt);
+      far.turn?.(dt);
+    },
     tap: living.tap,
     dispose() {
       lamps.dispose();

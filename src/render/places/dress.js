@@ -113,6 +113,8 @@ function footParts(layout, place, look, shape, detail) {
   const columns = shafts(layout);
   const parts = [];
   const solid = [];
+  /** x, z and radius of every stone. */
+  const stones = /** @type {[number, number, number][]} */ ([]);
   const { lawn } = layout;
   const rows = rowsOf(layout);
   const low = rows[rows.length - 1];
@@ -126,13 +128,17 @@ function footParts(layout, place, look, shape, detail) {
     const what = rnd();
     if (what < 0.55) parts.push(...bloom.shapes([x, lawn, z], between(rnd, 1, 1.45), rnd, detail));
     else if (what < 0.8) parts.push(...tuft([x, lawn, z], between(rnd, 0.3, 0.55), rnd, look, detail));
-    else solid.push(...stone([x, lawn, z], between(rnd, 0.14, 0.26), rnd, look, detail));
+    else {
+      const radius = between(rnd, 0.14, 0.26);
+      stones.push([x, z, radius]);
+      solid.push(...stone([x, lawn, z], radius, rnd, look, detail));
+    }
   }
   // Grass where the foot of the mound meets the lawn.
   for (const x of [shape.knots[0][0] - 0.1, shape.knots[shape.knots.length - 1][0] + 0.1]) {
     parts.push(...tuft([x, lawn, -0.4], 0.38, rnd, look, detail), ...tuft([x + 0.2, lawn, -0.55], 0.3, rnd, look, detail));
   }
-  return { parts, solid };
+  return { parts, solid, stones };
 }
 
 /** A clump of grass. */
@@ -161,6 +167,7 @@ function lawnParts(layout, place, look, detail) {
   const rnd = look.random(17);
   const parts = [];
   const solid = [];
+  const stones = /** @type {[number, number, number][]} */ ([]);
   const { lawn, springs } = layout;
   const bloom = place.blooms[look.bloom];
   const other = place.blooms[(look.bloom + 2) % place.blooms.length];
@@ -174,7 +181,9 @@ function lawnParts(layout, place, look, detail) {
       parts.push(...kind.shapes([x, lawn, z], between(rnd, 0.7, 1.1), rnd, detail));
     }
     parts.push(...tuft([side * (edge + between(rnd, 0.2, 1.3)), lawn, between(rnd, 0, 1.4)], 0.4, rnd, look, detail));
-    solid.push(...stone([side * (edge + between(rnd, 0.1, 1.2)), lawn, between(rnd, 0.4, 2)], between(rnd, 0.12, 0.22), rnd, look, detail));
+    const [x, z, radius] = [side * (edge + between(rnd, 0.1, 1.2)), between(rnd, 0.4, 2), between(rnd, 0.12, 0.22)];
+    stones.push([x, z, radius]);
+    solid.push(...stone([x, lawn, z], radius, rnd, look, detail));
   }
   // Low enough to hide no foot: see anchors.js.
   const front = springs[1][0] + 0.4;
@@ -184,7 +193,7 @@ function lawnParts(layout, place, look, detail) {
     parts.push(ball([x, lawn + 0.02, z], [0.06, 0.035, 0.05], i % 2 ? look.colours.stone : look.colours.petal, detail, 'tiny'));
     if (i % 3 === 0) parts.push(blade([x + 0.2, lawn, z], 0.1, 0.03, look.colours.grass.blade, detail));
   }
-  return { parts, solid };
+  return { parts, solid, stones };
 }
 
 /**
@@ -203,6 +212,8 @@ export function dressParts(layout, place, look, { line, shape }, preset) {
     parts: [...crown.parts, ...foot.parts, ...lawn.parts],
     /** What is big enough for a line. */
     solid: [...crown.solid, ...foot.solid, ...lawn.solid],
+    /** x, z and radius of the stones on the grass. */
+    stones: [...foot.stones, ...lawn.stones],
     buds: crown.buds,
     landmarkX: crown.landmarkX,
   };

@@ -1,48 +1,19 @@
 /**
- * @file What gives a place with `relief` its depth close by, painted into the
- * colours of the corners so that it costs no drawing of its own: the rounded
- * edge of the mound, a grass lip that catches the light, shade under every
- * ledge, the shadow of the hill on the grass, and a lawn with clumps in it and
- * flowers close to the camera.
+ * @file What gives the hill of a place with `relief` its depth, painted into the
+ * colours of the corners so that it costs no drawing of its own: light from one
+ * side, the rounded edge of the mound, a grass lip that hangs over the cut,
+ * shade under every ledge and inside every tunnel. `yard.js` does the grass.
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import { WALL_Z } from './anchors.js';
-import { outlineUpTo } from './hill.js';
-import { between, blade, random } from './shapes.js';
+import { HEADROOM, WALL_Z } from './anchors.js';
+import { outlineUpTo, rowsOf } from './hill.js';
+import { ribbon, roundRect } from './shapes.js';
 
 const EARTH_SHADE = new Color('#2f1a0e');
 const SUNNY = new Color('#ffe3ad');
 /** Where the light comes from across the face of the mound: from the left and above. */
 const [SUN_X, SUN_Y] = [-0.6, 0.8];
-
-/** A strip along rows of points, each row with its own colours. All look to `normal`. */
-function ribbon(rows, normal, z) {
-  const count = rows[0].points.length;
-  const position = [];
-  const colour = [];
-  for (const { points, colours } of rows) {
-    points.forEach(([x, y, depth], i) => {
-      position.push(x, y, depth ?? z);
-      colour.push(colours[i].r, colours[i].g, colours[i].b);
-    });
-  }
-  const index = [];
-  for (let row = 0; row + 1 < rows.length; row += 1) {
-    for (let i = 0; i + 1 < count; i += 1) {
-      const a = row * count + i;
-      const b = a + count;
-      index.push(a, a + 1, b, b, a + 1, b + 1);
-    }
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
-  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(position.map((_, i) => normal[i % 3])), 3));
-  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
-  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
-  geometry.setIndex(index);
-  return geometry;
-}
 
 /** The colour of the cut face at a height, as `hill.js` paints it. */
 function faceColours(line, earth) {
@@ -94,6 +65,34 @@ function footOfFace(line, ground, face) {
   return ribbon(rows, [0, 0, 1], WALL_Z + 0.014);
 }
 
+/** Pairs of grass points that hang down from the turf, with their shadow on the earth behind them. */
+function hanging(at, from, colourOf, face) {
+  return at.filter((_, n) => n % 3 === 2).map((i, n) => {
+    const [x, y] = from(i);
+    const long = [0.17, 0.26, 0.13][n % 3];
+    /** A thin point from the turf: `from` to `to` across its root, its tip `lean` aside. */
+    const leaf = (left, right, lean, down, z, colour) => ({ points: [[x + left, y + 0.03, z], [x + right, y + 0.03, z], [x + lean, y - down, z]], colour });
+    return [
+      leaf(-0.01, 0.09, 0.1, long + 0.04, WALL_Z + 0.009, face(y - long).lerp(EARTH_SHADE, 0.55)),
+      leaf(-0.06, 0.01, -0.06, long, WALL_Z + 0.024, colourOf(i)),
+      leaf(-0.01, 0.05, 0.06, long * 0.65, WALL_Z + 0.025, colourOf(i)),
+    ];
+  }).map(triangles);
+}
+
+/** Loose triangles that look to the front, each in one colour. */
+function triangles(list) {
+  const position = list.flatMap(({ points }) => points.flat());
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(position.map((_, i) => (i % 3 === 2 ? 1 : 0))), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(list.flatMap(({ colour }) => [0, 1, 2].flatMap(() => [colour.r, colour.g, colour.b]))), 3));
+  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
+  // Wound so that they look at the camera.
+  geometry.setIndex(list.flatMap((_, n) => [n * 3, n * 3 + 2, n * 3 + 1]));
+  return geometry;
+}
+
 /** The turf that hangs over the cut: light along the top, darker below, and its shadow on the earth. */
 function lip(line, roof, grass, face, detail) {
   const at = line.map((_, i) => i).filter((i) => line[i][1] >= roof + 0.05);
@@ -122,7 +121,12 @@ function lip(line, roof, grass, face, detail) {
   const turf = [row(() => 0, front, (i) => side(light, i))];
   if (detail.level) turf.push(row(() => 0.085, front, (i) => side(mid, i)));
   turf.push(row(deep, front, (i) => side(low, i)));
+  const tufts = hanging(at, (i) => {
+    const [nx, ny] = inward(line, i);
+    return [line[i][0] + nx * (deep(i) - 0.03), line[i][1] + ny * (deep(i) - 0.03)];
+  }, (i) => side(i % 2 ? mid : low, i), face);
   return [
+    ...tufts,
     ribbon(turf, [0, 0, 1], front),
     ribbon([
       row(deep, back, (i, y) => face(y).lerp(EARTH_SHADE, 0.55), half),
@@ -134,142 +138,60 @@ function lip(line, roof, grass, face, detail) {
 /** Every ledge throws its shade on the earth below it, a little to the right. */
 function ledgeShade(floors, face, detail) {
   return floors.map(([from, to]) => {
-    const [x0, x1, y] = [from[0] + 0.07, to[0] + 0.08, from[1]];
-    const rows = (detail.level > 1 ? [[0.04, 0.6], [-0.1, 0.42], [-0.3, 0]] : [[0.04, 0.56], [-0.26, 0]]).map(([down, strength], n) => {
-      const points = [[x0 + n * 0.04, y + down], [x1 + n * 0.02, y + down]];
+    const [x0, x1, y] = [from[0] + 0.07, to[0] + 0.09, from[1]];
+    const rows = (detail.level ? [[0.04, 0.68], [-0.14, 0.48], [-0.44, 0]] : [[0.04, 0.62], [-0.34, 0]]).map(([down, strength], n) => {
+      const points = [[x0 + n * 0.05, y + down], [x1 + n * 0.03, y + down]];
       return { points, colours: points.map(([, py]) => face(py).lerp(EARTH_SHADE, strength)) };
     });
     return ribbon(rows, [0, 0, 1], WALL_Z + 0.006);
   });
 }
 
+/** Inside every tunnel it is darkest up against the roof and in the corners. */
+function tunnelShade(rows, earth, detail) {
+  const [deep, deepTop] = [new Color(earth.deep), new Color(earth.deepTop)];
+  const corner = deepTop.clone().multiplyScalar(0.3);
+  return rows.map(({ floor, left, right }) => {
+    // The same outline as the back of the tunnel in hill.js, from its right side over the top to its left.
+    const [x0, y0, x1, y1] = [left - 0.24, floor - 0.1, right + 0.24, floor + HEADROOM + 0.02];
+    const over = roundRect(x0, y0, x1, y1, 0.44, detail).filter(([, y]) => y > floor + 0.3);
+    const edge = [[x1, floor + 0.12], ...over, [x0, floor + 0.12]];
+    const outer = { points: edge, colours: edge.map(() => corner) };
+    const points = edge.map(([x, y]) => [Math.max(x0 + 0.24, Math.min(x1 - 0.24, x)), Math.min(y, y1 - 0.3)]);
+    const inner = { points, colours: points.map(([, y]) => deep.clone().lerp(deepTop, Math.max(0, Math.min(1, (y - floor) / HEADROOM)))) };
+    return ribbon([inner, outer], [0, 0, 1], WALL_Z + 0.022);
+  });
+}
+
 /**
- * What the face of the mound gets, as shapes without an ink line.
- * @param {{ line: [number, number][], shape: any }} hill from `hillParts`
+ * Lights the hill from one side: warmer and lighter left of the middle, darker
+ * right of it. In a straight line across, so that shapes with few corners match.
  */
-export function hillRelief(layout, look, { line, shape }, detail) {
+function lightFromSide(parts, shape) {
+  const low = shape.sides[shape.sides.length - 1];
+  const wide = (low.right - low.left) / 2 + 0.6;
+  for (const { attributes: { position, color } } of parts) {
+    for (let i = 0; i < position.count; i += 1) {
+      const k = (position.getX(i) - shape.middle) / wide;
+      color.setXYZ(i, color.getX(i) * (1 - 0.2 * k), color.getY(i) * (1 - 0.23 * k), color.getZ(i) * (1 - 0.26 * k));
+    }
+  }
+}
+
+/**
+ * The depth of the hill: what it lies in the colours of its shapes, and the
+ * shapes that it gets besides, without an ink line. Before the hill is glued.
+ * @param {{ parts: any[], small: any[], line: [number, number][], shape: any }} hill from `hillParts`
+ */
+export function hillRelief(layout, look, { parts, small, line, shape }, detail) {
   const face = faceColours(line, look.colours.earth);
-  return [
+  const more = [
     roundedEdge(line, face, detail),
     footOfFace(line, layout.lawn, face),
     ...lip(line, shape.roof, look.colours.grass, face, detail),
     ...ledgeShade(layout.floors, face, detail),
+    ...tunnelShade(rowsOf(layout), look.colours.earth, detail),
   ];
-}
-
-/* ------------------------------------------------------------------ lawn */
-
-/** Soft numbers over the ground, the same at the same spot: one value for each corner of a grid. */
-function noise(x, z) {
-  const at = (i, j) => {
-    const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
-    return n - Math.floor(n);
-  };
-  const [i, j] = [Math.floor(x), Math.floor(z)];
-  const [u, v] = [x - i, z - j].map((t) => t * t * (3 - 2 * t));
-  const top = at(i, j) + (at(i + 1, j) - at(i, j)) * u;
-  const low = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u;
-  return top + (low - top) * v;
-}
-
-/** The three colours of a lawn, read from their names once. */
-const tones = new Map();
-function toned(lawn) {
-  let made = tones.get(lawn);
-  if (!made) tones.set(lawn, made = { far: new Color(lawn.far), near: new Color(lawn.near), walk: new Color(lawn.walk) });
-  return made;
-}
-
-/**
- * The colour of the grass at a spot: lighter far off, the worn strip where
- * everybody walks, clumps of darker and lighter grass, and darker close to the camera.
- */
-export function lawnColour(lawn, x, z, out = new Color()) {
-  const { far, near, walk } = toned(lawn);
-  out.copy(near).lerp(far, Math.max(0, Math.min(1, -z / 7)));
-  const strip = Math.max(0, 1 - Math.abs(z - 1.25) / 0.8) * Math.max(0, Math.min(1, (6 - Math.abs(x)) / 2));
-  out.lerp(walk, strip * 0.85);
-  const clump = noise(x * 0.75 + 3, z * 0.9) - 0.5 + (noise(x * 0.31, z * 0.42 + 9) - 0.5) * 0.8;
-  out.multiplyScalar(1 + clump * 0.34 * (1 - strip * 0.8));
-  return out.multiplyScalar(1 - Math.max(0, Math.min(1, (z - 3.5) / 7)) * 0.12);
-}
-
-/** The shadow of the hill on the grass, thrown away from the sun. */
-export function footShadow(layout, shape, lawn, detail) {
-  const { lawn: ground } = layout;
-  const rows = shape.sides[shape.sides.length - 1];
-  const middle = (rows.left + rows.right) / 2 + 0.55;
-  const wide = (rows.right - rows.left) / 2 + 1.45;
-  const sides = [10, 20, 28][detail.level];
-  const ring = (share, strength) => {
-    const points = Array.from({ length: sides + 1 }, (_, i) => {
-      const turn = (i / sides) * Math.PI * 2;
-      // It stays short of the strip where everybody walks.
-      return [middle + Math.cos(turn) * wide * share, ground + 0.006, -0.3 + Math.sin(turn) * 1.3 * share];
-    });
-    return { points, colours: points.map(([x, , z]) => lawnColour(lawn, x, z).multiplyScalar(1 - strength)) };
-  };
-  return ribbon([ring(1, 0), ring(0.72, 0.36), ring(0.05, 0.42)], [0, 1, 0]);
-}
-
-/**
- * A small flower as a flat shape, leaning back a little: five petals of three
- * triangles each round a heart. So small, a ball for each petal is not seen.
- */
-function daisy([x, y, z], petal, heart) {
-  const position = [];
-  const colour = [];
-  const index = [];
-  const corner = (turn, far, lift, spec) => {
-    const c = new Color(spec);
-    position.push(x + Math.cos(turn) * far, y + Math.sin(turn) * far * 0.62, z - Math.sin(turn) * far * 0.4 + lift);
-    colour.push(c.r, c.g, c.b);
-    return position.length / 3 - 1;
-  };
-  for (let n = 0; n < 5; n += 1) {
-    const turn = (n / 5) * Math.PI * 2 + 0.3;
-    const at = [corner(turn, 0.01, 0, petal.dark), corner(turn - 0.52, 0.08, 0, petal.light),
-      corner(turn - 0.2, 0.115, 0, petal.light), corner(turn + 0.2, 0.115, 0, petal.light), corner(turn + 0.52, 0.08, 0, petal.light)];
-    index.push(at[0], at[1], at[2], at[0], at[2], at[3], at[0], at[3], at[4]);
-  }
-  const middle = Array.from({ length: 6 }, (_, n) => corner((n / 6) * Math.PI * 2, 0.05, 0.01, heart.light));
-  for (let n = 1; n < 5; n += 1) index.push(middle[0], middle[n], middle[n + 1]);
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
-  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(position.map((_, i) => (i % 3 === 2 ? 1 : 0))), 3));
-  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
-  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
-  geometry.setIndex(index);
-  return geometry;
-}
-
-/**
- * Tufts and small flowers close to the camera, where a tall screen shows much
- * grass: the larger on the picture, the nearer. Low, and far in front of the
- * strip where anybody comes (anchors.js).
- */
-export function frontYard({ floor, blade: greens, petals, heart }, detail) {
-  const rnd = random(977);
-  const parts = [];
-  const count = [18, 46, 64][detail.level];
-  for (let i = 0; i < count; i += 1) {
-    const x = -7 + ((i * 5.6) % 14) + between(rnd, -0.5, 0.5);
-    // The last third lies behind the hill: it gets small with the distance by itself.
-    const z = i < count * 0.66 ? between(rnd, 5.4, 10) : between(rnd, -5.8, -1.8);
-    if (i % 3) {
-      const blades = detail.level ? 7 : 4;
-      for (let n = 0; n < blades; n += 1) {
-        const share = n / (blades - 1) - 0.5 + between(rnd, -0.09, 0.09);
-        parts.push(blade([x + share * 0.3, floor, z + between(rnd, -0.08, 0.08)], between(rnd, 0.16, 0.42) * (1 - Math.abs(share) * 0.7),
-          share * 0.3 + between(rnd, -0.08, 0.08), greens, detail));
-      }
-    } else {
-      const petal = petals[i % petals.length];
-      for (let k = 0; k < (detail.level ? 3 : 1); k += 1) {
-        const [px, pz, high] = [x + (k - 1) * 0.3 + between(rnd, -0.22, 0.22), z + between(rnd, -0.6, 0.6), between(rnd, 0.09, 0.2)];
-        parts.push(blade([px, floor, pz], high, 0.01, greens, detail), daisy([px, floor + high, pz + 0.02], petal, heart));
-      }
-    }
-  }
-  return parts;
+  lightFromSide([...parts, ...small, ...more], shape);
+  return more;
 }

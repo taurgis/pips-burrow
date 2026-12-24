@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { DETAIL } from '../../../src/render/engine/geo.js';
 import { freeScenery, placeFor } from '../../../src/render/places/index.js';
 import { meadow } from '../../../src/render/places/meadow.js';
-import { frontYard } from '../../../src/render/places/relief.js';
-import { PRESETS, meshes } from './sample.js';
+import { frontYard } from '../../../src/render/places/yard.js';
+import { ALL, PRESETS, layoutFor, meshes } from './sample.js';
 
 const LAWN = -1.42;
 
@@ -36,4 +36,24 @@ test('the painted land lies far behind every hill', () => {
     assert.ok(far.geometry.boundingBox.max.z < -5, `${preset}: ${far.geometry.boundingBox.max.z}`);
     freeScenery(scenery);
   }
+});
+
+test('clouds and windmill sails move gently, and rest in calm motion', () => {
+  const place = placeFor('meadow');
+  let turned = false;
+  for (const level of ALL.slice(0, 10)) {
+    const front = place.front(layoutFor(level), 'balanced');
+    const list = meshes(front.object);
+    const clouds = /** @type {any} */ (list.find((mesh) => mesh.name === 'sky' && /** @type {any} */ (mesh).isInstancedMesh));
+    const wheel = list.find((mesh) => mesh.name === 'far mark' && mesh.parent?.name === 'far mark');
+    const now = () => `${clouds.instanceMatrix.array.join()} ${wheel?.rotation.z ?? ''}`;
+    const before = now();
+    front.update(1, true);
+    assert.equal(now(), before, 'nothing moves in calm motion');
+    front.update(1, false);
+    assert.notEqual(now(), before);
+    if (wheel) turned = wheel.rotation.z > 0;
+    front.dispose();
+  }
+  assert.ok(turned, 'one of the first levels has a windmill, and it turns');
 });
