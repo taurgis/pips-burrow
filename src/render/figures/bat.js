@@ -159,7 +159,8 @@ function bend(rig, s) {
   for (const [name, side, open] of /** @type {const} */ ([['L', 1, s.wingL], ['R', -1, s.wingR]])) {
     const spread = rig[`wing${name}`].bone;
     spread.quaternion.setFromEuler(euler.set(s.wingPitch, -side * s.sweep, side * s.flap, 'YXZ'));
-    spread.scale.setScalar(clamp01(open));
+    const much = clamp01(open) * s.span;
+    spread.scale.set(much, much, much * s.chord);
     rig[`fold${name}`].bone.scale.setScalar(folded(open) * (1 - s.cape));
     rig[`cape${name}`].bone.scale.setScalar(folded(open) * s.cape);
   }

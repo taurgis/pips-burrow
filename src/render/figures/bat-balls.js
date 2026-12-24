@@ -27,7 +27,7 @@ const SPEC = {
 };
 
 /** Balls along the open wing, as places in `WING`, and their size when it is fully open. */
-const OPEN = [[0.07, 0, -0.05], [0.09, 0, 0.035], [0.18, 0, 0.045], [0.27, 0, 0.005], [0.22, 0, -0.07], [0.15, 0, -0.1]];
+const OPEN = [[0.03, 0, -0.02], [0.07, 0, -0.05], [0.09, 0, 0.035], [0.18, 0, 0.045], [0.27, 0, 0.005], [0.22, 0, -0.07], [0.15, 0, -0.1]];
 const BROAD = 0.065;
 /** And along the folded wing, as places in `FOLD`, with their sizes. */
 const SHUT = /** @type {[[number, number, number], number][]} */ ([[FOLD.elbow, 0.057], [[0.09, 0.09, -0.08], 0.07], [[0.08, -0.04, -0.17], 0.08], [FOLD.tip, 0.05], [FOLD.rump, 0.06]]);
@@ -49,7 +49,7 @@ function wings(out, s) {
   for (const [side, open] of /** @type {const} */ ([[1, s.wingL], [-1, s.wingR]])) {
     for (const [at, r] of SHUT) put(out, foldPoint(s, side, at), r * (1 - 0.6 * clamp01(open)) * (1 - s.cape), s);
     if (s.cape > 0) for (const at of ROUND_IT) put(out, capePoint(s, side, /** @type {[number, number, number]} */ (at)), 0.055 * s.cape * (1 - 0.6 * clamp01(open)), s);
-    if (open > 0) for (const at of OPEN) put(out, wingPoint(s, side, /** @type {[number, number, number]} */ (at)), BROAD * open, s);
+    if (open > 0) for (const at of OPEN) put(out, wingPoint(s, side, /** @type {[number, number, number]} */ (at)), BROAD * open * s.span * (0.5 + 0.5 * s.chord), s);
     if (open > 0) put(out, wingPoint(s, side, WING.wrist), 0.06, s);
     if (open > 0) for (const at of WING.tips) put(out, wingPoint(s, side, at), 0.025 * open, s);
   }

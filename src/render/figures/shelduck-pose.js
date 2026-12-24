@@ -11,15 +11,16 @@
  */
 
 import {
-  arch, blink, breathe, clamp01, ease, lookAbout, now,
+  arch, blink, breathe, clamp01, ease, lookAbout, now, wingBeat,
 } from './motion.js';
 import { roundOf } from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 
 /** @typedef {[number, number, number]} Triple */
 /** A joint moved by `move` from where it is at rest, then turned about its own place, one turn after the other.
- *  `aim`: turned so that what points down at rest points this way instead.
- *  @typedef {{ move?: Triple, turns?: ['x'|'y'|'z', number][], aim?: Triple }} Frame */
+ *  `aim`: turned so that what points down at rest points this way instead. `size`: grown about the joint,
+ *  along its own axes at rest.
+ *  @typedef {{ move?: Triple, turns?: ['x'|'y'|'z', number][], aim?: Triple, size?: Triple }} Frame */
 
 /** Each joint, its parent and its place at rest, parents first. The legs hang from the root, so that a foot
  *  that stands stays put whatever the body does. @type {[string, string|null, Triple][]} */
@@ -124,6 +125,8 @@ export function frames(s) {
       move: [side * 0.012 * s.spread, 0.01 * s.spread, 0],
       // Open, it also turns about its own length, so that it lies flat in the air.
       turns: [['z', -side * 1.05 * s.spread], ['y', -side * 1.22 * s.spread], ['z', side * s.flap]],
+      // A duck's wing is far longer than it looks folded: raised, where there is room, it shows its length.
+      size: [1, 1 + 0.3 * s.spread * ease(0.7, 1.2, s.flap), 1 + 0.5 * s.spread * ease(0.7, 1.2, s.flap)],
     };
   }
   for (const [letter, side, foot] of /** @type {const} */ ([['l', 'L', [s.flx, s.fly, s.flz]], ['r', 'R', [s.frx, s.fry, s.frz]]])) {
@@ -206,7 +209,7 @@ export function shape(s, pose, m) {
     s.headYaw -= 0.08 * over * k;
     s.tailYaw -= 0.22 * over * k;
   } else if (how === 'leap' || how === 'climb') {
-    // It flutters: wings out, three beats, feet hanging, and feet forward to land.
+    // It flutters: wings out wide, three quick beats, feet hanging, and feet forward to land.
     const off = how === 'climb' ? k : ease(0, 0.14, k);
     const land = how === 'climb' ? 0 : ease(0.62, 0.94, k);
     const fold = how === 'climb' ? 0 : ease(0.86, 1, k);
@@ -218,7 +221,7 @@ export function shape(s, pose, m) {
     else {
       s.spread += open;
       // The wings go up high first and beat down hard; the body rises with each stroke down.
-      s.flap += (0.2 + 0.64 * Math.cos(beat * Math.PI * 2)) * open;
+      s.flap += (0.34 + 0.84 * wingBeat(beat)) * open;
       s.by += 0.016 * Math.sin(beat * Math.PI * 2) * open;
     }
     // Upright to brake before it lands.

@@ -29,8 +29,8 @@ function placed(all, s, /** @type {string} */ joint, /** @type {Triple} */ point
   let name = joint;
   while (name !== 'root') {
     const [, parent, at] = /** @type {[string, string, Triple]} */ (JOINTS.find(([each]) => each === name));
-    const { move = [0, 0, 0], turns = [] } = all[name] ?? {};
-    let own = /** @type {Triple} */ ([p[0] - at[0], p[1] - at[1], p[2] - at[2]]);
+    const { move = [0, 0, 0], turns = [], size = [1, 1, 1] } = all[name] ?? {};
+    let own = /** @type {Triple} */ ([(p[0] - at[0]) * size[0], (p[1] - at[1]) * size[1], (p[2] - at[2]) * size[2]]);
     if (name === 'body') {
       own = [own[0] * (1 + s.squash * 0.35), own[1] * (1 - s.squash), own[2] * (1 + s.squash * 0.25)];
     }
@@ -44,8 +44,9 @@ function placed(all, s, /** @type {string} */ joint, /** @type {Triple} */ point
 /** @param {Record<string, number>} s @returns {Ball[]} */
 function ballsFor(s) {
   const all = frames(s);
+  // A wing that has grown needs balls as much broader.
   const out = Object.entries(BALLS).flatMap(([joint, list]) => list.map(([x, y, z, r]) => (
-    /** @type {Ball} */ ([...placed(all, s, joint, [x, y, z]), r]))));
+    /** @type {Ball} */ ([...placed(all, s, joint, [x, y, z]), r * (1 + 0.7 * ((all[joint]?.size?.[2] ?? 1) - 1))]))));
   // The legs: at the joint that bends back and half way down the shin.
   for (const letter of ['l', 'r']) {
     const shin = `shin_${letter}`;
