@@ -8,9 +8,12 @@ import { crewOf, readLevel } from '../../../../src/shared/hill.js';
 import { layoutOf } from '../../../../src/shared/layout.js';
 import { engine, meant, resolved, run, stage, standing } from '../stage.js';
 
-/** The example of the idea and the first ten drafts with it. */
+/** The example of the idea, the first ten drafts with it, and one of every other mix of ideas that it
+ *  goes with. */
 export function levelsOf(/** @type {(level: any) => boolean} */ uses) {
-  const found = [...EXAMPLES.filter(uses), .../** @type {any[]} */ (drafts).filter(uses).slice(0, 10)];
+  const all = /** @type {any[]} */ (drafts).filter(uses);
+  const mixes = new Map(all.map((level) => [level.ideas.join('+'), level]));
+  const found = [...EXAMPLES.filter(uses), ...new Set([...all.slice(0, 10), ...mixes.values()])];
   assert.ok(found.length > 10, 'the example and ten drafts');
   return found;
 }
