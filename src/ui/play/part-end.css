@@ -15,8 +15,11 @@
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .play-card .treasure-art { width: 40px; height: 40px; }
-  .play-card--part .play-picture { height: 76px; }
-  .play-card--part .play-ways .play-way { flex-direction: row; min-height: var(--button-small); font-size: 15px; }
+  /* The two ways side by side, so that the newcomer keeps its room. */
+  .play-card--part h2 { font-size: 18px; }
+  .play-card--part .play-picture { height: min(120px, 25vh); }
+  .play-card--part .play-ways { flex-direction: row; flex-wrap: nowrap; }
+  .play-card--part .play-ways .play-way { flex: 1 1 0; min-height: var(--button-small); font-size: 14px; }
 }
 @media (min-width: 700px) and (min-height: 600px) {
   .play-card .treasure-art { width: 150px; height: 150px; }

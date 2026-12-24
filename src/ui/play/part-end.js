@@ -4,8 +4,7 @@
  * its guest moves into Pip's hill, with two ways on of the same size and colour.
  * The last part to be finished ends the journey: the whole hill is on it, and the
  * ways are home and the map. A treasure: the ordinary card with the treasure and
- * what the child did. Null gives the ordinary card (`card.js`). A first version
- * from package U1; package R1 takes it over.
+ * what the child did. Null gives the ordinary card (`card.js`).
  */
 
 import './part-end.css';

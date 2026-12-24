@@ -111,7 +111,7 @@ test('leaving for a level takes every layer off', () => {
 });
 
 test("Pip's hill has no button while there is no screen for it, and no picture on a card", () => {
-  const at = open({ solved: upTo(200), feats: ['shortest'] });
+  const at = open({ solved: upTo(200), feats: ['shortest'] }, { hill: null });
   at.home.open('start');
   assert.equal(at.find('hill'), null);
   at.home.open('hill');

@@ -51,7 +51,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. The same files as in the other Pip games, and of this game's own `walk.js` (him in each `how`), `extras.js` (legs with knees) and `shape.js` (the shared shape fitted to them) |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. Who passes there is a push of a small level of its own (`LEVEL` in `render/stage/layout.js`), played by `core/` and moved by `render/travel/` |
-| `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill` |
+| `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill`. Beside it: `-layout` (who stands where, plain numbers), `-rooms` (the box of everybody, measured), `-land`, `-treasures`, `-arrival`, `-company` and `-camera` |
 | `ui/home/hill.js`, `ui/play/part-end.js` | The screen of Pip's hill; the cards of a finished part and of a treasure |
 | `input/HoldInput.js` | `createHoldInput(canvas, handlers)` → `HoldInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |

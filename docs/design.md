@@ -195,7 +195,7 @@ Pip travels from the flower meadow to the party on the hill.
 Pip is one of the animals in the hill and the guide at the same time, in his scarf. He is never sorted: he is the one who has to be outside again. While he is in a tunnel he goes on talking from there. He never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown.
 
 - **Ordinary level.** Everybody cheers in their own way, a low card with one large Next and a small Again. No prize, no counter.
-- **Pip's hill.** When all ten levels of a part are solved, a guest digs a burrow of its own in Pip's hill. Every guest is a real animal that lives in the ground or in a bank. A tap makes it do something of its own.
+- **Pip's hill.** When all ten levels of a part are solved, a guest digs a burrow of its own in Pip's hill. Every guest is a real animal that lives in the ground or in a bank. A tap makes it do something of its own, and where it is small on the screen the picture comes closer while it does. With calm motion the picture stays and the guest is only heard.
 
 | After part | Guest | After part | Guest |
 | --- | --- | --- | --- |

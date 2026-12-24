@@ -6,7 +6,7 @@
 import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
-import { levelAt, partOf, placeOf, LEVELS_PER_PART } from '../shared/campaign.js';
+import { partOf, LEVELS_PER_PART } from '../shared/campaign.js';
 import { guestOfPart, GUESTS } from '../shared/guests.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
@@ -178,16 +178,13 @@ export function createMenus({
   return {
     moreTime,
     /** The picture on the card at the end of a part: its guest moves into the hill.
-     * At the end of the journey it is the whole hill. Until Pip's hill is there,
-     * the guest sits down beside Pip, as on the start screen.
+     * At the end of the journey it is the whole hill.
      * @param {HTMLElement} parent on the page @param {number} part @param {boolean} [everyone]
      * @returns {() => void} takes it away */
     showPart(parent, part, everyone = false) {
       const guest = guestOfPart(part);
       if (!guest) return () => {};
       const { solved, feats, quality } = state().save;
-      const beside = home.beside?.(parent, placeOf(levelAt(part, 1)), [guest.name], quality);
-      if (beside) return beside;
       const hill = everyone
         ? { guests: guestsFor(solved), treasures: [...feats] }
         : { guests: [guest.name], treasures: [], arriving: guest.name };

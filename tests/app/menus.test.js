@@ -101,12 +101,3 @@ test('the card of a part shows its guest; at the end of the journey it shows the
   assert.deepEqual(hills[0], { guests: ['kingfisher'], treasures: [], arriving: 'kingfisher' });
   assert.deepEqual(hills[1], { guests: ['bumblebee', 'kingfisher'], treasures: ['shortest'] });
 });
-
-test('while there is no hill, the card of a finished part shows the newcomer beside Pip', () => {
-  const shown = [];
-  const gone = () => {};
-  const { menus, hills } = setUp({}, { beside: (_parent, ...what) => (shown.push(what), gone) });
-  assert.equal(menus.showPart(/** @type {any} */ ({}), 1), gone);
-  assert.deepEqual(shown, [['meadow', ['bumblebee'], undefined]]);
-  assert.deepEqual(hills, []);
-});
