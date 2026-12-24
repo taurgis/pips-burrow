@@ -40,7 +40,7 @@
  * `parent`; the answer takes it away again. `everyone`: the last level of the journey is solved, and the
  * picture is the whole hill.
  * `onShake` and `onChange`: on the card of a hill of one's own, shake it again or go back to the maker.
- * `onMine`: to the child's own hills; on the card at the end of the journey when `hasMine` says so.
+ * `onMine` and `onHill`: to the child's own hills and to Pip's hill, on the cards at the end of the journey.
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onHelp(): Help|null,
@@ -52,7 +52,7 @@
  *   leftHanded(): boolean, locate(what: Target): ScreenPoint,
  *   onPipSay(text: string, mood: PipMood): void, skip(): boolean, canOther?(): boolean,
  *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void,
- *   onShake?(): void, onChange?(): void, onMine?(): void, hasMine?(): boolean
+ *   onShake?(): void, onChange?(): void, onMine?(): void, onHill?(): void
  * }} PlayCallbacks */
 
 /** `sync` after every change; `right`: how many homes are right, of `homes`. `isNew` at a start: never
