@@ -35,8 +35,8 @@ const HOME = {
 const SPOT = [0.2, 0.38];
 const DOOR = [-0.3, 0.34];
 const INSIDE = -0.2;
-/** How it stands at home: a little towards the child's right. */
-const FACE = 0.45;
+/** How it stands at home: turned far enough to show its stripes. */
+const FACE = 0.85;
 const AWAY = Math.PI;
 
 const walks = (list) => walker({

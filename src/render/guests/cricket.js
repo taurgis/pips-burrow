@@ -29,7 +29,7 @@ const YARD = { x: 0.06, z: 0.34, rx: 0.52, rz: 0.36 };
 const LEGS_LEFT = [
   { hip: [0.06, 0.105, 0.05], knee: [0.14, 0.11, 0.13], foot: [0.16, 0, 0.18], thick: 0.014 },
   { hip: [0.07, 0.1, -0.015], knee: [0.17, 0.11, -0.01], foot: [0.2, 0, -0.01], thick: 0.014 },
-  { hip: [0.075, 0.11, -0.065], knee: [0.165, 0.215, -0.17], foot: [0.19, 0, -0.2], thick: 0.02 },
+  { hip: [0.075, 0.11, -0.065], knee: [0.16, 0.3, -0.17], foot: [0.19, 0, -0.23], thick: 0.022 },
 ];
 const LEGS = LEGS_LEFT.flatMap((leg, i) => [['L', 1], ['R', -1]].map(([side, sign]) => {
   const [hip, knee, foot] = [leg.hip, leg.knee, leg.foot].map(([x, y, z]) => [sign * x, y, z]);
@@ -41,9 +41,9 @@ const DOOR = [HOME.hole.x, 0.34];
 const INSIDE = -0.04;
 /** Far enough from the door to turn round, feelers and all. */
 const OUT = [HOME.hole.x + 0.06, 0.52];
-const FACE = 0.55;
+const FACE = 0.9;
 /** Half from the side, so that its wings are seen. */
-const SIDE = 1.15;
+const SIDE = 1.2;
 
 const walks = (list) => walker({
   stride: 0.13, duty: 0.6, lift: 0.04, perRadian: 0.14,
@@ -54,8 +54,8 @@ const place = ([x, z], turn) => ({ x, z, turn });
 /** Its day, again every DAY seconds: a little way along and back. */
 const DAY = 15;
 const stroll = walks([
-  { from: 3, to: 4.8, way: [place(SPOT, FACE), place([0.34, 0.42], -0.25)] },
-  { from: 9.5, to: 11.6, way: [place([0.34, 0.42], -0.25), place(SPOT, FACE)] },
+  { from: 3, to: 4.8, way: [place(SPOT, FACE), place([0.34, 0.42], 0.45)] },
+  { from: 9.5, to: 11.6, way: [place([0.34, 0.42], 0.45), place(SPOT, FACE)] },
 ]);
 const sing = walks([
   { from: 0.05, to: 0.75, way: [place(SPOT, FACE), place(SPOT, SIDE)] },
@@ -194,7 +194,7 @@ function limbs(detail) {
   const legs = LEGS.map(({ name, hip, knee, foot, thick }, i) => {
     const hind = i >= 4;
     const thigh = hind ? [blob({
-      c: hip.map((v, k) => (v + knee[k]) / 2), r: [0.024, 0.035, 0.085], seg: detail.small,
+      c: hip.map((v, k) => (v + knee[k]) / 2), r: [0.027, 0.046, 0.115], seg: detail.small,
       rot: [Math.atan2(knee[1] - hip[1], hip[2] - knee[2]), Math.sign(hip[0]) * -0.65, 0],
     }, { dark: RED, light: BLACK })] : [];
     return {
