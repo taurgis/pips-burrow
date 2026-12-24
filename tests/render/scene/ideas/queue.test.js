@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, Group } from 'three';
 import { pushes, pushed, start, act } from '../../../../src/core/rules.js';
+import { createFit } from '../../../../src/render/scene/fit.js';
 import { queue, ROPE_Z } from '../../../../src/render/scene/ideas/queue.js';
 import { createThings } from '../../../../src/render/scene/things.js';
 import { PICTURE } from '../../../../src/render/scene/goal-board.js';
@@ -46,6 +47,21 @@ test('nobody ever comes as far to the front as the rope', () => {
     }
     assert.ok(furthest < rope - 0.05, `level ${level.id}: somebody reaches ${furthest.toFixed(3)}, the rope is at ${rope.toFixed(3)}`);
   }
+});
+
+test('the rope is drawn where there is room below the line, and nowhere half', () => {
+  const layout = layoutOf(readLevel(levels[0]));
+  const drawn = (/** @type {number} */ width, /** @type {number} */ height) => {
+    const screen = engine(width, height, 'balanced');
+    createFit(/** @type {any} */ (screen)).frame(layout);
+    const { object } = queue.props(levels[0], layout, 'balanced', /** @type {any} */ ({}));
+    const [rope] = /** @type {any[]} */ (object.children);
+    rope.onBeforeRender(null, null, screen.camera);
+    return rope.geometry.drawRange.count > 0;
+  };
+  assert.equal(drawn(375, 667), true, 'upright');
+  assert.equal(drawn(320, 568), true, 'a small phone');
+  assert.equal(drawn(667, 375), false, 'on its side the screen ends at their feet');
 });
 
 test('the goal hangs above the hill: the picture within its room and the board within its blocks', () => {

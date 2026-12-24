@@ -5,11 +5,12 @@
  * one stands in the ring that the board draws for who is chosen.
  *
  * The rope stands nearer to the child than anybody ever walks (`ROPE_Z`; its test measures that with
- * the plans), so it needs no block in `Layout.solids`. The picture on the board above the hill is in
- * `queue-picture.js`.
+ * the plans), so it needs no block in `Layout.solids`. A screen on its side ends at their feet: where
+ * the rope would hang below it, the rope is not drawn, rather than the tops of its posts. The picture
+ * on the board above the hill is in `queue-picture.js`.
  */
 
-import { Group } from 'three';
+import { Group, Vector3 } from 'three';
 import { DETAIL } from '../../engine/geo.js';
 import { solidMesh } from '../../places/hill.js';
 import { plate, roundRect, stick } from '../../places/shapes.js';
@@ -22,9 +23,9 @@ export const ROPE_Z = 2.78;
 const BEYOND = 0.62;
 const POST = 0.028;
 /** The height of the rope at a post, and how far it hangs through between two. */
-const HIGH = 0.29;
+const HIGH = 0.33;
 const SAG = 0.05;
-const FLAG = 0.21;
+const FLAG = 0.18;
 
 const WOOD = '#7a4a26';
 const ROPE = '#5a3518';
@@ -64,9 +65,16 @@ export const queue = {
         ...paw(mx, top - 0.012 - (FLAG - 0.012) / 2, FLAG * 0.42, RIM, ROPE_Z + 0.012, detail),
       );
     }
+    const rope = solidMesh(parts, 'queue rope wood', preset === 'high');
+    // the lower part of a flag: the rope is drawn when this is on the screen
+    const low = new Vector3((from + (from + to) / 2) / 2, y + HIGH - SAG - FLAG * 0.7, ROPE_Z);
+    const point = new Vector3();
+    rope.onBeforeRender = (_renderer, _scene, camera) => {
+      rope.geometry.setDrawRange(0, point.copy(low).project(camera).y > -1 ? Infinity : 0);
+    };
     const object = new Group();
     object.name = 'queue rope';
-    object.add(solidMesh(parts, 'queue rope wood', preset === 'high'));
+    object.add(rope);
     return { object, dispose() {} };
   },
 
