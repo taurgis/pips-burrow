@@ -8,12 +8,13 @@
  */
 
 import {
-  BufferAttribute, BufferGeometry, InstancedMesh, Matrix4, Mesh, Shape, ShapeGeometry, Vector2,
+  BufferAttribute, BufferGeometry, Color, InstancedMesh, Matrix4, Mesh, Shape, ShapeGeometry, Vector2,
 } from 'three';
 import { SPRING } from '../../shared/layout.js';
 import { DETAIL, merge, paint } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
 import { HEADROOM, ROOF, WALL_Z } from './anchors.js';
+import { backOf, backSlope, bush, hump } from './back.js';
 import { ball, between, blend, glue, plate, roundRect, smoothLine } from './shapes.js';
 
 /** @typedef {import('../../contracts.js').Layout} Layout */
@@ -92,18 +93,6 @@ export function topAt(line, x) {
   return best;
 }
 
-/** A small hill behind one side of the big one. */
-function hump(shape, look, lawn, detail) {
-  const way = look.hump;
-  const edge = way > 0 ? shape.knots[0][0] : -shape.knots[shape.knots.length - 1][0];
-  const x = (v) => way * (edge + v);
-  const line = smoothLine([[x(1.9), lawn - 0.1], [x(1.6), lawn + 1.3], [x(0.9), lawn + 2.35], [x(0.2), lawn + 2.55], [x(-0.9), lawn + 1.7]],
-    detail.level ? 20 : 10);
-  return plate([...line, [x(-0.9), lawn - 0.1]], { z0: -1.9, z1: -1.55, bevel: 0.08, detail }, {
-    dark: blend(look.colours.grass.mound, '#2f5a3a', 0.45), light: blend(look.colours.grass.mound, '#2f5a3a', 0.05),
-  });
-}
-
 /** The turf that hangs over the cut: a band inside the top of the outline, with a scalloped edge. */
 function turf(line, shape, colour) {
   const high = shape.roof + 0.05;
@@ -124,18 +113,6 @@ function turf(line, shape, colour) {
   for (let i = 0; i + 1 < lip.length; i += 1) index.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
   geometry.setIndex(index);
   return paint(geometry, colour);
-}
-
-/** The grass of the mound as a rounded thing: light towards the sun, dark on the far side. */
-function roundedGrass(grass, shape) {
-  const lit = blend(grass.lip, '#ffffff', 0.04);
-  const mid = blend(grass.mound, grass.lip, 0.1);
-  const low = blend(grass.mound, '#1f4630', 0.55);
-  return (x, y, z, nx, ny, nz, out) => {
-    const side = Math.max(-1, Math.min(1, (x - shape.middle) / (shape.half + 0.3)));
-    out.copy(mid).lerp(side < 0 ? lit : low, Math.abs(side));
-    if (ny > 0.35) out.lerp(lit, (ny - 0.35) * 0.6);
-  };
 }
 
 /**
@@ -181,12 +158,9 @@ function mound(layout, look, shape, detail) {
   const small = [];
   const { lawn } = layout;
   const { earth, grass } = look.colours;
-  const grown = line.map(([x, y], i) => /** @type {[number, number]} */ (
-    [x + (x - shape.middle >= 0 ? 0.26 : -0.26), i === 0 || i === line.length - 1 ? y : y + 0.24]));
-  parts.push(plate(grown, { z0: -1.35, z1: -1.0, bevel: 0.08, detail }, look.relief ? roundedGrass(grass, shape) : {
-    dark: blend(grass.mound, '#2f5a3a', 0.35), light: grass.mound,
-  }));
-  if (look.hump) parts.push(hump(shape, look, lawn, detail));
+  parts.push(backOf(line, shape, grass, look.relief, detail));
+  if (look.hump && !look.relief) parts.push(hump(shape, look, lawn, detail));
+  if (look.relief) small.push(...backSlope(line, shape, grass, detail), ...(look.hump ? bush(shape, look, lawn, detail) : []));
   parts.push(plate(line, { z0: -1.0, z1: WALL_Z, bevel: 0.03, detail }, {
     dark: blend(earth.face, '#3b2416', 0.3), light: earth.face, gradient: 0.85,
   }));
@@ -226,21 +200,26 @@ function mound(layout, look, shape, detail) {
   return { parts, small, line };
 }
 
-/** The dark back of a tunnel and the frame round it, which shows how deep it is. */
+/** The dark back of a tunnel and the frame round it, which shows how deep it is. With relief the
+ *  frame is darker at the top, where the ledge above keeps the light off. */
 function slot(row, look, detail) {
   const { earth } = look.colours;
   const x0 = row.left - 0.24;
   const x1 = row.right + 0.24;
   const inner = roundRect(x0, row.floor - 0.1, x1, row.floor + HEADROOM + 0.02, 0.44, detail);
   const outer = roundRect(x0 - 0.1, row.floor - 0.16, x1 + 0.1, row.floor + HEADROOM + 0.12, 0.52, detail);
+  const shade = new Color();
   return [
     plate(inner, { z0: WALL_Z - 0.01, z1: WALL_Z + 0.02, detail }, (x, y, z, nx, ny, nz, out) => {
       out.set(earth.deep).lerp(out.clone().set(earth.deepTop), Math.max(0, Math.min(1, (y - row.floor) / HEADROOM)));
     }),
     // a ring: the outer outline, and the inner one walked back
-    plate([...outer, outer[0], inner[0], ...inner.slice().reverse()], { z0: WALL_Z - 0.02, z1: -0.5, detail }, {
-      dark: blend(earth.frame, '#3b2416', 0.35), light: earth.frame, gradient: 0.3,
-    }),
+    plate([...outer, outer[0], inner[0], ...inner.slice().reverse()], { z0: WALL_Z - 0.02, z1: -0.5, detail }, look.relief
+      ? (x, y, z, nx, ny, nz, out) => {
+        const under = Math.max(0, Math.min(1, (y - row.floor - HEADROOM + 0.45) / 0.5));
+        out.set(earth.frame).lerp(shade.set('#1d0f07'), 0.15 + under * 0.55);
+      }
+      : { dark: blend(earth.frame, '#3b2416', 0.35), light: earth.frame, gradient: 0.3 }),
   ];
 }
 

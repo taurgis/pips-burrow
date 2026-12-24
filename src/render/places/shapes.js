@@ -120,6 +120,34 @@ export function blade([x, y, z], height, lean, spec, detail) {
   return paint(geometry, spec);
 }
 
+/** A strip along rows of points, each row with its own colours. All look to `normal`. */
+export function ribbon(rows, normal, z) {
+  const count = rows[0].points.length;
+  const position = [];
+  const colour = [];
+  for (const { points, colours } of rows) {
+    points.forEach(([x, y, depth], i) => {
+      position.push(x, y, depth ?? z);
+      colour.push(colours[i].r, colours[i].g, colours[i].b);
+    });
+  }
+  const index = [];
+  for (let row = 0; row + 1 < rows.length; row += 1) {
+    for (let i = 0; i + 1 < count; i += 1) {
+      const a = row * count + i;
+      const b = a + count;
+      index.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(position.map((_, i) => normal[i % 3])), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
+  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
+  geometry.setIndex(index);
+  return geometry;
+}
+
 /** A list of flat coloured triangles whose corners are written anew when they move. */
 export function sheet() {
   /** @type {{ local: number[][], colour: Color, start: number, faces: number[][] }[]} */
