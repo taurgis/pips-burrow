@@ -226,6 +226,8 @@ export function shape(s, pose, m) {
     // Up on its haunches, claps its paws and waves its tail.
     const whole = arch(0, 1, k);
     sitUp(s, whole);
+    // Its tail comes out beside it, where it shows from the front: behind its head it is only a knob.
+    s.sway += 0.75 * whole;
     if (!m.calm) {
       const beat = Math.sin(k * Math.PI * 8) * whole;
       s.flx += 0.035 * beat;
