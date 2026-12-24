@@ -54,9 +54,10 @@ export const BOARD = Object.freeze({ width: 2.4, height: 0.8, above: 0.15, above
  *  thin as a ladder. What grows on top of the hill keeps out from in front of it (places/dress.js). */
 const BOARD_FRONT = WALL_Z + 0.065;
 
-/** A name sign hangs on the front of the floor under its tunnel, no higher than that floor is thick, so
- *  that it covers nobody. */
-export const SIGN = Object.freeze({ width: 0.56, height: 0.37, thick: 0.05 });
+/** A name sign hangs on the front of the floor under its tunnel. It is a little higher than that floor is
+ *  thick, so that the face reads on a phone: `up` above the floor, where its front edge is seen, and the
+ *  rest down, over nothing but the air above the heads in the tunnel below. */
+export const SIGN = Object.freeze({ width: 0.68, height: 0.46, up: 0.03, thick: 0.07 });
 
 /** The cap of a mushroom: `top` above the grass, half as wide and as deep; a bounce presses it down by `press`. */
 export const SPRING = Object.freeze({ top: 0.42, halfX: 0.4, halfZ: 0.34, press: 0.12 });
@@ -273,8 +274,8 @@ export function layoutOf(hill) {
   const signs = hill.rows.flatMap((row, r) => {
     if ((hill.level.signs?.[r] ?? '.') === '.') return [];
     const x = signAt(row.map((spot) => spots[spot][0]), gates);
-    return [/** @type {Block} */ ([[x - SIGN.width / 2, floor(r) - SIGN.height - 0.005, FRONT_Z],
-      [x + SIGN.width / 2, floor(r) - 0.005, FRONT_Z + SIGN.thick]])];
+    const top = floor(r) + SIGN.up;
+    return [/** @type {Block} */ ([[x - SIGN.width / 2, top - SIGN.height, FRONT_Z], [x + SIGN.width / 2, top, FRONT_Z + SIGN.thick]])];
   });
 
   const standing = (hill.level.out ?? 'p').length;

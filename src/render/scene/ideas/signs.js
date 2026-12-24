@@ -19,7 +19,7 @@ const RIM = '#4a2c17';
 const BOARD = '#f5d999';
 const NAIL = '#9a6432';
 /** How wide and high a face is on its sign. */
-const FACE = 0.36;
+const FACE = 0.45;
 
 /** @type {import('./index.js').BoardIdea} */
 export const signs = {

@@ -15,14 +15,15 @@ import { outside } from './inside.js';
 
 const signed = drafts().filter(signs.uses);
 
-test('a sign hangs under each tunnel that has one, on its floor and so over nobody', () => {
+test('a sign hangs under each tunnel that has one, on its floor and barely past it', () => {
   for (const level of [...EXAMPLES, ...signed]) {
     const layout = layoutOf(readLevel(level));
     const rows = [...(level.signs ?? '')].flatMap((letter, r) => (letter === '.' ? [] : [r]));
     assert.equal(layout.signs?.length ?? 0, rows.length, `level ${level.id}`);
     for (const [i, [low, high]] of (layout.signs ?? []).entries()) {
       const floor = Math.max(...layout.hill.rows[rows[i]].map((spot) => layout.spots[spot][1]));
-      assert.ok(high[1] <= floor && low[1] >= floor - 0.38, `level ${level.id}: within the floor`);
+      assert.ok(high[1] <= floor + 0.04 && low[1] >= floor - 0.44, `level ${level.id}: on the floor`);
+      assert.ok(high[0] - low[0] >= 0.66 && high[1] - low[1] >= 0.45, `level ${level.id}: large enough to read on a phone`);
       assert.ok(layout.solids.some((block) => block[0] === low && block[1] === high), 'the gap test knows it');
     }
   }
