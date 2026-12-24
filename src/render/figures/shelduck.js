@@ -45,8 +45,10 @@ function shank(joint, long, wide, seg, colour) {
   return part(joint, flat([x, y - long / 2, z], [wide, long * 0.56, wide], seg, colour));
 }
 
-/** @param {'high'|'balanced'|'saver'} preset @returns {import('./parts.js').Part[]} */
-function parts(preset) {
+/** In three lists, a step of loading each (kinds.js).
+ *  @param {'high'|'balanced'|'saver'} preset
+ * @yields {import('./parts.js').Part[]} */
+function* parts(preset) {
   const seg = SEG[preset];
   const list = [
     part('body', white([0, 0.31, -0.06], [0.165, 0.152, 0.21], seg.body, coat)),
@@ -62,27 +64,33 @@ function parts(preset) {
     // A pale ring round each eye, so that it shows on the dark head.
     for (const side of [-1, 1]) list.push(part('eyes', ring({ c: [0.076 * side, 0.642, 0.272], radius: 0.035, tube: 0.008, seg: seg.rim, rot: [0, 0.45 * side, 0] }, WHITE), false));
   }
+  yield list;
+  /** @type {import('./parts.js').Part[]} */
+  const wings = [];
   // A wing: white, a black stripe along the shoulder, black flight feathers that reach to the tail, and a
   // chestnut patch before them.
   for (const [name, side] of [['wingL', 1], ['wingR', -1]]) {
-    list.push(part(name, white([0.148 * side, 0.36, -0.055], [0.042, 0.078, 0.145], seg.wing, [], [-0.06, 0, 0])));
-    list.push(part(name, flat([0.15 * side, 0.414, -0.085], [0.034, 0.026, 0.115], seg.stripe, BLACK, [-0.04, 0, 0])));
-    list.push(part(name, flat([0.138 * side, 0.36, -0.178], [0.03, 0.042, 0.082], seg.stripe, BLACK, [0.12, 0, 0])));
-    if (seg.patch) list.push(part(name, flat([0.172 * side, 0.338, -0.095], [0.024, 0.032, 0.062], seg.patch, CHESTNUT, [-0.06, 0, 0]), false));
+    wings.push(part(name, white([0.148 * side, 0.36, -0.055], [0.042, 0.078, 0.145], seg.wing, [], [-0.06, 0, 0])));
+    wings.push(part(name, flat([0.15 * side, 0.414, -0.085], [0.034, 0.026, 0.115], seg.stripe, BLACK, [-0.04, 0, 0])));
+    wings.push(part(name, flat([0.138 * side, 0.36, -0.178], [0.03, 0.042, 0.082], seg.stripe, BLACK, [0.12, 0, 0])));
+    if (seg.patch) wings.push(part(name, flat([0.172 * side, 0.338, -0.095], [0.024, 0.032, 0.062], seg.patch, CHESTNUT, [-0.06, 0, 0]), false));
   }
+  yield wings;
+  /** @type {import('./parts.js').Part[]} */
+  const legs = [];
   for (const letter of ['l', 'r']) {
     const [x, , z] = restOf(`paw_${letter}`);
-    list.push(shank(`leg_${letter}`, LEG.thigh, 0.03, seg.leg, WHITE));
-    list.push(shank(`shin_${letter}`, LEG.shin, 0.022, seg.leg, PINK));
+    legs.push(shank(`leg_${letter}`, LEG.thigh, 0.03, seg.leg, WHITE));
+    legs.push(shank(`shin_${letter}`, LEG.shin, 0.022, seg.leg, PINK));
     // A webbed foot: a flat fan with three toes.
-    list.push(part(`paw_${letter}`, flat([x, 0.014, z + 0.04], [0.056, 0.014, 0.062], seg.foot, PINK)));
+    legs.push(part(`paw_${letter}`, flat([x, 0.014, z + 0.04], [0.056, 0.014, 0.062], seg.foot, PINK)));
     if (seg.toe) {
       for (const turn of [-0.55, 0, 0.55]) {
-        list.push(part(`paw_${letter}`, flat([x + Math.sin(turn) * 0.058, 0.013, z + 0.04 + Math.cos(turn) * 0.052], [0.013, 0.013, 0.03], seg.toe, PINK, [0, turn, 0])));
+        legs.push(part(`paw_${letter}`, flat([x + Math.sin(turn) * 0.058, 0.013, z + 0.04 + Math.cos(turn) * 0.052], [0.013, 0.013, 0.03], seg.toe, PINK, [0, turn, 0])));
       }
     }
   }
-  return list;
+  yield legs;
 }
 
 const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) };
