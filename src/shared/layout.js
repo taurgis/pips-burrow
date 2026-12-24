@@ -55,6 +55,32 @@ export const SIGN = Object.freeze({ width: 0.56, height: 0.37, thick: 0.05 });
 /** The cap of a mushroom: `top` above the grass, half as wide and as deep; a bounce presses it down by `press`. */
 export const SPRING = Object.freeze({ top: 0.42, halfX: 0.4, halfZ: 0.34, press: 0.12 });
 
+/** The sleepover: a pillow against the back wall of every place, this wide and high. */
+export const PILLOW = Object.freeze({ half: 0.46, low: 0.03, high: 0.64, deep: 0.06 });
+/** The photo: a frame on the front of the floor under a tunnel, this far up and down of the floor, and out. */
+export const FRAME = Object.freeze({ half: 0.5, top: 0.01, high: 0.36, deep: 0.1 });
+
+/** One block for each place, in the order of the spots; none where a ladder passes, which has the wall.
+ *  @param {Hill} hill @param {readonly Point[]} spots @returns {Block[]} */
+export function pillowsOf(hill, spots) {
+  if (!hill.level.mixed) return [];
+  const { shafts = [] } = hill.level;
+  return spots.filter((_, spot) => !shafts.includes(hill.at[spot][1])).map(([x, y]) => /** @type {Block} */ (
+    [[x - PILLOW.half, y + PILLOW.low, WALL_Z], [x + PILLOW.half, y + PILLOW.high, WALL_Z + PILLOW.deep]]));
+}
+
+/** One block under each tunnel of which there is a photo, over all its places, in the order of the homes.
+ *  @param {Hill} hill @param {readonly Point[]} spots @returns {Block[]} */
+export function framesOf(hill, spots) {
+  return hill.homes.flatMap((home, h) => {
+    if (!hill.level.photos?.[h]) return [];
+    const xs = home.spots.map((spot) => spots[spot][0]);
+    const floor = spots[home.spots[0]][1];
+    return [/** @type {Block} */ ([[Math.min(...xs) - FRAME.half, floor - FRAME.top - FRAME.high, FRONT_Z],
+      [Math.max(...xs) + FRAME.half, floor - FRAME.top, FRONT_Z + FRAME.deep]])];
+  });
+}
+
 /** A block with a hole at each shaft column that goes through it.
  *  @param {Block} block @param {number[]} holes x of each @returns {Block[]} */
 function holed([from, to], holes) {
@@ -225,7 +251,8 @@ export function layoutOf(hill) {
   const wall = [[-edgeX, LAWN, WALL_Z - 0.15], [edgeX, floor(0) + ROOF, WALL_Z]];
   /** @type {Block} */
   const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
-  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign, ...signs];
+  const ideas = [...pillowsOf(hill, spots), ...framesOf(hill, spots)];
+  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign, ...signs, ...ideas];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
   return {
