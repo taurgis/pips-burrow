@@ -52,7 +52,7 @@ function* parts(preset) {
   for (const foot of ['fl', 'fr', 'hl', 'hr']) {
     const hind = foot[0] === 'h';
     const [x, , z] = plan.paws[foot];
-    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.055 : 0.046, seg.leg, FUR));
+    list.push(limb(`leg_${foot}`, plan.hips[foot], legLength(plan, foot), hind ? 0.055 : 0.046, seg.leg, FUR, 0.3));
     list.push(part(`paw_${foot}`, flat([x, 0.036, z + (hind ? 0.045 : 0.012)], hind ? [0.065, 0.036, 0.12] : [0.055, 0.036, 0.072], seg.paw, WHITE)));
     if (hind && seg.thigh) list.push(part('rump', soft3([x * 0.86, 0.23, -0.12], [0.085, 0.12, 0.13], seg.thigh, FUR), false));
   }

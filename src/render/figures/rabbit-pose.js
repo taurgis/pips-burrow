@@ -6,7 +6,9 @@
 import {
   arch, blink, breathe, clamp01, ease, lookAbout, now,
 } from './motion.js';
-import { moveWith, pawTo, walk } from './quad-pose.js';
+import {
+  liftWith, moveWith, swingLeg, tipPaws, walk,
+} from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 import { earsBack } from '../travel/gaits/rabbit.js';
 
@@ -38,17 +40,17 @@ function flex(s, far, k) {
   const e = Math.cos(2 * Math.PI * (far / gait.stride - 0.38));
   const long = Math.max(0, e);
   const bunch = Math.max(0, -e);
-  s.rumpZ += (-0.06 * long + 0.05 * bunch) * k;
+  s.rumpZ += (-0.05 * long + 0.05 * bunch) * k;
   s.rumpY += 0.05 * bunch * k;
-  s.fwd += 0.04 * long * k;
+  s.fwd += 0.015 * long * k;
   // Up on its legs as it pushes off, so that they show at full length.
-  s.bob += 0.025 * long * k;
+  s.bob += 0.008 * long * k;
   s.squash += (0.04 * bunch - 0.04 * long) * k;
   for (const [foot, side] of /** @type {const} */ ([['hl', 1], ['hr', -1]])) {
     const g = (far / gait.stride + gait.phase[foot === 'hl' ? 'HL' : 'HR']) % 1;
     if (g < gait.duty) continue;
     const swing = Math.sin((Math.PI * (g - gait.duty)) / (1 - gait.duty)) * k;
-    s[`${foot}z`] += 0.09 * swing;
+    s[`${foot}z`] += 0.05 * swing;
     s[`${foot}x`] += side * 0.035 * swing;
     s[`${foot}y`] += 0.02 * swing;
   }
@@ -112,36 +114,47 @@ function binky(s, k) {
 }
 
 /**
- * A jump (docs/research/animals.md): the hind legs drive off and stretch out behind, the body long; in the
- * air it bunches and draws them under; the front paws reach down and take the ground first, and the hind
- * feet swing in after them. A rabbit that is free twists and kicks in the middle of it.
+ * A jump (docs/research/animals.md): the hind legs drive off and unfold, long haunch and long foot trailing
+ * behind, the front paws tucked to the chest; over the top it gathers and draws its legs under; the front
+ * paws reach down and take the ground first, and the hind feet swing in after them. A rabbit that is free
+ * twists and kicks in the middle of it.
  */
 function leap(s, k, free) {
-  const off = ease(0, 0.14, k);
-  const push = off * (1 - ease(0.26, 0.54, k));
-  const tuck = arch(0.34, 0.9, k);
-  const reach = ease(0.44, 0.66, k) * (1 - ease(0.74, 0.94, k));
-  s.headPitch -= s.rpitch * 0.65;
+  const off = ease(0, 0.12, k);
+  const push = off * (1 - ease(0.34, 0.6, k));
+  const tuck = arch(0.36, 0.76, k);
+  // Coming down, the hind end is still up: the hind feet hang behind, then swing in past.
+  const trail = ease(0.62, 0.74, k) * (1 - ease(0.8, 0.9, k));
+  const under = arch(0.8, 1, k);
+  const reach = ease(0.5, 0.7, k) * (1 - ease(0.86, 1, k));
+  const fold = off * (1 - ease(0.45, 0.66, k));
+  s.headPitch -= s.rpitch * 0.55;
   s.carry = off;
-  s.rumpZ += -0.085 * push + 0.05 * tuck;
-  s.rumpY += 0.035 * tuck;
-  s.fwd += 0.08 * push;
-  s.squash += -0.06 * push + 0.06 * tuck;
+  s.long += 0.09 * push;
+  s.rumpZ += -0.055 * push + 0.045 * tuck;
+  s.rumpY += 0.04 * tuck;
+  s.fwd += 0.1 * push;
+  s.squash += 0.07 * tuck;
   // The body rides up off the legs as they drive and as the front paws reach.
-  s.bob += 0.055 * push + 0.03 * reach;
+  s.bob += 0.075 * push + 0.03 * reach;
+  // The heel comes up first, the toes leave last.
+  tipPaws(s, 'hindPitch', 1.9, push * ease(0.08, 0.3, k));
+  tipPaws(s, 'hindPitch', 0.2, tuck);
+  tipPaws(s, 'hindPitch', 0.9, trail);
+  tipPaws(s, 'frontPitch', 0.9, fold);
+  tipPaws(s, 'frontPitch', -0.15, reach);
   for (const foot of ['hl', 'hr']) {
-    s[`${foot}y`] += 0.075 * tuck;
-    s[`${foot}z`] += 0.08 * tuck;
-    pawTo(s, foot, -0.06, -0.33, push);
+    swingLeg(plan, s, foot, -0.65, 1.25, push);
+    // Clear of the floor while its long foot points down.
+    s[`${foot}y`] += 0.085 * arch(0, 0.52, k);
+    swingLeg(plan, s, foot, 0.45, 0.8, tuck);
+    swingLeg(plan, s, foot, -0.55, 1.05, trail);
+    swingLeg(plan, s, foot, 0.65, 0.9, under);
   }
   for (const foot of ['fl', 'fr']) {
-    // Drawn up to the chest as it goes, then down and ahead for the ground.
-    s[`${foot}y`] += 0.11 * off * (1 - reach) * (1 - ease(0.8, 1, k));
-    s[`${foot}z`] -= 0.03 * off * (1 - ease(0.4, 0.7, k));
-    pawTo(s, foot, -0.01, 0.34, reach);
+    swingLeg(plan, s, foot, 1.0, 0.7, fold);
+    swingLeg(plan, s, foot, 0.8, 1.2, reach);
   }
-  s.hindPitch += 1.1 * push - 0.3 * tuck;
-  s.frontPitch += 0.7 * off * (1 - ease(0.4, 0.7, k)) - 0.3 * reach;
   s.earBack += 0.15 * push - 0.5 * reach;
   // The paws hang clear until it is there, so that none drags over the last bit of the way.
   for (const foot of ['fl', 'fr', 'hl', 'hr']) s[`${foot}y`] += 0.025 * arch(0.72, 1.01, k);
@@ -170,6 +183,7 @@ export function shape(s, pose, m) {
   } else if (how === 'go') {
     walk(s, gait, LIFT, pose.far ?? 0, k);
     flex(s, pose.far ?? 0, k);
+    liftWith(s, gait, pose.far ?? 0, k);
     s.headPitch -= s.rpitch * 0.75;
     s.tailPitch += -0.2 * k - s.rpitch;
   } else if (how === 'leap') {

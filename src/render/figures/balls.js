@@ -76,7 +76,7 @@ export function unmoved([x, y, z], s) {
  */
 export function ballsFor(plan, spec, s, headOnly = false) {
   const left = 1 - s.shrink;
-  const scale = [(1 + s.squash * 0.35) * left, (1 - s.squash) * left, (1 + s.squash * 0.25) * left];
+  const scale = [(1 + s.squash * 0.35 - (s.long ?? 0) * 0.3) * left, (1 - s.squash - (s.long ?? 0) * 0.4) * left, (1 + s.squash * 0.25 + (s.long ?? 0)) * left];
   const bodyAt = plus(plan.body, [0, s.bob, s.fwd]);
   /** A place that moves with the body. */
   const onBody = (p) => {
@@ -84,7 +84,10 @@ export function ballsFor(plan, spec, s, headOnly = false) {
     return plus(bodyAt, turned([d[0] * scale[0], d[1] * scale[1], d[2] * scale[2]], s.pitch, s.yaw, s.roll));
   };
   const headAt = plus(plan.head, [0, -s.headDrop, s.headFwd]);
-  const onHead = (p) => onBody(plus(headAt, turned(minus(p, plan.head), s.headPitch, s.headYaw, s.headRoll)));
+  // Only the back is drawn out: the head keeps its shape (quad.js).
+  const long = s.long ?? 0;
+  const round = ([x, y, z]) => /** @type {Triple} */ ([x / (1 - long * 0.3), y / (1 - long * 0.4), z / (1 + long)]);
+  const onHead = (p) => onBody(plus(headAt, turned(round(minus(p, plan.head)), s.headPitch, s.headYaw, s.headRoll)));
 
   /** @type {Ball[]} */
   const out = [];
