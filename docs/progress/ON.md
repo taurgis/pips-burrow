@@ -75,6 +75,10 @@ No package had the two rows of onboarding.md section 5 that bring no new idea. A
 
 The table has no other first meeting with a new animal that belongs to no idea: the otter, the shelduck and the bat come without words.
 
+## Later: a closed end is never asked for
+
+`targetAt` (`render/scene/targets.js`) gives a half with a closed end to the other end, and the keyboard only walks to open ones (`app/game.js`, `stops`), so no child gets the refusal `closed`. onboarding.md still listed words for it and is corrected; design.md was already put right on develop. Still there, in files of others, and never used: the message `play.closed` (**TR** need not translate it; it can go) and the closed end in the comment on `refuse` in `src/contracts.js`.
+
 ## 6. For the other Pip games
 
 Counting a finger as looking only after half a second keeps a tap from setting off the words for looking.

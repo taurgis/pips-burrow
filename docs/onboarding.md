@@ -132,7 +132,7 @@ First level of a part, a small hill, that idea alone, no other new thing. For th
 | Two rooms | Pip is inside. The upper row is right already and shows how; below everybody slides from left to right | Hier wonen ze links en rechts. · *Here they live left and right.* | Elke kamer vol! · *Each room is full!* |
 | The queue | Pip and the squirrel are inside. The two in line go home one after the other, and let them out | Netjes op je beurt! · *Take turns, please!* | Iedereen is aan de beurt geweest! · *Everybody had a turn!* |
 
-What cannot be done, each time: Das: Zo pas ik er niet door! · *I don't fit through there!* A closed end: Hier kan je er niet in. · *No way in here.* The queue: Eentje tegelijk! · *One at a time!*
+What cannot be done, each time: Das: Zo pas ik er niet door! · *I don't fit through there!* The queue: Eentje tegelijk! · *One at a time!* A closed end has no words: a finger or a key there counts for the open one.
 
 The Dutch lines are proposals. Whoever builds an idea may improve them, within the limits of section 6.
 

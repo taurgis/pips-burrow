@@ -24,7 +24,7 @@ const game = serveGame();
 /** Small and common phones upright, one on its side, and a tablet both ways. */
 const SIZES = [[320, 568], [360, 640], [375, 667], [390, 844], [667, 375], [768, 1024], [1024, 768]];
 /** The play screen's own lines that go into the bubble; the rest is on buttons and cards. */
-const SAID = ['badger', 'closed', 'queue', 'tryBack', 'canWait', 'tired', 'restBreak', 'lastOne'];
+const SAID = ['badger', 'queue', 'tryBack', 'canWait', 'tired', 'restBreak', 'lastOne'];
 /** From the floor of the top tunnel to the roof over it, and where the roof ends in front. */
 const ROOF = 1.1;
 const FRONT = 0.46;
