@@ -18,10 +18,6 @@ import { stage } from './stage.js';
 const example = EXAMPLES.find((one) => one.id === 46);
 const slept = drafts().filter(mixed.uses);
 
-// Drafts without an otter for the drawn gap test: a drawn otter reaches up to 0.03 into a floor in
-// some of them, with or without this idea (docs/progress/I2.md).
-const noOtter = (level) => mixed.uses(level) && !crewOf(level).some(({ animal }) => animal === 'otter');
-
 /** The pillows of a level, or the picture above its hill. */
 const propsOf = (level, preset, acts = /** @type {any} */ ({})) => (
   /** @type {NonNullable<typeof mixed.props>} */ (mixed.props)(level, layoutOf(readLevel(level)), preset, acts));
@@ -94,7 +90,7 @@ test('in the level that brings it, two who have just met look at each other, and
 });
 
 test('nobody drawn touches anybody or anything solid while two shrug', () => {
-  for (const level of [example, ...draftsWith(noOtter)]) {
+  for (const level of [example, ...draftsWith(mixed.uses)]) {
     const layout = layoutOf(readLevel(level));
     const { board, scene, reports } = stage(level, start(readLevel(level)));
     const read = reader(scene, crewOf(level));
@@ -110,13 +106,13 @@ test('nobody drawn touches anybody or anything solid while two shrug', () => {
 });
 
 test('the board plays the example and ten drafts of the sleepover', () => {
-  for (const level of [example, ...draftsWith(noOtter)]) boardPlays(level);
+  for (const level of [example, ...draftsWith(mixed.uses)]) boardPlays(level);
 });
 
 test('the board plays sleepover together with every idea that the drafts put beside it', () => {
   const beside = /** @type {const} */ (['ends', 'shafts', 'bends', 'queue', 'mouse or badger']);
   const found = beside.flatMap((other) => {
-    const level = drafts().find((one) => noOtter(one) && (other === 'mouse or badger'
+    const level = drafts().find((one) => mixed.uses(one) && (other === 'mouse or badger'
       ? /[*#]/.test(one.rows.join('') + (one.out ?? '')) : other in one));
     return level ? [level] : [];
   });

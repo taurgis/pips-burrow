@@ -6,7 +6,7 @@ import { EXAMPLES, LEVELS } from '../../../docs/reference/rules/levels.mjs';
 import { act, start } from '../../../src/core/rules.js';
 import { PICTURE } from '../../../src/render/scene/goal-board.js';
 import { photos } from '../../../src/render/scene/ideas/photos.js';
-import { crewOf, readLevel } from '../../../src/shared/hill.js';
+import { readLevel } from '../../../src/shared/hill.js';
 import { layoutOf } from '../../../src/shared/layout.js';
 import { drafts } from '../../../tools/clip/boards.mjs';
 import { boardPlays, draftsWith } from './drafts.js';
@@ -15,10 +15,6 @@ import { outside } from './inside.js';
 
 const example = EXAMPLES.find((one) => one.id === 71);
 const shot = drafts().filter(photos.uses);
-
-// Drafts without an otter for the drawn gap test: a drawn otter reaches up to 0.03 into a floor in
-// some of them, with or without this idea (docs/progress/I2.md).
-const noOtter = (level) => photos.uses(level) && !crewOf(level).some(({ animal }) => animal === 'otter');
 
 const propsOf = (level, preset) => (
   /** @type {NonNullable<typeof photos.props>} */ (photos.props)(level, layoutOf(readLevel(level)), preset, /** @type {any} */ ({})));
@@ -96,13 +92,13 @@ test('the picture above the hill fits on its board, and the whole idea keeps to 
 });
 
 test('the board plays the example and ten drafts with a photo', () => {
-  for (const level of [example, ...draftsWith(noOtter)]) boardPlays(level);
+  for (const level of [example, ...draftsWith(photos.uses)]) boardPlays(level);
 });
 
 test('the board plays a photo together with every idea that the drafts put beside it', () => {
   const beside = /** @type {const} */ (['ends', 'shafts', 'bends', 'queue', 'mouse or badger']);
   const found = beside.flatMap((other) => {
-    const level = drafts().find((one) => noOtter(one) && (other === 'mouse or badger'
+    const level = drafts().find((one) => photos.uses(one) && (other === 'mouse or badger'
       ? /[*#]/.test(one.rows.join('') + (one.out ?? '')) : other in one));
     return level ? [level] : [];
   });
