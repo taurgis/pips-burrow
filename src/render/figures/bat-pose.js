@@ -144,8 +144,8 @@ function hang(s, how, k, m) {
       turnHead(s, yaw);
       return;
     }
-    // It swings a little, as it hangs.
-    s.yaw += Math.sin(m.t * 1.4 + m.seed * 2) * 0.045;
+    // It swings a little, as it hangs: so little that its feet keep their hold.
+    s.yaw += Math.sin(m.t * 1.4 + m.seed * 2) * 0.012;
     yaw = s.headYaw;
     idle(s, m, true);
     yaw += s.headYaw;

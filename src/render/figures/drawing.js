@@ -203,8 +203,8 @@ export function createDrawing(crew, { preset = 'balanced' } = {}) {
     }
     const mix = ease(0, 1, p.blend);
     for (const key in target) shown[key] = from[key] + (target[key] - from[key]) * mix;
-    if (mix < 1) kind.between?.(shown, mix, from, target, calm);
-    if (mix < 1 && shown.flx !== undefined) {
+    const ownFeet = mix < 1 && kind.between?.(shown, mix, from, target, calm);
+    if (mix < 1 && !ownFeet && shown.flx !== undefined) {
       // A paw that has to move to its new place steps there, it does not slide.
       const bump = Math.sin(Math.PI * mix);
       for (const foot of FEET) {

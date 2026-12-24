@@ -12,7 +12,7 @@ import { blob, paint, soft } from '../engine/geo.js';
 import {
   eyes, flat, limb, part, soft3,
 } from './parts.js';
-import { clamp01 } from './motion.js';
+import { clamp01, ease } from './motion.js';
 import { bendQuad, jointsOf, legLength } from './quad.js';
 import {
   CAPE, FOLD, folded, neutral, plan, reach, shape, SHOULDER, turnHead, WING,
@@ -27,6 +27,10 @@ const CLAW = '#fff3ea';
 
 /** How long it takes to flip up to the ceiling, or to let itself fall. */
 const FLIP_S = 0.6;
+/** How far through going up it is round; what is left of the way goes straight up. */
+const ROUND_BY = 0.8;
+/** The numbers that turn it over and place its feet. All but `ry`, which lifts it. */
+const ROUND = ['rpitch', 'rroll', 'rz', 'pivot', 'carry', 'pitch', 'yaw', 'roll', 'fwd', 'bob', ...['fl', 'fr', 'hl', 'hr'].flatMap((foot) => [`${foot}x`, `${foot}y`, `${foot}z`])];
 
 const SEG = {
   high: { body: [11, 8], chest: [9, 7], head: [11, 8], snout: [7, 5], ear: [7, 6], inner: [5, 4], nose: [5, 3], leg: [5, 3], paw: [5, 3], eye: [6, 4], glint: [4, 3], tail: [6, 3], sides: 5, extra: true },
@@ -161,17 +165,24 @@ function bend(rig, s) {
  */
 function between(s, mix, from, target, calm) {
   const turns = Math.abs(target.hang - from.hang);
-  if (turns < 0.5) return;
-  const over = Math.sin(Math.PI * clamp01(mix));
+  if (turns < 0.5) return false;
+  // On the way up it is round, and its wings are in again, before it is there: its
+  // feet and its wrists come to their hold from below and then stay.
+  const up = target.hang > from.hang;
+  const done = up ? clamp01(mix / ROUND_BY) : mix;
+  if (up) for (const key of ROUND) s[key] = from[key] + (target[key] - from[key]) * ease(0, 1, done);
+  const over = Math.sin(Math.PI * done);
   s.earBack += 1.3 * over;
   s.headDrop += 0.05 * over;
   s.headFwd -= 0.04 * over;
-  if (calm) return;
+  if (calm) return up;
   const open = 0.55 * over;
   s.wingL = Math.max(s.wingL, open);
   s.wingR = Math.max(s.wingR, open);
-  s.flap = 0.35 + Math.sin(mix * Math.PI * 2) * 0.6 * over;
+  s.flap = 0.35 + Math.sin(done * Math.PI * 2) * 0.6 * over;
   reach(s);
+  // A paw lifted to step would swing sideways once it hangs.
+  return up;
 }
 
 /** @type {import('./kinds.js').Kind} */

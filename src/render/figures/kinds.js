@@ -29,8 +29,9 @@
  * budget, the balls, the planted feet and the soft change of pose.
  *
  * A kind may also turn its head its own way (`look`), take longer over a change
- * of pose (`blend`, seconds) and do something on the way (`between`), and be
- * drawn at a `size` of its own.
+ * of pose (`blend`, seconds) and do something on the way (`between`, which
+ * returns true when it sees to the feet itself), and be drawn at a `size` of its
+ * own.
  *
  * What the drawing does for every kind (drawing.js): the pose places the root,
  * the head turns to `pose.look`, a change of `how` goes over softly and lifts
@@ -63,7 +64,7 @@ import { toad } from './toad.js';
  *   look?(s: Record<string, number>, yaw: number): void,
  *   blend?(from: Record<string, number>, target: Record<string, number>): number|undefined,
  *   between?(s: Record<string, number>, mix: number, from: Record<string, number>,
- *     target: Record<string, number>, calm: boolean): void,
+ *     target: Record<string, number>, calm: boolean): boolean|void,
  * }} Kind
  */
 
