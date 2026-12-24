@@ -45,9 +45,10 @@ export function createFit(engine) {
 
   /** The distance from which the hill fits with this much room above it. */
   function distanceFor(headroom) {
-    const { size, springs, lawn } = /** @type {Layout} */ (layout);
+    const { size, springs, lawn, board } = /** @type {Layout} */ (layout);
     const wide = Math.max(size[0], springs[1][0]) + MARGIN;
-    const [low, high] = [lawn - 0.1, lawn + size[1] + headroom];
+    // The board of a goal hangs above the hill, and has to be seen whole.
+    const [low, high] = [lawn - 0.1, Math.max(lawn + size[1] + headroom, board ? board[1][1] + 0.1 : -Infinity)];
     const corners = [-wide, wide].flatMap((x) => [low, high].map((y) => new Vector3(x, y, 0.6)));
     middle.set(0, (low + high) / 2, 0.4);
     const { width, height } = engine;

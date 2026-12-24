@@ -162,9 +162,10 @@
 * which the place draws as given; two where a shaft goes through. `solids`: the floors, the roof, the back
 * wall, the grass and the front of a bend, for the gap test.
  * `size`: half of the width of the hill and its height above the grass. `lawn`: the height of the grass.
+ * `board`: the board above the hill that shows a goal, in a level that has one.
  */
 /** @typedef {{ hill: Hill, spots: Point[], mouths: [Point, Point][], outside: Point[], springs: [Point, Point],
- *              floors: Block[], solids: Block[], size: [number, number], lawn: number, hatches?: Block[],
+ *              floors: Block[], solids: Block[], size: [number, number], lawn: number, hatches?: Block[], board?: Block,
  *              bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
 
 /**

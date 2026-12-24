@@ -86,6 +86,7 @@ A hill with four full tunnels has far more positions than can be looked at. So t
 | `cast.js`, `scenery.js`, `things.js` | What a level is made of on the screen; `things.js` for what the ideas add |
 | `host.js` | Pip as the guide: his moods outside and from inside a tunnel, looking at who comes out |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a tap or a finger that rests |
+| `goal-board.js` | The board above the hill that hangs up the picture of a goal |
 | `effects.js`, `prepare.js` | Puffs of earth and confetti; work done ahead, and the first level drawn once behind the start screen |
 | `react.js`, `view.js` | A head that shakes or a wave; the camera under the name the tool for places asks for |
 | `cheer.js` | A family that is together, and everybody at the end, each in their own way |
@@ -164,13 +165,13 @@ The names: `signs`, `uneven`, `shaft`, `mixed`, `ends`, `mouse`, `photos`, `badg
 
 The forms are those of Penguins, adapted. What stays the same for every idea: `name` and `uses(level)`.
 
-**The idea on the board** (`BoardIdea`). `steps(preset, compile)`: what can be made before a level needs it, in small steps. `props(level, layout, preset)`: things of its own for one level, `{ object, update?(picture, state, dt, calm), refuse?(push), dispose() }`. `turn(turn, story, level)`: its own moments when a push plays; `story` has `backwards`, `end` in seconds, `cue(at, cue)` for what is heard and `at(at, run)` for what is done. `picture` is this frame, to read only: `poses`, `springs`, and `hatches` (how far each lid of `Layout.hatches` is open). `compile(object)` gives a step that makes its shaders ready. The exact types stand in `render/scene/ideas/index.js`. **What a movement leaves behind has to come from the state.** What moves an animal belongs in `render/travel/`, where the gap test sees it. What an idea puts where animals come (a post, a nest, a sign, a bed) gives its blocks to `Layout.solids`.
+**The idea on the board** (`BoardIdea`). `steps(preset, compile)`: what can be made before a level needs it, in small steps. `props(level, layout, preset)`: things of its own for one level, `{ object, update?(picture, state, dt, calm), refuse?(push), dispose() }`. `turn(turn, story, level)`: its own moments when a push plays; `story` has `backwards`, `end` in seconds, `cue(at, cue)` for what is heard and `at(at, run)` for what is done. `picture` is this frame, to read only: `poses`, `springs`, and `hatches` (how far each lid of `Layout.hatches` is open). `compile(object)` gives a step that makes its shaders ready. `props` gets `acts` too, to make somebody wave or shake their head where they are. The exact types stand in `render/scene/ideas/index.js`. **What a movement leaves behind has to come from the state.** What moves an animal belongs in `render/travel/`, where the gap test sees it. What an idea puts where animals come (a post, a nest, a sign, a bed) gives its blocks to `Layout.solids`.
 
 **The idea in the level tools** (`ToolIdea`, `tools/levels/ideas/kit.js`). `from` is the first level that may have it. `uses(level)`. `without(level)`: the level without it, for the rule that every idea counts. `easy(hill, ways)`: what is enough in an easy place. `touches(hill, turn)`: a push where it is seen. `put(bench, R)`: puts it on a hill that the finder is making. `draw(hill, geo)`: what a picture shows for it.
 
 **Pip's words for an idea** (`CoachIdea`). `name` is the same as a level's `lesson.idea`. `messages` holds its own texts. `say` and `win` for the level that brings it, `held` for what a finger sees (only while the idea is fresh), `turned` for after a push, `refused` for what cannot be done, `help` for the words with a step of help, `waiting` for a child that waits. Each gives `{ key }` from its own messages, or null to leave it to the common words.
 
-**A goal** is an idea that also gives the board above the hill its picture (`goal(level)` in `BoardIdea`), and tells in its own words what is still to be done.
+**A goal** is an idea that also gives the board above the hill its picture (`goal(level, preset)` in `BoardIdea`), and tells in its own words what is still to be done. The board is there for `mixed`, `photos`, `bed` and `queue`: `layout.board` says where (`shared/layout.js`), `goal-board.js` hangs up the picture, which fits in `PICTURE` and is drawn round [0, 0, 0]. What an idea draws where animals come lies inside its blocks in `Layout.solids`, and its test asks `tests/render/scene/inside.js`.
 
 ## 4. Folders and import rules
 

@@ -41,6 +41,13 @@ const WALL_THICK = 0.15;
 /** Nobody outside stands nearer to the gate of a shaft than this, when there is room. */
 const CLEAR_OF_GATE = 1.05;
 
+/** The board above the hill that shows a goal (design.md section 4): its size, and how far it hangs above
+ *  the roof. With a shaft somebody climbs out on top, so it hangs above their heads. */
+export const BOARD = Object.freeze({ width: 2.4, height: 0.8, above: 0.15, aboveShaft: 1.4, post: 0.9 });
+/** The board is thin and stands just before the back wall, behind whoever climbs out; its posts are as
+ *  thin as a ladder. What grows on top of the hill keeps out from in front of it (places/dress.js). */
+const BOARD_FRONT = WALL_Z + 0.065;
+
 /** The cap of a mushroom: `top` above the grass, half as wide and as deep; a bounce presses it down by `press`. */
 export const SPRING = Object.freeze({ top: 0.42, halfX: 0.4, halfZ: 0.34, press: 0.12 });
 
@@ -179,6 +186,15 @@ export function layoutOf(hill) {
   const beds = hill.bed === null ? [] : [plate(hill.bed, 0.45)];
   const nests = !hill.level.nests ? [] : hill.rows.map((row) => plate(row[row.length >> 1], 0.12));
 
+  // The goals that hang a picture above the hill: sleepover, photo, Pip's bed and the queue.
+  const goal = hill.level.mixed || hill.level.photos || hill.level.bed || hill.level.queue;
+  const under = roofTop + (gates.length ? BOARD.aboveShaft : BOARD.above);
+  /** @type {Block|undefined} */
+  const board = goal ? [[-BOARD.width / 2, under, WALL_Z], [BOARD.width / 2, under + BOARD.height, BOARD_FRONT]] : undefined;
+  /** The board and its two posts, which stand in the top of the hill. */
+  const sign = !board ? [] : [board, ...[-BOARD.post, BOARD.post].map((x) => (
+    /** @type {Block} */ ([[x - 0.06, roofTop - 0.1, WALL_Z], [x + 0.06, under, WALL_Z + 0.02]])))];
+
   const standing = (hill.level.out ?? 'p').length;
   const reach = Math.max(half + LEDGE, ...turns.map((turn) => Math.abs(turn.wall) + WALL_THICK));
   const edgeX = Math.max(half + MUSHROOM + 2, reach + 1);
@@ -186,7 +202,7 @@ export function layoutOf(hill) {
   const wall = [[-edgeX, LAWN, WALL_Z - 0.15], [edgeX, floor(0) + ROOF, WALL_Z]];
   /** @type {Block} */
   const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
-  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests];
+  const solids = [...floors, ...roof, wall, grass, ...bendSolids, ...ladders, ...beds, ...nests, ...sign];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
   return {
@@ -200,6 +216,7 @@ export function layoutOf(hill) {
     size: [reach, height],
     lawn: LAWN,
     hatches,
+    ...(board ? { board } : {}),
     bends: turns.map(({ rows: joined, side, x, wall: far }) => ({ rows: joined, side, x, wall: far })),
   };
 }

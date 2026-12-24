@@ -1,10 +1,12 @@
 /**
  * @file What lies over the hill: the arrows of the ways in, the ring under who is
- * chosen, what help points at, the hand, and the things of the ideas.
+ * chosen, what help points at, the hand, the things of the ideas and the board of
+ * a goal.
  */
 
 import { createMarks } from '../figures/index.js';
 import { freeScenery } from '../places/index.js';
+import { createGoalBoard } from './goal-board.js';
 import { createHelp } from './help.js';
 import { BOARD_IDEAS } from './ideas/index.js';
 import { arrowsOf } from './targets.js';
@@ -16,8 +18,10 @@ import { arrowsOf } from './targets.js';
 /**
  * @param {import('../../contracts.js').Engine} engine
  * @param {any} root
+ * @param {import('./ideas/index.js').Acts} acts what an idea may ask of those in the hill
+ * @param {readonly import('./ideas/index.js').BoardIdea[]} [ideas] a test passes its own
  */
-export function createThings(engine, root) {
+export function createThings(engine, root, acts, ideas = BOARD_IDEAS) {
   /** @type {ReturnType<typeof createMarks>|null} */
   let marks = null;
   const help = createHelp(root);
@@ -44,8 +48,11 @@ export function createThings(engine, root) {
       }
       arrows = arrowsOf(layout);
       drop();
-      props = BOARD_IDEAS.filter((idea) => idea.props && idea.uses(level))
-        .map((idea) => /** @type {NonNullable<typeof idea.props>} */ (idea.props)(level, layout, engine.preset));
+      const used = ideas.filter((idea) => idea.uses(level));
+      props = used.flatMap((idea) => (idea.props ? [idea.props(level, layout, engine.preset, acts)] : []));
+      // A level has at most one goal, and its picture hangs above the hill.
+      const goal = used.find((idea) => idea.goal);
+      if (goal?.goal && layout.board) props.push(createGoalBoard(layout, goal.goal(level, engine.preset), engine.preset));
       for (const one of props) root.add(one.object);
     },
     /**
@@ -68,6 +75,10 @@ export function createThings(engine, root) {
         hand,
       });
       help.show(layout, pointed);
+    },
+    /** @param {import('../../contracts.js').Turn} turn @param {import('./ideas/index.js').Story} story */
+    turn(turn, story) {
+      for (const one of props) one.turn?.(turn, story);
     },
     /** @param {Push} push */
     refuse(push) {

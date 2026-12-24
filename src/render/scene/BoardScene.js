@@ -48,7 +48,12 @@ export function createBoard(engine, { report } = {}) {
   const fit = createFit(engine);
   const scenery = createScenery(engine, root);
   const cast = createCast(engine, root);
-  const things = createThings(engine, root);
+  /** What an idea may ask of those in the hill. */
+  const things = createThings(engine, root, {
+    wave: (id) => { reactions.wave(id); stir(1); },
+    shake: (id, out) => { reactions.no(id, out); stir(1); },
+    pip: (mood) => { cast.pip?.setPose(mood); stir(1.5); },
+  });
   const effects = createEffects(root);
   const moves = createMoves(guard);
   const lean = createLean();
@@ -151,6 +156,7 @@ export function createBoard(engine, { report } = {}) {
     quiet();
     const playing = moves.start(made, turn, { backwards, calm, from, onCue: dust(turn, backwards, onCue) });
     const { level } = made;
+    guard.safely('signs', () => things.turn(turn, moves.story()));
     for (const idea of BOARD_IDEAS) {
       if (idea.turn && idea.uses(level)) guard.safely(idea.name, () => idea.turn?.(turn, moves.story(), level));
     }

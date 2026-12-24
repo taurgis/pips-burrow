@@ -28,21 +28,40 @@
  */
 
 /**
- * Things of its own on one hill. `update` once a frame; `refuse` when a push
- * cannot be.
+ * Things of its own on one hill. `update` once a frame; `turn` when a push or a
+ * step back is about to play, before the idea's own `turn`; `refuse` when a push
+ * cannot be. The board frees the geometry and the materials of `object`
+ * afterwards; `dispose` is for what is kept beside it.
  * @typedef {{ object: any, update?(picture: Picture, state: State, dt: number, calm: boolean): void,
+ *             turn?(turn: Turn, story: Story): void,
  *             refuse?(push: import('../../../contracts.js').Push): void, dispose(): void }} IdeaProps
+ */
+
+/**
+ * What an idea may ask of those who live in the hill, without moving them from
+ * their place: `wave` and `shake` the head of an animal or of Pip (`id` is their
+ * number in the level, `out` -1 or 1 looks out at that side first), and a mood
+ * of Pip. What moves an animal from its place belongs in render/travel/.
+ * @typedef {{ wave(id: number): void, shake(id: number, out?: number): void,
+ *             pip(mood: import('../../../contracts.js').PipMood): void }} Acts
+ */
+
+/**
+ * The picture of a goal, for the board above the hill: an object drawn round
+ * [0, 0, 0], facing +z, within `PICTURE` of `goal-board.js`.
+ * @typedef {{ object: any, update?(picture: Picture, state: State, dt: number, calm: boolean): void,
+ *             dispose(): void }} GoalPicture
  */
 
 /**
  * One idea on the board. `steps`: what can be made before a level needs it, in
  * small steps; `compile(object)` gives a step that makes its shaders ready.
- * `goal`: for a goal, its picture above the hill.
+ * `goal`: for a goal, its picture on the board above the hill (`layout.board`).
  * @typedef {{ name: string, uses(level: Level): boolean,
  *             steps?(preset: QualityPreset, compile: (object: any) => () => unknown): Iterable<() => unknown>,
- *             props?(level: Level, layout: Layout, preset: QualityPreset): IdeaProps,
+ *             props?(level: Level, layout: Layout, preset: QualityPreset, acts: Acts): IdeaProps,
  *             turn?(turn: Turn, story: Story, level: Level): void,
- *             goal?(level: Level): any }} BoardIdea
+ *             goal?(level: Level, preset: QualityPreset): GoalPicture }} BoardIdea
  */
 
 /** @type {readonly BoardIdea[]} */

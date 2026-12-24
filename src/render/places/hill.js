@@ -227,7 +227,8 @@ function roof(layout, rows, look, detail) {
   const coarse = slab(detail);
   const from = rows[0].floor + ROOF - 0.01;
   // Narrower than the block it lies in, so that the top of each hill keeps its own shape.
-  return layout.solids.filter(([low]) => low[1] >= from).map(([low, high]) => (
+  // Only the roof: the board of a goal hangs above it (shared/layout.js).
+  return layout.solids.filter(([low]) => low[1] >= from && low[1] <= from + 0.02).map(([low, high]) => (
     [[Math.max(low[0], rows[0].left - 0.34), low[1], low[2]], [Math.min(high[0], rows[0].right + 0.34), high[1], high[2]]]
   )).filter(([low, high]) => high[0] > low[0]).map(([[x0, y0, z0], [x1, , z1]]) => (
     plate(roundRect(x0, y0, x1, y0 + 0.19, 0.09, coarse), { z0, z1: z1 - 0.12, bevel: 0.04, detail: coarse }, {

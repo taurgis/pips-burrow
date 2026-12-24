@@ -87,14 +87,20 @@ function crownParts(layout, place, look, line, shape, detail) {
   solid.push(...landmark.shapes([at, topAt(line, at) - 0.05, -0.7], rnd, detail, look.colours));
   const bloom = place.blooms[look.bloom];
   const spread = [-0.92, -0.7, -0.45, -0.2, 0.05, 0.3, 0.68, 0.9];
+  // Nothing grows in front of the board of a goal.
+  const behindBoard = layout.board ? layout.board[1][0] + 0.15 : -1;
   for (const share of spread) {
     const x = middle + share * half + between(rnd, -0.08, 0.08);
-    if (Math.abs(x - at) < 0.45 || !clearOf(columns, x, 0.6)) continue;
+    if (Math.abs(x - at) < 0.45 || !clearOf(columns, x, 0.6) || Math.abs(x) < behindBoard) continue;
     const size = between(rnd, 0.65, 0.95);
     parts.push(...bloom.shapes([x, topAt(line, x) - 0.04, -0.56 + between(rnd, -0.08, 0.04)], size, rnd, detail));
   }
   const buds = [-0.58, 0.55].map((share) => {
     const x = free(columns, 0.6, [share, share * 0.5, share * 1.2].map((k) => middle + k * look.flip * half));
+    // With a board in the way the bud sits on top of the board.
+    if (layout.board && Math.abs(x) < behindBoard) {
+      return /** @type {[number, number, number]} */ ([Math.sign(x || share) * (layout.board[1][0] - 0.2), layout.board[1][1] + 0.08, -0.55]);
+    }
     return /** @type {[number, number, number]} */ ([x, topAt(line, x) + 0.16, -0.5]);
   });
   return { parts, solid, buds, landmarkX: at };
