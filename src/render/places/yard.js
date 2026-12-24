@@ -78,7 +78,10 @@ export function contactShadows(layout, stones, lawn, detail) {
       });
       return { points, colours: points.map(([px, , pz]) => lawnColour(lawn, px, pz).multiplyScalar(1 - strength)) };
     };
-    return ribbon([ring(1, 0), ring(0.02, 0.5)], [0, 1, 0]);
+    // A fan: the middle once for every side, which leaves out the corners that would have no size.
+    const fan = ribbon([ring(1, 0), ring(0.02, 0.5)], [0, 1, 0]);
+    fan.setIndex([...fan.index.array].filter((_, i) => i % 6 < 3));
+    return fan;
   });
 }
 

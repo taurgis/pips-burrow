@@ -15,6 +15,8 @@
  *   farMarks  [(side, x, detail) => shapes]: one more thing far off, at side * x.
  *             Or { still: shapes, turning: { at, parts } }: parts that go round `at`
  *   cloud     (at, size, detail) => shapes, drawn unlit with the sky
+ *   sunFrom   optional: the height above which `cloud` draws the sun
+ *   shrub     optional, with relief: what grows behind a side of the hill (`back.js`)
  *   lawn      { far, near, walk }: the colours of the grass
  *   grows     optional: (info) => { parts, solid }, what else stands on and
  *             around the hill. `parts` join the small growth, `solid` the hill
@@ -50,13 +52,13 @@ import { DETAIL, merge } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
 import { HEADROOM } from './anchors.js';
 import { behindBoard, boardRoom, hideBehind } from './behind.js';
-import { driftingClouds } from './drift.js';
+import { cloudSpots, driftingClouds } from './drift.js';
 import { dressParts, lookOf } from './dress.js';
 import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
 import { createLamps } from './lamps.js';
 import { createLiving } from './living.js';
 import { hillRelief } from './relief.js';
-import { between, glue, random } from './shapes.js';
+import { glue, random } from './shapes.js';
 import { paintedMesh, ridgeParts } from './vista.js';
 import { contactShadows, footShadow, frontYard, lawnColour } from './yard.js';
 
@@ -121,21 +123,20 @@ function skyOf(recipe, look, hour, detail) {
   for (let i = 0; i < at.count; i += 1) {
     mixed.copy(hour.low).lerp(hour.top, Math.max(0, Math.min(1, (at.getY(i) - 0.5) / 7)));
     if (recipe.relief) {
-      // A glow round the sun, which stands on the side the light comes from.
-      const away = Math.hypot((at.getX(i) - Math.sign(hour.from[0]) * 5) / 1.3, at.getY(i) - 5);
-      mixed.lerp(hour.sun, Math.exp(-((away / 4.5) ** 2)) * 0.7);
+      // A glow round the sun, which stands on the side the light comes from. It fades upwards,
+      // where the warm light would turn the blue of the sky grey.
+      const away = Math.hypot((at.getX(i) - Math.sign(hour.from[0]) * 5) / 1.3, at.getY(i) - 4);
+      const high = Math.max(0, Math.min(1, (at.getY(i) - 3) / 5));
+      mixed.lerp(hour.sun, Math.exp(-((away / 4.5) ** 2)) * 0.7 * (1 - high));
     }
     colours.set([mixed.r, mixed.g, mixed.b], i * 3);
   }
   wall.setAttribute('color', new BufferAttribute(colours, 3));
   wall.setAttribute('tint', new BufferAttribute(new Float32Array(at.count), 1));
-  const rnd = look.random(19);
-  const clouds = [];
-  for (const [x, y, size] of recipe.relief ? [] : [[-look.flip * 3.4, 7.2, 0.85], [look.flip * 2.4, 9.6, 1.1], [look.flip * 6.5, 5, 0.7]]) {
-    clouds.push(...recipe.cloud([x + between(rnd, -1, 1), y + between(rnd, -0.7, 0.7), -13], size * between(rnd, 0.75, 1.15), detail));
-  }
   // With relief the clouds sail by, as a drawing of their own (drift.js).
-  const geometry = recipe.relief ? wall : glue([wall, ...clouds]);
+  const { still, sailing } = cloudSpots(recipe, look);
+  const clouds = (recipe.relief ? still : [...still, ...sailing]).flatMap(([x, y, size]) => recipe.cloud([x, y, -13], size, detail));
+  const geometry = glue([wall, ...clouds]);
   const mesh = new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   mesh.name = 'sky';
   return mesh;
@@ -220,6 +221,7 @@ function* making(recipe, layout, preset) {
   const detail = DETAIL[preset];
   const look = lookOf(layout.hill.level, recipe);
   look.relief = recipe.relief ?? false;
+  look.shrub = recipe.shrub;
   const hour = hourAt(recipe.hours, look.hour);
   const object = new Group();
   object.name = 'front';

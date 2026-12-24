@@ -118,7 +118,10 @@ export function hump(shape, look, lawn, detail) {
   });
 }
 
-/** Where the clumps of a bush are: how far out, how high above the grass, how big. From the back to the front. */
+/**
+ * Where the clumps of the meadow's bush are: how far out, how high above the
+ * grass, how big. From the back to the front.
+ */
 const CLUMPS = [
   [0.25, 2.18, 0.36], [0.7, 2.14, 0.3],
   [-0.1, 1.72, 0.4], [0.5, 1.74, 0.45], [1.08, 1.62, 0.36],
@@ -156,9 +159,74 @@ function tuftOfLeaves([cx, cy, cz], r, colourOf, points, turn, [inner, outer] = 
   return geometry;
 }
 
+/** Small clumps in the rows of a clipped berry hedge: the garden's. */
+const HEDGE = [
+  ...[-0.15, 0.25, 0.65, 1.05, 1.45].map((out, i) => [out, 1.78 + (i % 2) * 0.1, 0.26]),
+  ...[-0.25, 0.1, 0.45, 0.82, 1.18, 1.55].map((out, i) => [out, 1.34 + (i % 2) * 0.09, 0.27]),
+  ...[-0.15, 0.22, 0.6, 0.97, 1.34, 1.72].map((out, i) => [out, 0.86 + (i % 2) * 0.09, 0.28]),
+  ...[-0.2, 0.18, 0.57, 0.94, 1.3, 1.68].map((out, i) => [out, 0.36 + (i % 2) * 0.08, 0.29]),
+];
+
+/** What grows behind a hill where `hump` would stand, per place. */
+const SHRUBS = {
+  flowers: {
+    clumps: CLUMPS, rim: [0.9, 1.08], points: [8, 12, 16],
+    dots: [[0.15, 1.98], [0.95, 1.4], [0.35, 0.9], [1.45, 0.72], [1.05, 1.9], [0.7, 0.35]],
+  },
+  berries: {
+    clumps: HEDGE, leaves: [3, 6, 7], stakes: [0.05, 0.8, 1.55],
+    dots: [[0.05, 1.55], [0.5, 1.12], [0.9, 1.55], [1.3, 1.1], [0.3, 0.62], [1.1, 0.66], [1.6, 0.6], [0.75, 0.2], [0.1, 1.05], [1.45, 1.62]],
+  },
+};
+
+/** A sprig of pointed leaves round a middle, `count` of them, each two triangles. */
+function sprig([cx, cy, cz], r, colourOf, count, turn) {
+  const position = [];
+  const normal = [];
+  const colour = [];
+  for (let i = 0; i < count; i += 1) {
+    const at = (i / count) * Math.PI * 2 + turn;
+    const [c, q] = [Math.cos(at), Math.sin(at)];
+    // Along the leaf and across it, from the middle.
+    for (const [along, aside] of [[0, 0], [0.7, -0.46], [1.4, 0], [0.7, 0.46]]) {
+      const [x, y] = [(c * along - q * aside) * r, (q * along + c * aside) * r];
+      position.push(cx + x, cy + y, cz + (i % 2) * 0.01);
+      normal.push(c * 0.45, q * 0.45, 0.77);
+      // Dark at the stalk, light at the tip, and every other leaf a little darker.
+      const { r: red, g, b } = colourOf(cy + y - (along ? 0 : 0.25) - (i % 2) * 0.2, -c * 0.3 + q * 0.55);
+      colour.push(red, g, b);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colour), 3));
+  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(position.length / 3), 1));
+  geometry.setIndex(Array.from({ length: count }, (_, i) => [0, 1, 2, 0, 2, 3].map((k) => i * 4 + k)).flat());
+  return geometry;
+}
+
+/** A wooden stake that holds a hedge up: a flat post with a point. */
+function stake(x, lawn, high, { r, g, b }) {
+  const [w, z] = [0.045, -1.62];
+  const position = [x - w, lawn, z, x + w, lawn, z, x + w, lawn + high, z, x - w, lawn + high, z, x, lawn + high + 0.09, z];
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(position.map((_, i) => (i % 3 === 2 ? 1 : 0))), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(Array.from({ length: 5 }, () => [r, g, b]).flat()), 3));
+  geometry.setAttribute('tint', new BufferAttribute(new Float32Array(5), 1));
+  geometry.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4]);
+  return geometry;
+}
+
+/** A bunch of three red berries. */
+const berries = (x, y, detail, colour) => [[0, 0], [0.085, -0.02], [0.04, -0.09]].slice(0, detail.level > 1 ? 3 : 2)
+  .map(([dx, dy]) => tuftOfLeaves([x + dx, y + dy, -1.43], 0.052, () => colour, detail.level > 1 ? 6 : 4, 0.8, [1, 1]));
+
 /**
  * A bush where `hump` would stand: clumps of leaves over one another, dark
- * underneath, with a few blossoms. It has its own light and shade (`lit`).
+ * underneath, with a few blossoms or berries, as the place has them
+ * (`look.shrub`). It has its own light and shade (`lit`).
  */
 export function bush(shape, look, lawn, detail) {
   const way = look.hump;
@@ -169,14 +237,33 @@ export function bush(shape, look, lawn, detail) {
   const mixed = new Color();
   const colourOf = (y, facing) => mixed.copy(dark).lerp(light, Math.max(0, Math.min(1, (y - lawn) / 2.5 * 0.75 + facing * 0.75 - 0.02)));
   const rnd = random(83);
+  const kind = SHRUBS[look.shrub ?? 'flowers'];
   // Battery saver takes every second clump, a size bigger.
-  const list = detail.level ? CLUMPS : CLUMPS.filter((_, i) => i % 2 === 0);
-  const parts = list.map(([out, up, r], i) => tuftOfLeaves(
-    [way * (edge + out + between(rnd, -0.07, 0.07)), lawn + up + between(rnd, -0.07, 0.07), -1.95 + (i / list.length) * 0.4],
-    r * (detail.level ? 1.2 : 1.55), colourOf, [8, 12, 16][detail.level], rnd() * 6));
-  if (detail.level) {
+  const list = detail.level ? kind.clumps : kind.clumps.filter((_, i) => i % 2 === 0);
+  const parts = list.map(([out, up, r], i) => {
+    /** @type {[number, number, number]} */
+    const at = [way * (edge + out + between(rnd, -0.07, 0.07)), lawn + up + between(rnd, -0.07, 0.07), -1.95 + (i / list.length) * 0.4];
+    const size = r * (detail.level ? 1.2 : 1.55);
+    return kind.leaves ? sprig(at, size * 0.85, colourOf, kind.leaves[detail.level], rnd() * 6)
+      : tuftOfLeaves(at, size, colourOf, kind.points[detail.level], rnd() * 6, kind.rim);
+  });
+  // Dark leaves close the gaps of a hedge.
+  if (kind.leaves && detail.level) {
+    for (const [out, up] of [[0.3, 0.55], [1.1, 0.55], [0.3, 1.25], [1.1, 1.25]]) {
+      parts.unshift(tuftOfLeaves([way * (edge + out), lawn + up, -2], 0.55, () => dark, 6, 0.5, [1, 1]));
+    }
+  }
+  // Battery saver keeps to the leaves.
+  if (kind.stakes && detail.level) {
+    const wood = new Color('#b98a58');
+    parts.push(...kind.stakes.map((out) => stake(way * (edge + out), lawn, 2.3, wood)));
+  }
+  if (detail.level && look.shrub === 'berries') {
+    const red = new Color('#d8392c');
+    for (const [out, up] of kind.dots) parts.push(...berries(way * (edge + out), lawn + up, detail, red));
+  } else if (detail.level) {
     const [white, heart] = [new Color(petal.light), new Color('#ffc93d')];
-    for (const [out, up] of [[0.15, 1.98], [0.95, 1.4], [0.35, 0.9], [1.45, 0.72], [1.05, 1.9], [0.7, 0.35]]) {
+    for (const [out, up] of kind.dots) {
       const [x, y] = [way * (edge + out), lawn + up];
       parts.push(tuftOfLeaves([x, y, -1.45], 0.082, () => white, 10, out * 3, [0.68, 1.18]),
         tuftOfLeaves([x, y, -1.42], 0.032, () => heart, 6, 0));

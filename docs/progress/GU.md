@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Status: the flower meadow is built, and the owner said yes to it. The other six places follow, each with its own land.
+Status: the flower meadow and the vegetable garden are built; the owner said yes to the meadow and to doing the other six. Five places follow, each with its own land, plant and shapes.
 
 The owner asked whether the landscapes could look better and more 3D, with an eye on speed, and then whether the background could move gently without drawing the eye. The camera looks almost straight ahead and cannot turn (a ledge would hide the feet), so depth is painted in.
 
@@ -15,7 +15,17 @@ The owner asked whether the landscapes could look better and more 3D, with an ey
 | A windmill, farm, haycocks and trees with a lit and a shaded side, their feet behind the knolls | `meadow.js` |
 | A glow round the sun; clouds that sail by (0.1 to 0.18 units a second) and sails that turn (once in 16 s), both still in calm motion | `kit.js`, `drift.js` |
 
-A recipe takes part with `relief: true` and `painted`. The other six places have neither and look as before.
+A recipe takes part with `relief: true` and `painted`. The other five places have neither and look as before.
+
+The vegetable garden, on the same recipe:
+
+| What | Where |
+| --- | --- |
+| Land far off: soft blue hills, fields, ripe wheat beside ploughed rows, hedges and an orchard | `patch-land.js` |
+| A berry hedge on stakes behind the hill (`shrub: 'berries'`) | `back.js` |
+| A shed, greenhouse and apple tree with a lit side, standing on the ground | `patch.js` |
+| Only the clouds sail: what is drawn above `sunFrom` is the sun and stays | `drift.js` |
+| The glow round the sun fades upwards, so the top of the sky stays blue | `kit.js` |
 
 ## 2. How it was checked
 
@@ -26,7 +36,8 @@ A recipe takes part with `relief: true` and `painted`. The other six places have
 | Frame time | Headless Chromium with a software picture and no frame limit, old and new in turns, 375x667 and 1024x768 at twice the pixels: the same to within 4% on all three qualities |
 | Loading | Processor slowed six times: longest step 37 ms, as before under 50 |
 | Calm motion | `relief.test.js`: clouds and sails do not move in it, and do without it |
-| Looks | Old beside new in the game: start screen and levels at 375x667, 1024x768, 667x375 and 320x568, and in grey: animals, arrows and signs still stand out most. Ten seconds of level 1 filmed |
+| Looks | Meadow, old beside new in the game: start screen and levels at 375x667, 1024x768, 667x375 and 320x568, and in grey: animals, arrows and signs still stand out most. Ten seconds of level 1 filmed. Garden: start screen and levels at 375x667 and 1024x768 |
+| Garden speed | Measured the same way: frame time within 2%, longest loading step slowed six times 38 ms (was 18) |
 
 | A whole frame of level d45 with its animals | Before | After |
 | --- | --- | --- |
@@ -39,9 +50,15 @@ A recipe takes part with `relief: true` and `painted`. The other six places have
 | Place (budget 40,000 / 20,000 / 8,000) | 24,900 | 18,800 | 7,900 |
 | Hill (budget 30,000 / 15,000 / 6,000) | 28,200 | 14,800 | 5,960 |
 
+| The garden | High | Balanced | Battery saver |
+| --- | --- | --- | --- |
+| A whole frame of level d45, triangles before / after | 77,334 / 93,823 | 47,519 / 57,248 | 12,789 / 15,448 |
+| Most over all its hills: place | 26,230 | 18,938 | 7,892 |
+| Most over all its hills: hill | 28,099 | 14,830 | 5,982 |
+
 ## 3. Lessons
 
-- **The hill has no room to grow:** it was within 2% of its budget on Balanced and Battery saver. So the shade on it is a few strips in colours, paid for with fewer stones and with a flat back where no ink line is drawn.
+- **The hill has no room to grow:** it was within 2% of its budget on Balanced and Battery saver. So the shade on it is a few strips in colours, paid for with fewer stones and with a flat back where no ink line is drawn. Battery saver draws no shade inside the tunnels, and its hedge has no stakes or berries.
 - **No shade on the floors of a tunnel:** nothing of a place may lie where somebody comes (`room.test.js`), so there is none painted under the animals there. High and Balanced cast real shadows; Battery saver has none.
 - **Unlit colours are cheap:** the land far off has its light in the colours of its corners. It takes the colour of the hour from the kit.
 - **A step too long:** the lawn with its flowers took 65 ms when slowed; the flowers are now a step of their own, and each ridge one.

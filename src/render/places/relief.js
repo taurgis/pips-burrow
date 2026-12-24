@@ -192,7 +192,8 @@ export function hillRelief(layout, look, { parts, small, line, shape }, detail) 
     footOfFace(line, layout.lawn, face),
     ...lip(line, shape.roof, look.colours.grass, face, detail),
     ...ledgeShade(layout.floors, face, detail),
-    ...tunnelShade(rowsOf(layout), look.colours.earth, detail),
+    // Battery saver's hills have no corners to spare for it.
+    ...(detail.level ? tunnelShade(rowsOf(layout), look.colours.earth, detail) : []),
   ];
   lightFromSide([...parts, ...small, ...more], shape);
   return more;
