@@ -145,7 +145,7 @@ The Dutch lines are proposals. Whoever builds an idea may improve them, within t
 | Level 7 | One of the four first pushes leads to the shortest way, and the same tunnel from the other side does not |
 | All ten | The whole check of [level-plan.md](level-plan.md) section 5, with the exceptions for part 1. No position is lost |
 | The coach | Every row of the table in section 4 |
-| Words | At most six, or twelve where Pip explains, in nl and en. No line holds "fout", "wrong way", "mis", "bijna" or "almost" |
+| Words | At most six, or twelve where Pip explains, in every language. No line holds "fout", "wrong way", "mis", "bijna" or "almost" |
 
 ## 7. What to ask in the child test
 

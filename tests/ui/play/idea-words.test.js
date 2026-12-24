@@ -1,13 +1,14 @@
 /** Pip's words for the bend and two rooms, on the examples of the reference. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { setLocale, t } from '../../../src/i18n/index.js';
+import { LOCALE_IDS, setLocale, t } from '../../../src/i18n/index.js';
 import '../../../src/ui/play/index.js';
 import { IDEAS } from '../../../src/ui/play/ideas/index.js';
 import { readLevel } from '../../../src/shared/hill.js';
 import { EXAMPLES } from '../../../docs/reference/rules/levels.mjs';
 import { installBrowser } from '../../app/fake-browser.js';
 import { visit } from './coach-harness.js';
+import { wordCount } from './words.js';
 
 installBrowser();
 const bent = EXAMPLES.find((level) => level.lesson?.idea === 'bend');
@@ -19,11 +20,11 @@ test('each idea speaks only for its own levels, at most six words, and never bla
     const idea = named(name);
     assert.ok(idea.uses(level));
     assert.equal(idea.uses(/** @type {any} */ ({})), false);
-    assert.deepEqual(Object.keys(idea.messages).sort(), ['en', 'nl']);
+    assert.deepEqual(Object.keys(idea.messages).sort(), [...LOCALE_IDS].sort());
     assert.deepEqual(Object.keys(idea.messages.nl).sort(), Object.keys(idea.messages.en).sort());
     for (const lines of Object.values(idea.messages)) {
       for (const line of Object.values(lines)) {
-        assert.ok(line.split(/\s+/).length <= 6, line);
+        assert.ok(wordCount(line) <= 6, line);
         assert.doesNotMatch(line, /fout|wrong way|\bmis\b|bijna|almost/i);
       }
     }

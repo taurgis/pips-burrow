@@ -1,0 +1,48 @@
+/** Making a hill of one's own in German, French, Spanish, Portuguese (Brazil) and Italian. */
+export default {
+  de: {
+    title: 'Meine Hügel', mine: 'Mein Hügel', back: 'Zurück', hill: 'Hügel {n}', newHill: 'Neuer Hügel',
+    empty: 'Hügel {n} leeren', restore: 'Zurückholen', place: 'Andere Gegend', shake: 'Schütteln', play: 'Spielen',
+    who: 'Wer zieht ein?', tunnel: 'Tunnel {n}: {who}', nobody: 'leer', grow: 'Tunnel {n} länger',
+    shrink: 'Tunnel {n} kürzer', addTunnel: 'Tunnel dazu', removeTunnel: 'Tunnel weg',
+    needTwo: 'In jedem Tunnel soll jemand wohnen, mindestens zwei Tierarten.', shaking: 'Der Hügel wackelt!',
+    rabbit: 'Kaninchen', mole: 'Maulwürfe', hedgehog: 'Igel', toad: 'Kröten', otter: 'Otter',
+    shelduck: 'Brandgänse', bat: 'Fledermäuse', shaft: 'Leiter', mouse: 'Maus', badger: 'Dachs',
+  },
+  fr: {
+    title: 'Mes collines', mine: 'Ma colline', back: 'Retour', hill: 'Colline {n}', newHill: 'Nouvelle colline',
+    empty: 'Vider la colline {n}', restore: 'Remettre', place: 'Autre endroit', shake: 'Secouer', play: 'Jouer',
+    who: 'Qui emménage ?', tunnel: 'Tunnel {n} : {who}', nobody: 'vide', grow: 'Allonger le tunnel {n}',
+    shrink: 'Raccourcir le tunnel {n}', addTunnel: 'Un tunnel en plus', removeTunnel: 'Un tunnel en moins',
+    needTwo: 'Mets quelqu’un dans chaque tunnel, au moins deux sortes d’animaux.', shaking: 'La colline tremble !',
+    rabbit: 'Lapins', mole: 'Taupes', hedgehog: 'Hérissons', toad: 'Crapauds', otter: 'Loutres',
+    shelduck: 'Tadornes', bat: 'Chauves-souris', shaft: 'Échelle', mouse: 'Souris', badger: 'Blaireau',
+  },
+  es: {
+    title: 'Mis colinas', mine: 'Mi colina', back: 'Atrás', hill: 'Colina {n}', newHill: 'Colina nueva',
+    empty: 'Vaciar la colina {n}', restore: 'Recuperar', place: 'Otro lugar', shake: 'Agitar', play: 'Jugar',
+    who: '¿Quién se muda aquí?', tunnel: 'Túnel {n}: {who}', nobody: 'vacío', grow: 'Alargar el túnel {n}',
+    shrink: 'Acortar el túnel {n}', addTunnel: 'Un túnel más', removeTunnel: 'Un túnel menos',
+    needTwo: 'Pon a alguien en cada túnel, de dos clases al menos.', shaking: '¡La colina tiembla!',
+    rabbit: 'Conejos', mole: 'Topos', hedgehog: 'Erizos', toad: 'Sapos', otter: 'Nutrias', shelduck: 'Patos tarro',
+    bat: 'Murciélagos', shaft: 'Escalera', mouse: 'Ratón', badger: 'Tejón',
+  },
+  pt: {
+    title: 'Meus morros', mine: 'Meu morro', back: 'Voltar', hill: 'Morro {n}', newHill: 'Morro novo',
+    empty: 'Esvaziar o morro {n}', restore: 'Trazer de volta', place: 'Outro lugar', shake: 'Sacudir', play: 'Jogar',
+    who: 'Quem vem morar?', tunnel: 'Túnel {n}: {who}', nobody: 'vazio', grow: 'Aumentar o túnel {n}',
+    shrink: 'Encurtar o túnel {n}', addTunnel: 'Mais um túnel', removeTunnel: 'Um túnel a menos',
+    needTwo: 'Coloque alguém em cada túnel, pelo menos de dois tipos.', shaking: 'O morro está tremendo!',
+    rabbit: 'Coelhos', mole: 'Toupeiras', hedgehog: 'Ouriços', toad: 'Sapos', otter: 'Lontras',
+    shelduck: 'Tadornas', bat: 'Morcegos', shaft: 'Escada', mouse: 'Ratinho', badger: 'Texugo',
+  },
+  it: {
+    title: 'Le mie colline', mine: 'La mia collina', back: 'Indietro', hill: 'Collina {n}', newHill: 'Nuova collina',
+    empty: 'Svuota la collina {n}', restore: 'Rimetti', place: 'Altro posto', shake: 'Scuoti', play: 'Gioca',
+    who: 'Chi viene ad abitare?', tunnel: 'Tunnel {n}: {who}', nobody: 'vuoto', grow: 'Allunga il tunnel {n}',
+    shrink: 'Accorcia il tunnel {n}', addTunnel: 'Un tunnel in più', removeTunnel: 'Un tunnel in meno',
+    needTwo: 'Metti qualcuno in ogni tunnel, di almeno due specie.', shaking: 'La collina trema!',
+    rabbit: 'Conigli', mole: 'Talpe', hedgehog: 'Ricci', toad: 'Rospi', otter: 'Lontre', shelduck: 'Volpoche',
+    bat: 'Pipistrelli', shaft: 'Scala', mouse: 'Topo', badger: 'Tasso',
+  },
+};

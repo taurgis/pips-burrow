@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXAMPLES } from '../../../../docs/reference/rules/levels.mjs';
-import { setLocale, t } from '../../../../src/i18n/index.js';
+import { LOCALE_IDS, setLocale, t } from '../../../../src/i18n/index.js';
+import { wordCount } from '../words.js';
 import '../../../../src/ui/play/index.js';
 import { IDEAS } from '../../../../src/ui/play/ideas/index.js';
 import { installBrowser } from '../../../app/fake-browser.js';
@@ -48,15 +49,15 @@ test('after a push: coming out at a closed end, a tunnel with the mouse, the bad
   assert.equal(idea('badger').turned({ ...turn, line: [3, 4] }, level(81), heavy), null);
 });
 
-test('the lines are there in both languages, short, and never say that a push was not good', () => {
-  for (const locale of ['nl', 'en']) {
+test('the lines are there in every language, short, and never say that a push was not good', () => {
+  for (const locale of LOCALE_IDS) {
     for (const one of own) {
       setLocale(locale);
       for (const key of Object.keys(one.messages[locale])) {
         const words = t(`pip-${one.name}.${key}`);
-        assert.equal(words, one.messages[locale][key]);
+        assert.equal(words.replaceAll('\u00a0', ' '), one.messages[locale][key]); // French: t() keeps ! on the line
         const most = ['say', 'waiting', 'held'].includes(key) ? 12 : 6;
-        assert.ok(words.split(/\s+/).length <= most, `${locale} ${one.name} ${key}: ${words}`);
+        assert.ok(wordCount(words) <= most, `${locale} ${one.name} ${key}: ${words}`);
         assert.doesNotMatch(words, /\b(fout|mis|bijna|wrong|almost)\b/i);
       }
       assert.deepEqual(Object.keys(one.messages.nl), Object.keys(one.messages.en));

@@ -1,6 +1,10 @@
-/** The play screen: buttons, cards and the few lines it says itself, in Dutch and
- *  English. Package TR adds the other languages. Pip's lines at a level belong to
- *  the coach (package ON). */
+/** The play screen: buttons, cards and the few lines it says itself. Dutch and English are here,
+ *  the other languages in the files beside this one. Pip's lines at a level belong to the coach
+ *  (package ON). */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     home: 'Naar het begin',
@@ -64,4 +68,7 @@ export default {
     shake: 'Shake',
     change: 'Change',
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

@@ -35,7 +35,7 @@ export default {
     restoreFailed: 'Ten tekst nie jest kopią z tej gry. Nic się nie zmieniło.',
 
     reset: 'Zacznij od początku',
-    resetQuestion: 'Wszystkie ukończone poziomy, zwierzęta i skarby znikną. Ustawienia zostaną.',
+    resetQuestion: 'Wszystkie ukończone poziomy, zwierzęta, skarby i własne pagórki znikną. Ustawienia zostaną.',
     resetYes: 'Tak, usuń wszystko', resetNo: 'Nie, zostaw', resetDone: 'Postępy zostały usunięte.',
 
     about: 'O grze',
@@ -101,7 +101,7 @@ export default {
     restoreFailed: 'Bu metin bu oyunun bir kopyası değil. Hiçbir şey değişmedi.',
 
     reset: 'Baştan başla',
-    resetQuestion: 'Çözülen bütün bölümler, hayvanlar ve hazineler silinir. Ayarlar kalır.',
+    resetQuestion: 'Çözülen bütün bölümler, hayvanlar, hazineler ve kendi tepelerin silinir. Ayarlar kalır.',
     resetYes: 'Evet, hepsini sil', resetNo: 'Hayır, kalsın', resetDone: 'İlerleme silindi.',
 
     about: 'Oyun hakkında',
@@ -167,7 +167,7 @@ export default {
     restoreFailed: 'Teks ini bukan salinan dari permainan ini. Tidak ada yang berubah.',
 
     reset: 'Mulai dari awal',
-    resetQuestion: 'Semua level yang selesai, hewan, dan harta akan hilang. Pengaturan tetap.',
+    resetQuestion: 'Semua level yang selesai, hewan, harta, dan bukit buatan sendiri akan hilang. Pengaturan tetap.',
     resetYes: 'Ya, hapus semua', resetNo: 'Tidak, simpan', resetDone: 'Kemajuan sudah dihapus.',
 
     about: 'Tentang permainan',
@@ -238,7 +238,7 @@ export default {
     restoreFailed: 'Этот текст не является копией из этой игры. Ничего не изменилось.',
 
     reset: 'Начать с нуля',
-    resetQuestion: 'Все пройденные уровни, животные и сокровища исчезнут. Настройки останутся.',
+    resetQuestion: 'Все пройденные уровни, животные, сокровища и свои холмы исчезнут. Настройки останутся.',
     resetYes: 'Да, стереть всё', resetNo: 'Нет, оставить', resetDone: 'Прогресс стёрт.',
 
     about: 'Об игре',
@@ -308,7 +308,7 @@ export default {
     restoreFailed: 'هذا النص ليس نسخة من هذه اللعبة. لم يتغيّر شيء.',
 
     reset: 'البدء من الصفر',
-    resetQuestion: 'ستختفي كل المستويات المحلولة والحيوانات والكنوز. تبقى الإعدادات.',
+    resetQuestion: 'ستختفي كل المستويات المحلولة والحيوانات والكنوز والتلال التي صنعتها. تبقى الإعدادات.',
     resetYes: 'نعم، امسح الكل', resetNo: 'لا، احتفظ به', resetDone: 'تم مسح التقدّم.',
 
     about: 'عن هذه اللعبة',

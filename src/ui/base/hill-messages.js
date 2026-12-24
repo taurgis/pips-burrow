@@ -1,11 +1,16 @@
-/** The words of Pip's hill and the treasures (`hill-words.js`). Dutch and English; package TR adds the rest. */
+/** The words of Pip's hill and the treasures (`hill-words.js`). Dutch and English are here, the other
+ *  languages in the files beside this one. */
+import asia from './hill-messages-asia.js';
+import middle from './hill-messages-middle.js';
+import west from './hill-messages-west.js';
+
 export default {
   nl: {
     title: 'Pips heuvel',
     newHere: 'Nieuw in Pips heuvel!',
     treasure: 'Een schat voor de heuvel!',
     guestFor: '{name}: level {from} tot {to}',
-    thingFor: '{name}: {did}',
+    thingFor: '{name}. {did}',
     guest: {
       bumblebee: 'De hommel', kingfisher: 'De ijsvogel', cricket: 'De veldkrekel', waterVole: 'De woelrat',
       sandMartin: 'De oeverzwaluw', hamster: 'De hamster', marmot: 'De marmot', puffin: 'De papegaaiduiker',
@@ -29,7 +34,7 @@ export default {
     newHere: 'New in Pip’s hill!',
     treasure: 'A treasure for the hill!',
     guestFor: '{name}: level {from} to {to}',
-    thingFor: '{name}: {did}',
+    thingFor: '{name}. {did}',
     guest: {
       bumblebee: 'The bumblebee', kingfisher: 'The kingfisher', cricket: 'The field cricket', waterVole: 'The water vole',
       sandMartin: 'The sand martin', hamster: 'The hamster', marmot: 'The marmot', puffin: 'The puffin',
@@ -48,4 +53,7 @@ export default {
       straight: 'Straight through!', onward: 'You kept going!',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

@@ -55,6 +55,7 @@ Below is what counts most, what came to light later, and what this game asks for
 | The hand and the rings have to come back after a tap on nothing | B1, ON |
 | A see-through yellow ring looks olive. A solid one does not | U1, ON |
 | Playing by keyboard broke without anyone seeing. A test plays ten levels with it | B1, D1 |
+| **`page.waitForFunction` does not wait for a promise:** the promise itself counts as true, so such a test passes at once without waiting. Ask `page.evaluate` in a loop with an end | all with a browser test |
 | A card that covers the board asks the board for room | U1, D1 |
 | The last card of the journey needs its own words. "Next" led nowhere. The text "more is coming" has to go when nothing more is coming | U1, V3, Z1 |
 | One passer-by at a time on the start screen. More was a crowd | H1 |

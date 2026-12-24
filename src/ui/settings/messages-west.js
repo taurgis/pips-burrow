@@ -32,7 +32,7 @@ export default {
     restoreFailed: 'Dieser Text ist keine Kopie aus diesem Spiel. Nichts wurde geändert.',
 
     reset: 'Von vorn beginnen',
-    resetQuestion: 'Alle geschafften Level, Tiere und Schätze verschwinden. Die Einstellungen bleiben.',
+    resetQuestion: 'Alle geschafften Level, Tiere, Schätze und eigenen Hügel verschwinden. Die Einstellungen bleiben.',
     resetYes: 'Ja, alles löschen', resetNo: 'Nein, behalten', resetDone: 'Der Fortschritt wurde gelöscht.',
 
     about: 'Über dieses Spiel',
@@ -98,7 +98,7 @@ export default {
     restoreFailed: 'Ce texte n’est pas une copie de ce jeu. Rien n’a changé.',
 
     reset: 'Recommencer à zéro',
-    resetQuestion: 'Tous les niveaux réussis, les animaux et les trésors disparaissent. Les réglages restent.',
+    resetQuestion: 'Les niveaux réussis, les animaux, les trésors et les collines créées disparaissent. Les réglages restent.',
     resetYes: 'Oui, tout effacer', resetNo: 'Non, garder', resetDone: 'La progression est effacée.',
 
     about: 'À propos du jeu',
@@ -166,7 +166,7 @@ export default {
     restoreFailed: 'Este texto no es una copia de este juego. No ha cambiado nada.',
 
     reset: 'Empezar de cero',
-    resetQuestion: 'Se borran todos los niveles superados, los animales y los tesoros. Los ajustes se quedan.',
+    resetQuestion: 'Se borran los niveles superados, los animales, los tesoros y las colinas propias. Los ajustes se quedan.',
     resetYes: 'Sí, borrar todo', resetNo: 'No, guardarlo', resetDone: 'El progreso se ha borrado.',
 
     about: 'Sobre este juego',
@@ -232,7 +232,7 @@ export default {
     restoreFailed: 'Este texto não é uma cópia deste jogo. Nada mudou.',
 
     reset: 'Começar do zero',
-    resetQuestion: 'Todas as fases concluídas, os animais e os tesouros somem. Os ajustes ficam.',
+    resetQuestion: 'As fases concluídas, os animais, os tesouros e os morros que você fez somem. Os ajustes ficam.',
     resetYes: 'Sim, apagar tudo', resetNo: 'Não, manter', resetDone: 'O progresso foi apagado.',
 
     about: 'Sobre o jogo',
@@ -298,7 +298,7 @@ export default {
     restoreFailed: 'Questo testo non è una copia di questo gioco. Non è cambiato nulla.',
 
     reset: 'Ricomincia da zero',
-    resetQuestion: 'Tutti i livelli risolti, gli animali e i tesori spariscono. Le impostazioni restano.',
+    resetQuestion: 'Spariscono i livelli risolti, gli animali, i tesori e le tue colline. Le impostazioni restano.',
     resetYes: 'Sì, cancella tutto', resetNo: 'No, tienili', resetDone: 'I progressi sono stati cancellati.',
 
     about: 'Informazioni sul gioco',

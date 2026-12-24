@@ -126,7 +126,11 @@ test('a new version waits for a quiet moment on the start screen, and takes noth
 
     site.folder = next;
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((found) => found.update()));
-    await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then((found) => Boolean(found?.waiting)));
+    // Asked again and again: `waitForFunction` does not wait for a promise (docs/lessons.md).
+    for (const until = Date.now() + 30_000; !(await workerWaits(page));) {
+      assert.ok(Date.now() < until, 'the new version is fetched and waits');
+      await page.waitForTimeout(100);
+    }
     await hide(page, true);
     await page.waitForTimeout(SOON_MS);
     assert.ok(await stillTheSamePage(page), 'no reload over a dialog, also when hidden');

@@ -1,4 +1,8 @@
-/** Making a hill of one's own, in Dutch and English. Package TR adds the other languages. */
+/** Making a hill of one's own. Dutch and English are here, the other languages in the files beside this one. */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     title: 'Mijn heuvels',
@@ -12,13 +16,13 @@ export default {
     shake: 'Schudden',
     play: 'Spelen',
     who: 'Wie komt er wonen?',
-    tunnel: 'Gang {n}: {who}',
+    tunnel: 'Tunnel {n}: {who}',
     nobody: 'leeg',
-    grow: 'Gang {n} langer',
-    shrink: 'Gang {n} korter',
-    addTunnel: 'Gang erbij',
-    removeTunnel: 'Gang weg',
-    needTwo: 'Laat in elke gang iemand wonen, van minstens twee soorten.',
+    grow: 'Tunnel {n} langer',
+    shrink: 'Tunnel {n} korter',
+    addTunnel: 'Tunnel erbij',
+    removeTunnel: 'Tunnel weg',
+    needTwo: 'Laat in elke tunnel iemand wonen, van minstens twee soorten.',
     shaking: 'De heuvel schudt!',
     rabbit: 'Konijnen',
     mole: 'Mollen',
@@ -62,4 +66,7 @@ export default {
     mouse: 'Mouse',
     badger: 'Badger',
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

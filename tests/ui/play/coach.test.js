@@ -1,11 +1,12 @@
 /** docs/onboarding.md section 4, row by row, and the words of section 2. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { setLocale, t } from '../../../src/i18n/index.js';
+import { LOCALE_IDS, setLocale, t } from '../../../src/i18n/index.js';
 import '../../../src/ui/play/index.js';
 import { openDialog } from '../../../src/ui/base/dialog.js';
 import { installBrowser } from '../../app/fake-browser.js';
 import { visit } from './coach-harness.js';
+import { wordCount } from './words.js';
 
 /** Level 7 is won by four pushes, so a child wanders after sixteen. To and fro on one side of the
  *  lower tunnel undoes itself, which is play; the same side again and again goes round. */
@@ -265,9 +266,9 @@ test('a push that wins gets no remark', () => {
   assert.equal(at.words(), '');
 });
 
-test('the lines of the table are there in both languages, short, and never say a push was wrong', () => {
+test('the lines of the table are there in every language, short, and never say a push was wrong', () => {
   const long = ['slide', 'outAgain', 'opened', 'tryBack'];
-  for (const locale of ['nl', 'en']) {
+  for (const locale of LOCALE_IDS) {
     setLocale(locale);
     const keys = [];
     for (let n = 1; n <= 10; n += 1) keys.push(`coach.level${n}.say`, `coach.level${n}.win`);
@@ -281,7 +282,7 @@ test('the lines of the table are there in both languages, short, and never say a
       const words = t(key);
       assert.notEqual(words, key, `${locale} ${key}`);
       const most = /level/.test(key) || long.some((name) => key.endsWith(name)) ? 12 : 6;
-      assert.ok(words.split(/\s+/).length <= most, `${locale} ${key}: ${words}`);
+      assert.ok(wordCount(words) <= most, `${locale} ${key}: ${words}`);
       assert.doesNotMatch(words, /\b(fout|mis|bijna|wrong way|almost)\b/i, `${locale} ${key}`);
     }
   }
