@@ -25,7 +25,7 @@ export const DUTY = 0.4;
 /** The front paws; each hind paw goes with the front paw of the other side. */
 export const PHASE = Object.freeze({ L: DUTY / 2, R: DUTY / 2 + 0.5 });
 /** The ground covered by a paw on the ladder, and the share of the round that it holds. */
-const RUNG = 0.44;
+export const RUNG = 0.44;
 const HOLD = 0.6;
 
 /** Sitting he is drawn this much larger: folded up he fills less of his place. */

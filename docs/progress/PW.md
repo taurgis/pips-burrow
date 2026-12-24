@@ -23,6 +23,7 @@ One thing goes differently from the plan's words: **in bed he does not lie flat*
 
 ## 3. Lessons
 - **Numbers measured in Node:** `gaits/pip.js`, `fox/poses.js`, `fox/solve.js` and `fox/balls.js` have no Three.js; paws and balls are measured on the skinned mesh.
+- **The gap test has to stay quick** (under ten minutes on four processors). Balls made anew for every moment took the job on GitHub past its 20 minutes, so `fox/balls.js` gathers them into fewer and makes a pose once, at the nearest of a few steps; the walk test holds the drawn fox against those.
 - **Take Pip, do not remake him:** the face, the scarf and the moods are those of the series. The body is this game's own: the shared fox sits, and has no legs to walk on.
 
 ## 4. Not checked

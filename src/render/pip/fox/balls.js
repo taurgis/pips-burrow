@@ -4,7 +4,7 @@
  * fitted round every vertex of him (tests/render/pip/walk.test.js). No Three.js.
  */
 
-import { duck, mix, PIP_UNIT, pipSheet } from './poses.js';
+import { duck, mix, PIP_UNIT, pipSheet, RUNG, STRIDE } from './poses.js';
 import { TAIL_R } from './rig.js';
 import { solve } from './solve.js';
 
@@ -167,9 +167,9 @@ function sitBalls() {
   return seat;
 }
 
-/** @param {How} how @param {number} k @param {import('./poses.js').PipMore} [more] @returns {Balls} */
-export function pipBalls(how, k, more = {}) {
-  const sheet = pipSheet(how, k, { ...more, low: duck(how, more.low) });
+/** @param {How} how @param {number} k @param {import('./poses.js').PipMore} more @returns {Balls} */
+function ballsAt(how, k, more) {
+  const sheet = pipSheet(how, k, more);
   const list = ballsOfSheet(sheet);
   if (how !== 'go' && how !== 'turn') return /** @type {Balls} */ (gathered(world(list, sheet.size)));
   // Walking, his paws are anywhere in their stride and his tail anywhere in its sway. And he gets up
@@ -179,4 +179,35 @@ export function pipBalls(how, k, more = {}) {
   const rising = mix(sat.sheet, sheet, 0.5);
   return /** @type {Balls} */ (gathered([...world(list, sheet.size), ...world(ballsOfSheet(rising), rising.size)],
     sat.balls.map((ball) => [...ball])));
+}
+
+const nearest = (/** @type {number} */ v, /** @type {number} */ steps) => Math.round(v * steps) / steps;
+/** Where in its round a thing is that comes again every `length`, in `steps` of it. */
+const round = (/** @type {number} */ v, /** @type {number} */ length, /** @type {number} */ steps) => (
+  (nearest(v / length - Math.floor(v / length), steps) % 1) * length);
+const made = new Map();
+
+/**
+ * The gap test asks tens of thousands of times a board, mostly for nearly the
+ * same moment again. So a pose is taken to the nearest of a few steps and made
+ * once; the walk test holds the drawn fox against the balls as they come out.
+ * @param {How} how @param {number} k @param {import('./poses.js').PipMore} [more] @returns {Balls}
+ */
+export function pipBalls(how, k, more = {}) {
+  const at = {
+    // All the way down from a third under a roof on (`duck`).
+    low: nearest(duck(how, more.low), 8) / 3,
+    far: how === 'go' ? round(more.far ?? 0, STRIDE, 24) : 0,
+    turn: how === 'peek' ? nearest(more.turn ?? 0, 8) : 0,
+    y: how === 'climb' ? round(more.y ?? 0, RUNG, 16) : 0,
+    calm: Boolean(more.calm),
+  };
+  const step = nearest(Math.min(1, Math.max(0, k)), 24);
+  const key = `${how} ${step} ${at.low} ${at.far} ${at.turn} ${at.y} ${at.calm}`;
+  let balls = made.get(key);
+  if (!balls) {
+    balls = ballsAt(how, step, at);
+    made.set(key, balls);
+  }
+  return balls;
 }
