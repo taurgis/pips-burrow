@@ -21,15 +21,15 @@ import { posedPip } from '../../helpers/pip-pose.js';
 const STEP = 1 / 60;
 /** A foot stands while it is no higher than this above what is under it. */
 const DOWN = 0.01;
-/** Pip's ankle above the floor while he stands on a foot (gaits/pip.js). */
-const PIP_FOOT = 0.0396;
+/** The middle of Pip's paw above the floor while he stands on it (gaits/pip.js). */
+const PIP_FOOT = 0.0269;
 /** After a new pose the figure goes over into it for this long. */
 const CHANGING = 0.35;
 
 /**
  * How far a standing foot may move. 0.02 is what the plan allows. Pip's walk in a
  * push that is played quicker, and going over from one pose into another, which
- * is the figure's own work (render/figures/drawing.js, render/pip/walk.js), do
+ * is the figure's own work (render/figures/drawing.js, render/pip/fox/moves.js), do
  * not reach it yet: those limits say how far it is today and keep it from
  * getting worse (docs/progress/MW.md).
  */
@@ -53,7 +53,7 @@ function figure(/** @type {import('../../../src/contracts.js').Animal} */ animal
   const at = new Vector3();
   if (animal === 'pip') {
     const made = posedPip();
-    const feet = () => ['L', 'R'].map((side) => made.bone(`foot${side}`).toArray());
+    const feet = () => made.paws().map((paw) => paw.toArray());
     return {
       step: (/** @type {object} */ pose) => made.step(pose, STEP),
       feet,

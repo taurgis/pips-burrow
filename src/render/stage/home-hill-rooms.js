@@ -37,7 +37,7 @@ export const ROOMS = {
 };
 
 /** Pip, at the size he has on the hill (`PIP_SIZE` in home-hill.js). @type {Box} */
-export const PIP_ROOM = [-0.46, 0.77, -0.15, 1.81, -0.68, 0.66];
+export const PIP_ROOM = [-0.59, 0.56, -0.09, 1.52, -0.61, 0.59];
 
 /** The treasures: what they cover at rest and at a tap. @type {Record<string, Box>} */
 export const TREASURE_ROOMS = {

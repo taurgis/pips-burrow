@@ -5,7 +5,6 @@
  */
 import { PerspectiveCamera, Scene } from 'three';
 import { createBoard } from '../../../src/render/scene/BoardScene.js';
-import { PIP_LIFT } from '../../../src/render/scene/cast.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { PIP_SIZE } from '../../../src/render/travel/gaits/pip.js';
 
@@ -61,13 +60,13 @@ export function standing(scene, crew) {
   return places;
 }
 
-/** The same numbers as a state says they should be. Pip in the open stands a hair higher (cast.js). */
+/** The same numbers as a state says they should be. */
 export function meant(layout, state, crew) {
   const places = new Map();
   state.spots.forEach((id, spot) => places.set(id, [...layout.spots[spot], 0]));
   state.out.forEach((id, place) => {
     const [x, y, z] = layout.outside[place];
-    places.set(id, [x, crew[id].animal === 'pip' ? y + PIP_LIFT : y, z, 0]);
+    places.set(id, [x, y, z, 0]);
   });
   return places;
 }
