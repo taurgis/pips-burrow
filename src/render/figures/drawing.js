@@ -36,10 +36,20 @@ const LOOK = 0.8;
 /** One animal of each kind at each quality, made once for the whole visit. */
 const shapes = new Map();
 
+/** The shapes in two lots with about as many corners each, in their order. */
+function halves(/** @type {import('three').BufferGeometry[]} */ list) {
+  const corners = (/** @type {import('three').BufferGeometry} */ shape) => shape.attributes.position.count;
+  const all = list.reduce((sum, shape) => sum + corners(shape), 0);
+  let [n, sum] = [0, 0];
+  while (n < list.length - 1 && sum < all / 2) sum += corners(list[n++]);
+  return [list.slice(0, n), list.slice(n)];
+}
+
 /**
  * Both shapes of a kind: everything, and what gets an ink line. Their vertices
  * name the joints of one animal. Made a piece at a time (each list of its parts,
- * the one shape, the other), so that no step of loading a level is long.
+ * the one shape in two halves, the other), so that no step of loading a level is
+ * long.
  * @param {Kind} kind @param {QualityPreset} preset
  */
 function* making(kind, preset) {
@@ -56,7 +66,14 @@ function* making(kind, preset) {
     yield;
   }
   const lined = list.filter((each) => each.line).map((each) => each.shape.clone());
-  const solid = merge(list.map((each) => each.shape));
+  const [some, rest] = halves(list.map((each) => each.shape));
+  const first = merge(some);
+  yield;
+  const second = merge(rest);
+  // Their ink lines are worked out already: joining the two halves is quick.
+  const solid = mergeGeometries([first, second]);
+  first.dispose();
+  second.dispose();
   yield;
   shapes.set(`${preset} ${kind.name}`, { solid, line: merge(lined) });
 }
@@ -81,8 +98,9 @@ function shapesOf(kind, preset) {
   return shapes.get(key);
 }
 
-/** Steps a kind: up to three lists of parts, and two shapes. One that is not needed does nothing. */
-const PIECES = 5;
+/** Steps a kind: up to three lists of parts, two halves of one shape, and the other. One that is not
+ *  needed does nothing. */
+const PIECES = 6;
 
 /** What draws a figure: its animal, or the little one of it. */
 const kindOf = (/** @type {Figure} */ { animal, little }) => (little && LITTLE_KINDS[animal]) || KINDS[animal];

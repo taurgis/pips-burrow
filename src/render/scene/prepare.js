@@ -27,7 +27,8 @@ export function* prepareSteps({ engine, scenery, cast }, place, level) {
   yield () => scenery.make(place);
   if (!level) return;
   const crew = crewOf(level);
-  yield* figureSteps(preset, [...new Set(crew.map((figure) => figure.animal))]);
+  // one of each figure there is: a little one has shapes of its own
+  yield* figureSteps(preset, [...new Map(crew.map((figure) => [`${figure.animal} ${figure.little}`, figure])).values()]);
   if (!cast.pip) yield* pipSteps(preset);
   for (const idea of BOARD_IDEAS) {
     if (idea.uses(level)) yield* idea.steps?.(preset, (object) => () => engine.warm?.(object)) ?? [];

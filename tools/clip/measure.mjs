@@ -20,7 +20,7 @@ const standing = new Map();
  *  again. Where somebody is makes no difference to them. */
 function shapeOf(animal, pose) {
   if (pose.how !== 'stand' && pose.how !== 'peek') return ballsOf(animal, pose.how, pose.k, pose);
-  const key = `${animal} ${pose.how} ${pose.k} ${pose.far} ${pose.low} ${pose.twist}`;
+  const key = `${animal} ${pose.little} ${pose.how} ${pose.k} ${pose.far} ${pose.low} ${pose.twist}`;
   let balls = standing.get(key);
   if (!balls) {
     balls = ballsOf(animal, pose.how, pose.k, pose);
@@ -161,7 +161,8 @@ export function measure(report, layout, crew, plan, scenario) {
         note(report, { room: -1, scenario, t, who: `${crew[id].animal} ${id} (${pose.how}) stands over an open hole` });
       }
       if (before?.key === key && !(springs[0] || springs[1] || hatches?.some((open) => open > 0 && open < 1))) continue;
-      const balls = worldBalls(crew[id].animal, pose);
+      // a little one has balls of its own: it is smaller than its grown-up, and not the same
+      const balls = worldBalls(crew[id].animal, crew[id].little ? { ...pose, little: true } : pose);
       known.set(id, { key, balls, round: around(balls), pose });
       moved.add(id);
     }

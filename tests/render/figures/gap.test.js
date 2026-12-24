@@ -1,10 +1,10 @@
 /**
  * @file The gap test with the bat and the little ones in every place among all
  * the others: rabbits, moles, hedgehogs, bats and their little ones, with toads,
- * otters, shelducks, the mouse and the badger, mixed in hills of every size and with every way (shaft, bend, two outside, bed),
+ * otters, shelducks, the mouse and the badger, mixed in hills of every size and
+ * with every way (shaft, bend, two outside, bed),
  * walked by every push from the start and a few ways on. The measure is that of
- * `npm run clip`; a little one is measured by its own balls, which are smaller
- * than those of its grown-up and not the same.
+ * `npm run clip`.
  */
 
 import test from 'node:test';
@@ -29,17 +29,15 @@ function hills(each) {
   };
   // Of the hills with other ways every third in a short run, all of them in a long one.
   return [...sized(each), ...shaped(1).filter((_, i) => each > 1 || i % 3 === 0)]
-    .map((level) => ({ ...level, rows: level.rows.map((row) => row.replace(/[rmh]/gi, () => WHO[next() % WHO.length])) }));
+    .map((level) => ({ ...level, rows: level.rows.map((row) => row.replace(/[rmhb]/gi, () => WHO[next() % WHO.length])) }));
 }
 
 function walk(level) {
   const hill = readLevel(level);
   const layout = layoutOf(hill);
   const crew = crewOf(level);
-  // The plan moves who is there; the measure asks body.js by name, and a little one has a name of its own.
-  const named = crew.map((figure) => (figure.little ? { ...figure, animal: `little ${figure.animal}` } : figure));
   const report = createReport();
-  const go = (plan, scenario) => measure(report, layout, /** @type {any} */ (named), plan, `${level.rows.join('/')} ${scenario}`);
+  const go = (plan, scenario) => measure(report, layout, crew, plan, `${level.rows.join('/')} ${scenario}`);
   const still = (poses, scenario) => go({ end: 0, sample: () => ({ poses, springs: [0, 0] }) }, scenario);
   let state = start(hill);
   still(restOf(layout, state), 'at the start');

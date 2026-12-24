@@ -28,7 +28,7 @@ function numbers() {
 
 /** Fifty hills of every size: two to five tunnels, two to four places, also jutting out. */
 export function sized(each = 50) {
-  const letters = 'rmh';
+  const letters = 'rmhb';
   const list = [];
   const next = numbers();
   for (let rows = 2; rows <= 5; rows += 1) {
@@ -37,7 +37,7 @@ export function sized(each = 50) {
         const hill = Array.from({ length: rows }, () => {
           const length = i === 0 ? width : 2 + next(width - 1);
           const left = i === 1 ? 0 : i === 2 ? width - length : next(width - length + 1);
-          return Array.from({ length: width }, (_, c) => (c >= left && c < left + length ? letters[next(3)] : '.')).join('');
+          return Array.from({ length: width }, (_, c) => (c >= left && c < left + length ? letters[next(letters.length)] : '.')).join('');
         });
         list.push({ id: 5000 + list.length, place: 'meadow', rows: hill, plan: [], role: 'easy', dots: 1, size: `${rows} of ${width}` });
       }
@@ -68,7 +68,7 @@ export function shaped(each = 2) {
     for (let width = 2; width <= 4; width += 1) {
       for (let i = 0; i < KINDS.length * each; i += 1) {
         const kind = KINDS[i % KINDS.length];
-        const letters = i % 5 === 4 ? 'RmHrMh' : 'rmh';
+        const letters = i % 5 === 4 ? 'RmHrMhb' : 'rmhb';
         const hill = Array.from({ length: rows }, () => {
           const length = 2 + next(width - 1);
           const left = next(width - length + 1);
@@ -78,15 +78,15 @@ export function shaped(each = 2) {
         const side = () => next(2) * (width - 1);
         const shafts = has(['shaft', 'all']) ? [next(width)] : kind === 'gap' ? [side()] : kind === 'two shafts' ? [0, width - 1] : [];
         // a shaft goes through two tunnels at least, and a tunnel has no holes in it
-        for (const column of shafts) for (const row of [hill[rows - 1], hill[rows - 2]]) reach(row, column, () => letters[next(3)]);
+        for (const column of shafts) for (const row of [hill[rows - 1], hill[rows - 2]]) reach(row, column, () => letters[next(letters.length)]);
         // with 'gap' the shaft is at the side, and a tunnel above or between stops short of it
         if (kind === 'gap' && width > 2) {
           const row = hill[rows > 3 ? 1 : 0];
           const length = 2 + next(width - 2);
           row.forEach((_, c) => {
-            row[c] = (shafts[0] ? c < length : c >= width - length) ? letters[next(3)] : '.';
+            row[c] = (shafts[0] ? c < length : c >= width - length) ? letters[next(letters.length)] : '.';
           });
-          if (rows > 3) reach(hill[0], shafts[0], () => letters[next(3)]);
+          if (rows > 3) reach(hill[0], shafts[0], () => letters[next(letters.length)]);
         }
         const level = { id: 7000 + list.length, place: 'meadow', rows: hill.map((row) => row.join('')), plan: [], role: 'easy', dots: 1, kind };
         if (shafts.length) level.shafts = shafts;
