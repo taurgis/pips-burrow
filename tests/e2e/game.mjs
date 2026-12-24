@@ -8,6 +8,7 @@ import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { exportSave } from '../../src/platform/store.js';
 
 const SHOTS = process.env.PIP_SHOTS;
 export const PORTRAIT = { width: 375, height: 667 };
@@ -59,6 +60,14 @@ export const key = (name) => `[data-key="${name}"]`;
 
 /** The numbers of the levels that are solved, as the game stored them. */
 export const solved = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-burrow.v1')).data.solved);
+
+/** The same device later, with these levels solved and saved, as a version before would have left them. */
+export async function resume(page, ids) {
+  const save = exportSave({ solved: ids, soundChosen: true, muted: true });
+  await page.evaluate((text) => window.localStorage.setItem('pip-burrow.v1', text), save);
+  await page.reload();
+  await page.waitForFunction(() => window.__pip);
+}
 
 /** The level is on the screen and nothing moves. */
 export const arrived = (page, id) => page.waitForFunction((level) => window.__pip.level() === level && !window.__pip.busy(), id);

@@ -1,6 +1,6 @@
 # Child test · *Kindertest*
 
-One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds levels 1 to 10.
+One adult, one child of about 7, ten minutes, on a real phone or tablet: <https://taurgis.github.io/pips-burrow/>. It holds levels 1 to 50; this test is about the first ten.
 
 **Before:** open the page once on the device (add it to the home screen if you like), answer "Sound on?", and hand it over. To start again from nothing: under the gear, "Grown-ups corner", "Saves", "Start over".
 
@@ -35,7 +35,7 @@ One adult, one child of about 7, ten minutes, on a real phone or tablet: <https:
 
 ## In het Nederlands
 
-Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Er staan levels 1 tot 10 in.
+Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte telefoon of tablet: <https://taurgis.github.io/pips-burrow/>. Er staan levels 1 tot 50 in; deze test gaat over de eerste tien.
 
 **Vooraf:** open de pagina een keer op het toestel (zet ze gerust op het beginscherm), beantwoord "Geluid aan?" en geef het toestel door. Helemaal opnieuw: onder het tandwiel, "Ouderhoek", "Opslag", "Opnieuw beginnen".
 

@@ -13,12 +13,10 @@ const TEN = LEVELS.slice(0, 10);
 const IDS = TEN.map((level) => level.id);
 const ON_ITS_SIDE = { width: 667, height: 375 };
 
-/** After a level the card offers Next; after the tenth, the end of the part offers the map. */
+/** After a level the card offers Next; after the tenth, the card of the part offers to go on. */
 async function onward(page, level) {
-  if (level.id < TEN.length) {
-    await page.waitForSelector(key('replay'));
-    await page.tap(key('next'));
-  } else await page.waitForSelector(`.play-card--part ${key('map')}`);
+  await page.waitForSelector(level.id < TEN.length ? key('replay') : `.play-card--part ${key('next')}`);
+  await page.tap(key('next'));
 }
 
 test('ten levels, tapped without waiting for anything: no tap is lost', { timeout: 240_000 }, async () => {
@@ -27,15 +25,18 @@ test('ten levels, tapped without waiting for anything: no tap is lost', { timeou
   for (const level of TEN) {
     await rush(page, level);
     await shot(page, `rush-${level.id}`);
-    await onward(page, level);
+    if (level.id < TEN.length) await onward(page, level);
   }
   // The newcomer sits beside Pip on the card, in a picture of their own.
   await page.waitForSelector('.play-card--part .play-picture canvas');
   await page.waitForTimeout(2500);
   await shot(page, 'part-card');
   assert.deepEqual(await solved(page), IDS);
+  await onward(page, TEN.at(-1));
+  await arrived(page, TEN.length + 1);
+  await page.tap(key('home'));
   await page.tap(key('map'));
-  await page.waitForSelector(key('part-1'));
+  await page.waitForSelector(key('part-2'));
   assert.deepEqual(problems, []);
   await context.close();
 });
@@ -48,7 +49,7 @@ test('ten levels, tap by tap, with the phone on its side', { timeout: 600_000 },
     await arrived(page, level.id);
     await shot(page, `side-${level.id}`);
     await solve(page, level);
-    await page.waitForSelector(`${key('next')}, ${key('map')}`);
+    await page.waitForSelector(`.play-card ${key('next')}`);
     await shot(page, `side-solved-${level.id}`);
     await onward(page, level);
   }

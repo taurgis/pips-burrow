@@ -89,12 +89,12 @@ test('ten levels with a keyboard alone', { timeout: 600_000 }, async () => {
       await arrived(page, level.id);
     }
     for (const push of level.plan) await press(page, push);
-    const onward = level.id < 10 ? 'next' : 'map';
-    await page.waitForSelector(key(onward));
-    if (level.id === 10) await page.focus(key(onward));
+    await page.waitForSelector(key('next'));
+    // The card of a part has two ways on: the keyboard walks to the one that goes on.
+    if (level.id === 10) await page.focus(key('next'));
     await page.keyboard.press('Enter');
   }
-  await page.waitForSelector(key('part-1'));
+  await opened(page, 11);
   assert.deepEqual(await solved(page), LEVELS.slice(0, 10).map((level) => level.id));
   assert.deepEqual(problems, []);
   await context.close();
