@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Group, Matrix4, Vector3 } from 'three';
 import { EXAMPLES, LEVELS } from '../../../docs/reference/rules/levels.mjs';
 import { shaft } from '../../../src/render/scene/ideas/shaft.js';
-import { AIM, targetAt } from '../../../src/render/scene/targets.js';
+import { AIM, arrowAt, targetAt } from '../../../src/render/scene/targets.js';
 import { readLevel } from '../../../src/shared/hill.js';
 import { layoutOf } from '../../../src/shared/layout.js';
 import { drafts } from '../../../tools/clip/boards.mjs';
@@ -36,6 +36,22 @@ test('a level with a shaft has a ladder and a gate for each, and a lid for every
     props.dispose();
   }
   for (const level of LEVELS) assert.equal(layoutOf(readLevel(level)).shafts, undefined, `level ${level.id}`);
+});
+
+test('no cut edge hangs in the air where a short tunnel does not reach the shaft', () => {
+  const short = { ...examples[0], rows: ['mm..', '..hh', '..rr'], shafts: [3] };
+  for (const level of [short, ...withShafts]) {
+    const layout = layoutOf(readLevel(level));
+    // the floors and the roof, in the pieces that the holes leave of them
+    const pieces = layout.solids.filter(([low, high]) => low[2] < 0 && high[2] > 0.4);
+    for (const { edges } of layout.shafts ?? []) {
+      for (const [[x0, y0], [x1, y1]] of edges) {
+        const cut = (x0 + x1) / 2;
+        assert.ok(pieces.some(([low, high]) => Math.abs(low[1] - y0) < 0.02 && Math.abs(high[1] - y1) < 0.02
+          && cut >= low[0] - 1e-6 && cut <= high[0] + 1e-6), `level ${level.id}: an edge at ${cut.toFixed(2)} ${y1.toFixed(2)}`);
+      }
+    }
+  }
 });
 
 test('what stands still is inside its blocks', () => {
@@ -85,6 +101,19 @@ test('a finger above the hill or at the gate finds the shaft', () => {
   }
 });
 
+test('between two shafts, where somebody has to stand before them, the arrows still work', () => {
+  const level = { ...examples[0], rows: ['mr', 'hr', 'mh'], shafts: [0, 1] };
+  const layout = layoutOf(readLevel(level));
+  const who = { outside: 1, pip: 0 };
+  layout.hill.ways.forEach((way, index) => {
+    if (way.kind !== 'shaft') return;
+    const [x, y] = arrowAt(layout, { way: index, side: 1 });
+    assert.deepEqual(targetAt(layout, () => [x, y], who), { way: index, side: 1 });
+  });
+  const [x, y] = layout.outside[0];
+  assert.deepEqual(targetAt(layout, () => [x, y + AIM], who), { pip: true }, 'and Pip is still there to tap');
+});
+
 test('the fullest draft with a shaft stays far within the budget for ideas', () => {
   for (const [preset, most] of /** @type {const} */ ([['high', 2000], ['balanced', 1600], ['saver', 1100]])) {
     for (const level of withShafts) {
@@ -98,9 +127,8 @@ test('the fullest draft with a shaft stays far within the budget for ideas', () 
 
 test('the board plays the examples and ten drafts with a shaft', () => {
   // and with the ideas that go with it: name signs, and tunnels of different lengths
-  // without an otter: one that stands up reaches 0.03 into the floor above it, shaft or not
-  const usable = (level) => shaft.uses(level) && !level.rows.join('').includes('o');
-  const mixed = withShafts.filter((level) => level.signs && usable(level)).slice(0, 3);
+  // and with the ideas that go with it: name signs, and tunnels of different lengths
+  const mixed = withShafts.filter((level) => level.signs).slice(0, 3);
   assert.ok(mixed.length);
-  for (const level of [...examples, ...draftsWith(usable), ...mixed]) boardPlays(level);
+  for (const level of [...examples, ...draftsWith(shaft.uses), ...mixed]) boardPlays(level);
 });
