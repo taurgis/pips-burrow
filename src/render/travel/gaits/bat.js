@@ -25,6 +25,8 @@ export default Object.freeze({
   speed: 1.6,
   hop: 0.14,
   pivot: 0.2,
+  crouch: 0.2,
+  land: 0.2,
   root(how, k, /** @type {import('./index.js').More & { low?: number }} */ { low, far = 0 } = {}) {
     if (hangs(how, low)) return HANG;
     // Up a ladder it hooks on with its thumbs and pushes with its feet, nose up.

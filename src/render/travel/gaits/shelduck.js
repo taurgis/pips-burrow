@@ -13,4 +13,6 @@ export default {
   speed: 1.5,
   hop: 0.12,
   pivot: 0.3,
+  crouch: 0.2,
+  land: 0.22,
 };

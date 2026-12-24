@@ -171,13 +171,14 @@ Pip travels from the flower meadow to the party on the hill.
 | Hedgehog | One foot after the other, like a pendulum | Pulls its spines over its nose and rolls down as a ball | Sniffs at the ground |
 | Toad | Walks low over the ground | A small hop down | Its throat goes in and out |
 | Badger | Broad and slow, rolling from side to side | Never comes out | Yawns |
-| Squirrel | Runs in leaps, tail behind as a counterweight | Leaps, tail up | Sits up with its paws together |
+| Squirrel | Runs in leaps, tail behind as a counterweight | Leaps, tail streaming behind | Sits up with its paws together |
 | Mouse | Small quick bounds | A small bound | Washes its whiskers |
 | Otter | Lopes with a round back, tail low | [Slides down on its belly](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) and stands up | Stands up to look round |
 | Shelduck | Waddles, head going along with each step | Flutters down with open wings | Shakes its tail |
 | Bat | [Walks on its wrists and hind feet](https://cob.silverchair.com/jeb/article/209/9/1725/16963/Terrestrial-locomotion-of-the-New-Zealand-short), wings folded; [turns over](https://cob.silverchair.com/jeb/article/212/7/945/19086/Bats-go-head-under-heels-the-biomechanics-of) to hang head down in its place | Lets itself fall, opens its wings and flutters down | Folds and unfolds a wing |
 | Pip | Walks on two legs, arms and tail going along; ducks at the mouth of a tunnel | Leaps down, arms wide | As in every Pip game |
 
+- **A jump is that animal's jump.** It crouches, shoves off with its hind feet, which trail behind, takes the ground with its front feet and gives. Badger, hedgehog and mole, who hardly jump, make a short heavy hop. The duck and the bat beat their wings.
 - **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.
 - **In the tunnel the one at the far end goes first,** the next a moment later. A row is never squeezed.
 - **Calm and slow enough to follow.** One push takes about four to five seconds, from going in until the next one stands outside. The owner found the movements of an earlier game too fast, so start on the slow side. A tap ends it at once, so a quick child never waits.

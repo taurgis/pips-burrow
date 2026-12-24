@@ -256,15 +256,27 @@ export function shape(s, pose, m) {
       s.wingL = open;
       s.wingR = open;
       // Wide strokes, from high above its back to below its belly, so that they show from the side.
-      s.flap = 0.35 + Math.sin(k * Math.PI * 6) * 0.95 * open;
-      s.sweep = -0.18 * Math.cos(k * Math.PI * 6) * open;
+      // High first, then down hard.
+      s.flap = 0.35 + Math.cos(k * Math.PI * 6) * 0.95 * open;
+      s.sweep = 0.18 * Math.sin(k * Math.PI * 6) * open;
     }
     for (const foot of ['hl', 'hr']) {
       s[`${foot}y`] += 0.06 * off * (1 - land);
       s[`${foot}z`] -= 0.05 * off * (1 - land);
     }
-    for (const foot of ['fl', 'fr']) s[`${foot}y`] += 0.06 * off * (1 - land);
-    s.headPitch -= 0.1 * off * (1 - land);
+    // It vaults off its wrists, which stay down as the body goes up (vampire bats launch so), and brakes
+    // upright with its hind feet forward to land.
+    const vault = arch(0, 0.34, k);
+    const brake = arch(0.58, 0.98, k);
+    s.bob += 0.05 * vault;
+    s.pitch -= 0.2 * vault + 0.12 * brake;
+    s.bob += 0.02 * brake;
+    for (const foot of ['fl', 'fr']) {
+      s[`${foot}y`] += 0.06 * off * (1 - land) - 0.05 * vault;
+      s[`${foot}z`] -= 0.04 * vault;
+    }
+    for (const foot of ['hl', 'hr']) s[`${foot}z`] += 0.06 * brake;
+    s.headPitch += 0.16 * brake - 0.1 * off * (1 - land);
     reach(s);
   } else if (how === 'gather') {
     s.squash += 0.12 * k;
