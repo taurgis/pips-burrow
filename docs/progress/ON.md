@@ -62,7 +62,18 @@ On an upright phone Pip's words lay over the top tunnel of a hill of three tunne
 
 Now every upright screen has them there, and the camera keeps 96 px free for them on a phone (it was 76) and 92 px on a tablet, as before. Where a hill is as high as the screen lets it be, it is up to 5% smaller on a phone for this; of levels 1 to 10 only level 4. The play screen no longer counts the tunnels. While Pip speaks, his words cover the level number and "Another level", as they did already on a tall hill.
 
-`tests/e2e/words.e2e.mjs` puts every line in every language into the bubble on seven sizes, 320x568 to 1024x768, and every level of the game under the camera. **TR:** a line of more than four rows on a phone (at 320x568 about 60 letters) makes it fail; shorten the line.
+The goal board of a sleepover (level 46) was under the words too at 320x568; it is clear now.
+
+`tests/e2e/words.e2e.mjs` puts every line in every language into the bubble on seven sizes, 320x568 to 1024x768. Upright it also puts under the camera every level of the game, and for each goal with a board (sleepover, photo, Pip's bed, queue) a hill of five tunnels, with and without a shaft. **TR:** a line of more than four rows on a phone (at 320x568 about 60 letters) makes it fail; shorten the line.
+
+## Later: the words for a higher hill
+
+No package had the two rows of onboarding.md section 5 that bring no new idea. A level asks for them in its `lesson`:
+
+- Level 41, the toads and the fourth tunnel: `{ idea: 'toads', say: 'toads.say', win: 'toads.win' }`.
+- Level 121, the fifth tunnel: `{ idea: 'fifth', say: 'fifth.say', win: 'fifth.win' }`.
+
+The table has no other first meeting with a new animal that belongs to no idea: the otter, the shelduck and the bat come without words.
 
 ## 6. For the other Pip games
 

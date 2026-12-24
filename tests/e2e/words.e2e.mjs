@@ -57,6 +57,14 @@ function cameraOn(width, height, insets) {
   };
 }
 
+/** The highest hills with a board above them, one for each goal that hangs one, with and without a ladder
+ *  that somebody climbs out of on top. The levels of those goals are checked here before they exist. */
+const GOALS = [{ mixed: true }, { photos: ['rrr', 'mmm', 'hhh', 'ttt'] }, { bed: [0, 1] }, { queue: true, out: 'ps' }]
+  .flatMap((goal) => [{}, { shafts: [1] }].map((shaft) => ({
+    id: `${Object.keys(goal)[0]}${shaft.shafts ? ' with a shaft' : ''}`, place: 'meadow',
+    rows: ['rrr', 'rmm', 'mmh', 'hht', 'ttt'], plan: [], role: 'show', dots: 1, ...goal, ...shaft,
+  })));
+
 /** How high up on the screen the hill of this level reaches: the roof over the top tunnel, or the board of a goal. */
 function topOf({ layout, fit }) {
   const floor = layout.spots[0][1];
@@ -125,7 +133,8 @@ test('Pip’s words stay off the hill, with every line in every language, on eve
     const here = first.fit.toScreen(...arrowAt(first.layout, { way: 0, side: 0 }));
     const there = await page.evaluate(() => window.__pip.screenOf({ way: 0, side: 0 }));
     assert.ok(Math.hypot(here.x - there.x, here.y - there.y) < 1, `${size}: the camera of this test is not the game's`);
-    for (const level of LEVELS) {
+    for (const level of GOALS) assert.ok(place(level).layout.board, `${level.id} has no board`);
+    for (const level of [...LEVELS, ...GOALS]) {
       const top = topOf(place(level));
       assert.ok(top >= insets.top, `${size}: level ${level.id} reaches ${Math.round(top)}px, above ${insets.top}px`);
     }

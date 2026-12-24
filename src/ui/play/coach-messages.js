@@ -15,6 +15,8 @@ export default {
     level8: { say: 'Overal zit er één verkeerd.', win: 'Iedereen op zijn plek!' },
     level9: { say: 'Een lastige! Zet er één even weg.', win: 'Wauw, dat was goed bedacht!' },
     level10: { say: 'Wat een drukte! Feest in de heuvel.', win: 'Wat wonen ze gezellig!' },
+    toads: { say: 'Dag padden! De heuvel groeit.', win: 'Weer een tunnel erbij!' },
+    fifth: { say: 'Zo hoog was hij nog nooit!', win: 'Tot in de top!' },
     peek: {
       rabbit: 'Dan komt het konijn eruit.',
       mole: 'Dan komt de mol eruit.',
@@ -59,6 +61,8 @@ export default {
     level8: { say: 'There’s one stranger in every tunnel.', win: 'Everyone in their place!' },
     level9: { say: 'A tricky one! Park somebody for a moment.', win: 'Wow, that was well planned!' },
     level10: { say: 'What a crowd! Party in the hill.', win: 'What a cosy hill!' },
+    toads: { say: 'Hello toads! The hill is growing.', win: 'One more tunnel!' },
+    fifth: { say: 'It’s never been this high!', win: 'Right to the top!' },
     peek: {
       rabbit: 'Then the rabbit comes out.',
       mole: 'Then the mole comes out.',
