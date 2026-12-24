@@ -7,7 +7,7 @@
 Six things, and a child notices them in this order:
 
 1. **What it sees.** Seven places, each hill dressed anew, light that moves on.
-2. **The shape of the hill.** Two to five tunnels (level 1 has one), two to four places each, straight, stairs, a diamond, an hourglass, tunnels that jut out left and right. Shapes are only data, so use them from part 3 on.
+2. **The shape of the hill.** Two to five tunnels (level 1 has one), two to four places each, straight, stairs, a diamond, an hourglass, tunnels that jut out left and right. Shapes are only data, so use them from part 3 on; part 2 already lets a few tunnels jut out (12, 16, 18).
 3. **Who lives there.** Seven families and four single animals. Never the same three families more than three levels in a row.
 4. **What has to come true.** Five goals: together, sleepover, photo, bed, queue; and the two that change what a home is, nests and rooms.
 5. **What the hill can do.** Shafts, one way, bend, badger, mouse, two outside.
