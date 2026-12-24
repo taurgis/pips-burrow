@@ -31,6 +31,7 @@ const CROWN_SHAPES = /** @type {const} */ (['dome', 'peak', 'twin', 'flat', 'lea
  * @property {number} hour 0 at the first level of a place, 1 at its last
  * @property {(n: number) => () => number} random numbers of this level, the same every time
  * @property {any} colours the tint itself
+ * @property {boolean} [relief] the place paints depth on the hill itself (`relief.js`)
  */
 
 /** How far a level is on its way through its place, from 0 to 1. */

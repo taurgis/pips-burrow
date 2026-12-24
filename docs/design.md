@@ -152,6 +152,7 @@ Pip travels from the flower meadow to the party on the hill.
 | Party on the hill | `feast` | 18-20 | Evening sky with garlands | Small birds and friends from Pip's hill look on | A lantern swings; a bird waves | `feast` |
 
 - **Leaves, light and scenery never come in front of a tunnel.** The animals read equally well everywhere.
+- **The meadow has depth painted in** (the other places follow): mountains and ridges with fields behind, paler the further, and light and shade on the hill and the grass. It is all colour, so it costs little (`docs/progress/GU.md`).
 - **The hill is dressed anew for each level.** From a small set of its own, a place puts other flowers, stones, vegetables or mushrooms on and around the hill, and the light moves on a little from its first level to its last. The same level always looks the same.
 - What answers a tap does it once, small and quiet, without a word, a counter or a reward. It is there to be found.
 - What moves takes turns, one at a time, and rests in calm motion.
