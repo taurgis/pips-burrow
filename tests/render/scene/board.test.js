@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { PerspectiveCamera, Scene } from 'three';
 import { createSession } from '../../../src/core/session.js';
 import { LEVELS } from '../../../src/levels/index.js';
+import { PIP } from '../../../src/shared/hill.js';
 import { createBoard } from '../../../src/render/scene/BoardScene.js';
 import { placeFor } from '../../../src/render/places/index.js';
 
@@ -41,12 +42,14 @@ test('a finger on a thing is that thing: every way in, and Pip outside', () => {
     const { board, session } = setUp(level);
     for (const way of TARGETS(session)) {
       const at = board.screenOf(way);
-      assert.deepEqual(board.at(at.x, at.y), way, `level ${level.id} way ${way.way} side ${way.side}`);
+      // A closed end has no arrow: a finger there means the other half (targets.js).
+      const meant = session.hill.ways[way.way].open[way.side] ? way : { way: way.way, side: 1 - way.side };
+      assert.deepEqual(board.at(at.x, at.y), meant, `level ${level.id} way ${way.way} side ${way.side}`);
       assert.ok(at.x > 0 && at.x < 375 && at.y > 0 && at.y < 667, 'on the screen');
     }
-    // Level 1 has a rabbit outside, the others Pip.
+    // Pip alone outside is Pip; anybody else is who they are, by their place.
     const outside = board.screenOf({ who: 0 });
-    assert.deepEqual(board.at(outside.x, outside.y), level.out === 'r' ? { who: 0 } : { pip: true });
+    assert.deepEqual(board.at(outside.x, outside.y), (level.out ?? PIP) === PIP ? { pip: true } : { who: 0 }, `level ${level.id}`);
     assert.ok(board.step > 20, 'a column is wide enough to see');
   }
 });

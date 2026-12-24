@@ -5,7 +5,7 @@ import { createMenus } from '../../src/app/menus.js';
 import { today } from '../../src/shared/play-time.js';
 import { installBrowser } from './fake-browser.js';
 
-function setUp(save = {}, extra = {}) {
+function setUp(save = {}, extra = {}, deps = {}) {
   installBrowser();
   const seen = { played: [], tired: 0, opened: [], forgot: 0, home: [], sounds: [], crash: null };
   let home = null;
@@ -33,6 +33,7 @@ function setUp(save = {}, extra = {}) {
     onForget: () => { seen.forgot += 1; },
     sfx: (name) => seen.sounds.push(name),
     createStage: () => null,
+    ...deps,
     screens: {
       createHome: (_root, callbacks) => {
         home = callbacks;
@@ -100,4 +101,46 @@ test('the card of a part shows its guest; at the end of the journey it shows the
   menus.showPart(null, 2, true);
   assert.deepEqual(hills[0], { guests: ['kingfisher'], treasures: [], arriving: 'kingfisher' });
   assert.deepEqual(hills[1], { guests: ['bumblebee', 'kingfisher'], treasures: ['shortest'] });
+});
+
+/** A level that takes a while to make ready, and the means to finish it. */
+function slow() {
+  const waiting = [];
+  const prepare = () => new Promise((done) => waiting.push(done));
+  const finish = async () => {
+    waiting.splice(0).forEach((done) => done());
+    await new Promise((done) => setImmediate(done));
+  };
+  return { prepare, finish, waiting };
+}
+
+test('a level that is not ready opens once it is, and a second tap on the way changes nothing', async () => {
+  const { prepare, finish, waiting } = slow();
+  let closed = 0;
+  const { home, seen } = setUp({ soundChosen: true }, { close: () => { closed += 1; } }, { prepare });
+  home().onPlay(1);
+  home().onPlay(2);
+  // The start screen or the map stays until the level is there.
+  assert.deepEqual([waiting.length, closed, seen.played], [1, 0, []]);
+  await finish();
+  assert.deepEqual([closed, seen.played], [1, [1]]);
+});
+
+test('a level on its way is let go when the map, the settings or the back button come in between', async () => {
+  const { prepare, finish } = slow();
+  let onBack = null;
+  const back = { push: (_name, then) => { onBack = then; return () => {}; } };
+  const { home, seen } = setUp({ soundChosen: true }, {}, { prepare, back });
+  home().onPlay(1);
+  home().onSettings();
+  await finish();
+  assert.deepEqual(seen.played, []);
+  home().onLayer('map', () => {});
+  home().onPlay(2);
+  onBack();
+  await finish();
+  assert.deepEqual(seen.played, []);
+  home().onPlay(3);
+  await finish();
+  assert.deepEqual(seen.played, [3]);
 });

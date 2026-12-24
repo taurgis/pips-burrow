@@ -72,16 +72,27 @@ export async function resume(page, ids) {
 /** The level is on the screen and nothing moves. */
 export const arrived = (page, id) => page.waitForFunction((level) => window.__pip.level() === level && !window.__pip.busy(), id);
 
-/** Where a way in is on the screen, with nothing in front of it. */
-async function wayAt(page, { way, side }) {
-  const at = await page.evaluate((target) => window.__pip.screenOf(target), { way, side });
+/** Where a way in, or one of those outside, is on the screen, with nothing in front of it. */
+async function targetAt(page, target) {
+  const at = await page.evaluate((what) => window.__pip.screenOf(what), target);
   const under = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, at);
-  assert.equal(under, 'scene', `way ${way} side ${side} is covered or off the screen`);
+  assert.equal(under, 'scene', `${JSON.stringify(target)} is covered or off the screen`);
   return at;
 }
 
-/** A tap on a way in. */
+const wayAt = (page, { way, side }) => targetAt(page, { way, side });
+
+/** With two outside a push says who goes in: a tap on that one first, once they stand. */
+async function choose(page, { who }) {
+  if (who === undefined) return;
+  await page.waitForFunction(() => !window.__pip.busy());
+  const at = await targetAt(page, { who });
+  await page.touchscreen.tap(at.x, at.y);
+}
+
+/** A tap on a way in, by whoever the push names. */
 export async function tap(page, push) {
+  await choose(page, push);
   const at = await wayAt(page, push);
   await page.touchscreen.tap(at.x, at.y);
 }

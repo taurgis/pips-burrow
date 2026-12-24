@@ -209,7 +209,7 @@ export function createBoard(engine, { report } = {}) {
   }
   engine.canvas.addEventListener?.('pointerdown', touched);
 
-  const deps = { engine, scenery, cast };
+  const deps = { engine, scenery, cast, things };
 
   return {
     load,
