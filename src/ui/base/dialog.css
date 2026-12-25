@@ -28,3 +28,29 @@
 .modal-close { position: absolute; z-index: 1; top: var(--space-2); right: var(--space-2); }
 :root[dir="rtl"] .modal-close { right: auto; left: var(--space-2); }
 .modal-close .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+/* The card goes on below its foot (more-below.js). A tap goes through it. */
+.modal-more {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 56px;
+  padding-bottom: 4px;
+  border-radius: 0 0 calc(var(--radius) - 3px) calc(var(--radius) - 3px);
+  background: linear-gradient(rgba(255, 251, 241, 0), var(--paper) 90%);
+  pointer-events: none;
+}
+.modal-more .icon {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border: var(--edge);
+  border-radius: 50%;
+  background: var(--sun);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

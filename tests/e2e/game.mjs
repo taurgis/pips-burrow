@@ -72,12 +72,14 @@ const sums = () => {
   return all;
 };
 
-/** Do the sum, as the grown-up would, in Dutch. */
+/** Do the sum, as the grown-up would, in Dutch. The keys are clicked without a place: on a low
+ *  screen the browser scrolls each one to the same spot, faster than a finger could follow. */
 export async function passGate(page) {
   const asked = (await page.locator('.gate-sum').textContent()).replace(/\s*=.*$/, '');
   const { answer } = sums().find((sum) => challengeWords(sum, 'nl').words === asked);
-  for (const digit of String(answer)) await page.click(key(`gate-${digit}`));
-  await page.click(key('gate-ok'));
+  const click = (name) => page.locator(key(name)).evaluate((button) => button.click());
+  for (const digit of String(answer)) await click(`gate-${digit}`);
+  await click('gate-ok');
 }
 
 /** The numbers of the levels that are solved, as the game stored them. */

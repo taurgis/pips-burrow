@@ -10,6 +10,7 @@ const PATHS = {
   next: 'M5 12h14M13 5l7 7-7 7',
   chevronBack: 'M15 5l-7 7 7 7',
   chevronNext: 'M9 5l7 7-7 7',
+  chevronDown: 'M5 9l7 7 7-7',
   home: 'M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5',
   // What a button does.
   undo: 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3',
