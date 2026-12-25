@@ -45,7 +45,7 @@ async function maker(page) {
   await page.waitForTimeout(1500);
 }
 
-for (const [name, width, height] of [['a tablet on its side', 1024, 698]]) {
+for (const [name, width, height] of [['a tablet on its side', 1024, 698], ['a small phone', 320, 454]]) {
   test(`the maker fits on ${name}`, { timeout: 120_000 }, async () => {
     const { context, page, problems } = await game.open({ width, height });
     await resume(page, ALL);
