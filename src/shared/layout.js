@@ -21,7 +21,7 @@ const LEDGE = 0.62;
 const MUSHROOM = 0.8;
 /** How far a floor runs on beyond the mouth, how thick it is, and from where to where in depth. */
 const LIP = 0.4;
-const SLAB = 0.38;
+export const SLAB = 0.38;
 const FRONT_Z = 0.46;
 const BACK_Z = -0.55;
 /** The back wall of the tunnels, and the underside of the roof above the top one. */

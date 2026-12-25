@@ -1,10 +1,10 @@
 /**
  * @file What is under a finger: a half of a tunnel, an end of a shaft, or somebody
  * outside, and where each of them is (contracts.js, `Target`). A finger never has
- * to aim: a half is the whole height of its tunnel.
+ * to aim: a half is the whole height of its tunnel, and of the floor under it.
  */
 
-import { TUNNEL } from '../../shared/layout.js';
+import { SLAB, TUNNEL } from '../../shared/layout.js';
 
 /** @typedef {import('../../contracts.js').Layout} Layout */
 /** @typedef {import('../../contracts.js').Target} Target */
@@ -12,6 +12,8 @@ import { TUNNEL } from '../../shared/layout.js';
 
 /** A finger aims at the middle of a figure, not at its feet. */
 export const AIM = 0.4;
+/** The arrows stand this far in front of their mouths. */
+const FORWARD = 0.3;
 
 /** The half of the way a finger means; a closed end counts for the other one. */
 function open(layout, way, side) {
@@ -54,18 +56,23 @@ export function targetAt(layout, plane, { outside, pip }) {
       if (Math.hypot(x - mx, y - my - AIM) < 0.5) return open(layout, way, side);
     }
   }
+  // Where the arrows are, so that an arrow and the row it stands for agree from every angle.
+  const [ax, ay] = plane(FORWARD);
   const rows = layout.hill.rows.length;
   for (let row = 0; row < rows; row += 1) {
     const floor = layout.spots[layout.hill.rows[row][0]][1];
-    if (y < floor - 0.2 || y >= floor - 0.2 + TUNNEL) continue;
+    // The floor that a row stands on is its own: a finger often comes down low, and on a lower
+    // edge halfway through that floor it pushed the row below. The top row has the roof too.
+    const top = row ? TUNNEL - SLAB : TUNNEL - 0.2;
+    if (ay < floor - SLAB || ay >= floor + top) continue;
     const way = wayOfRow(layout, row);
     const { kind, rows: [first] } = layout.hill.ways[way];
     const ends = layout.hill.rows[row].map((spot) => layout.spots[spot][0]);
     const middle = (Math.min(...ends) + Math.max(...ends)) / 2;
-    if (Math.abs(x - middle) > (Math.max(...ends) - Math.min(...ends)) / 2 + 1.7) return null;
+    if (Math.abs(ax - middle) > (Math.max(...ends) - Math.min(...ends)) / 2 + 1.7) return null;
     // A bend has its two mouths one above the other.
     if (kind === 'bend') return open(layout, way, row === first ? 0 : 1);
-    return open(layout, way, x < middle ? 0 : 1);
+    return open(layout, way, ax < middle ? 0 : 1);
   }
   return null;
 }
@@ -77,7 +84,7 @@ export function targetAt(layout, plane, { outside, pip }) {
  */
 export function arrowAt(layout, { way, side }) {
   const [x, y, z] = layout.mouths[way][side];
-  return [x, y + AIM, z + 0.3];
+  return [x, y + AIM, z + FORWARD];
 }
 
 /** The arrows of the ways in that are open, and which way each points. @param {Layout} layout */
