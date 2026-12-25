@@ -84,6 +84,15 @@ export function createVisit(level, options = {}) {
     helped(given) {
       step = Math.max(step, given);
     },
+    /** What the moves cannot tell, for a level that is kept. @returns {import('../contracts.js').Seen} */
+    seen: () => ({ turns, returned, step, looks: [...looks] }),
+    /** After the kept moves were told again. @param {import('../contracts.js').Seen} kept */
+    restore(kept) {
+      turns = kept.turns;
+      returned = kept.returned;
+      step = kept.step;
+      for (const look of kept.looks) looks.add(look);
+    },
     /** @returns {string[]} the moments of this visit, in the order of `FEATS`; none before it is solved */
     moments() {
       if (options.replay || !line[line.length - 1]?.won) return [];

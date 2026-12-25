@@ -57,3 +57,13 @@ test('own hills are merged place by place: the one that changed, and of two the 
   assert.deepEqual(mergeSaves(base, at(null), at(hill(30))).hills[0], hill(30));
   assert.deepEqual(mergeSaves(base, at(hill(30)), at(null)).hills[0], hill(30));
 });
+
+test('the half-played level: what this tab left, if it changed it, else the other tab’s', () => {
+  const mine = { level: 3 };
+  const other = { level: 7 };
+  const base = save({ halfway: null });
+  assert.equal(mergeSaves(base, base, save({ halfway: other })).halfway, other);
+  assert.equal(mergeSaves(base, save({ halfway: mine }), save({ halfway: other })).halfway, mine);
+  // Solved here after it was stored: it does not come back from the other tab.
+  assert.equal(mergeSaves(save({ halfway: mine }), base, save({ halfway: mine })).halfway, null);
+});

@@ -122,6 +122,8 @@ The rules know everything from the first version. The board, the sounds, the wor
 - Two fingers on two buttons do not zoom the page: the buttons would be out of the picture and the board would not give them back. The child's screens and dialogs take no pinch; the grown-ups corner and the privacy page do. A page that is zoomed all the same can be pinched back anywhere.
 - A dialog that goes on below its foot shows an arrow there: a phone draws no scroll bar. In the grown-ups corner a tab also brings what it opens into view.
 - A second tap that comes right after the first, at the same place, does nothing when another button has come there meanwhile. A child that taps Home three times stays on the start screen and is not in the list of languages.
+- A finger that slides while it taps a button still means it, up to 30 px and as long as it is still on the button. A browser alone gives such a tap up after about 15 px.
+- The card after a level comes by itself, maybe under a finger that is still tapping. Its buttons count after half a second without taps, or after two seconds. A key counts at once.
 
 | Something that cannot be done | What happens |
 | --- | --- |
@@ -131,7 +133,7 @@ The rules know everything from the first version. The board, the sounds, the wor
 
 Never a buzzer, a cross or "wrong".
 
-**Step back** takes back one push, without limit, also in the middle of a movement: whoever came out goes back in at that end. It goes quicker than a push. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position.
+**Step back** takes back one push, without limit, also in the middle of a movement: whoever came out goes back in at that end. It goes quicker than a push. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position. So does closing or reloading the page, which an iPad also does by itself with a page in the background: the game comes up with its start screen, and the level that was half played goes on where it was, Step back and all, from Play or the map. The save keeps the last one only, as Pip's Wind-Ups does. One that no longer fits the level starts fresh. A hill of one's own is not kept half way: it is played again from its shake.
 
 **Help comes in three steps,** one for each tap on the help button:
 1. This tunnel is where something can be done: it lights up. With two outside also: with that one.

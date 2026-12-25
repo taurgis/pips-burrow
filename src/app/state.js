@@ -111,6 +111,11 @@ export function createState(parts, { onApplied, onCrash, onTakenOver }) {
       if (Object.keys(patch).length) change(patch);
       return { isNew, earned };
     },
+    /** The half-played level: written at once, for the page may be dropped any moment. No screen shows it. */
+    keepHalfway(halfway) {
+      save = { ...save, halfway };
+      if (write()) takeOver();
+    },
     /** Hold these fields until `store()`: for what changes often and shows nowhere by itself. */
     keep(patch) {
       save = { ...save, ...patch };

@@ -127,5 +127,6 @@ export function createSession(level) {
     get turns() { return turns; },
     get backs() { return backs; },
     get canUndo() { return history.length > 0; },
+    get moves() { return history.map((past) => past.turn?.push ?? null); },
   };
 }

@@ -142,13 +142,19 @@
  * undone. **No position is ever lost,** so nothing here can be hopeless. `look(ms)` works on the
  * shortest way from here for at most that long and says whether it has finished looking; until then
  * `best` and `help` answer null. When nothing short was found, `help` answers `{ back: true }`.
- * `right`: the homes that are right, for the lamps.
+ * `right`: the homes that are right, for the lamps. `moves`: the pushes that led here, null for Again.
  */
 /** @typedef {{ level: Level, hill: Hill, crew: readonly Figure[], readonly state: State, readonly solved: boolean,
  *              readonly right: number[], peek(push: Push): Peek, play(push: Push): Turn | null,
  *              undo(): Turn | null, again(): boolean, look(ms: number): boolean,
  *              best(): Push | null, help(): Help | null, readonly helped: number, readonly turns: number,
- *              readonly backs: number, readonly canUndo: boolean }} Session */
+ *              readonly backs: number, readonly canUndo: boolean, readonly moves: readonly (Push | null)[] }} Session */
+
+/** What a visit has seen that its moves cannot tell (`core/feats.js`). */
+/** @typedef {{ turns: number, returned: boolean, step: number, looks: string[] }} Seen */
+
+/** A half-played level as saved (`app/kept-level.js`). `at`: where `moves` lead, to know it still fits. */
+/** @typedef {{ level: number, moves: number[], at: string, who: 0|1, seen: Seen }} Halfway */
 
 /* ---------------------------------------------------------------- the picture */
 

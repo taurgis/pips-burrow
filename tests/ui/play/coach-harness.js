@@ -7,9 +7,9 @@ import { createCoach } from '../../../src/ui/play/coach.js';
 
 /**
  * @param {number|import('../../../src/contracts.js').Level} which
- * @param {{ isNew?: boolean, known?: Record<string, number> }} [options]
+ * @param {{ isNew?: boolean, resumed?: boolean, known?: Record<string, number> }} [options]
  */
-export function visit(which, { isNew = true, known = {} } = {}) {
+export function visit(which, { isNew = true, resumed = false, known = {} } = {}) {
   setLocale('en');
   const level = typeof which === 'number' ? LEVELS[which - 1] : which;
   const session = createSession(level);
@@ -38,7 +38,7 @@ export function visit(which, { isNew = true, known = {} } = {}) {
     },
   }));
 
-  coach.start(level, { resumed: false, isNew });
+  coach.start(level, { resumed, isNew });
   sync();
 
   const at = {

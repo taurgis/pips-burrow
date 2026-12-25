@@ -34,6 +34,13 @@ test('a level with help does not count, also with help that came by itself', () 
   assert.equal(waited.saved.home, undefined);
 });
 
+test('a level that was kept over a reload shows no hand for the first push and does not count', () => {
+  const at = visit(2, { isNew: true, resumed: true });
+  assert.equal(at.hand(), null);
+  at.solve();
+  assert.equal(at.saved.home, undefined);
+});
+
 test('nor one that took more than three times the fewest pushes', () => {
   const at = visit(2);
   for (let i = 0; i < 5; i += 1) {

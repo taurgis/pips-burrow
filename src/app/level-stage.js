@@ -47,6 +47,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
       known: (idea) => state().save.help[idea] ?? 0,
       onKnown: (idea, times) => state().change({ help: { ...state().save.help, [idea]: times } }),
       releaseFingers: () => input.release(),
+      halfway: { get: () => state().save.halfway, set: (next) => state().keepHalfway(next) },
     });
     const input = createHoldInput(canvas, {
       onDown: game.down, onMove: game.move, onUp: game.up, onCancel: game.cancelFinger,
