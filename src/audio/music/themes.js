@@ -35,42 +35,42 @@ const song = (id, { band, level = 1, reverb, home }) => {
 export const THEMES = deepFreeze({
   // Start screen: thumb piano over plucked guitar, a small shaker.
   menu: song('menu', {
-    reverb: 0.38, level: 1.02,
+    reverb: 0.38, level: 1.472,
     band: { lead: 'kalimba', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'clarinet', top: 'celesta', shaker: true, swing: 0.05, pad: true, low: 0.62 },
   }),
   // Flower meadow: a bouncing marimba, plucked strings, a wood block.
   meadow: song('meadow', {
-    reverb: 0.32, level: 1.09,
+    reverb: 0.32, level: 1.419,
     band: { lead: 'marimba', lead2: 'kalimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', wood: true, pad: true, low: 0.62 },
   }),
   // Vegetable garden: a cheeky clarinet, ukulele, a brush, a light swing.
   patch: song('patch', {
-    reverb: 0.32, level: 0.89,
+    reverb: 0.32, level: 1.609,
     band: { lead: 'clarinet', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', shaker: true, pad: true, swing: 0.14, low: 0.66 },
   }),
   // Under the tree roots: celesta on tiptoe, a low clarinet, wooden taps.
   roots: song('roots', {
-    reverb: 0.5, level: 1,
+    reverb: 0.5, level: 1.239,
     band: { lead: 'celesta', lead2: 'kalimba', keys: 'pizz', arp: 'kalimba', counter: 'clarinet', top: 'celesta', wood: true, pad: true, low: 0.58 },
   }),
   // The stream, three quarter time: flute over a harp.
   stream: song('stream', {
-    reverb: 0.48, level: 0.72,
+    reverb: 0.48, level: 0.836,
     band: { lead: 'flute', lead2: 'felt', keys: 'pizz', arp: 'kalimba', counter: 'clarinet', top: 'celesta', pad: true, low: 0.58 },
   }),
   // Autumn wood: a marching clarinet for the bassoon, short strings, a hand drum.
   autumn: song('autumn', {
-    reverb: 0.34, level: 0.83,
+    reverb: 0.34, level: 1.443,
     band: { lead: 'clarinet', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', wood: true, pad: true, low: 0.66 },
   }),
   // Evening in the burrow: the celesta as a music box, soft piano.
   evening: song('evening', {
-    reverb: 0.5, level: 1.12,
+    reverb: 0.5, level: 1.569,
     band: { lead: 'celesta', lead2: 'felt', keys: 'pad', arp: 'kalimba', counter: 'clarinet', top: 'celesta', low: 0.55 },
   }),
   // Party on the hill: the organ as an accordion, marimba for the xylophone.
   feast: song('feast', {
-    reverb: 0.34, level: 0.95,
+    reverb: 0.34, level: 1.124,
     band: { lead: 'organ', lead2: 'marimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', shaker: true, wood: true, swing: 0.05, pad: true, low: 0.62 },
   }),
 });
