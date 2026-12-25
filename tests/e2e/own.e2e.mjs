@@ -117,8 +117,11 @@ test('made, shaken, played, changed, kept over a reload and emptied, by touch', 
   await page.tap(key('back'));
   await page.tap(key('empty-1'));
   assert.equal((await stored(page)).hills[0], null);
+  // Each comes where the other was: sooner than this it is the same tap (ui/base/ghost-taps.js).
+  await page.waitForTimeout(500);
   await page.tap(key('restore-1'));
   assert.equal((await stored(page)).hills[0].rows.length, 3);
+  await page.waitForTimeout(500);
   await page.tap(key('empty-1'));
   await reload(page);
   assert.equal((await stored(page)).hills[0], null);
