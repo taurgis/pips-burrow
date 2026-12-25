@@ -23,6 +23,17 @@ export const REST_MS = 350;
 
 const same = (a, b) => a?.way === b?.way && a?.side === b?.side && a?.who === b?.who;
 
+/** What a finger there would have hold of (contracts.js, `HoldHandlers`): 2 a way in, 1 somebody,
+ *  0 nothing. A board that fails has nothing. @param {import('../contracts.js').Board} board */
+export function gripAt(board, x, y) {
+  let grip = /** @type {0|1|2} */ (0);
+  guard(() => {
+    const target = board.at(x, y);
+    if (target) grip = 'way' in target ? 2 : 1;
+  });
+  return grip;
+}
+
 /**
  * @param {Object} deps
  * @param {import('../contracts.js').Board} deps.board

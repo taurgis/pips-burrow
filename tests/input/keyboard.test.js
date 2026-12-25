@@ -75,7 +75,7 @@ test('levels 1 to 10 are solved with arrows and Enter alone', () => {
     const { canvas, press } = page();
     const stops = () => ways.map((way) => board.screenOf(way));
     createHoldInput(/** @type {any} */ (canvas), {
-      onDown: touch.down, onMove: touch.move, onUp: touch.up, onCancel: touch.cancel, onBack() {}, stops,
+      onDown: touch.down, onMove: touch.move, onUp: touch.up, onCancel: touch.cancel, grip: () => 0, onBack() {}, stops,
     });
 
     /** Where the ring stands: the input starts at the first stop. */

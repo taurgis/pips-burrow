@@ -40,3 +40,24 @@ test('quick taps on Home and on the way back open nothing on the screen that fol
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+test('a palm that rests on the grass does not stop another finger', { timeout: 90_000 }, async () => {
+  const { context, page, problems } = await game.open(PORTRAIT);
+  await resume(page, SOLVED);
+  await page.tap(key('play'));
+  await opened(page, 13);
+  const palm = { x: 14, y: PORTRAIT.height * 0.8, id: 0 };
+  const way = await page.evaluate(() => window.__pip.screenOf({ way: 0, side: 0 }));
+  const hand = await context.newCDPSession(page);
+  const send = (type, points) => hand.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  await send('touchStart', [palm]);
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__pip.busy()), false, 'the palm alone pushed');
+  // A second finger taps and is lifted: `touchEnd` with a point lifts that one alone.
+  await send('touchStart', [palm, { ...way, id: 1 }]);
+  await send('touchEnd', [{ ...way, id: 1 }]);
+  await page.waitForFunction(() => window.__pip.busy(), null, { timeout: 2000 });
+  await send('touchEnd', [palm]);
+  assert.deepEqual(problems, []);
+  await context.close();
+});

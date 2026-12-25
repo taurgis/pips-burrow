@@ -44,3 +44,51 @@ test('a finger that moves over the hill starts no gesture of the browser', () =>
   input.dispose();
   assert.ok(!listeners.has('touchmove'));
 });
+
+/** A canvas and its handlers: what lies under a finger is said by `x`, 0 grass, 1 somebody, 2 a way in. */
+function held() {
+  const listeners = new Map();
+  const mark = { style: {}, hidden: true, setAttribute() {}, remove() {} };
+  const canvas = {
+    ownerDocument: {
+      body: { appendChild() {} }, createElement: () => mark, addEventListener() {}, removeEventListener() {},
+    },
+    addEventListener: (name, listener) => listeners.set(name, listener),
+    removeEventListener() {},
+  };
+  const said = [];
+  const note = (what) => (x) => said.push(x === undefined ? what : `${what} ${x}`);
+  createHoldInput(/** @type {any} */ (canvas), {
+    grip: (x) => /** @type {0|1|2} */ (x), onDown: note('down'), onMove: note('move'), onUp: note('up'), onCancel: note('cancel'),
+    stops: () => [], onBack() {},
+  });
+  const send = (type, id, x = 0) => listeners.get(type)({ pointerId: id, button: 0, clientX: x, clientY: 0 });
+  return { said, send };
+}
+
+test('a palm on the grass gives way to a finger on a way in', (t) => {
+  globalThis.window = /** @type {any} */ ({ cancelAnimationFrame() {}, requestAnimationFrame: () => 1 });
+  t.after(() => { delete globalThis.window; });
+  const { said, send } = held();
+  send('pointerdown', 1, 0);
+  // A second finger on nothing changes nothing.
+  send('pointerdown', 2, 0);
+  send('pointerdown', 3, 2);
+  send('pointerup', 1, 0);
+  send('pointerup', 3, 2);
+  assert.deepEqual(said, ['down 0', 'cancel', 'down 2', 'up 2']);
+});
+
+test('a finger that holds a way in keeps it, also one that slid there from the grass', (t) => {
+  globalThis.window = /** @type {any} */ ({ cancelAnimationFrame() {}, requestAnimationFrame: () => 1 });
+  t.after(() => { delete globalThis.window; });
+  const { said, send } = held();
+  send('pointerdown', 1, 2);
+  send('pointerdown', 2, 2);
+  send('pointerup', 1, 2);
+  send('pointerdown', 3, 0);
+  send('pointermove', 3, 2);
+  send('pointerdown', 4, 2);
+  send('pointerup', 3, 2);
+  assert.deepEqual(said, ['down 2', 'up 2', 'down 0', 'up 2']);
+});

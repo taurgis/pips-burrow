@@ -6,6 +6,7 @@
 
 import { createSession } from '../core/session.js';
 import { createHoldInput } from '../input/HoldInput.js';
+import { gripAt } from './touch.js';
 import { placeFor } from '../render/places/index.js';
 import { createEngine } from '../render/engine/Engine.js';
 import { createBoard } from '../render/scene/BoardScene.js';
@@ -49,7 +50,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
     });
     const input = createHoldInput(canvas, {
       onDown: game.down, onMove: game.move, onUp: game.up, onCancel: game.cancelFinger,
-      stops: game.stops, onBack: game.undo,
+      grip: (x, y) => gripAt(board, x, y), stops: game.stops, onBack: game.undo,
     });
     // A level on the screen switches it on.
     input.setEnabled(false);
