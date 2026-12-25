@@ -44,6 +44,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/travel/index.js` | `planPush(layout, turn, { crew, t0, calm, from, brisk })` → `TravelPlan`; `planBack`: a step back as a push from the other side; `leanOf(layout, push, k, { crew, state })` → the poses under a finger; `restOf(layout, state, { crew })` → where everybody stands. `pushSteps` and `backSteps` are the same in small steps. `body.js`: the balls of each animal in each `how`. No Three.js |
 | `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
 | `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included |
