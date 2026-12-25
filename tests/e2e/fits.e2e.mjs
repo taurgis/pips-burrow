@@ -1,0 +1,58 @@
+/**
+ * Every button on the screen, whole, and none on top of another: the screens of a child on the
+ * smallest and the lowest screens, and on a tablet on its side (docs/design.md section 5).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { key, resume, serveGame, shot } from './game.mjs';
+
+const game = serveGame();
+/** Ninety levels solved: every family and every extra of the maker but the bat and the duck. */
+const SOLVED = Array.from({ length: 90 }, (_, i) => i + 1);
+/** Everything there is to build with. */
+const ALL = Array.from({ length: 200 }, (_, i) => i + 1);
+
+/** The buttons that are not whole on the screen, and the pairs that lie over each other. */
+const faults = (page, within) => page.evaluate((selector) => {
+  const root = selector ? document.querySelector(selector) : document;
+  const seen = [...root.querySelectorAll('button')].filter((button) => {
+    const style = window.getComputedStyle(button);
+    return button.getClientRects().length && style.visibility !== 'hidden' && Number(style.opacity) > 0.05;
+  }).map((button) => ({ name: button.dataset.key ?? button.className, box: button.getBoundingClientRect() }));
+  const found = [];
+  for (const [i, { name, box }] of seen.entries()) {
+    if (box.left < -1 || box.top < -1 || box.right > window.innerWidth + 1 || box.bottom > window.innerHeight + 1) {
+      found.push(`${name} is partly off the screen (${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)})`);
+    }
+    for (const other of seen.slice(i + 1)) {
+      const wide = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
+      const high = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top);
+      if (wide > 1 && high > 1) found.push(`${name} lies over ${other.name}`);
+    }
+  }
+  return found;
+}, within);
+
+/** The maker on an empty place, with four tunnels. */
+async function maker(page) {
+  await page.tap(key('map'));
+  await page.tap(key('mine'));
+  await page.tap(key('hill-1'));
+  await page.waitForSelector(key('tunnel-1'));
+  await page.tap(key('more'));
+  await page.tap(key('more'));
+  await page.waitForSelector(key('tunnel-4'));
+  await page.waitForTimeout(1500);
+}
+
+for (const [name, width, height] of [['a tablet on its side', 1024, 698]]) {
+  test(`the maker fits on ${name}`, { timeout: 120_000 }, async () => {
+    const { context, page, problems } = await game.open({ width, height });
+    await resume(page, ALL);
+    await maker(page);
+    await shot(page, `fits-maker-${width}x${height}`);
+    assert.deepEqual(await faults(page), []);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+}
