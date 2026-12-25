@@ -4,30 +4,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { challengeWords } from '../../src/ui/base/parental-gate.js';
-import { key, LANDSCAPE, PORTRAIT, serveGame, shot } from './game.mjs';
+import { key, LANDSCAPE, passGate, PORTRAIT, serveGame, shot } from './game.mjs';
 
 const game = serveGame();
-
-/** Every sum the gate can ask. */
-const sums = () => {
-  const all = [];
-  for (let a = 6; a <= 58; a++) {
-    for (let b = 6; b <= 58; b++) {
-      if (a <= 9 && b <= 9) all.push({ kind: 'times', a, b, answer: a * b });
-      if (a >= 13 && b >= 13) all.push({ kind: 'plus', a, b, answer: a + b });
-    }
-  }
-  return all;
-};
-
-/** Do the sum, as the grown-up would. */
-async function answerGate(page) {
-  const asked = (await page.locator('.gate-sum').textContent()).replace(/\s*=.*$/, '');
-  const { answer } = sums().find((sum) => challengeWords(sum, 'nl').words === asked);
-  for (const digit of String(answer)) await page.click(key(`gate-${digit}`));
-  await page.click(key('gate-ok'));
-}
 
 for (const [name, viewport] of [['phone', PORTRAIT], ['tablet', LANDSCAPE]]) {
   test(`${name}: the privacy page opens from the corner and offline by its own address`, { timeout: 120_000 }, async () => {
@@ -39,7 +18,7 @@ for (const [name, viewport] of [['phone', PORTRAIT], ['tablet', LANDSCAPE]]) {
 
     await page.click(key('settings'));
     await page.click(key('grownups'));
-    await answerGate(page);
+    await passGate(page);
     await page.click(key('tab-about'));
     await shot(page, `privacy-about-${name}`);
     const [privacy] = await Promise.all([context.waitForEvent('page'), page.click(key('privacy'))]);

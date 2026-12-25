@@ -248,7 +248,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **Fingers.** Every half of a tunnel is at least 60 px high and 100 px wide, also with five tunnels on 320x568. Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
-**No gesture of the browser.** A finger that moves over the board is stopped from becoming a swipe of the page (`touchmove` in `input/HoldInput.js`): after a quick one, the next tap on a button was lost.
+**No gesture of the browser.** A finger that moves over the board is stopped from becoming a swipe of the page (`touchmove` in `input/HoldInput.js`): after a quick one, the next tap on a button was lost. A zoomed page keeps its gestures, so that it can be pinched back (`ui/base/zoom.js`).
 
 **Hill on the screen.** An animal is at least 34 px wide on 320x568 with five tunnels, and 48 px on 390x844 with three. On its side the buttons are at the sides, so that the hill gets the height; on a tablet too.
 

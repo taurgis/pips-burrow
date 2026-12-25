@@ -6,6 +6,7 @@
  * step back. A first version from package A0: B1 takes it over.
  */
 
+import { isZoomed } from '../shared/zoom.js';
 import './input.css';
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
@@ -110,8 +111,13 @@ export function createHoldInput(canvas, handlers) {
   // A finger that rests is the heart of this game: no menu comes up under it.
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // A finger that swipes over the hill must not leave a browser gesture behind: after one, the
-  // next tap on a button was lost. Pointer events come all the same.
-  const still = (/** @type {Event} */ event) => event.preventDefault();
+  // next tap on a button was lost. Pointer events come all the same. A zoomed page keeps its
+  // gestures, or two fingers on the board could not put it back.
+  const still = (/** @type {Event} */ event) => {
+    // Not cancelable: the browser is busy zooming back, and asking would only be noted as an error.
+    if (event.cancelable === false || isZoomed(canvas.ownerDocument.defaultView)) return;
+    event.preventDefault();
+  };
   canvas.addEventListener('touchmove', still, { passive: false });
 
   /** Stand the ring on a stop, and lean there. @param {ScreenPoint} stop */

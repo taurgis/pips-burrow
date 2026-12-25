@@ -36,6 +36,11 @@ test('a finger that moves over the hill starts no gesture of the browser', () =>
   let prevented = false;
   move.listener({ cancelable: true, preventDefault: () => { prevented = true; } });
   assert.ok(prevented);
+  // A zoomed page keeps its gestures: two fingers on the board have to be able to put it back.
+  prevented = false;
+  canvas.ownerDocument.defaultView = { visualViewport: { scale: 2 } };
+  move.listener({ cancelable: true, preventDefault: () => { prevented = true; } });
+  assert.ok(!prevented);
   input.dispose();
   assert.ok(!listeners.has('touchmove'));
 });
