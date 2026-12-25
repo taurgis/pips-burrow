@@ -181,7 +181,7 @@ Pip travels from the flower meadow to the party on the hill.
 | Otter | Lopes with a round back, tail low | [Slides down on its belly](https://a-z-animals.com/articles/why-river-otters-run-and-slide-across-ice-and-mud-all-year-long/) and stands up | Stands up to look round |
 | Shelduck | Waddles, head going along with each step | Flutters down with open wings | Shakes its tail |
 | Bat | [Walks on its wrists and hind feet](https://cob.silverchair.com/jeb/article/209/9/1725/16963/Terrestrial-locomotion-of-the-New-Zealand-short), wings folded; [turns over](https://cob.silverchair.com/jeb/article/212/7/945/19086/Bats-go-head-under-heels-the-biomechanics-of) to hang head down in its place | Lets itself fall, opens its wings and flutters down | Folds and unfolds a wing |
-| Pip | Trots on four paws, tail hanging low behind; lower under a roof, ears close | Gathers, leaps and lands front paws first | Sits when he stops, in a tunnel too, his tail round his side, and talks and waves a front paw; hops upright when he cheers; otherwise as in every Pip game |
+| Pip | Trots on four paws, tail hanging low behind; lower under a roof, ears close | Gathers, leaps and lands front paws first | Sits when he stops, in a tunnel too, his tail round his side, and talks and holds a front paw out before him; under a roof he tramples for joy, ears spread and tail sweeping; his moods as below (section 8) |
 
 - **A jump is that animal's jump.** It crouches, shoves off with its hind feet, which trail behind, takes the ground with its front feet and gives. Badger, hedgehog and mole, who hardly jump, make a short heavy hop. The duck and the bat beat their wings.
 - **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.
@@ -191,7 +191,7 @@ Pip travels from the flower meadow to the party on the hill.
 - **A family that is together celebrates in its own way,** for a moment, in its place: rabbits thump, moles wave their hands, hedgehogs bristle, toads puff up, otters hold hands, shelducks wag, bats sway.
 
 ### Nobody passes through anybody
-- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43 (but where he only sits in the open a mood may wave a paw further out). Places are wider than that.
+- Every animal stays within 0.46 of its middle, wherever it goes, Pip within 0.43 (but where he is on his own in the open a mood has his whole body: he leaps for joy, bows and lies down, his tail far behind him). Places are wider than that.
 - Leaps are thrown like a ball: first to the front, then down.
 - With two outside, whoever comes or goes walks round the other one, in front of it. At the gate of a shaft it can also go behind, under the lowest floor.
 - A hole that a shaft goes through has a lid, which slides open only while somebody climbs through it.
@@ -200,6 +200,20 @@ Pip travels from the flower meadow to the party on the hill.
 ## 8. Pip and rewards
 
 Pip is one of the animals in the hill and the guide at the same time, in his scarf. He is never sorted: he is the one who has to be outside again. While he is in a tunnel he goes on talking from there. He never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown.
+
+**He moves as a fox does** ([research/fox-motion.md](research/fox-motion.md)), with his feelings in his ears, tail, back and mouth and no waving arm:
+
+| When | What he does |
+| --- | --- |
+| Waiting | Sits and breathes, looks round, blinks; now and then he sniffs, washes a paw, shakes or stretches |
+| Waving | A paw held out before him with a bent wrist |
+| Pointing | Looks first, then points, then looks at the child |
+| Cheering | In the open two pounces, each with a play bow, his flank turned to the child and his face with it, so that it can be seen; under a roof he tramples |
+| Something is not right | Ears down, head low, a paw before his nose; then his eyes open and he looks up at the child |
+| Tired | A yawn, then down on his belly, chin on his paws, tail round |
+| Shaking | Stands up, and it runs from his head to his tail |
+
+A paw on the floor never slides: it steps, and two paws never do the same at the same moment. In calm motion a mood is one still pose.
 
 - **Ordinary level.** Everybody cheers in their own way, a low card with one large Next and a small Again. No prize, no counter.
 - **Pip's hill.** When all ten levels of a part are solved, a guest digs a burrow of its own in Pip's hill. Every guest is a real animal that lives in the ground or in a bank. A tap makes it do something of its own, and where it is small on the screen the picture comes closer while it does. With calm motion the picture stays and the guest is only heard.
