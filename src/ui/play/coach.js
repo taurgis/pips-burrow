@@ -219,8 +219,11 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
       // The position at the start: figures are numbered in the order of the letters.
       const places = readLevel(next).rows.flat().length;
       const ids = [...letters].map((_, id) => id);
-      visit = (info.resumed && visits.get(next.id))
-        || newVisit(positionOf(letters, { spots: ids.slice(0, places), out: ids.slice(places) }));
+      const before = info.resumed ? visits.get(next.id) : undefined;
+      visit = before || newVisit(positionOf(letters, { spots: ids.slice(0, places), out: ids.slice(places) }));
+      // Kept from before a reload: the level is off its start, so no hand shows the first push, and
+      // nothing is known of how it went, so it does not count for its idea.
+      if (info.resumed && !before) Object.assign(visit, { moved: true, along: -1, helped: true });
       visit.pips = false;
       visits.set(next.id, visit);
       arriving = false;

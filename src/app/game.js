@@ -6,9 +6,7 @@
  * sound never ends a level.
  */
 
-import { createVisit } from '../core/feats.js';
 import { keyOf } from '../core/rules.js';
-import { createSession } from '../core/session.js';
 import { nextLevel } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
@@ -16,6 +14,7 @@ import { t } from '../i18n/index.js';
 import { createChoice } from './choice.js';
 import { createEnding } from './ending.js';
 import { guard, waited } from './guard.js';
+import { createKept, newPlay } from './kept-level.js';
 import { createOnward } from './onward.js';
 import { stopsOf, widest } from './stops.js';
 import { createPlaceAhead } from './place-ahead.js';
@@ -46,6 +45,7 @@ const LOOK_MS = 4;
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onMap
  * @param {() => void} [deps.releaseFingers]
+ * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  * @param {import('../contracts.js').PlayCallbacks['showPart']} [deps.showPart] the picture at the end of a part
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
@@ -56,19 +56,17 @@ const LOOK_MS = 4;
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
   known, onKnown, onHome, onMap, showPart, onMine, onHill, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
-  prepareAhead,
+  prepareAhead, halfway = { get: () => null, set() {} },
 }) {
   /** @type {Level|null} */
   let level = null;
   /** A hill of one's own is on the board: how to leave it, and how to see it again.
    *  @type {(import('./own-play.js').OwnPlay) | null} */
   let own = null;
-  /** The level on the screen: its session, what counts for a treasure, the positions it has had, and
-   *  who of the two outside goes in next.
-   *  @type {{ session: Session, visit: ReturnType<typeof createVisit>, seen: Set<string>, who: 0|1 } | null} */
+  /** The level on the screen. @type {import('./kept-level.js').Play | null} */
   let play = null;
   /** Levels that were left half way, so that they go on where they were. */
-  const left = new Map();
+  const kept = createKept(halfway);
   let done = false;
   /** A push whose picture is still running. */
   let turning = null;
@@ -88,8 +86,15 @@ export function createGame({
     ui.refused(why);
   }
 
+  /** After every change of a level: keep what a reload must not lose. A hill of one's own is not kept. */
+  const note = () => { if (play && !own) kept.note(play); };
+
   /** Who of the two outside goes in next. */
-  const choice = createChoice({ board, play: () => play, refuse: refused, sound, changed: (who) => ui.chosen(who) });
+  const changed = (who) => {
+    ui.chosen(who);
+    note();
+  };
+  const choice = createChoice({ board, play: () => play, refuse: refused, sound, changed });
 
   const touch = createTouch({
     board,
@@ -171,6 +176,7 @@ export function createGame({
     const key = keyOf(session.hill, session.state);
     const mine = { turn, seenBefore: seen.has(key) };
     seen.add(key);
+    note();
     turning = mine;
     guard(() => board.help(null));
     guard(() => board.hand(null));
@@ -199,6 +205,7 @@ export function createGame({
     // Null: Again was taken back, which has no story.
     const turn = play.session.undo();
     play.visit.back();
+    note();
     quiet();
     if (turn) {
       stepping = true;
@@ -221,6 +228,7 @@ export function createGame({
     touch.clear();
     if (!play.session.again()) return;
     play.visit.again();
+    note();
     quiet();
     guard(() => board.show(play.session.state));
     pointAtPip();
@@ -239,6 +247,7 @@ export function createGame({
     } else {
       choice.helped(given);
       guard(() => board.help(given));
+      note();
     }
     return given;
   }
@@ -259,9 +268,7 @@ export function createGame({
 
   /** Keep the level that is being left, when there is something to go on with. */
   function keep() {
-    if (!play || !level || own) return;
-    if (!done && (play.session.turns > 0 || play.session.helped > 0)) left.set(level.id, play);
-    else left.delete(level.id);
+    if (play && !own) kept.leave(play, done);
   }
 
   const { comingUp, elsewhere, onTheMap } = createOnward({ levels, solved, level: () => level.id });
@@ -281,15 +288,15 @@ export function createGame({
     keep();
     level = next;
     own = mine;
-    const kept = own ? undefined : left.get(level.id);
     const isNew = !own && !solved().includes(level.id);
-    play = kept ?? fresh(level, !isNew);
+    const opened = own ? { play: newPlay(level, true), resumed: false } : kept.open(level, !isNew);
+    play = opened.play;
     done = false;
     guard(() => board.setInsets(insets()));
     board.load(level, play.session.state, place);
     if (choice.two()) guard(() => board.choose(play.who));
     guard(() => audio.scene(level.place));
-    ui.start(level, Boolean(kept), isNew, ...own ? [{ title: t('play.mine') }] : []);
+    ui.start(level, opened.resumed, isNew, ...own ? [{ title: t('play.mine') }] : []);
     pointAtPip();
     sync();
     enter(newPlace);
@@ -299,13 +306,6 @@ export function createGame({
     const before = level?.place;
     const next = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
     begin(next, placeFor(next.place), before !== next.place, null);
-  }
-
-  /** @param {Level} next @param {boolean} replay */
-  function fresh(next, replay) {
-    const session = createSession(next);
-    const seen = new Set([keyOf(session.hill, session.state)]);
-    return { session, visit: createVisit(next, { replay }), seen, who: /** @type {0|1} */ (0) };
   }
 
   /** The level comes in. @param {boolean} newPlace */
@@ -324,7 +324,6 @@ export function createGame({
       ending.own(Boolean(own.tired()), fit);
       return;
     }
-    left.delete(level.id);
     ending.finish(level.id, play.visit.moments(), () => {
       fit();
       guard(() => ahead.ready(level, comingUp()));
@@ -368,7 +367,7 @@ export function createGame({
     },
     /** Progress was reset or restored: no level goes on where it was. */
     forget() {
-      left.clear();
+      kept.clear();
       play = null;
     },
     /** Where the keyboard can walk: every way in, and with two outside each of them. */

@@ -72,6 +72,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     feats: [],
     newest: null,
     help: {},
+    halfway: null,
     muted: true,
     soundChosen: false,
     mix: { master: 1, music: 1, sfx: 0.8 },
@@ -93,6 +94,7 @@ test('a missing save gives the defaults and writes nothing', () => {
 test('every field survives saving and loading', () => {
   installStorage();
   const save = {
+    halfway: { level: 6, moves: [0, -1, 5], at: 'rmmrp', who: 0, seen: { turns: 3, returned: true, step: 2, looks: ['0:1'] } },
     solved: [1, 2, 5],
     feats: ['shortest', 'own'],
     newest: { feat: 'own' },
@@ -334,6 +336,7 @@ test('reset takes the progress and leaves the choices and the play time', () => 
     feats: ['shortest'],
     newest: { part: 1 },
     help: { together: 3 },
+    halfway: { level: 3, moves: [0], at: 'rmp', who: 0, seen: { turns: 1, returned: false, step: 0, looks: [] } },
     leftHanded: true,
     parental: { limitMin: 15, breakEvery: 0 },
     playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
@@ -342,6 +345,7 @@ test('reset takes the progress and leaves the choices and the play time', () => 
   const next = resetProgress(save);
   assert.deepEqual([next.solved, next.feats, next.newest, next.help], [[], [], null, {}]);
   assert.deepEqual(next.hills, [null, null, null, null, null, null]);
+  assert.equal(next.halfway, null);
   assert.deepEqual(loadStore(), next);
   assert.equal(loadStore().playToday.seconds, 600);
   assert.equal(loadStore().leftHanded, true);
@@ -359,4 +363,24 @@ test('a save of the other Pip games is never read, changed or removed', () => {
   loadStore();
   assert.deepEqual([...storage.touched].sort(), [KEY, BACKUP]);
   for (const [key, value] of Object.entries(OTHERS)) assert.equal(storage.map.get(key), value, key);
+});
+
+test('a half-played level that cannot be trusted is dropped, and nothing else with it', () => {
+  const sound = { level: 6, moves: [0, 2], at: 'rmp', who: 0, seen: {} };
+  for (const halfway of [
+    'junk', { ...sound, level: 0 }, { ...sound, level: 2.5 }, { ...sound, moves: [] }, { ...sound, moves: [64] },
+    { ...sound, moves: [-2] }, { ...sound, moves: ['0'] }, { ...sound, moves: Array(1000).fill(0) },
+    { ...sound, at: 7 }, { ...sound, at: '' },
+  ]) {
+    stored({ solved: [1], halfway });
+    assert.equal(loadStore().halfway, null, JSON.stringify(halfway).slice(0, 80));
+    assert.deepEqual(loadStore().solved, [1]);
+  }
+  stored({ solved: [1], halfway: sound });
+  assert.deepEqual(loadStore().halfway.seen, { turns: 0, returned: false, step: 0, looks: [] });
+});
+
+test('a save from before half-played levels were kept loads as it was', () => {
+  stored({ solved: [1, 2], muted: false, soundChosen: true });
+  assert.deepEqual([loadStore().solved, loadStore().muted, loadStore().halfway], [[1, 2], false, null]);
 });

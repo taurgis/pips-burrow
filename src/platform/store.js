@@ -26,6 +26,8 @@ const HIGHEST_PART = Math.ceil(HIGHEST_LEVEL / LEVELS_PER_PART);
 /** The name of an idea (`Lesson.idea`). Any such name is kept, also one of a newer version. */
 const IDEA = /^[a-z][a-z0-9-]{0,23}$/;
 const HIGHEST_HELP = 9;
+/** Far more pushes and Agains than a child makes in one level. */
+const MOST_MOVES = 999;
 
 /** @typedef {import('../contracts.js').Earned} Earned */
 
@@ -36,6 +38,7 @@ const HIGHEST_HELP = 9;
  * @property {Earned | null} newest what was earned last
  * @property {Record<string, number>} help how often an idea went well without help, 0 to 9
  * @property {(import('../contracts.js').OwnHill | null)[]} hills the six places for hills of the child's own
+ * @property {import('../contracts.js').Halfway | null} halfway the level that was left half played
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -107,6 +110,29 @@ function helpByIdea(input) {
     .map(([idea, times]) => [idea, count(times, HIGHEST_HELP)]));
 }
 
+/** The half-played level. A doubtful one is dropped: the level then starts fresh. */
+function halfPlayed(input) {
+  if (!isObject(input) || !Number.isInteger(input.level) || input.level < 1 || input.level > HIGHEST_LEVEL) return null;
+  const moves = Array.isArray(input.moves) ? input.moves : [];
+  if (!moves.length || moves.length > MOST_MOVES) return null;
+  if (!moves.every((move) => Number.isInteger(move) && move >= -1 && move < 64)) return null;
+  if (typeof input.at !== 'string' || !/^[a-zA-Z#*]{1,64}$/.test(input.at)) return null;
+  const seen = isObject(input.seen) ? input.seen : {};
+  const looks = Array.isArray(seen.looks) ? seen.looks : [];
+  return {
+    level: input.level,
+    moves: [...moves],
+    at: input.at,
+    who: /** @type {0|1} */ (input.who === 1 ? 1 : 0),
+    seen: {
+      turns: count(seen.turns, 9999),
+      returned: seen.returned === true,
+      step: count(seen.step, 3),
+      looks: looks.filter((look) => typeof look === 'string' && /^\d{1,2}:[01]$/.test(look)).slice(0, 32),
+    },
+  };
+}
+
 /** Any value in, a complete and safe save out. A bad field falls back on its own. */
 function sanitize(input) {
   const raw = isObject(input) ? input : {};
@@ -118,6 +144,7 @@ function sanitize(input) {
     newest: achievement(raw.newest),
     help: helpByIdea(raw.help),
     hills: sanitizeHills(raw.hills),
+    halfway: halfPlayed(raw.halfway),
     muted: raw.soundChosen === true ? raw.muted === true : true,
     soundChosen: raw.soundChosen === true,
     mix: mix(raw.mix),
@@ -265,7 +292,7 @@ export function importSave(text) {
 
 /** Progress is gone; the grown-up's choices and today's play time stay. */
 export function resetProgress(save) {
-  const next = { ...save, solved: [], feats: [], newest: null, help: {}, hills: sanitizeHills([]) };
+  const next = { ...save, solved: [], feats: [], newest: null, help: {}, halfway: null, hills: sanitizeHills([]) };
   saveStore(next);
   return next;
 }
