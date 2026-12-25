@@ -16,6 +16,7 @@ import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createOwnCard } from './own-card.js';
 import { createPartEnd } from './part-end.js';
+import { createSettle } from './settle.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -71,6 +72,7 @@ export function buttonsFor(level, isNew) {
  */
 export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach } = {}) {
   const coach = /** @type {CoachForm} */ (makeCoach({ ...callbacks, onPipSay() {} }));
+  const settle = createSettle(globalThis.document);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
   /** @type {import('./card.js').Card | null} */
@@ -280,6 +282,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         : createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
       render();
       hud.node.append(card.node);
+      settle.come(card.node);
       card.primary.focus();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? own?.mood ?? 'cheer');
