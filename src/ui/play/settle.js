@@ -17,9 +17,10 @@ export function createSettle(page, now = () => performance.now()) {
   let open = true;
   // On the way down, so that the answer is there before the click.
   page?.addEventListener?.('pointerdown', (event) => {
-    // By when the finger landed: a slow device may hear of it late.
-    const at = event?.timeStamp ?? now();
-    open ||= at - last >= QUIET_MS || at - shown >= LATEST_MS;
+    // By when the finger landed: a slow device may hear of it late, after the card has come.
+    const at = Math.min(event?.timeStamp || Infinity, now());
+    // A finger that landed before the card came cannot have meant it.
+    open ||= at >= shown && (at - last >= QUIET_MS || at - shown >= LATEST_MS);
     last = at;
   }, true);
   return {

@@ -41,3 +41,20 @@ test('after a moment without taps, and after a while anyway, a tap counts; a key
   for (let at = 200; at < LATEST_MS; at += 200) long.tap(at);
   assert.equal(long.tap(LATEST_MS), true);
 });
+
+test('a slow device hears late of a tap from before the card: it does not count', () => {
+  let now = 5000;
+  let down = () => {};
+  let click = () => {};
+  const settle = createSettle({ addEventListener: (_, listener) => { down = listener; } }, () => now);
+  settle.come(/** @type {any} */ ({ addEventListener: (_, listener) => { click = listener; } }));
+  const tap = (at, landed) => {
+    now = at;
+    down({ timeStamp: landed });
+    let counts = true;
+    click({ detail: 1, preventDefault() {}, stopImmediatePropagation() { counts = false; } });
+    return counts;
+  };
+  assert.equal(tap(5200, 4900), false);
+  assert.equal(tap(6000, 5990), true);
+});
