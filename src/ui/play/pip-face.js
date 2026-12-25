@@ -20,8 +20,8 @@ export const FACE = /** @type {[string, Record<string, string|number>][]} */ ([
   ['circle', { cx: 76.5, cy: 50.5, r: 1.4, fill: '#fff' }],
   ['path', { d: 'm54 68 6-4 6 4-6 5z', fill: INK }],
   ['path', { d: 'M60 73v4m0 0c-4 5-9 4-11 1m11-1c4 5 9 4 11 1', fill: 'none', ...line(3), 'stroke-linecap': 'round' }],
+  ['path', { d: 'M72 95 97 97 90 103 96 110 77 109z', fill: '#19b8d0', ...line(4), 'stroke-linejoin': 'round' }],
   ['path', { d: 'M39 91c12 7 30 7 42 0l4 10c-15 9-35 9-50 0z', fill: '#19b8d0', ...line(4), 'stroke-linejoin': 'round' }],
-  ['path', { d: 'm77 99 12 12-16-2z', fill: '#ff6f61', ...line(3) }],
 ]);
 
 export function pipFace() {
