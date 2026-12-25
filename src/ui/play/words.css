@@ -1,0 +1,35 @@
+/**
+ * @file No word on a card or in Pip's bubble is cut in two. These rules win over
+ * play.css and the card's own styles, in every language.
+ */
+
+/* A button on the card is as wide as its longest word: "Nochmal" stays whole. */
+.play .play-card .btn span,
+.play .play-card .play-choices .btn span { word-break: normal; overflow-wrap: break-word; -webkit-hyphens: manual; hyphens: manual; }
+.play .play-card .play-choices .btn { min-width: -webkit-min-content; min-width: min-content; }
+
+/* Japanese for a child has spaces between its phrases: break there, also on a
+ * button and a title, not inside a word. */
+:root:lang(ja) .play :is(.play-card, .play-bubble) :is(h2, p, span) { word-break: keep-all; overflow-wrap: break-word; }
+/* Chinese breaks between any two characters, which reads well in a sentence. A
+ * button, a title and what is said about resting are short: those break at a
+ * mark. A long title carries an unseen space (U+200B) where it may break. */
+:root:lang(zh-Hans) .play .play-card h2,
+:root:lang(zh-Hans) .play .play-card .btn span,
+:root:lang(zh-Hans) .play .play-card .play-added,
+:root:lang(zh-Hans) .play .play-card .play-rest .play-line-text,
+:root:lang(zh-Hans) .play .play-card--part .play-line-text { word-break: keep-all; overflow-wrap: break-word; }
+
+/* A line beside its drawing gets all the room there is: a card beside the board is narrow. */
+.play .play-card .play-line { gap: 4px; padding-left: 0; padding-right: 0; }
+.play .play-line-text { max-width: 100%; }
+
+/* A phone on its side: the bubble and the card beside the board have no room
+ * for a long word at full size with a drawing on either side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play .play-bubble { flex-direction: column; gap: 0; padding-left: 2px; padding-right: 2px; font-size: 14px; }
+  .play .play-card { padding-left: 4px; padding-right: 4px; }
+  .play .play-card .play-line { font-size: 14px; }
+  .play .play-card .play-line .play-icon:first-child { width: 24px; height: 24px; }
+  .play .play-card .play-line--read .play-icon:last-child { width: 18px; height: 18px; }
+}
