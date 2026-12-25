@@ -19,6 +19,7 @@ import { actorInk, installToonShading, sceneInk } from './materials.js';
 import { createAutoQuality, QUALITY } from './quality.js';
 import { GRADE } from './tone.js';
 import { warmDraw } from './warm.js';
+import { watchShaders } from './watch-shaders.js';
 
 installToonShading();
 
@@ -48,6 +49,7 @@ export function describeDevice(renderer) {
  */
 export function createEngine(canvas, { quality } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  watchShaders(renderer, canvas);
   renderer.toneMapping = GRADE;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
