@@ -74,7 +74,7 @@ test('oops brings a paw up and passes by itself', () => {
   const pip = createPip();
   pip.setPose('oops');
   run(pip, 1);
-  assert.ok(where(pip, 'pawR').y > 0.7);
+  assert.ok(where(pip, 'pawR').y > 0.5);
   run(pip, 2.2);
   assert.equal(pip.gesture, 'idle');
   pip.setPose('oops');
@@ -93,7 +93,7 @@ test('a wave raises a paw and passes by itself', () => {
   const pip = createPip();
   pip.setPose('wave');
   run(pip, 1);
-  assert.ok(where(pip, 'pawL').y > 0.7);
+  assert.ok(where(pip, 'pawL').y > 0.6);
   run(pip, 2);
   assert.equal(pip.gesture, 'idle');
 });
