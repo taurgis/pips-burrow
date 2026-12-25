@@ -56,6 +56,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `input/HoldInput.js` | `createHoldInput(canvas, handlers)` → `HoldInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points |
+| `ui/play/words.css` | No word is to be cut in two on the card, in the bubble or about a break. Japanese breaks at its spaces; a short Chinese line at a mark or at an unseen space (`\u200b`) in the message |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins |
 
@@ -279,6 +280,7 @@ The first sketch of this game's own look and movement was in `reference/prototyp
 - **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
 - **Manifest.** `id: '/pips-burrow/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
 - **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Buttons in Safari before 26** do not stretch what is in them. Look at every button with a picture in WebKit.
 - **iOS 15 does not know a lookbehind in a regular expression.** One in a text helper breaks every text. `compat-lint` refuses it.
