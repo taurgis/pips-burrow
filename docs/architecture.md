@@ -247,7 +247,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once (`Engine.warm`, `Board.rehearse`): the first drawing of each kind of mesh and the shader programs of the shadows are what made the first level of the earlier games stutter. What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): **that one level only**. A level tapped on the start screen or the map that is not ready yet is made and drawn once in the same way while that screen is still there, and opens then (`level-stage.js`, `ready`). Meanwhile the figures of the start screen wait (`menus.js`): their longest steps came on top of the level's own when Play was tapped at once. The scenery of every place seen is kept.
 
-**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap.
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme, made a note at a time; the reverb in small steps after the first tap. How the notes sound (bodies, three tones for each seat, the playing rules of `express.js`, the room and the mix) is in `research/sound.md`.
 
 **Fingers.** Every half of a tunnel is at least 50 px high and 85 px wide on 320x568, also with five tunnels. A shaft's arrow is a target of 44 px high (`render/scene/targets.js`, `reach`). Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
