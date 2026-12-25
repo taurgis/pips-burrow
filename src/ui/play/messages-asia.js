@@ -12,7 +12,7 @@ export default {
   'zh-Hans': {
     home: '回到开头', level: '第{level}关', restart: '重来', undo: '退一步', help: '帮帮我', offer: '换一关',
     readAloud: '读给我听', solved: '大家都到家啦！', next: '下一关', again: '再来', map: '地图', done: '先玩到这儿',
-    goOn: '继续走吧', everyone: '现在大家都和Pip住在一起啦！', allDone: '整段旅程完成啦！',
+    goOn: '继续走吧', everyone: '现在大家都和Pip\u200b住在一起啦！', allDone: '整段旅程\u200b完成啦！',
     badger: '那里我钻不过去！', closed: '这里进不去。', queue: '一个一个来！', tryBack: '我们走远了。退一步吧？',
     canWait: '这个可以晚点再说。', tired: 'Pip累了。休息一下吧。', restBreak: '伸伸懒腰，喝口水吧！',
     lastOne: '玩完这一关就休息啦。', mine: '我的小山', mineAll: '我的小山', back: '返回', shake: '摇一摇', change: '修改',
