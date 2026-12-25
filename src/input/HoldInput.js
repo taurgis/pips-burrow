@@ -1,11 +1,14 @@
 /**
  * @file One finger on the hill, and the keyboard through the same calls
  * (contracts.js, `HoldHandlers`). `onDown` answers in the same frame, `onMove`
- * at most once a frame, a second finger changes nothing. The arrows walk along
+ * at most once a frame, a second finger changes nothing. One that lies on less
+ * than the next one comes down on gives way to it: a palm on the grass does not
+ * stop the game. The arrows walk along
  * the ways in and lean as a finger would, Enter or space pushes, Escape is a
  * step back. A first version from package A0: B1 takes it over.
  */
 
+import { isZoomed } from '../shared/zoom.js';
 import './input.css';
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
@@ -54,7 +57,8 @@ function nearest(stops, at) {
  */
 export function createHoldInput(canvas, handlers) {
   let enabled = true;
-  /** @type {{ id: number, at: PointerEvent }|null} */
+  /** The finger that plays: where it is now, and what it came down on (`grip`).
+   * @type {{ id: number, at: PointerEvent, had: 0|1|2 }|null} */
   let finger = null;
   let frame = 0;
   /** Where the keyboard's ring stands. @type {ScreenPoint|null} */
@@ -78,11 +82,20 @@ export function createHoldInput(canvas, handlers) {
     handlers.onCancel();
   }
 
+  const gripOf = (/** @type {PointerEvent} */ event) => handlers.grip(event.clientX, event.clientY);
+
   canvas.addEventListener('pointerdown', (event) => {
-    // Only the first finger, and of a mouse only the first button.
-    if (!enabled || finger || event.button > 0) return;
+    // Of a mouse only the first button.
+    if (!enabled || event.button > 0) return;
+    const had = gripOf(event);
+    if (finger) {
+      // Also by where it is now: a finger that slid from the grass to a tunnel has that tunnel.
+      if (had <= Math.max(finger.had, gripOf(finger.at))) return;
+      release();
+      handlers.onCancel();
+    }
     unlean();
-    finger = { id: event.pointerId, at: event };
+    finger = { id: event.pointerId, at: event, had };
     canvas.setPointerCapture?.(event.pointerId);
     handlers.onDown(event.clientX, event.clientY);
   });
@@ -110,8 +123,13 @@ export function createHoldInput(canvas, handlers) {
   // A finger that rests is the heart of this game: no menu comes up under it.
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // A finger that swipes over the hill must not leave a browser gesture behind: after one, the
-  // next tap on a button was lost. Pointer events come all the same.
-  const still = (/** @type {Event} */ event) => event.preventDefault();
+  // next tap on a button was lost. Pointer events come all the same. A zoomed page keeps its
+  // gestures, or two fingers on the board could not put it back.
+  const still = (/** @type {Event} */ event) => {
+    // Not cancelable: the browser is busy zooming back, and asking would only be noted as an error.
+    if (event.cancelable === false || isZoomed(canvas.ownerDocument.defaultView)) return;
+    event.preventDefault();
+  };
   canvas.addEventListener('touchmove', still, { passive: false });
 
   /** Stand the ring on a stop, and lean there. @param {ScreenPoint} stop */

@@ -54,7 +54,7 @@
 .play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-2); }
 .play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: 4px; font-family: var(--display); line-height: 1.1; }
 /* Never narrower than its longest word: the row wraps before a word is cut. */
-.play-card .play-choices .play-small { flex: 0 0 76px; min-width: min-content; min-height: var(--button); font-size: 13px; }
+.play-card .play-choices .play-small { flex: 0 0 76px; min-width: min-content; min-height: var(--button); font-size: 15px; }
 .play-card .play-choices .play-main { flex: 1 1 100px; min-width: min-content; max-width: 220px; font-size: 21px; }
 @media (max-width: 359px) {
   .play-card .play-choices .play-small { flex-basis: 66px; }
@@ -72,9 +72,28 @@
   .play-card .play-choices .play-main { order: -1; flex-basis: 100%; max-width: none; }
   .play-card .play-choices .play-small { flex: 1 1 0; }
 }
-/* A phone on its side is low: the picture gets less, the buttons stay in view. */
+/* A phone on its side is low: the card gets wider, so that its lines are fewer, a treasure stands
+ * beside its title and Next has its word beside its arrow. All of it stays in view. */
 @media (orientation: landscape) and (max-height: 500px) {
+  .play-card { flex-direction: row; flex-wrap: wrap; justify-content: center; width: clamp(232px, 40vw, 272px); gap: 4px; padding: 6px; font-size: 16px; }
+  .play-card > * { flex-basis: 100%; }
+  .play-card > h2 { flex: 1 1 0; min-width: 0; }
+  .play-card > .treasure-art { flex: none; }
+  .play-card h2 { font-size: 20px; }
   .play-picture { height: 96px; }
+  .play-card .play-choices { gap: 6px; }
+  .play-card .play-choices .play-main { flex-direction: row; gap: 6px; min-height: 56px; font-size: 20px; }
+  .play-card .play-choices .play-small { min-height: 52px; font-size: 14px; }
+}
+/* A small phone on its side, in the browser with its bars, has a little over 200px: the three ways
+ * on stand side by side. */
+@media (orientation: landscape) and (max-height: 300px) {
+  .play-card { width: min(272px, 48vw); font-size: 15px; }
+  .play-card h2 { font-size: 18px; }
+  .play-picture { height: 64px; }
+  .play-card .play-choices { flex-wrap: nowrap; }
+  .play-card .play-choices .play-main { order: 0; flex: 1 1 0; flex-direction: column; gap: 2px; font-size: 18px; }
+  .play-card .play-choices .play-small { flex: 0 0 62px; }
 }
 
 /* A tablet has room for larger words and buttons. */

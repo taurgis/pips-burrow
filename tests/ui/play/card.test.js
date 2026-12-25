@@ -108,4 +108,10 @@ test('the board is asked to stay clear of the card: below it upright, beside it 
   assert.deepEqual(at.ui.covers(), { right: 284 });
   Object.assign(node, { offsetLeft: 8 });
   assert.deepEqual(at.ui.covers(), { left: 280 });
+  // On the smallest phone on its side the card is wider than half the screen.
+  Object.assign(play, { clientWidth: 568, clientHeight: 232 });
+  Object.assign(node, { offsetTop: 80, offsetLeft: 263, offsetWidth: 295 });
+  assert.deepEqual(at.ui.covers(), { right: 305 });
+  Object.assign(node, { offsetLeft: 10 });
+  assert.deepEqual(at.ui.covers(), { left: 305 });
 });

@@ -123,6 +123,21 @@ export function createMaker(on) {
      * @param {{ left: {x: number, y: number}, right: {x: number, y: number} }[]} mouths of each row, on the screen
      */
     lay(mouths) {
+      // The room one tunnel has, from the picture itself.
+      const tall = mouths.length > 1 ? Math.abs(mouths[1].left.y - mouths[0].left.y) : 72;
+      const size = Math.max(44, Math.min(END, tall - 4));
+      const width = window.innerWidth;
+      const inner = mouths.map(({ left, right }) => {
+        // On a hill so narrow that no finger's width is left between them, the two stand apart.
+        const short = Math.max(0, 44 - (right.x - left.x - size)) / 2;
+        return {
+          lx: Math.max(2, Math.min(left.x - size / 2 - short, width - size)),
+          rx: Math.max(2, Math.min(right.x - size / 2 + short, width - size - 2)),
+        };
+      });
+      // Tunnels closer together than a button is high: every other pair of buttons stands further
+      // out, beside those of its neighbours and not on top of them.
+      const crowded = tall < size;
       mouths.forEach(({ left, right }, r) => {
         const [before, tunnel, after] = spots[r] ?? [];
         if (!tunnel) return;
@@ -131,14 +146,11 @@ export function createMaker(on) {
           element.style.width = `${Math.round(width)}px`;
           element.style.height = `${Math.round(height)}px`;
         };
-        // The room one tunnel has, from the picture itself.
-        const tall = mouths.length > 1 ? Math.abs(mouths[1].left.y - mouths[0].left.y) : 72;
-        const size = Math.max(44, Math.min(END, tall - 4));
-        const width = window.innerWidth;
-        const lx = Math.max(2, Math.min(left.x - size / 2, width - size));
-        const rx = Math.max(2, Math.min(right.x - size / 2, width - size - 2));
-        put(before, lx, left.y - size / 2, size, size);
-        put(after, rx, right.y - size / 2, size, size);
+        const { lx, rx } = inner[r];
+        const beside = [inner[r - 1], inner[r + 1]].filter(Boolean);
+        const out = crowded && r % 2 === 1;
+        put(before, out ? Math.max(2, Math.min(...beside.map((one) => one.lx)) - size - 2) : lx, left.y - size / 2, size, size);
+        put(after, out ? Math.min(width - size - 2, Math.max(...beside.map((one) => one.rx)) + size + 2) : rx, right.y - size / 2, size, size);
         put(tunnel, lx + size, left.y - tall / 2, Math.max(44, rx - lx - size), tall - 4);
       });
     },

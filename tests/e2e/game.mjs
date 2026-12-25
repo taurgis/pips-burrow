@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { exportSave } from '../../src/platform/store.js';
+import { challengeWords } from '../../src/ui/base/parental-gate.js';
 
 const SHOTS = process.env.PIP_SHOTS;
 export const PORTRAIT = { width: 375, height: 667 };
@@ -30,9 +31,10 @@ export function serveGame() {
     await server?.close();
   });
 
-  /** A fresh device, with a record of anything that went wrong. @param {{ width: number, height: number }} viewport */
-  game.open = async (viewport) => {
-    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL' });
+  /** A fresh device, with a record of anything that went wrong. @param {{ width: number, height: number }} viewport
+   *  @param {import('playwright').BrowserContextOptions} [more] */
+  game.open = async (viewport, more = {}) => {
+    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...more });
     await context.addInitScript(() => {
       window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
     });
@@ -57,6 +59,28 @@ export function serveGame() {
 export const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null);
 
 export const key = (name) => `[data-key="${name}"]`;
+
+/** Every sum the gate can ask. */
+const sums = () => {
+  const all = [];
+  for (let a = 6; a <= 58; a++) {
+    for (let b = 6; b <= 58; b++) {
+      if (a <= 9 && b <= 9) all.push({ kind: 'times', a, b, answer: a * b });
+      if (a >= 13 && b >= 13) all.push({ kind: 'plus', a, b, answer: a + b });
+    }
+  }
+  return all;
+};
+
+/** Do the sum, as the grown-up would, in Dutch. The keys are clicked without a place: on a low
+ *  screen the browser scrolls each one to the same spot, faster than a finger could follow. */
+export async function passGate(page) {
+  const asked = (await page.locator('.gate-sum').textContent()).replace(/\s*=.*$/, '');
+  const { answer } = sums().find((sum) => challengeWords(sum, 'nl').words === asked);
+  const click = (name) => page.locator(key(name)).evaluate((button) => button.click());
+  for (const digit of String(answer)) await click(`gate-${digit}`);
+  await click('gate-ok');
+}
 
 /** The numbers of the levels that are solved, as the game stored them. */
 export const solved = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-burrow.v1')).data.solved);

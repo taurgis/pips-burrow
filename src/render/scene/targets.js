@@ -26,25 +26,44 @@ function wayOfRow(layout, row) {
   return layout.hill.ways.findIndex((way) => way.kind !== 'shaft' && row >= way.rows[0] && row <= way.rows[1]);
 }
 
+/** The arrow of a shaft nearest to the finger. The one on top of the hill reaches twice as far up:
+ *  under it the top tunnel begins, and above it is only sky.
+ *  @param {Layout} layout @param {(z: number) => [number, number]} plane @param {number} reach */
+function shaftNear(layout, plane, reach) {
+  let found = null;
+  layout.hill.ways.forEach(({ kind }, way) => {
+    if (kind !== 'shaft') return;
+    for (const side of /** @type {const} */ ([0, 1])) {
+      const [ax, ay, az] = arrowAt(layout, { way, side });
+      const [x, y] = plane(az);
+      // Side 0 is the top one.
+      const off = !side && y > ay ? Math.max(0, y - ay - reach) : y - ay;
+      const far = Math.hypot(x - ax, off);
+      if (far < reach && (!found || far < found.far)) found = { way, side, far };
+    }
+  });
+  return /** @type {{ way: number, side: 0|1, far: number }|null} */ (found);
+}
+
 /**
  * @param {Layout} layout
  * @param {(z: number) => [number, number]} plane where the finger is, in the plane at depth z
- * @param {{ outside: number, pip: number|null }} who how many stand outside, and Pip's place among them
+ * @param {{ outside: number, pip: number|null, reach?: number }} who how many stand outside, Pip's place
+ *   among them, and half of the smallest thing a finger is asked to hit, in units of the hill
  * @returns {Target|null}
  */
-export function targetAt(layout, plane, { outside, pip }) {
+export function targetAt(layout, plane, { outside, pip, reach = 0 }) {
   // A finger on the arrow at the foot of a shaft means the shaft, also when somebody stands right before it:
   // between two shafts in a narrow hill there is no other place to stand.
-  for (let way = 0; way < layout.hill.ways.length; way += 1) {
-    if (layout.hill.ways[way].kind !== 'shaft') continue;
-    const [ax, ay, az] = arrowAt(layout, { way, side: 1 });
-    const [x, y] = plane(az);
-    if (Math.hypot(x - ax, y - ay) < 0.3) return open(layout, way, 1);
-  }
+  const near = shaftNear(layout, plane, reach);
+  const onArrow = shaftNear(layout, plane, 0.3);
+  if (onArrow?.side === 1) return open(layout, onArrow.way, 1);
   const [fx, fy] = plane(layout.outside[0][2]);
   for (let place = 0; place < outside; place += 1) {
     const [x, y] = layout.outside[place];
     if (Math.abs(fx - x) < 0.55 && fy > y - 0.3 && fy < y + 1.15) {
+      // The side of a figure that is nearer to the arrow is the shaft's, on a small screen.
+      if (near?.side === 1 && near.far < Math.hypot(fx - x, fy - y - AIM)) return open(layout, near.way, 1);
       return outside === 1 && pip === place ? { pip: true } : { who: /** @type {0|1} */ (place) };
     }
   }
@@ -69,12 +88,13 @@ export function targetAt(layout, plane, { outside, pip }) {
     const { kind, rows: [first] } = layout.hill.ways[way];
     const ends = layout.hill.rows[row].map((spot) => layout.spots[spot][0]);
     const middle = (Math.min(...ends) + Math.max(...ends)) / 2;
-    if (Math.abs(ax - middle) > (Math.max(...ends) - Math.min(...ends)) / 2 + 1.7) return null;
+    if (Math.abs(ax - middle) > (Math.max(...ends) - Math.min(...ends)) / 2 + 1.7) break;
     // A bend has its two mouths one above the other.
     if (kind === 'bend') return open(layout, way, row === first ? 0 : 1);
     return open(layout, way, ax < middle ? 0 : 1);
   }
-  return null;
+  // Nothing else is here: the sky or the grass, a little beside a shaft's small arrow.
+  return near ? open(layout, near.way, near.side) : null;
 }
 
 /**

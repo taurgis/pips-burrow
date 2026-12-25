@@ -134,6 +134,18 @@
   .play-bubble { font-size: 15px; }
 }
 
+/* A small phone held upright, in the browser with its bars: lower buttons, so that
+ * the hill is larger and a finger hits one tunnel. */
+@media (orientation: portrait) and (max-height: 500px) {
+  :root { --hud-bottom: 80px; }
+  .play-bar .btn { padding-top: 2px; padding-bottom: 2px; }
+  .play-bar .play-again { min-height: 60px; }
+  .play-bar .play-undo { min-height: 64px; }
+  .play-bar .play-help { min-height: 68px; }
+  .play-bar .play-icon { width: 24px; height: 24px; }
+  .play-face { width: 30px; height: 40px; }
+}
+
 /* A tablet has room for larger words and buttons. */
 @media (min-width: 700px) and (min-height: 600px) {
   /* The room the buttons take, which the camera keeps free (ui/base/layout.js). */
@@ -207,6 +219,17 @@
 /* A phone on its side has nothing above the hill but the two columns beside it. */
 @media (orientation: landscape) and (max-height: 500px) {
   :root { --hud-top: 4px; }
+}
+
+/* A small phone on its side, in the browser with its bars: lower buttons, so that all three fit
+ * under one another. */
+@media (orientation: landscape) and (max-height: 300px) {
+  .play-bar, .play--left .play-bar { gap: var(--space-2); }
+  .play-bar .btn { padding: 0; }
+  .play-bar .play-again, .play-bar .play-undo { min-height: 56px; }
+  .play-bar .play-help { min-height: 64px; }
+  .play-bar .play-icon { width: 24px; height: 24px; }
+  .play-face { width: 28px; height: 37px; }
 }
 
 /* A tablet on its side: wider columns for its larger buttons. */

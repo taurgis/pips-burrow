@@ -91,6 +91,7 @@ export function createSettings(_root, callbacks) {
       note = '';
       render();
       if (focus) body.querySelector(`[data-key="tab-${id}"]`)?.focus();
+      showHeading();
     },
     note: () => note,
     openReset: () => throughGate('reset'),
@@ -134,10 +135,19 @@ export function createSettings(_root, callbacks) {
       el('h2', { text: title }),
     ]);
     body.className = `settings settings--${view}`;
+    // Behind the sum a grown-up may zoom the page (ui/base/zoom.js).
+    dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
     // The corner keeps one size, so that its parts do not move when another opens.
     dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
+  }
+
+  /** On a low screen the tabs fill the card: what a tab opens comes up into view. */
+  function showHeading() {
+    const heading = body.querySelector('.settings-part');
+    const { card } = dialog;
+    if (heading && heading.offsetTop > card.scrollTop + card.clientHeight - 80) card.scrollTop = heading.offsetTop - 8;
   }
 
   /** A new page starts at its top. */

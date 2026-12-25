@@ -1,7 +1,7 @@
 /* My hills and the maker (design.md section 9). The maker lies over the board and takes no finger
  * itself, only its buttons. */
 #ui-root > .make { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; color: var(--ink); }
-#ui-root > .make-over-board { pointer-events: none; --make-sides: 0; --make-tool: 56px; }
+#ui-root > .make-over-board { pointer-events: none; --make-sides: 0; --make-tool: 56px; --make-gap: 8px; }
 .make-over-board button, .make-over-board .card { pointer-events: auto; }
 .make-sign { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .make-face { width: 100%; height: 100%; }
@@ -31,7 +31,7 @@
 .make-top { position: absolute; top: max(var(--space-2), var(--safe-top)); left: max(var(--space-2), var(--safe-left)); right: max(var(--space-2), var(--safe-right)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .make-title { margin: 0; min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; overflow-wrap: break-word; text-align: center; }
 .make-bottom { position: absolute; left: max(var(--space-2), var(--safe-left)); right: max(var(--space-2), var(--safe-right)); bottom: max(var(--space-2), var(--safe-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
-.make-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 420px; }
+.make-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--make-gap); max-width: 420px; }
 .make .make-tool { width: var(--make-tool); height: var(--make-tool); min-width: var(--make-tool); min-height: var(--make-tool); padding: 3px; }
 .make .make-tool[aria-pressed="true"] { background: var(--sun); box-shadow: 0 0 0 4px var(--sun), 0 0 0 7px var(--ink); transform: translateY(-3px); }
 .make .make-tool--extra { border-radius: 50%; }
@@ -69,7 +69,8 @@
 /* A tablet has room for larger buttons. */
 @media (min-width: 700px) and (min-height: 600px) {
   #ui-root > .make-over-board { --make-tool: 80px; }
-  .make-tray { max-width: 720px; gap: var(--space-2); }
+  .make-tray { max-width: 720px; }
+  #ui-root > .make-over-board { --make-gap: var(--space-2); }
   .make-title { font-size: 28px; }
   .make .make-round { min-width: var(--button); min-height: var(--button); }
   .make .make-go { flex-basis: 200px; min-height: 88px; font-size: 24px; }
@@ -86,10 +87,25 @@
   .make-title { display: none; }
   .make-top .make-place { position: fixed; top: max(var(--space-2), var(--safe-top)); right: max(var(--space-2), var(--safe-right)); }
   .make-bottom { position: static; display: contents; }
-  .make-tray { position: absolute; left: max(var(--space-2), var(--safe-left)); bottom: max(var(--space-2), var(--safe-bottom)); width: calc(var(--make-tool) * 2 + 4px); max-height: calc(100% - 72px); }
+  .make-tray { position: absolute; left: max(var(--space-2), var(--safe-left)); bottom: max(var(--space-2), var(--safe-bottom)); width: calc(var(--make-tool) * 2 + var(--make-gap)); max-height: calc(100% - 72px); }
   .make-actions { position: absolute; right: max(var(--space-2), var(--safe-right)); bottom: max(var(--space-2), var(--safe-bottom)); flex-direction: column; width: 112px; }
   .make .make-go { flex: none; min-width: 0; }
   .make-rows { justify-content: center; }
+}
+/* A phone on its side in the browser, with its bars: ten animals do not stand in two columns. */
+@media (orientation: landscape) and (max-height: 360px) {
+  #ui-root > .make-over-board { --make-tool: 52px; }
+  .make-tray { width: calc(var(--make-tool) * 3 + var(--make-gap) * 2); }
+}
+/* The smallest phone on its side: four columns, and lower buttons at the right, under the one for
+ * the place. */
+@media (orientation: landscape) and (max-height: 300px) {
+  #ui-root > .make-over-board { --make-tool: 46px; --make-gap: 4px; }
+  .make-tray { width: calc(var(--make-tool) * 4 + var(--make-gap) * 3); }
+  .make-actions { gap: 6px; }
+  .make .make-rows .make-round { min-width: 44px; min-height: 44px; }
+  .make .make-go { min-height: 52px; font-size: 14px; }
+  .make .make-go .make-sign { width: 22px; height: 22px; }
 }
 @media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
   #ui-root > .make-over-board { --make-tool: 76px; }

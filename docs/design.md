@@ -115,10 +115,13 @@ The rules know everything from the first version. The board, the sounds, the wor
 - **Rest, then slide** to another half and that one leans. Slide away from the hill, and nothing happens when you let go. "Let go, and nothing happens."
 - **A swipe is a push of where it began.** The game says "push" and draws arrows, so a child swipes them. A finger that moves off within 0.35 s of coming down means what it came down on, also when it ends on another tunnel or past the middle. A finger that rolls 20 px or less always does.
 - A tunnel's part of the screen runs from the underside of the floor it stands on up to the floor of the tunnel above: a finger that comes down low on an arrow still has that tunnel.
-- The left half of a tunnel is the left way in, the right half the right one. On the smallest phone every half is at least 60 px high, and wider than that. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.
+- The left half of a tunnel is the left way in, the right half the right one. On a 320 x 568 screen every half is at least 50 px high, and wider than that. With the browser's bars on the smallest phones (320 x 454, or 568 x 232 on its side) five tunnels cannot be that high: down to 38 and 30 px. The buttons are lower on a short upright screen for that. The arrow of a shaft is small beside them, so its target is 44 px high and reaches into the sky or the grass, never into a tunnel. It is as wide, unless somebody stands right beside it or a second shaft does. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.
 - With two outside a tap on one of them chooses who goes in. With one outside a tap on Pip is the help button, and a tap on somebody else makes them wave.
 - **A finger is answered at once.** If something still moves, everybody is where they belong in that same frame, and the tap counts.
-- One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, nothing is pushed.
+- One finger plays: a second one changes nothing. A palm or a finger that rests on the grass gives way to one that comes down on a tunnel or on somebody outside. When the system takes the finger away, nothing is pushed.
+- Two fingers on two buttons do not zoom the page: the buttons would be out of the picture and the board would not give them back. The child's screens and dialogs take no pinch; the grown-ups corner and the privacy page do. A page that is zoomed all the same can be pinched back anywhere.
+- A dialog that goes on below its foot shows an arrow there: a phone draws no scroll bar. In the grown-ups corner a tab also brings what it opens into view.
+- A second tap that comes right after the first, at the same place, does nothing when another button has come there meanwhile. A child that taps Home three times stays on the start screen and is not in the list of languages.
 
 | Something that cannot be done | What happens |
 | --- | --- |

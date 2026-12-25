@@ -300,7 +300,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       const { offsetLeft, offsetTop, offsetWidth } = card.node;
       // At the foot of an upright screen, else beside the hill (card.css).
       if (clientWidth <= clientHeight) return { bottom: clientHeight - offsetTop };
-      if (offsetLeft > clientWidth / 2) return { right: clientWidth - offsetLeft };
+      // By the edge it is nearer to: on a small phone the card is wider than half the screen.
+      if (offsetLeft > clientWidth - offsetLeft - offsetWidth) return { right: clientWidth - offsetLeft };
       return { left: offsetLeft + offsetWidth };
     },
     update(dt) {

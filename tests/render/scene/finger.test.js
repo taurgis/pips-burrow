@@ -60,3 +60,47 @@ test('a finger a little above or below an arrow still means that row', () => {
     board.dispose();
   }
 });
+
+/** The smallest phones, in the browser with its bars (ui/play/play.css). */
+const SMALL = [
+  [320, 454, { top: 96, bottom: 80, left: 0, right: 0 }],
+  [568, 232, { top: 4, bottom: 4, left: 124, right: 124 }],
+  [375, 553, { top: 96, bottom: 96, left: 0, right: 0 }],
+];
+
+/** How far the same target goes on from a point, each way, in px. */
+function zone(board, way, at) {
+  const reach = (dx, dy) => {
+    let far = 0;
+    while (far < 60) {
+      const meant = board.at(at.x + dx * (far + 1), at.y + dy * (far + 1));
+      if (!meant || !('way' in meant) || meant.way !== way.way || meant.side !== way.side) break;
+      far += 1;
+    }
+    return far;
+  };
+  return { wide: reach(-1, 0) + reach(1, 0), high: reach(0, -1) + reach(0, 1) };
+}
+
+test('the arrow of a shaft is large enough for a finger on the smallest phones', () => {
+  for (const [width, height, insets] of SMALL) {
+    const board = createBoard(/** @type {any} */ (engine(width, height)));
+    board.setInsets(insets);
+    for (const level of LEVELS) {
+      const session = createSession(level);
+      const shafts = session.hill.ways.flatMap((way, index) => (way.kind !== 'shaft' ? [] : [0, 1]
+        .filter((side) => way.open[side]).map((side) => ({ way: index, side }))));
+      if (!shafts.length) continue;
+      board.load(level, session.state, placeFor(level.place));
+      for (const way of shafts) {
+        const { wide, high } = zone(board, way, board.screenOf(way));
+        const where = `${width}x${height} level ${level.id}, way ${way.way} side ${way.side}: ${wide} by ${high}`;
+        assert.ok(high >= 42, where);
+        // Somebody may stand right beside the arrow, and two shafts side by side share the room
+        // between them. With two outside, one stands on each side of it.
+        assert.ok(wide >= 24 || session.state.out.length > 1, where);
+      }
+    }
+    board.dispose();
+  }
+});

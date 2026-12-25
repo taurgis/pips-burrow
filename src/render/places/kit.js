@@ -67,6 +67,9 @@ const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk]);
 
 /** How high the grass of every hill lies (shared/layout.js), for what is painted on it. */
 const LAWN = -1.42;
+/** How far the grass reaches to the front: on a tall screen, and behind the maker's buttons, the
+ *  camera looks past the last thing that grows there. */
+const LAWN_FRONT = 40;
 const WHITE = new Color(1, 1, 1);
 
 /**
@@ -186,9 +189,11 @@ function farOf(recipe, look, half, detail) {
 function lawnOf(recipe, detail, yard) {
   const geometry = new PlaneGeometry(60, 28, detail.level ? 48 : 24, detail.level ? 56 : 28);
   geometry.rotateX(-Math.PI / 2);
-  geometry.translate(0, -1.42, 2);
+  geometry.translate(0, LAWN, 2);
   geometry.deleteAttribute('uv');
   const at = geometry.attributes.position;
+  // The front row alone is drawn out, so that the longer lawn costs no triangle.
+  for (let i = 0; i < at.count; i += 1) if (at.getZ(i) > 15.9) at.setZ(i, LAWN_FRONT);
   const colours = new Float32Array(at.count * 3);
   const { far, near, walk } = recipe.lawn;
   const mixed = new Color();

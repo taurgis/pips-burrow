@@ -327,14 +327,16 @@
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
 
-/** Made by `input/HoldInput.js`: `createHoldInput(canvas, handlers)`. One finger, others are ignored.
+/** Made by `input/HoldInput.js`: `createHoldInput(canvas, handlers)`. One finger plays, others are ignored.
+ *  `grip` says what a finger at a place would have hold of: 2 a way in, 1 somebody, 0 nothing. A finger
+ *  that has less hold than one that comes down after it gives way: a palm may rest on the grass.
  *  `onDown` answers in the same frame, `onMove` at most once a frame, `onUp` lets go: over a way in that
  *  is a push, elsewhere nothing. `onCancel`: the system took the finger, and nothing happens.
  *  The keyboard uses the same calls: arrows walk along `stops`, which leans as a finger would, Enter or
  *  space pushes, Escape is a step back. */
 /** @typedef {{ onDown(x: number, y: number): void, onMove(x: number, y: number): void,
  *              onUp(x: number, y: number): void, onCancel(): void,
- *              stops(): ScreenPoint[], onBack(): void }} HoldHandlers */
+ *              grip(x: number, y: number): 0|1|2, stops(): ScreenPoint[], onBack(): void }} HoldHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} HoldInput */
 
 /** The start screen's Pip and his own hill, in one canvas (`render/stage/StageView.js`).

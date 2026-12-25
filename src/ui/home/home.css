@@ -150,6 +150,26 @@
   .home-sign { width: 36px; height: 36px; }
 }
 
+/* A phone on its side in the browser, with its bars: a smaller name and lower buttons. */
+@media (orientation: landscape) and (max-height: 360px) {
+  .home h1.home-title { font-size: 26px; }
+  .home .btn--primary { min-height: 68px; }
+  .home-places .btn { min-height: 60px; }
+}
+/* The smallest phone on its side: the drawing beside the word, on every button. */
+@media (orientation: landscape) and (max-height: 300px) {
+  .home h1.home-title { font-size: 20px; }
+  .home--start { row-gap: 2px; padding-top: max(var(--space-1), var(--safe-top)); padding-bottom: max(var(--space-1), var(--safe-bottom)); }
+  .home--start .home-actions { gap: 6px; }
+  .home-top .btn { min-width: 48px; min-height: 48px; }
+  .home .btn--primary { min-width: 200px; min-height: 60px; font-size: 22px; }
+  .home .btn--primary .home-icon { width: 28px; height: 28px; }
+  .home-play-level { font-size: 15px; }
+  .home-places { max-width: 340px; gap: var(--space-2); }
+  .home-places .btn { flex: 1 1 0; flex-direction: row; gap: 4px; min-height: 48px; padding: 2px 4px; font-size: 14px; }
+  .home-places .home-sign { width: 24px; height: 24px; }
+}
+
 /* A tablet has room for larger pictures and buttons. */
 @media (min-width: 700px) and (min-height: 600px) {
   .home h1 { font-size: 60px; }

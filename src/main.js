@@ -15,6 +15,8 @@ import { registerPwa } from './platform/pwa.js';
 import { createStage } from './render/stage/StageView.js';
 import { onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
+import { guardGhostTaps } from './ui/base/ghost-taps.js';
+import { guardZoom } from './ui/base/zoom.js';
 import { watchButtons } from './app/button-sound.js';
 import { guard } from './app/guard.js';
 import { createLevelStage } from './app/level-stage.js';
@@ -35,6 +37,8 @@ function boot() {
   const root = document.getElementById('ui-root');
   // First: the browser offers to install early, and only once.
   const install = createInstall();
+  guardZoom();
+  guardGhostTaps();
   let pwa = null;
   let playing = false;
   let leaveLevel = () => {};
