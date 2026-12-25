@@ -92,6 +92,21 @@
   .make .make-go { flex: none; min-width: 0; }
   .make-rows { justify-content: center; }
 }
+/* A phone on its side in the browser, with its bars: ten animals do not stand in two columns. */
+@media (orientation: landscape) and (max-height: 360px) {
+  #ui-root > .make-over-board { --make-tool: 52px; }
+  .make-tray { width: calc(var(--make-tool) * 3 + var(--make-gap) * 2); }
+}
+/* The smallest phone on its side: four columns, and lower buttons at the right, under the one for
+ * the place. */
+@media (orientation: landscape) and (max-height: 300px) {
+  #ui-root > .make-over-board { --make-tool: 46px; --make-gap: 4px; }
+  .make-tray { width: calc(var(--make-tool) * 4 + var(--make-gap) * 3); }
+  .make-actions { gap: 6px; }
+  .make .make-rows .make-round { min-width: 44px; min-height: 44px; }
+  .make .make-go { min-height: 52px; font-size: 14px; }
+  .make .make-go .make-sign { width: 22px; height: 22px; }
+}
 @media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) {
   #ui-root > .make-over-board { --make-tool: 76px; }
   .make-title { display: block; position: fixed; top: max(var(--space-2), var(--safe-top)); left: 50%; transform: translateX(-50%); }

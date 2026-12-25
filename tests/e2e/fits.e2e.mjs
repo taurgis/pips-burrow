@@ -4,7 +4,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { key, resume, serveGame, shot } from './game.mjs';
+import { LEVELS } from '../../src/levels/index.js';
+import { localDay } from '../../src/shared/play-time.js';
+import { key, opened, resume, rush, serveGame, shot } from './game.mjs';
 
 const game = serveGame();
 /** Ninety levels solved: every family and every extra of the maker but the bat and the duck. */
@@ -45,13 +47,53 @@ async function maker(page) {
   await page.waitForTimeout(1500);
 }
 
-for (const [name, width, height] of [['a tablet on its side', 1024, 698], ['a small phone', 320, 454]]) {
+/** A phone on its side in the browser, with its bars: the smallest and a common one. */
+const SIDEWAYS = [['the smallest phone on its side', 568, 232], ['a phone on its side', 667, 331]];
+
+for (const [name, width, height] of [['a tablet on its side', 1024, 698], ['a small phone', 320, 454], ...SIDEWAYS]) {
   test(`the maker fits on ${name}`, { timeout: 120_000 }, async () => {
     const { context, page, problems } = await game.open({ width, height });
     await resume(page, ALL);
     await maker(page);
     await shot(page, `fits-maker-${width}x${height}`);
     assert.deepEqual(await faults(page), []);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+}
+
+for (const [name, width, height] of SIDEWAYS) {
+  test(`the start screen and a level fit on ${name}`, { timeout: 120_000 }, async () => {
+    const { context, page, problems } = await game.open({ width, height });
+    await resume(page, SOLVED.slice(0, 12), { locale: 'fr', localeChosen: true });
+    assert.deepEqual(await faults(page), []);
+    await page.tap(key('play'));
+    await opened(page, 13);
+    // A push, so that Again and Step back are there too.
+    await rush(page, { ...LEVELS[12], plan: LEVELS[12].plan.slice(0, 1) });
+    await page.waitForFunction(() => !window.__pip.busy());
+    assert.deepEqual(await faults(page), []);
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+}
+
+/** Longest words and lines. Level 13 gives a treasure, and with two levels played the third asks for a break. */
+for (const [locale, width, height] of [['de', 667, 331], ['fr', 667, 331], ['ru', 667, 331], ['ja', 667, 331], ['nl', 568, 232], ['fr', 568, 232]]) {
+  test(`the card with a treasure and a break fits, whole, on ${width}x${height} in ${locale}`, { timeout: 120_000 }, async () => {
+    const { context, page, problems } = await game.open({ width, height });
+    await resume(page, SOLVED.slice(0, 12), {
+      locale, localeChosen: true, calm: true, parental: { limitMin: 0, breakEvery: 3 },
+      playToday: { day: localDay(), seconds: 60, bonus: 0, levels: 2, sinceBreak: 2 },
+    });
+    await page.tap(key('play'));
+    await rush(page, LEVELS[12]);
+    await page.waitForSelector('.play-rest--break');
+    await page.waitForTimeout(400);
+    await shot(page, `fits-card-${locale}-${width}x${height}`);
+    assert.deepEqual(await faults(page), []);
+    const card = await page.locator('.play-card').evaluate((node) => ({ needs: node.scrollHeight, has: node.clientHeight }));
+    assert.ok(card.needs <= card.has + 1, `the card scrolls: ${card.needs}px in ${card.has}px`);
     assert.deepEqual(problems, []);
     await context.close();
   });
