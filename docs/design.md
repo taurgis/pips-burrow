@@ -118,6 +118,7 @@ The rules know everything from the first version. The board, the sounds, the wor
 - **A finger is answered at once.** If something still moves, everybody is where they belong in that same frame, and the tap counts.
 - One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, nothing is pushed.
 - Two fingers on two buttons do not zoom the page: the buttons would be out of the picture and the board would not give them back. The child's screens and dialogs take no pinch; the grown-ups corner and the privacy page do. A page that is zoomed all the same can be pinched back anywhere.
+- A second tap that comes right after the first, at the same place, does nothing when another button has come there meanwhile. A child that taps Home three times stays on the start screen and is not in the list of languages.
 
 | Something that cannot be done | What happens |
 | --- | --- |
