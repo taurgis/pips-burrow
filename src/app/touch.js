@@ -1,7 +1,9 @@
 /**
  * @file What one finger does on the hill (docs/design.md section 5). A finger on
- * half a tunnel makes everybody in it lean and shows who would come out; sliding
- * changes that, sliding away ends it, and letting go pushes. A tap on one of two
+ * half a tunnel makes everybody in it lean and shows who would come out; letting
+ * go pushes. A finger that rested there first may slide, and then another half
+ * leans; sliding away ends it. A finger that moves off at once is pushing: a
+ * child swipes an arrow, so it means what it came down on. A tap on one of two
  * outside chooses who goes in, a tap on Pip asks for help. It never changes the
  * level itself: a push goes to the game. A finger that stays gives one soft
  * creak; a quick tap does not.
@@ -14,6 +16,10 @@ import { guard } from './guard.js';
 
 /** Seconds a finger leans before it counts as held, so that a tap stays quiet. */
 const HOLD_S = 0.2;
+/** Pixels a finger may roll and still mean what it came down on. */
+export const ROLL = 20;
+/** A finger that goes further sooner than this after it came down is swiping, not choosing. */
+export const REST_MS = 350;
 
 const same = (a, b) => a?.way === b?.way && a?.side === b?.side && a?.who === b?.who;
 
@@ -29,11 +35,13 @@ const same = (a, b) => a?.way === b?.way && a?.side === b?.side && a?.who === b?
  * @param {(who: 0|1) => void} deps.choose somebody on the grass was tapped
  * @param {() => void} deps.pip Pip was tapped where he cannot be chosen
  * @param {() => void} deps.creak a finger is holding
+ * @param {() => number} [deps.now] milliseconds; a test passes its own clock
  */
-export function createTouch({ board, session, pushOf, push, refused, looked, held, choose, pip, creak }) {
-  /** The finger that is down: what it came down on, the way in that leans under it, and for how
-   *  long it has leaned (null once it creaked). @type {{ target: Target|null, leaning: Push|null,
-   *  time: number|null }|null} */
+export function createTouch({ board, session, pushOf, push, refused, looked, held, choose, pip, creak, now = () => performance.now() }) {
+  /** The finger that is down: what it came down on, where and when; whether it rested there before it
+   *  moved off (null until it moves); the way in that leans under it, and for how long it has leaned
+   *  (null once it creaked). @type {{ target: Target|null, x: number, y: number, since: number,
+   *  rested: boolean|null, leaning: Push|null, time: number|null }|null} */
   let finger = null;
 
   /** What the board answers, or nothing when it fails: a finger never ends a level. */
@@ -51,6 +59,16 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
     finger.leaning = null;
     guard(() => board.lean(null));
     held(null);
+  }
+
+  /** What the finger means where it is now. @returns {Target|null} */
+  function meant(x, y) {
+    const under = ask(() => board.at(x, y));
+    const first = finger.target;
+    if (Math.hypot(x - finger.x, y - finger.y) <= ROLL) return wayAt(first) ? first : under;
+    finger.rested ??= now() - finger.since >= REST_MS;
+    // A swipe that ends on another way in was a push of the first one. One that leaves the hill is nothing.
+    return !finger.rested && wayAt(first) && wayAt(under) ? first : under;
   }
 
   /** Lean as the finger says, when that is another way in than before. @param {Push|null} next */
@@ -79,16 +97,16 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
     },
     down(x, y) {
       const target = ask(() => board.at(x, y));
-      finger = { target, leaning: null, time: 0 };
+      finger = { target, x, y, since: now(), rested: null, leaning: null, time: 0 };
       lean(wayAt(target));
     },
     move(x, y) {
-      if (finger) lean(wayAt(ask(() => board.at(x, y))));
+      if (finger) lean(wayAt(meant(x, y)));
     },
     up(x, y) {
       const was = finger;
       if (!was) return;
-      const target = ask(() => board.at(x, y));
+      const target = meant(x, y);
       const way = wayAt(target);
       if (way) {
         lean(way);

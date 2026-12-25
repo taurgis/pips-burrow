@@ -112,7 +112,9 @@ The rules know everything from the first version. The board, the sounds, the wor
 **Fingers.**
 - **Hold:** a finger on one half of a tunnel makes everybody in it lean, in the same frame, and the one who would come out looks round the corner. The arrow at that other mouth turns round: it points out, orange, with a halo ([research/arrows.md](research/arrows.md)). A push that cannot be done shows none. The lamps of a home that would become right glow softly.
 - **Let go** over a way in: the push. A quick tap is the same thing, done quickly.
-- **Slide** to another half and that one leans. Slide away from the hill, and nothing happens when you let go. "Let go, and nothing happens."
+- **Rest, then slide** to another half and that one leans. Slide away from the hill, and nothing happens when you let go. "Let go, and nothing happens."
+- **A swipe is a push of where it began.** The game says "push" and draws arrows, so a child swipes them. A finger that moves off within 0.35 s of coming down means what it came down on, also when it ends on another tunnel or past the middle. A finger that rolls 20 px or less always does.
+- A tunnel's part of the screen runs from the underside of the floor it stands on up to the floor of the tunnel above: a finger that comes down low on an arrow still has that tunnel.
 - The left half of a tunnel is the left way in, the right half the right one. On the smallest phone every half is at least 60 px high, and wider than that. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.
 - With two outside a tap on one of them chooses who goes in. With one outside a tap on Pip is the help button, and a tap on somebody else makes them wave.
 - **A finger is answered at once.** If something still moves, everybody is where they belong in that same frame, and the tap counts.
