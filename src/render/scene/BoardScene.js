@@ -29,6 +29,9 @@ import { AIM, arrowAt, targetAt } from './targets.js';
 import { createTeach } from './teach.js';
 import { createThings } from './things.js';
 
+/** The smallest thing a finger is asked to hit, in CSS px. */
+const FINGER_PX = 44;
+
 /** @typedef {import('../../contracts.js').Board} Board */
 /** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('../../contracts.js').Turn} Turn */
@@ -198,7 +201,8 @@ export function createBoard(engine, { report } = {}) {
   const under = (x, y) => {
     if (!made || !state) return null;
     const pip = state.out.indexOf(cast.pipId);
-    return targetAt(made.layout, (z) => fit.toPlane(x, y, z), { outside: state.out.length, pip: pip < 0 ? null : pip });
+    const reach = FINGER_PX / 2 / (fit.toScreen(1, 0, 0).x - fit.toScreen(0, 0, 0).x);
+    return targetAt(made.layout, (z) => fit.toPlane(x, y, z), { outside: state.out.length, pip: pip < 0 ? null : pip, reach });
   };
 
   /** A finger on nothing of the game may still find something on the hill that answers. */
