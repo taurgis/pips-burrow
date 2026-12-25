@@ -10,13 +10,21 @@ import { key, opened, PORTRAIT, resume, serveGame } from './game.mjs';
 const game = serveGame();
 const SOLVED = Array.from({ length: 12 }, (_, i) => i + 1);
 
-/** Three taps on the place of this button, as fast as a child's. */
+/** Three taps on the place of this button, as fast as a child's. The times are given with the
+ *  touches and nothing is waited for: a slow runner draws the next screen longer than a child takes
+ *  to tap again, and a tap that waits for the page would come too late to be the same burst. */
 async function threeOn(page, name) {
   const box = await page.locator(key(name)).boundingBox();
-  for (let i = 0; i < 3; i += 1) {
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(90);
-  }
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const hand = await page.context().newCDPSession(page);
+  const start = Date.now() / 1000;
+  const sent = [0, 0.09, 0.18].flatMap((after) => [
+    hand.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at], timestamp: start + after }),
+    hand.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: start + after + 0.03 }),
+  ]);
+  await Promise.all(sent);
+  await page.waitForTimeout(400);
+  await hand.detach();
 }
 
 test('quick taps on Home and on the way back open nothing on the screen that follows', { timeout: 120_000 }, async () => {
