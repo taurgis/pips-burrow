@@ -10,7 +10,9 @@
 .prompt--words { padding-top: 56px; gap: var(--space-2); }
 .prompt-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); max-width: 100%; }
 .prompt-link { display: flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 16px; text-align: center; }
-:root:lang(ja) .prompt p { word-break: keep-all; overflow-wrap: break-word; }
+/* Chinese and Japanese break at a space or a mark, also on a button. */
+:root:lang(ja) .prompt :is(p, .btn span),
+:root:lang(zh-Hans) .prompt :is(p, .btn span) { word-break: keep-all; overflow-wrap: break-word; }
 
 /* A phone on its side: the longest languages still fit without scrolling. */
 @media (max-height: 420px) {

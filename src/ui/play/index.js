@@ -16,6 +16,8 @@ import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createOwnCard } from './own-card.js';
 import { createPartEnd } from './part-end.js';
+// Last, so that its rules win.
+import './words.css';
 
 registerMessages('play', messages);
 

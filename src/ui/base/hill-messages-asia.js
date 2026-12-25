@@ -21,7 +21,7 @@ export default {
     },
   },
   'zh-Hans': {
-    title: 'Pip的小山', newHere: 'Pip的小山有新朋友啦！', treasure: '给小山的宝物！',
+    title: 'Pip的小山', newHere: 'Pip的小山\u200b有新朋友啦！', treasure: '给小山的宝物！',
     guestFor: '{name}：第{from}到{to}关', thingFor: '{name}。{did}',
     guest: {
       bumblebee: '熊蜂', kingfisher: '翠鸟', cricket: '蟋蟀', waterVole: '水鼠', sandMartin: '崖沙燕',
