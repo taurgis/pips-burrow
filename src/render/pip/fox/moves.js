@@ -169,11 +169,12 @@ export function createMoves(figure, motion, group) {
       const now = mood(lifted, motion, { air, down, low });
       const stretched = 1 + (motion.out.stretch - 1) * (1 - low * 0.8);
       // Walking, his paws go where the hill has them; on his own he steps.
-      steps.update(now.sheet, his && (rest || !calm) ? dt : 0, pose?.turn ?? 0, height > 0);
+      steps.update(now.sheet, his && (rest || !calm) ? dt : 0, (pose?.turn ?? 0) + now.sheet.turn, height > 0);
       drawn = now.sheet;
       figure.apply(now.sheet, now.face);
       const thin = 1 / sqrt(stretched);
       const { size } = now.sheet;
+      figure.group.rotation.y = now.sheet.turn;
       figure.group.scale.set(thin * size, stretched * size, thin * size);
     },
   };

@@ -36,11 +36,13 @@ export function pipSteps(preset = 'balanced') {
   return [...steps, () => { ahead.set(preset, join()); }];
 }
 
-/** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
-export function createPip({ preset = 'balanced', seed } = {}) {
+/** `side`: which way he turns to cheer, 1 to his left (right on the screen), -1 to his right: where he
+ *  has the most room for his nose.
+ *  @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, side?: number }} [options] */
+export function createPip({ preset = 'balanced', seed, side } = {}) {
   const figure = createFigure({ preset, geometry: ahead.get(preset) ?? pipGeometry(preset) });
   ahead.delete(preset);
-  const motion = createMotion({ seed });
+  const motion = createMotion({ seed, side });
   // The caller places `group`; inside it he hops.
   const group = new Group();
   group.add(figure.group);

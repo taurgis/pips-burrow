@@ -13,7 +13,7 @@
  */
 
 /** @typedef {Record<string, number>} Targets */
-/** @typedef {{ air: number, wet: number, aim: number[] | null }} Now airborne 0..1, under water 0..1, and what he points at. */
+/** @typedef {{ air: number, wet: number, side: number, aim: number[] | null }} Now airborne 0..1, under water 0..1, which side he turns to for a cheer, and what he points at. */
 
 const { sin, min, max } = Math;
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
@@ -44,13 +44,13 @@ function turn(T, t, yaw, pitch, start = 0) {
 
 /** When he pushes off in a pose, and how high in model units. `every` starts the list again. */
 export const HOPS = Object.freeze({
-  jump: { at: [[0.42, 0.3], [1.86, 0.24]], every: 5.2 },
+  jump: { at: [[0.62, 0.3], [2.06, 0.24]], every: 5.4 },
   jumpWet: { at: [[0.4, 0.42], [2.5, 0.26]], every: 6 },
 });
 
 /** The moment that shows a pose best, for calm motion. */
 export const STILL = Object.freeze({
-  idle: 0, jump: 1.4, wave: 0.72, point: 0.8, oops: 0.9, tired: 6, think: 1, shake: 0, lean: 1, heave: 0.3,
+  idle: 0, jump: 1.6, wave: 0.72, point: 0.8, oops: 0.9, tired: 6, think: 1, shake: 0, lean: 1, heave: 0.3,
 });
 
 /** Low on his chest with both paws planted far ahead, on an edge; he looks over his shoulder. */
@@ -92,7 +92,8 @@ export const POSES = Object.freeze({
 
   /**
    * Cheering, as a fox plays: he gathers and wiggles his rump, springs up as for a mouse, comes down
-   * on his front paws, bows with his tail going, and does it again. Then he sits, glad.
+   * on his front paws, bows with his tail going, and does it again. Then he sits, glad. He does it with
+   * his flank to the child and his face too: straight from the front all of this is behind his head.
    */
   jump(T, t, now) {
     const wet = now.wet > 0.5;
@@ -118,9 +119,10 @@ export const POSES = Object.freeze({
     } else {
       // Up on his four paws from the first gathering to the last bow.
       T.stand = during(round, 0, 0.08, at[at.length - 1][0] + 1.05, at[at.length - 1][0] + 1.3);
+      T.aside = now.side * during(round, 0.04, 0.12, at[at.length - 1][0] + 0.95, at[at.length - 1][0] + 1.15);
       T.crouch = crouch;
       T.bow = bow * (1 - air);
-      T.rump = sin(round * 40) * 0.014 * during(round, 0.1, 0.18, 0.3, 0.36) + beat * 0.02 * bow;
+      T.rump = sin(round * 40) * 0.014 * during(round, 0.3, 0.38, 0.5, 0.56) + beat * 0.02 * bow;
       // Down on his elbows he keeps looking up at the child.
       T.headX += -0.1 * bow - 0.06 * glad;
       T.hipsLean += beat * 0.025 * glad;
@@ -188,26 +190,29 @@ export const POSES = Object.freeze({
   },
 
   /** Something went wrong, and it is nobody's fault: a start, ears down, and he rubs his nose over
-   *  his wrist. An animal brings its head to its paw, not its paw to its head. Then up again. */
+   *  his wrist. An animal brings its head to its paw, not its paw to its head. After a moment he
+   *  looks up at the child over that paw, who may want help just then. Then up again. */
   oops(T, t) {
     const start = during(t, 0, 0.03, 0.14, 0.28);
     const sad = from(t, 0.2, 0.42);
     const again = from(t, 1.95, 2.2);
     const down = during(t, 0.4, 0.62, 1.7, 2);
     const rub = sin((t - 0.6) * 9.5) * during(t, 0.6, 0.7, 1.5, 1.7);
+    // His eyes are shut for the start of it only.
+    const peek = from(t, 0.75, 0.95);
     // He shrinks back, his weight on his haunches.
     T.hipsZ += -0.03 * start;
     T.chestX += -0.22 * start + 0.2 * sad + 0.42 * down - 0.2 * again;
     T.hipsX += 0.012 * sad * (1 - again);
     T.chestLean += -0.1 * down;
-    T.headX += -0.1 * start + 0.12 * sad + (0.2 + 0.1 * rub) * down - 0.2 * again;
+    T.headX += -0.1 * start + 0.12 * sad + (0.2 + 0.1 * rub) * down * (1 - 0.6 * peek) - 0.2 * again;
     T.headY += (-0.16 + 0.05 * rub) * down;
     T.headZ += 0.05 * sad + 0.12 * down - 0.24 * again;
     both(T, 'x', -0.35 * start - 0.3 * sad + 0.25 * again);
     both(T, 'z', -0.3 * start - 0.72 * sad + 0.6 * again);
-    T.gazeY = -0.7 * sad * (1 - again);
-    T.gazeX = -0.3 * sad * (1 - again);
-    T.lids = 0.7 * down;
+    T.gazeY = sad * (1 - again) * (-0.7 * (1 - peek) + 0.5 * peek);
+    T.gazeX = -0.3 * sad * (1 - again) * (1 - peek);
+    T.lids = 0.7 * during(t, 0.4, 0.55, 0.75, 0.95);
     T.mouth = 0.5 * start;
     T.tailX += -0.1 * sad;
     T.wag = 0.1 * again;

@@ -205,8 +205,8 @@ Pip is one of the animals in the hill and the guide at the same time, in his sca
 | Waiting | Sits and breathes, looks round, blinks; now and then he sniffs, washes a paw, shakes or stretches |
 | Waving | A paw held out before him with a bent wrist |
 | Pointing | Looks first, then points, then looks at the child |
-| Cheering | In the open two pounces, each with a play bow; under a roof he tramples |
-| Something is not right | Ears down, head low, a paw before his nose |
+| Cheering | In the open two pounces, each with a play bow, his flank turned to the child and his face with it, so that it can be seen; under a roof he tramples |
+| Something is not right | Ears down, head low, a paw before his nose; then his eyes open and he looks up at the child |
 | Tired | A yawn, then down on his belly, chin on his paws, tail round |
 | Shaking | Stands up, and it runs from his head to his tail |
 
