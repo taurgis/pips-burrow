@@ -1,92 +1,57 @@
 /**
- * @file What Pip does with his four legs, as numbers (docs/research/animals.md).
- * A **sheet** is one moment of him: where his spine, head, paws and tail are, in
- * his model units from the floor under his middle (x to his left, y up, z ahead).
- * solve.js turns a sheet into joints; figure.js draws them and balls.js takes the
- * gap test's balls from them, so that the three never disagree. Every value is a
- * number, so that one sheet can turn into another. No Three.js here.
+ * @file What Pip does with his four legs, as numbers. A **sheet** is one moment
+ * of him: where his spine, head, paws and tail are, in his model units from the
+ * floor under his middle (x to his left, y up, z ahead). solve.js turns a sheet
+ * into joints and figure.js draws them. Every value is a number, so that one
+ * sheet can turn into another. No Three.js here.
+ *
+ * No leg is drawn more than a quarter longer than it is: where a paw has to get
+ * further, his body goes along.
  */
 
 import { ease } from '../../travel/gaits/ease.js';
 import { HIP, restJoints, SHOULDER, TAIL_R } from './rig.js';
+import { along, clamp, mix, pair, paw, spine, tail } from './sheet.js';
 
-/** @typedef {import('../../../contracts.js').How} How */
-/** @typedef {{ far?: number, low?: number, turn?: number, y?: number, calm?: boolean }} PipMore */
-/** @typedef {Record<string, number>} Sheet */
-
-/** How large he is in the hill, of the figure that all Pip games share. */
-export const PIP_SIZE = 0.56;
-/** World units in one model unit: the shared figure is built at twice its numbers. */
-export const PIP_UNIT = 2 * PIP_SIZE;
-
-/** A trot: the two paws of a diagonal together, each down for less than half of a round. */
-export const STRIDE = 0.54;
-export const DUTY = 0.4;
-/** The front paws; each hind paw goes with the front paw of the other side. */
-export const PHASE = Object.freeze({ L: DUTY / 2, R: DUTY / 2 + 0.5 });
-/** The ground covered by a paw on the ladder, and the share of the round that it holds. */
-export const RUNG = 0.44;
-const HOLD = 0.6;
+/** @typedef {import('./sheet.js').Sheet} Sheet */
 
 /** Sitting he is drawn this much larger: folded up he fills less of his place. */
 const SIT = 1.13;
 /** Up on his four paws his body stands this far forward of where the mesh is made, and his head
  *  not: so there is room behind him for his tail. */
 const SHIFT = 0.045;
+/** As far as he turns his whole body to point at something, for a camera that looks at him level:
+ *  further and the child sees only his back. One that looks down sees which way he lies all round,
+ *  so there he turns further, by so much for his chin. */
+const TURN_MOST = 1.15;
+const TURN_ABOVE = 3.6;
 
-export const PAWS = Object.freeze(['fL', 'fR', 'hL', 'hR']);
-const SPINE = Object.freeze(['p', 'm', 'c', 'n', 'h']);
+const { asin, atan2, max, min } = Math;
 
-const { PI, abs, atan2, cos, max, min, pow, sin } = Math;
-const clamp = (/** @type {number} */ v, a = 0, b = 1) => min(b, max(a, v));
-const lerp = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) => a + (b - a) * k;
-const frac = (/** @type {number} */ v) => v - Math.floor(v);
-/** Up at `a`, held from `b` to `c`, down at `d`. */
-const during = (/** @type {number} */ t, /** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d) => (
-  ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c))));
-
-/** @param {Sheet} a @param {Sheet} b @param {number} k @returns {Sheet} */
-export function mix(a, b, k) {
-  /** @type {Sheet} */
-  const out = {};
-  for (const key in a) out[key] = lerp(a[key], b[key], k);
-  return out;
-}
-
-/** Set the spine: [y, z] for pelvis, middle, chest, neck and head, and `ahead` of that all but the head. */
-function spine(/** @type {Sheet} */ s, /** @type {number[][]} */ list, ahead = 0) {
-  list.forEach(([y, z], i) => Object.assign(s, { [`${SPINE[i]}y`]: y, [`${SPINE[i]}z`]: z + (i < 4 ? ahead : 0) }));
-}
-
-/** One paw: its place, how far the wrist or hock is folded back, and how the paw is tipped. */
-function paw(/** @type {Sheet} */ s, /** @type {string} */ name, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, fold = 0, tip = 0) {
-  Object.assign(s, { [`${name}x`]: x, [`${name}y`]: y, [`${name}z`]: z, [`${name}f`]: fold, [`${name}t`]: tip });
-}
-
-/** Both paws of a pair, mirrored. */
-function pair(/** @type {Sheet} */ s, /** @type {'f'|'h'} */ end, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, fold = 0, tip = 0) {
-  paw(s, `${end}L`, x, y, z, fold, tip);
-  paw(s, `${end}R`, -x, y, z, fold, tip);
-}
-
-/** The tail: six points from its root, given from the pelvis joint. */
-function tail(/** @type {Sheet} */ s, /** @type {number[][]} */ points) {
-  points.forEach(([x, y, z], i) => Object.assign(s, { [`t${i}x`]: x, [`t${i}y`]: y, [`t${i}z`]: z }));
-}
-
-/** Carried low, as a trotting fox has it, curled short behind his hocks: held out level it would be
- *  longer than his place in a tunnel. */
+/** Carried low, as a fox stands with it. */
 const TAIL_LOW = [[0, 0.015, -0.04], [0, 0.0, -0.088], [0, -0.05, -0.116], [0, -0.128, -0.119], [0, -0.205, -0.112], [0, -0.255, -0.068]];
-/** In a leap it streams out behind him. */
-const TAIL_OUT = [[0, 0.018, -0.04], [0, 0.02, -0.088], [0, -0.002, -0.122], [0, -0.055, -0.138], [0, -0.13, -0.142], [0, -0.208, -0.14]];
+/** Stiff and level, as a fox that has seen something. */
+const TAIL_LEVEL = [[0, 0.015, -0.045], [0, 0.028, -0.105], [0, 0.035, -0.17], [0, 0.04, -0.245], [0, 0.048, -0.32], [0, 0.062, -0.4]];
+/** High and happy, while he holds something down with his front paws. */
+const TAIL_UP = [[0, 0.02, -0.04], [0, 0.06, -0.085], [0, 0.118, -0.11], [0, 0.182, -0.11], [0, 0.245, -0.09], [0, 0.29, -0.048]];
+/** Thrown up behind him for joy. */
+const TAIL_JOY = [[0, -0.015, -0.052], [0.02, 0.0, -0.11], [0.06, 0.04, -0.15], [0.11, 0.1, -0.175], [0.15, 0.175, -0.18], [0.16, 0.25, -0.165]];
+/** The same, round to his right, where it shows when he is turned a little to his left. */
+const TAIL_JOY_ASIDE = [[0, -0.015, -0.052], [-0.05, 0.0, -0.105], [-0.125, 0.035, -0.125], [-0.2, 0.09, -0.12], [-0.255, 0.165, -0.1], [-0.27, 0.25, -0.075]];
 /** Sitting with both front paws up it comes round in front of his hind feet, or his underside
  *  would show there as a bare band. */
-export const TAIL_WRAP = Object.freeze([[0, -0.023, -0.052], [-0.08, -0.046, -0.078], [-0.16, -0.04, -0.01], [-0.165, -0.044, 0.095], [-0.05, -0.048, 0.182], [0.095, -0.056, 0.175]]);
+export const TAIL_WRAP = Object.freeze([[0, -0.023, -0.052], [0.08, -0.046, -0.078], [0.16, -0.04, -0.01], [0.165, -0.044, 0.095], [0.05, -0.048, 0.182], [-0.095, -0.056, 0.175]]);
+/** Low and trailing, as he drives himself off the ground. */
+const TAIL_PUSH = [[0, 0.015, -0.045], [0, -0.01, -0.095], [0, -0.055, -0.138], [0, -0.11, -0.175], [0, -0.165, -0.21], [0, -0.205, -0.27]];
+/** Straight out behind him at the top of a leap. */
+const TAIL_FLY = [[0, 0.018, -0.045], [0, 0.03, -0.105], [0, 0.035, -0.165], [0, 0.04, -0.23], [0, 0.05, -0.29], [0, 0.075, -0.345]];
+/** Asleep: round his side, its tip before his nose. */
+const TAIL_SLEEP = [[0, -0.023, -0.052], [0.085, -0.046, -0.075], [0.165, -0.036, 0.0], [0.195, -0.03, 0.1], [0.185, -0.035, 0.2], [0.13, -0.045, 0.275]];
 /** Round his side to his front paws, as a fox sits. */
-const TAIL_SIT = [[0, -0.023, -0.052], [-0.075, -0.046, -0.085], [-0.155, -0.036, -0.035], [-0.182, -0.028, 0.055], [-0.155, -0.046, 0.14], [-0.085, -0.06, 0.195]];
+const TAIL_SIT = [[0, -0.023, -0.052], [0.075, -0.046, -0.085], [0.155, -0.036, -0.035], [0.182, -0.028, 0.055], [0.155, -0.046, 0.14], [0.085, -0.06, 0.195]];
 
 /** On his four paws, at rest: how the mesh is made, but for the tail. @returns {Sheet} */
-function standing() {
+export function standing() {
   const J = restJoints();
   /** @type {Sheet} */
   const s = {};
@@ -94,8 +59,8 @@ function standing() {
     Object.assign(s, { [`${key}x`]: 0, [`${key}y`]: J[name][1], [`${key}z`]: J[name][2] + (key === 'h' ? 0 : SHIFT) });
   }
   Object.assign(s, {
-    // the head's turn: nose down, to his left, rolled to his right
-    hp: 0, hw: 0, hr: 0,
+    // the head's turn: nose down, to his left, rolled to his right, and as far as his mood may turn it
+    hp: 0, hw: 0, hr: 0, neck: 0.5,
     // where shoulders and hips sit from chest and pelvis
     shy: SHOULDER[1], shz: SHOULDER[2], hpy: HIP[1], hpz: HIP[2],
     // how far knees and elbows stick out
@@ -105,6 +70,10 @@ function standing() {
     free: 0,
     // how large he is drawn, how thick his tail, and 1 where he may not blink
     size: 1, tr: 1, awake: 0,
+    // how far his whole body is turned from where he is placed, to his left
+    turn: 0,
+    // 1 while his body does the pointing
+    point: 0,
   });
   pair(s, 'f', J.fpL[0], J.fpL[1], J.fpL[2] + SHIFT);
   pair(s, 'h', J.hpL[0], J.hpL[1], J.hpL[2] + SHIFT);
@@ -114,203 +83,242 @@ function standing() {
 }
 
 /** On his haunches, front legs straight, tail round to one side. @returns {Sheet} */
-function sitting() {
+export function sitting() {
   const s = standing();
-  spine(s, [[0.115, -0.14], [0.19, -0.088], [0.28, -0.029], [0.344, -0.003], [0.505, 0.033]]);
-  Object.assign(s, { shy: 0, shz: 0.038, hpy: 0, hpz: 0, knee: 0.9, free: 1, size: SIT, tr: 1 });
+  spine(s, [[0.096, -0.122], [0.176, -0.08], [0.27, -0.028], [0.34, -0.003], [0.505, 0.033]]);
+  Object.assign(s, { shy: 0, shz: 0.038, hpy: 0, hpz: 0, knee: 0.2, free: 1, neck: 0.95, size: SIT, tr: 1 });
   pair(s, 'f', 0.06, 0.024, 0.045);
-  pair(s, 'h', 0.105, 0.024, -0.007, -1.25);
+  pair(s, 'h', 0.09, 0.024, -0.02, -1.35);
   tail(s, TAIL_SIT);
   return s;
 }
 
-/** Up off the floor for joy, seen mostly from the front: as he sits, haunches at both sides and his
- *  tail round one of them, with both front paws up and apart. @returns {Sheet} */
-export function hopping() {
+/** Up off the floor for joy, at the top of a hop: his back arched and his head thrown back, eyes shut
+ *  and mouth open with laughing, both front paws up and his tail up behind him. With
+ *  something round about his head (`tucked` 1) he cannot get them up beside it: then he turns a little
+ *  and reaches forward and up with them, under it.
+ *  @param {number} [tucked] 0 to 1 @returns {Sheet} */
+export function hopping(tucked = 0) {
   const s = sitting();
-  spine(s, [[0.125, -0.125], [0.2, -0.078], [0.29, -0.025], [0.354, 0], [0.515, 0.033]]);
-  Object.assign(s, { free: 0 });
-  pair(s, 'f', 0.105, 0.31, 0.15, 0.4, -0.4);
-  pair(s, 'h', 0.115, 0.018, -0.012, -1.1);
-  return s;
-}
-
-/** Where a paw is in the round `f`: how far ahead of its place, and how far up. Down, it goes back
- *  exactly as fast as he goes on. */
-function step(/** @type {number} */ f, /** @type {number} */ duty, /** @type {number} */ reach) {
-  if (f < duty) return { along: reach - (f / duty) * 2 * reach, up: 0, part: f / duty };
-  const u = (f - duty) / (1 - duty);
-  // Off the ground quickly, or a paw would be dragged along.
-  return { along: -reach + 2 * reach * ease(u), up: pow(sin(PI * u), 0.6), part: u };
-}
-
-/** A trot: diagonal paws together, the wrist folding as a paw comes through, the body lowest on each step. */
-function trotting(/** @type {number} */ k, /** @type {PipMore} */ more) {
-  const { far = 0, calm = false } = more;
-  const s = standing();
-  const f = far / STRIDE;
-  const reach = (STRIDE * DUTY) / 2 / PIP_UNIT;
-  const live = calm ? 0 : k;
-  const bob = -0.03 * k - cos(4 * PI * f) * 0.007 * live;
-  for (const key of SPINE) s[`${key}y`] += bob;
-  s.hy -= 0.018 * k;
-  s.hz += 0.002 * k;
-  s.hp = 0.06 * k + sin(4 * PI * f) * 0.025 * live;
-  for (const [side, x] of /** @type {const} */ ([['L', 1], ['R', -1]])) {
-    const front = step(frac(f + PHASE[side]), DUTY, reach);
-    const hind = step(frac(f + PHASE[side === 'L' ? 'R' : 'L']), DUTY, reach);
-    paw(s, `f${side}`, 0.06 * x, 0.024 + front.up * lerp(0.03, 0.05, calm ? 0 : 1) * k, s[`f${side}z`] + front.along,
-      front.up * 0.9 * k, front.up * 0.7 * k);
-    // His hind paws a little forward of where they stand, or his hocks would stick out behind him.
-    paw(s, `h${side}`, 0.064 * x, 0.024 + hind.up * lerp(0.025, 0.038, calm ? 0 : 1) * k, s[`h${side}z`] + 0.03 + hind.along,
-      hind.up * 0.35 * k, hind.up * 0.5 * k);
+  spine(s, [[0.17, -0.14], [0.235, -0.075], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
+  Object.assign(s, { free: 0, hp: -0.2, ear: -0.15, mouth: 1, lids: 1, knee: 0.05 });
+  // Up beside his chest, and his hind legs down under him. Further apart or further back, the skin of
+  // his chest and thighs is drawn out between them, and with his hind legs drawn up his rump hangs
+  // down between them: a child sees both from the front.
+  pair(s, 'f', 0.15, 0.38, 0.2, 0.4, -0.5);
+  pair(s, 'h', 0.09, -0.02, -0.1, -0.3, 0.6);
+  tail(s, TAIL_JOY);
+  if (tucked > 0) {
+    const near = { ...s, turn: 0.2, hw: -0.15 };
+    pair(near, 'f', 0.15, 0.4, 0.26, 0.2, -0.9);
+    tail(near, TAIL_JOY_ASIDE);
+    return mix(s, near, clamp(tucked));
   }
-  // The tail sways against the steps.
-  for (let i = 1; i < 6; i++) s[`t${i}x`] += sin(2 * PI * f - i * 0.6) * 0.008 * i * live;
-  s.mouth = calm ? 0 : 0.1 * k;
   return s;
 }
 
-/** Gathered for a leap: haunches down, chest low, all four paws under him. */
-function crouched() {
+/** Coming down from it: his front paws reach for the floor first, his haunches still up and his
+ *  knees drawn in, or they stick out beside him.
+ *  @param {Sheet} s the top of the hop @returns {Sheet} */
+export function landing(s) {
+  const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0, knee: -0.25 };
+  pair(down, 'f', 0.1, 0.01, 0.17, -0.15);
+  pair(down, 'h', 0.085, 0.07, -0.14, -0.45, 0.6);
+  return down;
+}
+
+/** Gathered for a leap: haunches down, chest low, all four paws under him. @returns {Sheet} */
+export function crouched() {
   const s = standing();
   spine(s, [[0.19, -0.23], [0.205, -0.13], [0.215, -0.027], [0.262, 0.02], [0.4, 0.108]], SHIFT);
-  Object.assign(s, { knee: 0.35, elbow: 0.35, ear: 0.45, hp: -0.04, awake: 1 });
+  // His ears stay forward, on what he is after.
+  Object.assign(s, { knee: 0.35, elbow: 0.35, ear: -0.12, hp: -0.02, awake: 1 });
   // His paws stay about where he stood on them.
   pair(s, 'f', 0.064, 0.024, 0.067);
   pair(s, 'h', 0.068, 0.024, -0.182, -0.35);
   return s;
 }
 
-/** The moments of a leap: the push off the hind legs, the flight, the reach for the ground. */
-function leapFrames(/** @type {boolean} */ calm) {
-  const push = standing();
-  spine(push, [[0.225, -0.165], [0.285, -0.072], [0.34, 0.022], [0.395, 0.07], [0.53, 0.118]]);
-  Object.assign(push, { ear: 0.6, hp: -0.16, elbow: 0.3, knee: 0.1, mouth: calm ? 0 : 0.3 });
-  pair(push, 'f', 0.068, 0.27, 0.17, 1.3, 0.8);
-  pair(push, 'h', 0.075, 0.03, -0.235, -0.35, 0.8);
-  // Stretched out: his front paws reach ahead under his chin, his hind legs trail.
-  const flight = standing();
-  spine(flight, [[0.3, -0.17], [0.32, -0.072], [0.325, 0.022], [0.37, 0.068], [0.5, 0.118]]);
-  Object.assign(flight, { ear: 0.75, hp: -0.1, knee: 0.1, elbow: 0.05, mouth: calm ? 0 : 0.45 });
-  pair(flight, 'f', 0.075, 0.245, 0.235, 0.15, 0.15);
-  pair(flight, 'h', 0.085, 0.135, -0.27, -0.45, 0.9);
-  const reach = standing();
-  spine(reach, [[0.345, -0.165], [0.325, -0.07], [0.27, 0.022], [0.295, 0.07], [0.41, 0.118]]);
-  Object.assign(reach, { ear: 0.55, hp: 0.1, knee: 0.45, mouth: calm ? 0 : 0.25 });
-  pair(reach, 'f', 0.07, 0.05, 0.2, -0.15);
-  pair(reach, 'h', 0.1, 0.17, -0.2, -0.5, 0.3);
-  for (const s of [push, flight, reach]) {
-    tail(s, TAIL_OUT);
-    s.awake = 1;
-  }
-  const land = mix(crouched(), standing(), 0.4);
-  return [[0, crouched()], [0.22, push], [0.5, flight], [0.8, reach], [1, land]];
-}
-
-function leaping(/** @type {number} */ k, /** @type {PipMore} */ more) {
-  const frames = /** @type {[number, Sheet][]} */ (leapFrames(Boolean(more.calm)));
-  const next = max(1, frames.findIndex(([at]) => at >= k));
-  const [[from, a], [to, b]] = [frames[next - 1], frames[next]];
-  return mix(a, b, ease((k - from) / (to - from)));
-}
-
-/** Leaning round the corner: low in front, one paw on the edge, his face to the child. */
-function peeking(/** @type {number} */ k, /** @type {PipMore} */ more) {
-  const face = atan2(sin(more.turn ?? 0), cos(more.turn ?? 0));
+/** Down on his elbows with his rump and tail up: how a fox asks another to play. @returns {Sheet} */
+export function bowing() {
   const s = standing();
-  spine(s, [[0.255, -0.232], [0.24, -0.13], [0.225, -0.03], [0.275, 0.02], [0.425, 0.098]], SHIFT);
-  Object.assign(s, { hw: clamp(-face, -0.85, 0.85), hr: 0.24, hp: 0.04 });
-  paw(s, 'fL', 0.075, 0.024, 0.13);
-  paw(s, 'fR', -0.064, 0.024, 0.005);
-  return mix(sitting(), s, k);
-}
-
-/** Up or down a ladder, his body upright. The rungs stay where they are, so his paws follow from how
- *  high he is. */
-function climbing(/** @type {PipMore} */ more) {
-  const reach = (RUNG * HOLD) / 2 / PIP_UNIT;
-  const f = (more.y ?? 0) / RUNG;
-  const one = step(frac(f + HOLD / 2), HOLD, reach);
-  const two = step(frac(f + HOLD / 2 + 0.5), HOLD, reach);
-  const s = standing();
-  spine(s, [[0.205, -0.075], [0.295, -0.062], [0.385, -0.048], [0.45, -0.035], [0.585, 0.0]]);
-  Object.assign(s, { shy: 0.02, shz: 0.028, hpy: 0, hpz: 0.012, knee: 1.4, elbow: 1.3, ear: 0.3 });
-  s.px = (one.up - two.up) * 0.012;
-  // A front paw and the other hind paw move together.
-  paw(s, 'fL', 0.105, 0.485 + one.along, 0.13 - one.up * 0.045, -2.2, -1.3);
-  paw(s, 'fR', -0.105, 0.485 + two.along, 0.13 - two.up * 0.045, -2.2, -1.3);
-  paw(s, 'hL', 0.125, 0.135 + two.along, 0.115 - two.up * 0.045, -1.1, -1.0);
-  paw(s, 'hR', -0.125, 0.135 + one.along, 0.115 - one.up * 0.045, -1.1, -1.0);
-  // Low and aside, so that the ladder and his paws show.
-  tail(s, [[0, -0.045, -0.035], [0.085, -0.09, -0.052], [0.17, -0.085, -0.04], [0.22, -0.035, -0.02], [0.23, 0.045, 0], [0.215, 0.125, 0.012]]);
+  spine(s, [[0.29, -0.175], [0.225, -0.08], [0.137, 0.02], [0.177, 0.085], [0.315, 0.165]]);
+  Object.assign(s, { elbow: 0.5, knee: 0.2, tr: 1, size: 1.05, hp: -0.1, shy: 0, shz: 0.03, neck: 0.8 });
+  // Forearms flat on the floor.
+  pair(s, 'f', 0.085, 0.024, 0.235, -1.1);
+  pair(s, 'h', 0.075, 0.024, -0.205);
+  tail(s, TAIL_UP);
   return s;
 }
 
-/** To bed: he sits, yawns, pulls the blanket up to his chin and sleeps, head to one side. `k` 0 to 1. */
-function lying(/** @type {number} */ k) {
-  const down = ease(k / 0.35);
-  const over = ease((k - 0.55) / 0.35);
-  const yawn = during(k, 0.16, 0.28, 0.38, 0.5);
-  const pull = ease((k - 0.45) / 0.3);
+/** Down on his belly, his chin just over his front paws and his tail round to his nose.
+ *  @param {number} [doze] 0: head up, 1: on his paws @returns {Sheet} */
+export function lying(doze = 1) {
   const s = sitting();
-  spine(s, [[0.11, -0.14], [0.182, -0.093], [0.262, -0.041], [0.325, -0.013], [0.49, 0.027]]);
-  s.hx = -0.035 * over;
-  s.hr = 0.42 * over;
-  s.hp = 0.14 * over - 0.34 * yawn;
-  s.ear = 0.45 * over;
-  pair(s, 'f', lerp(0.066, 0.075, pull), lerp(0.024, 0.3, pull), lerp(0.077, 0.155, pull), -0.9 * pull, -0.9 * pull);
-  s.free = 1 - down;
-  s.mouth = yawn * 1.25;
-  s.lids = max(yawn * 0.95, ease((k - 0.7) / 0.25));
-  return mix(sitting(), s, down);
+  const up = 0.085 * (1 - doze);
+  spine(s, [[0.085, -0.18], [0.115, -0.09], [0.115, 0.005], [0.135 + up * 0.3, 0.06], [0.213 + up, 0.13 - up * 0.2]]);
+  Object.assign(s, { elbow: 0.6, knee: 0.3, free: 0, shy: 0, shz: 0.03, hp: 0.06 * doze, ear: 0.25 * doze, neck: 0.8 });
+  pair(s, 'f', 0.075, 0.024, 0.17, -1.3);
+  pair(s, 'h', 0.1, 0.024, -0.075, -1.35);
+  tail(s, TAIL_SLEEP);
+  return s;
 }
 
-/** A family that is together: under a roof he sits up and claps; in the open his own cheer does it. */
-function cheering(/** @type {number} */ k, /** @type {PipMore} */ more) {
-  const { low = 0, calm = false } = more;
-  const s = sitting();
-  const up = sitting();
-  const lift = calm ? 0 : 0.02 * k;
-  for (const key of ['cy', 'ny', 'hy']) up[key] += lift;
-  pair(up, 'f', 0.105 + 0.035 * (1 - k), 0.32 + 0.025 * k, 0.16, 0.4, -0.4);
-  Object.assign(up, { free: 0, ear: 0.3, mouth: 0.6 });
-  return mix(s, up, low);
+/** At the end of the push: his hind legs drawn out straight, up on his toes, his front paws hanging
+ *  from folded wrists. @param {number} low how far his hind paws are asked under the floor, for a leap
+ *  that lifts him while he still stands on them */
+function pushing(low = 0) {
+  const s = standing();
+  spine(s, [[0.315, -0.12], [0.378, -0.045], [0.43, 0.03], [0.482, 0.07], [0.61, 0.118]]);
+  Object.assign(s, { ear: 0.15, hp: -0.12, elbow: 0.2, knee: 0.05, mouth: 0.4 });
+  paw(s, 'fL', 0.062, 0.315, 0.15, 1.4, 0.9);
+  paw(s, 'fR', -0.062, 0.295, 0.13, 1.4, 0.9);
+  pair(s, 'h', 0.075, 0.024 - low, -0.2, 0.3, 0.5);
+  tail(s, TAIL_PUSH);
+  return s;
+}
+
+/** The top of a leap: his back round, all four legs drawn up, his nose already going down. */
+function topping() {
+  const s = standing();
+  spine(s, [[0.3, -0.145], [0.348, -0.065], [0.338, 0.03], [0.37, 0.085], [0.465, 0.16]]);
+  Object.assign(s, { ear: 0.1, hp: 0.12, elbow: 0.2, knee: 0.15, mouth: 0.7 });
+  paw(s, 'fL', 0.062, 0.225, 0.145, 1.45, 0.9);
+  paw(s, 'fR', -0.062, 0.21, 0.13, 1.45, 0.9);
+  paw(s, 'hL', 0.08, 0.125, -0.165, -0.65, 0.7);
+  paw(s, 'hR', -0.08, 0.135, -0.18, -0.65, 0.7);
+  tail(s, TAIL_FLY);
+  return s;
+}
+
+/** Coming down: his front legs reach for the ground, one a little before the other, his haunches
+ *  high behind them and his tail up to keep his balance. */
+function diving() {
+  const s = standing();
+  spine(s, [[0.385, -0.135], [0.365, -0.05], [0.285, 0.025], [0.292, 0.085], [0.375, 0.17]]);
+  Object.assign(s, { ear: 0, hp: 0.2, elbow: 0.1, knee: 0.2, mouth: 0.5 });
+  paw(s, 'fL', 0.068, 0.034, 0.135, -0.05, 0.05);
+  paw(s, 'fR', -0.068, 0.056, 0.115, 0.15, 0.1);
+  paw(s, 'hL', 0.085, 0.19, -0.215, -0.5, 0.8);
+  paw(s, 'hR', -0.085, 0.175, -0.2, -0.5, 0.8);
+  tail(s, TAIL_UP);
+  return s;
+}
+
+/** The leap for joy, on the spot, as a fox that pounces: from the push at 0 to his front paws on the
+ *  floor at 1. Its caller lifts him. @type {[number, Sheet][]|undefined} */
+let joy;
+export const springing = (/** @type {number} */ k) => along(joy ??= [[0, pushing(0.09)], [0.5, topping()], [1, diving()]], k);
+
+/** Gathered: he sinks onto his haunches, and drives himself up from them again. @param {number} k */
+export function gathering(k) {
+  const s = mix(standing(), crouched(), ease(k / 0.6));
+  return k > 0.72 ? mix(s, pushing(), 0.55 * ease((k - 0.72) / 0.28)) : s;
+}
+
+/** The moments of a leap that carries him somewhere: longer than the one for joy, stretched out on
+ *  the way up and gathered again before he lands. @type {[number, Sheet][]|undefined} */
+let leapFrames;
+function makeLeap() {
+  const push = pushing();
+  spine(push, [[0.275, -0.15], [0.335, -0.065], [0.385, 0.025], [0.437, 0.07], [0.565, 0.13]]);
+  pair(push, 'h', 0.075, 0.03, -0.265, 0.1, 0.8);
+  // Drawn out: his hind legs trail as they left the ground, his front paws come up under his chin.
+  const flight = standing();
+  spine(flight, [[0.29, -0.175], [0.322, -0.078], [0.34, 0.022], [0.385, 0.072], [0.505, 0.14]]);
+  Object.assign(flight, { ear: 0.35, hp: -0.02, knee: 0.1, elbow: 0.1, mouth: 0.4 });
+  paw(flight, 'fL', 0.066, 0.25, 0.21, 0.8, 0.7);
+  paw(flight, 'fR', -0.066, 0.235, 0.18, 0.95, 0.8);
+  paw(flight, 'hL', 0.08, 0.125, -0.29, -0.35, 1.1);
+  paw(flight, 'hR', -0.08, 0.14, -0.275, -0.45, 1.1);
+  tail(flight, TAIL_FLY);
+  const top = topping();
+  Object.assign(top, { mouth: 0.4, ear: 0.2 });
+  paw(top, 'fL', 0.066, 0.2, 0.235, 0.35, 0.3);
+  paw(top, 'fR', -0.066, 0.195, 0.2, 0.55, 0.4);
+  const reach = diving();
+  Object.assign(reach, { mouth: 0.25, hp: 0.12 });
+  paw(reach, 'fL', 0.068, 0.05, 0.215, -0.15, 0);
+  paw(reach, 'fR', -0.068, 0.075, 0.175, 0, 0);
+  const land = mix(diving(), crouched(), 0.45);
+  Object.assign(land, { mouth: 0.1 });
+  pair(land, 'f', 0.068, 0.024, 0.11);
+  pair(land, 'h', 0.08, 0.05, -0.12, -0.5, 0.2);
+  const frames = /** @type {[number, Sheet][]} */ ([[0, mix(crouched(), pushing(), 0.55)], [0.14, push], [0.36, flight], [0.6, top], [0.86, reach], [1, land]]);
+  for (const [, s] of frames) s.awake = 1;
+  return frames;
+}
+
+/** A leap, from the push at 0 to landed at 1. @param {number} k @returns {Sheet} */
+export const leaping = (k) => along(leapFrames ??= makeLeap(), k);
+
+/**
+ * He holds something down: his front paws planted far ahead on its edge, his chest low over them
+ * and his haunches up, as a fox that has pounced. `push` 0 to 1 puts all his weight on it.
+ * @param {number} [push] @returns {Sheet}
+ */
+export function holding(push = 0) {
+  const s = standing();
+  spine(s, [[0.245, -0.115], [0.205, -0.01], [0.15, 0.105], [0.2, 0.17], [0.355, 0.23]]);
+  Object.assign(s, { neck: 1.2, knee: 0.4, elbow: 0.45, tr: 1 });
+  pair(s, 'f', 0.082, 0.024, 0.372);
+  pair(s, 'h', 0.085, 0.024, -0.15);
+  tail(s, TAIL_UP);
+  if (push > 0) {
+    const down = standing();
+    spine(down, [[0.27, -0.075], [0.2, 0.025], [0.12, 0.13], [0.165, 0.2], [0.3, 0.262]]);
+    Object.assign(down, { neck: 1.2, knee: 0.2, elbow: 0.8, ear: 0.55, tr: 1, awake: 1 });
+    pair(down, 'f', 0.095, 0.024, 0.372);
+    pair(down, 'h', 0.09, 0.024, -0.15);
+    tail(down, TAIL_UP);
+    return mix(s, down, ease(push));
+  }
+  return s;
 }
 
 /**
- * How far a roof is over him (`Pose.low`): all the way soon after he is under it, and in every leap,
- * which goes in at a mouth too fast to duck on the way. @param {How} how @param {number} [low]
+ * As a dog that points: his whole body turned to it, nose, back and tail in one line, and the
+ * front paw on the child's side up. `aim` is the way there from his eyes, of length 1.
+ * @param {readonly number[]} aim @param {number} [chin] how far the camera has him hold it up
+ * @returns {Sheet}
  */
-export const duck = (how, low = 0) => (how === 'leap' ? 1 : clamp(low * 3));
+export function pointing([x, y, z], chin = 0) {
+  const most = TURN_MOST + TURN_ABOVE * chin;
+  const turn = clamp(atan2(x, z), -most, most);
+  const rise = clamp(asin(clamp(y, -1, 1)), -0.35, 0.6);
+  const s = standing();
+  const lift = rise * 0.09;
+  spine(s, [[0.27, -0.14], [0.31, -0.055], [0.345, 0.03], [0.43 + lift * 0.5, 0.095], [0.57 + lift, 0.2]], SHIFT);
+  Object.assign(s, { turn, point: 1, hp: -rise * 0.7, ear: -0.1, neck: 0.95, knee: 0.3, tr: 1 });
+  pair(s, 'f', 0.064, 0.024, 0.07);
+  paw(s, 'hL', 0.07, 0.024, -0.2);
+  paw(s, 'hR', -0.07, 0.024, -0.1);
+  const side = turn >= 0 ? -1 : 1;
+  paw(s, side > 0 ? 'fL' : 'fR', 0.1 * side, 0.24, 0.27, 0.9, 1.0);
+  tail(s, TAIL_LEVEL);
+  return s;
+}
 
-/** His tail lies on the floor where he is low, and never goes into it. */
-function grounded(/** @type {Sheet} */ s) {
+/**
+ * He has spotted something and stays where he sits, for a game that sees him from above and would
+ * only get his back if he turned to it: head and ears up and to that side, and the front paw on
+ * that side lifted before him. `aim` is the way there from his eyes, of length 1.
+ * @param {readonly number[]} aim @returns {Sheet}
+ */
+export function spotting([x, , z]) {
+  const yaw = clamp(atan2(x, max(z, 0.15)), -0.8, 0.8);
+  const side = yaw >= 0 ? 1 : -1;
+  const s = sitting();
+  Object.assign(s, { free: 0, hw: yaw * 0.25, hp: -0.15, ear: -0.2, awake: 1 });
+  // Lifted before him, a little aside, where a camera above him still sees it past his chin. His
+  // weight goes to the other paw.
+  for (const key of ['cx', 'nx', 'hx']) s[key] -= 0.018 * side;
+  paw(s, side > 0 ? 'fL' : 'fR', 0.165 * side, 0.22, 0.21, 1.2, 0.8);
+  return s;
+}
+
+/** His tail lies on the floor where he is low, and never goes into it. @param {Sheet} s */
+export function grounded(s) {
   for (let i = 1; i < 6; i++) s[`t${i}y`] = max(s[`t${i}y`], TAIL_R[min(i, 4)] * s.tr + 0.008 - s.py);
   return s;
 }
-
-/**
- * What his body does in a pose. `more` is the pose itself: `far`, `low`, `turn`, `y`, `calm`.
- * @param {How} how @param {number} [k] @param {PipMore} [more] @returns {Sheet}
- */
-export function pipSheet(how, k = 0, more = {}) {
-  const t = clamp(k);
-  const asked = { ...more, low: duck(how, more.low) };
-  return grounded(shape(how, t, asked));
-}
-
-function shape(/** @type {How} */ how, /** @type {number} */ t, /** @type {PipMore} */ asked) {
-  if (how === 'go' || how === 'turn') return trotting(how === 'go' ? t : 0, asked);
-  if (how === 'gather' || how === 'curl' || how === 'ball') return mix(standing(), crouched(), t);
-  if (how === 'leap') return leaping(t, asked);
-  if (how === 'peek') return peeking(t, asked);
-  if (how === 'climb') return climbing(asked);
-  if (how === 'nest') return lying(t);
-  if (how === 'cheer') return cheering(t, asked);
-  return sitting();
-}
-
-/** How far the largest paw moves between two sheets, ahead or aside. */
-export const pawsApart = (/** @type {Sheet} */ a, /** @type {Sheet} */ b) => (
-  max(...PAWS.map((name) => abs(a[`${name}z`] - b[`${name}z`]))));

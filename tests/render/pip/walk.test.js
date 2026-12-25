@@ -41,6 +41,16 @@ test('his balls stay within his room', () => {
   }
 });
 
+test('cheering under a roof he stays within his room too', () => {
+  for (let i = 0; i <= 40; i++) {
+    for (const [x, y, z, r] of ballsOf('pip', 'cheer', i / 40, { low: 1 })) {
+      assert.ok(Math.hypot(x, z) + r <= 0.431, `at ${i / 40}: ball ${x} ${y} ${z} ${r} reaches out`);
+      assert.ok(y - r >= -0.021, `at ${i / 40}: ball ${x} ${y} ${z} ${r} in the floor`);
+      assert.ok(y + r <= 1.006, `at ${i / 40}: ball ${x} ${y} ${z} ${r} in the roof`);
+    }
+  }
+});
+
 /** His paws in the order of `paws()`, and the part of a round at which each comes down: a diagonal pair together. */
 const PAWS = [gait.phase.L, gait.phase.R, gait.phase.R, gait.phase.L];
 /** A paw's middle above the floor when he stands on it, and a little. */

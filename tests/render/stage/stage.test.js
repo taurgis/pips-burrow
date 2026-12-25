@@ -121,8 +121,9 @@ test('in the small hill nobody passes through anybody or into anything: the gap 
 });
 
 test('whoever passes stays behind the places where Pip and the guests stand', () => {
-  // The furthest a watcher reaches back: Pip at his size, and the guests in their places.
-  const front = Math.min(WATCHER.z - 0.6 * WATCHER.size, ...SLOTS.map((slot) => slot.z - slot.wide / 2));
+  // The furthest a watcher reaches back: Pip at his size (his tail in the leap for joy), and the
+  // guests in their places.
+  const front = Math.min(WATCHER.z - 0.96 * WATCHER.size, ...SLOTS.map((slot) => slot.z - slot.wide / 2));
   let states = [start(hill)];
   for (let depth = 0; depth < 4; depth++) {
     const next = [];
