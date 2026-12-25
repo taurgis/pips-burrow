@@ -2,9 +2,13 @@
  * The game screen with the real rules, and a board, play screen, sound and
  * reader that only write down what they were asked.
  */
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../../src/app/game.js';
+
+// The finger counts how long it rested.
+mock.method(performance, 'now', () => clock);
+let clock = 0;
 
 /** Three small levels of the reference: the game's own tests stay when the levels change. */
 const ONE = { id: 1, place: 'meadow', rows: ['rpr'], out: 'r', plan: [{ way: 0, side: 0 }, { way: 0, side: 0 }], role: 'show', dots: 1 };
@@ -78,19 +82,11 @@ function setUp({ solved = [], levels = LEVELS } = {}) {
   });
 
   const of = (name) => calls.filter(([what]) => what === name).map(([, ...args]) => args);
-  /** A finger comes down on something. */
-  const down = (what) => {
-    target = what;
-    game.down(0, 0);
-  };
-  const slide = (what) => {
-    target = what;
-    game.move(1, 1);
-  };
-  const up = (what) => {
-    target = what;
-    game.up(1, 1);
-  };
+  /** A finger comes down on something; a slide rests first and goes on to another place. */
+  let x = 0;
+  const down = (what) => { target = what; x = 0; game.down(x, 0); };
+  const slide = (what) => { target = what; x = 100; clock += 500; game.move(x, 0); };
+  const up = (what) => { target = what; game.up(x, 0); };
   const tap = (what) => {
     down(what);
     up(what);

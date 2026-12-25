@@ -40,6 +40,12 @@ Looked up on 2026-12-23. The owner asked for animals that move like the real one
 - **Cheering in the open** he hops upright, front paws tucked and hind legs under him, and with both front paws up while sitting his tail comes round in front. After the hops he claps for a moment and puts his paws down again: held up longer they looked like begging. Our own choice.
 - **Sitting**, he has it round to one side. No source.
 
+**Changed 2026-12-25: he moves like a real fox.** The owner asked for more study of how a fox jumps and uses its legs. What was found, with sources, and the rules that follow are in [fox-motion.md](fox-motion.md). What no longer holds above:
+
+- Cheering in the open is no longer upright hops and clapping: he pounces twice, with a play bow after each. Under a roof he sits and tramples with his front paws, ears spread and tail sweeping.
+- A wave is no longer an arm beside his head: a paw goes out before him with a bent wrist.
+- In his moods a paw on the floor never slides, it steps, and in the open a mood has his whole body, so he reaches further than 0.43 there. On the way through the hill the limit still holds.
+
 **Checked when the toad, the mouse and the badger were drawn (package F2):**
 
 - **Toad:** nothing was found that gives the order of the feet in a common toad's walk. The game moves opposite feet one shortly after the other, as frogs that walk do, each foot down about two thirds of the time. Its celebration borrows the blown-up shape a real toad uses as a warning.

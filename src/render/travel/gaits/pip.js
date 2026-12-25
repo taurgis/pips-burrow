@@ -5,7 +5,7 @@
  */
 
 import { pipBalls } from '../../pip/fox/balls.js';
-import { DUTY, PHASE, PIP_SIZE, PIP_UNIT, STRIDE } from '../../pip/fox/poses.js';
+import { DUTY, PHASE, PIP_SIZE, PIP_UNIT, STRIDE } from '../../pip/fox/hill.js';
 
 export { pipBalls, PIP_SIZE, PIP_UNIT };
 

@@ -4,8 +4,9 @@
  * fitted round every vertex of him (tests/render/pip/walk.test.js). No Three.js.
  */
 
-import { duck, mix, PIP_UNIT, pipSheet, RUNG, STRIDE } from './poses.js';
+import { duck, PIP_UNIT, pipSheet, RUNG, STRIDE } from './hill.js';
 import { TAIL_R } from './rig.js';
+import { mix } from './sheet.js';
 import { solve } from './solve.js';
 
 /** @typedef {import('../../../contracts.js').How} How */
@@ -44,7 +45,7 @@ function turned([x, y, z], head, hp, hw, hr) {
   return [head[0] + a * cos(hw) + d * sin(hw), head[1] + c, head[2] + d * cos(hw) - a * sin(hw)];
 }
 
-/** @param {import('./poses.js').Sheet} s @returns {number[][]} in model units */
+/** @param {import('./sheet.js').Sheet} s @returns {number[][]} in model units */
 export function ballsOfSheet(s) {
   const J = solve(s);
   /** @type {number[][]} */
@@ -113,7 +114,7 @@ const STEPS = [-1, 0, 1].flatMap((at) => [-1, 1].flatMap((side) => [
 ]));
 
 /** His tail to either side of where the sheet has it, more the further out. */
-function swayed(/** @type {import('./poses.js').Sheet} */ s) {
+function swayed(/** @type {import('./sheet.js').Sheet} */ s) {
   const { tail } = solve(s);
   return [1, 2, 3, 4, 5].flatMap((i) => [-1, 1].map((side) => (
     [tail[i][0] + 0.01 * i * side, tail[i][1], tail[i][2], TAIL_R[i] * s.tr + 0.012])));
@@ -167,7 +168,7 @@ function sitBalls() {
   return seat;
 }
 
-/** @param {How} how @param {number} k @param {import('./poses.js').PipMore} more @returns {Balls} */
+/** @param {How} how @param {number} k @param {import('./hill.js').PipMore} more @returns {Balls} */
 function ballsAt(how, k, more) {
   const sheet = pipSheet(how, k, more);
   const list = ballsOfSheet(sheet);
@@ -191,7 +192,7 @@ const made = new Map();
  * The gap test asks tens of thousands of times a board, mostly for nearly the
  * same moment again. So a pose is taken to the nearest of a few steps and made
  * once; the walk test holds the drawn fox against the balls as they come out.
- * @param {How} how @param {number} k @param {import('./poses.js').PipMore} [more] @returns {Balls}
+ * @param {How} how @param {number} k @param {import('./hill.js').PipMore} [more] @returns {Balls}
  */
 export function pipBalls(how, k, more = {}) {
   const at = {
