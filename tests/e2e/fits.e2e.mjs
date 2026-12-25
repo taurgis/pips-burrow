@@ -78,6 +78,23 @@ for (const [name, width, height] of SIDEWAYS) {
   });
 }
 
+/** The mouths of level 13 that are on the screen and not behind the card. */
+async function seen(page) {
+  // The camera has to stand still first.
+  await page.waitForFunction(() => {
+    const at = JSON.stringify(window.__pip.screenOf({ way: 0, side: 0 }));
+    const still = at === window.__wayThen;
+    window.__wayThen = at;
+    return still;
+  }, null, { polling: 250 });
+  return page.evaluate(() => {
+    const card = document.querySelector('.play-card').getBoundingClientRect();
+    return [0, 1, 2].flatMap((way) => [0, 1].map((side) => window.__pip.screenOf({ way, side })))
+      .filter(({ x, y }) => x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight
+        && (x < card.left || x > card.right || y < card.top || y > card.bottom)).length;
+  });
+}
+
 /** Longest words and lines. Level 13 gives a treasure, and with two levels played the third asks for a break. */
 for (const [locale, width, height] of [['de', 667, 331], ['fr', 667, 331], ['ru', 667, 331], ['ja', 667, 331], ['nl', 568, 232], ['fr', 568, 232]]) {
   test(`the card with a treasure and a break fits, whole, on ${width}x${height} in ${locale}`, { timeout: 120_000 }, async () => {
@@ -94,6 +111,8 @@ for (const [locale, width, height] of [['de', 667, 331], ['fr', 667, 331], ['ru'
     assert.deepEqual(await faults(page), []);
     const card = await page.locator('.play-card').evaluate((node) => ({ needs: node.scrollHeight, has: node.clientHeight }));
     assert.ok(card.needs <= card.has + 1, `the card scrolls: ${card.needs}px in ${card.has}px`);
+    // The child sees the hill that was finished, beside the card.
+    assert.equal(await seen(page), 6, 'the hill is behind the card or off the screen');
     assert.deepEqual(problems, []);
     await context.close();
   });

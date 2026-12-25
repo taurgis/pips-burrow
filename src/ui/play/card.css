@@ -88,7 +88,7 @@
 /* A small phone on its side, in the browser with its bars, has a little over 200px: the three ways
  * on stand side by side. */
 @media (orientation: landscape) and (max-height: 300px) {
-  .play-card { width: min(300px, 52vw); font-size: 15px; }
+  .play-card { width: min(272px, 48vw); font-size: 15px; }
   .play-card h2 { font-size: 18px; }
   .play-picture { height: 64px; }
   .play-card .play-choices { flex-wrap: nowrap; }
