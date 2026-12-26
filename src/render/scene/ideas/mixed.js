@@ -23,9 +23,9 @@ import { flat } from './flat.js';
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').Layout} Layout */
 
-/** A pillow, its rim and its middle; the slot on the board where all are different, and where not. */
-const PILLOW_RIM = '#5468ad';
-const PILLOW_FILL = '#93a6dd';
+/** A pillow: its rim, its middle and the dots on it, light so that a dark coat shows on it; the slot on the board where all are different, and where not. */
+const PILLOW_RIM = '#7482bd';
+const PILLOW_FILL = '#e6e9ff';
 const SLOT_RIM = '#3b2416';
 const SLOT = '#8a5a3a';
 /** Where not: a pale wall, grey faces dark enough to be seen on it, and a red cross over both. */
@@ -58,12 +58,19 @@ function cushion(cx, cy, halfW, halfH, sag, detail) {
   return points;
 }
 
-/** Two plates: a dark rim and a paler middle, from `z0` to `z1`. */
+/** A darker rim, a light middle and a dot in each corner, from `z0` to `z1`: a pattern that is a shape. */
 function pillow(cx, cy, halfW, halfH, z0, z1, detail) {
   const middle = (z0 + z1) / 2;
+  const top = z1 - (z1 - middle) * 0.2;
+  const r = halfH * 0.16;
+  const dots = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => {
+    const [x, y] = [cx + u * halfW * 0.55, cy + v * halfH * 0.42];
+    return flat(plate([[x - r, y], [x, y - r], [x + r, y], [x, y + r]], { z0: top, z1, detail }, PILLOW_RIM));
+  });
   return [
     plate(cushion(cx, cy, halfW, halfH, halfH * 0.18, detail), { z0, z1: middle, detail }, PILLOW_RIM),
-    plate(cushion(cx, cy, halfW * 0.82, halfH * 0.76, halfH * 0.12, detail), { z0: middle, z1, detail }, PILLOW_FILL),
+    plate(cushion(cx, cy, halfW * 0.82, halfH * 0.76, halfH * 0.12, detail), { z0: middle, z1: top, detail }, PILLOW_FILL),
+    ...dots,
   ];
 }
 

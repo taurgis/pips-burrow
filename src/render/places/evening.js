@@ -16,6 +16,7 @@ import { EVENING_LAND } from './evening-land.js';
 import { eveningLife, perchOfOwl } from './evening-life.js';
 import { LANDMARKS } from './flora.js';
 import { ball, between, blade, plate, stick } from './shapes.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -24,7 +25,7 @@ const STONE = soft('#6b6a86', '#a4a2bc');
 
 /** The tunnels are warm and lit; three greens of the night round them. */
 const earth = (face, band, pebble) => ({
-  face, band, pebble, deep: '#4c2a19', deepTop: '#27130b', frame: '#6b3f45', floor: '#b4784e', top: soft('#e2a35c', '#ffd596'),
+  face, band, pebble, frame: '#6b3f45', floor: '#b4784e', top: soft('#e2a35c', '#ffd596'),
 });
 
 const TINTS = [
@@ -223,7 +224,7 @@ export const evening = {
   light: { sky: 0xdcd8ff, ground: 0xc07a50, sun: 0xffe2c8 },
   earth: { front: '#94626a', deep: '#4c2a19', grass: '#3f7566' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LAND,
   far,

@@ -12,6 +12,7 @@ import { PATCH_LAND } from './patch-land.js';
 import { patchGrows, patchLife } from './patch-life.js';
 import { ball, between, plate, stick, sunlit } from './shapes.js';
 import { DETAIL } from '../engine/geo.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -21,11 +22,11 @@ const STONE = soft('#9a8570', '#d5c2a8');
 /** Three yellow-greens, each with its own garden soil. */
 const TINTS = [
   { grass: { mound: '#a3b536', lip: '#c9d94c', blade: soft('#76892a', '#c9d94c') }, leaf: soft('#647f26', '#a8c43c'),
-    earth: { face: '#a5663c', band: '#935833', pebble: soft('#875035', '#c7906a'), deep: '#2e1710', deepTop: '#1b0d08', frame: '#734226', floor: '#b27544', top: soft('#d69c66', '#f4c68d') } },
+    earth: { face: '#a5663c', band: '#935833', pebble: soft('#875035', '#c7906a'), frame: '#734226', floor: '#b27544', top: soft('#d69c66', '#f4c68d') } },
   { grass: { mound: '#c1ae3a', lip: '#e0cf54', blade: soft('#948228', '#e0cf54') }, leaf: soft('#7b7d24', '#bdb83a'),
-    earth: { face: '#8f5f45', band: '#7f513b', pebble: soft('#754a37', '#b38a72'), deep: '#29170f', deepTop: '#180c07', frame: '#643e2c', floor: '#a06f50', top: soft('#c9956e', '#ecc199') } },
+    earth: { face: '#8f5f45', band: '#7f513b', pebble: soft('#754a37', '#b38a72'), frame: '#643e2c', floor: '#a06f50', top: soft('#c9956e', '#eec59d') } },
   { grass: { mound: '#85ae3c', lip: '#aad24e', blade: soft('#5f8a2c', '#aad24e') }, leaf: soft('#4c7a2e', '#86b844'),
-    earth: { face: '#b47a3e', band: '#a06a34', pebble: soft('#946030', '#d2a062'), deep: '#341c0c', deepTop: '#1f1006', frame: '#7d5128', floor: '#c18845', top: soft('#e0ac68', '#f8d391') } },
+    earth: { face: '#b47a3e', band: '#a06a34', pebble: soft('#946030', '#d2a062'), frame: '#7d5128', floor: '#c18845', top: soft('#e0ac68', '#f8d391') } },
 ].map((tint) => ({ ...tint, stone: STONE, petal: soft('#e8e0c0', '#fffdf0'), mushroom: MUSHROOM }));
 
 /** A warm day, from the first level of the garden to its last. */
@@ -162,7 +163,7 @@ export const patch = {
   light: { sky: 0xfff8dc, ground: 0x86823f, sun: 0xfff0c2 },
   earth: { front: '#a5663c', deep: '#2e1710', grass: '#a3b536' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: CROPS,
   landmarks: THINGS,
   far,

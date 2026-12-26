@@ -100,7 +100,7 @@ for (const name of Object.keys(RECIPES)) {
     front.dispose();
   });
 
-  test(`${name}: in grey, an empty place, a ledge, the grass and a lamp that is on are told apart`, () => {
+  test(`${name}: in grey, the back of a tunnel, its frame, a ledge and a lamp that is on are told apart`, () => {
     const light = (colour) => {
       const { r, g, b } = new Color(colour);
       return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
@@ -108,9 +108,8 @@ for (const name of Object.keys(RECIPES)) {
     const contrast = (a, b) => Math.max(light(a), light(b)) / Math.min(light(a), light(b));
     const recipe = RECIPES[name];
     for (const { earth, grass } of recipe.tints) {
-      assert.ok(contrast(earth.top.light, earth.deep) >= 4, 'a ledge against an empty place');
-      assert.ok(contrast(earth.face, earth.deep) >= 2, 'the earth round an empty place');
-      assert.ok(contrast(recipe.lawn.walk, earth.deep) >= 2.3, 'the grass against an empty place');
+      assert.ok(contrast(earth.frame, earth.deep) >= 2.5, 'the frame round a tunnel against its back');
+      assert.ok(contrast(earth.top.light, earth.deep) >= 1.2, 'a ledge against the back of a tunnel');
       assert.ok(contrast(earth.top.light, earth.face) >= 1.3, 'a ledge against the earth');
       assert.ok(contrast(earth.top.light, grass.mound) >= 1.2, 'a ledge against the turf');
     }

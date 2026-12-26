@@ -100,11 +100,10 @@ const light = (colour) => {
 };
 const contrast = (a, b) => Math.max(light(a), light(b)) / Math.min(light(a), light(b));
 
-test('in grey, an empty place, a ledge and the grass are told apart', () => {
+test('in grey, the back of a tunnel, its frame and a ledge are told apart', () => {
   for (const { earth, grass } of meadow.tints) {
-    assert.ok(contrast(earth.top.light, earth.deep) >= 4, 'a ledge against an empty place');
-    assert.ok(contrast(earth.face, earth.deep) >= 2.5, 'the earth round an empty place');
-    assert.ok(contrast(meadow.lawn.walk, earth.deep) >= 3, 'the grass against an empty place');
+    assert.ok(contrast(earth.frame, earth.deep) >= 2.5, 'the frame round a tunnel against its back');
+    assert.ok(contrast(earth.top.light, earth.deep) >= 1.2, 'a ledge against the back of a tunnel');
     assert.ok(contrast(earth.top.light, earth.face) >= 1.4, 'a ledge against the earth');
     assert.ok(contrast(earth.top.light, grass.mound) >= 1.2, 'a ledge against the turf');
   }

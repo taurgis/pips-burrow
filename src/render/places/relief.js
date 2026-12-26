@@ -148,7 +148,7 @@ function ledgeShade(floors, face, detail) {
 /** Inside every tunnel it is darkest up against the roof and in the corners. */
 function tunnelShade(rows, earth, detail) {
   const [deep, deepTop] = [new Color(earth.deep), new Color(earth.deepTop)];
-  const corner = deepTop.clone().multiplyScalar(0.3);
+  const corner = deepTop.clone().multiplyScalar(0.55);
   return rows.map(({ floor, left, right }) => {
     // The same outline as the back of the tunnel in hill.js, from its right side over the top to its left.
     const [x0, y0, x1, y1] = [left - 0.24, floor - 0.1, right + 0.24, floor + HEADROOM + 0.02];

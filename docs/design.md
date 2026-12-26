@@ -39,7 +39,7 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **A push.** Somebody outside goes in at one end of a way. Everybody in it moves up one place, and the last one comes out at the other end. A push is not possible when nobody may go in at that end, or when the badger would have to come out. A push that is not possible changes nothing.
 
-**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on.
+**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on, its wall turns warm and bunting hangs under its roof (Battery saver has no bunting).
 
 **Solved** when all homes are right and Pip is outside. Two tunnels may be for the same family.
 
@@ -81,7 +81,7 @@ The goal "every family together" would be the only one for 173 of 200 levels. So
 
 | Goal | First level | Level data | Exact rule | How it looks |
 | --- | --- | --- | --- | --- |
-| Sleepover | 46 | `mixed` | Everybody in a tunnel is different: no two of the same family in one tunnel. Pip outside | Pillows in the tunnels. The board shows a row of different faces. The lamps go on when all in a tunnel differ |
+| Sleepover | 46 | `mixed` | Everybody in a tunnel is different: no two of the same family in one tunnel. Pip outside | Light pillows with a dot in each corner. The board shows a row of different faces. The lamps go on when all in a tunnel differ |
 | Photo | 71 | `photos` | One tunnel, or two, has to look exactly like the photo: the same animals in the same order. The other tunnels are free. Pip outside | A photo in a frame hangs under that tunnel, with the faces in order. Who is at the right place gets a light |
 | Pip goes to sleep | 141 | `bed` | Pip ends inside, in his own bed. The others in that tunnel are one family, all other homes are right as always, and somebody else stays outside | A small bed with a paw on the blanket. Beside it he yawns; in it he lies down with his eyes closed, and the blanket comes up over him. Whoever is outside then keeps watch. The board above the hill shows him asleep in it |
 | The queue | 161 | `queue` | Two stand outside in line. The front one goes in, whoever comes out joins the end. All families together, Pip and the squirrel outside | A low rope with paw prints in front of the two, toes to the front, a yellow knob at that end (left out on a screen that ends at their feet). The front one stands ready |
@@ -290,6 +290,7 @@ Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variet
 ## 10. Look and sound
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
+- The back of every tunnel is warm light clay, a little of each place's own earth in it, so that the darkest animal (the mole) stands at least 3 to 1 against it everywhere. It was nearly black at first. Light animals are told from it by their ink line, which every quality draws.
 - **Families differ in shape and colour:** long ears, big digging hands, spines, a broad mouth, a long low body with a tail, a red bill with a chestnut band, folded wings. In grey and as small as on a 320 px wide phone they can still be told apart, sitting, going and looking round the corner.
 - The camera looks at the hill almost straight, five degrees from above. Whatever the shape of the hill, it fills the space that the buttons leave free.
 - Arrows are round, yellow and near the mouth of each way in. Signs, photos and the board of the goal never cover an animal.

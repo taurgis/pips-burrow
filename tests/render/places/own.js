@@ -100,11 +100,10 @@ export function sharedTests(recipe, spots) {
     freeScenery(scenery);
   });
 
-  test(`in grey, the ${name} keeps an empty place, a ledge and the grass apart`, () => {
+  test(`in grey, the ${name} keeps the back of a tunnel, its frame and a ledge apart`, () => {
     for (const { earth, grass } of recipe.tints) {
-      assert.ok(contrast(earth.top.light, earth.deep) >= 4, 'a ledge against an empty place');
-      assert.ok(contrast(earth.face, earth.deep) >= 2.5, 'the earth round an empty place');
-      assert.ok(contrast(recipe.lawn.walk, earth.deep) >= 3, 'the grass against an empty place');
+      assert.ok(contrast(earth.frame, earth.deep) >= 2.5, 'the frame round a tunnel against its back');
+      assert.ok(contrast(earth.top.light, earth.deep) >= 1.2, 'a ledge against the back of a tunnel');
       assert.ok(contrast(earth.top.light, earth.face) >= 1.4, 'a ledge against the earth');
       assert.ok(contrast(earth.top.light, grass.mound) >= 1.2, 'a ledge against the turf');
     }
