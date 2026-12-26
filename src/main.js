@@ -5,7 +5,7 @@
 import './polyfills.js';
 import './ui/base/index.css';
 import { createAudio } from './audio/index.js';
-import { createReader } from './audio/read-aloud.js';
+import { createReader } from 'pips-engine/audio/read-aloud.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
 import { placeFor } from './render/places/index.js';

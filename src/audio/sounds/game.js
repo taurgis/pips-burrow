@@ -1,5 +1,5 @@
 /** @file The moments around the hill: solved, a guest that moves in, a treasure, and the buttons. */
-import { note, noise, whoosh, pop, tone } from '../steps.js';
+import { note, noise, whoosh, pop, tone } from 'pips-engine/audio/steps.js';
 
 export const GAME_SOUNDS = {
   // All at home: a run up and a warm chord. It waits for the last landing.

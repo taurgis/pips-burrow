@@ -33,7 +33,6 @@ const MODULES = {
   'ui/home/index.js': ['createHome'],
   'ui/settings/index.js': ['createSettings'],
   'audio/index.js': ['createAudio'],
-  'audio/read-aloud.js': ['createReader'],
 };
 
 for (const [path, names] of Object.entries(MODULES)) {

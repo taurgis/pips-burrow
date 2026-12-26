@@ -2,8 +2,8 @@
  * @file What a guest of Pip's hill is heard doing (`GuestSound` in the contract). Small sounds: the
  * guest is what there is to see. Twenty species share them, so none is the call of one animal only.
  */
-import { midiToFrequency } from '../music/theory.js';
-import { noise, whoosh, tone, glide, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { noise, whoosh, tone, glide, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);

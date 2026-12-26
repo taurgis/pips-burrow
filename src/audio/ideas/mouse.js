@@ -1,6 +1,6 @@
 /** @file The mouse says hello when it has new neighbours (the form is that of `sounds/board.js`). */
-import { midiToFrequency } from '../music/theory.js';
-import { noise, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { noise, tone } from 'pips-engine/audio/steps.js';
 import { voiceOf } from '../sounds/animals.js';
 
 const hz = midiToFrequency;

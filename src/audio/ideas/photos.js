@@ -1,6 +1,6 @@
 /** @file The sound of the photo (design.md section 4): a camera that clicks when a tunnel looks like it. */
 
-import { noise, tone } from '../steps.js';
+import { noise, tone } from 'pips-engine/audio/steps.js';
 
 const around = (rng, value, spread = 0.06) => value * (1 - spread + rng() * spread * 2);
 

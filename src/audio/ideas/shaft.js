@@ -1,6 +1,6 @@
 /** @file The shaft: a wooden lid slides aside, and small feet go up the rungs. In the form of `../sounds/board.js`. */
 
-import { glide, noise, tone, whoosh } from '../steps.js';
+import { glide, noise, tone, whoosh } from 'pips-engine/audio/steps.js';
 
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);
 

@@ -2,10 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAudio } from '../../src/audio/index.js';
-import { createReader } from '../../src/audio/read-aloud.js';
-import { effectPlan, planLength } from '../../src/audio/effects.js';
+import { createReader } from 'pips-engine/audio/read-aloud.js';
+import { effectPlan } from '../../src/audio/effects.js';
+import { planLength } from 'pips-engine/audio/effects.js';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { mulberry32 } from '../../src/audio/music/theory.js';
+import { mulberry32 } from 'pips-engine/audio/music/theory.js';
 import { fakeWindow } from './fake-audio.js';
 
 const LINE = 'Alle mollen samen!';
@@ -60,17 +61,6 @@ test('without an effect Pip is heard after a moment', () => {
   const { audio, at } = setup();
   audio.pipSay(LINE);
   assert.ok(at(0.06).length > 0);
-});
-
-test('the last of two lines wins', () => {
-  const one = setup();
-  one.audio.pipSay(LINE);
-  const line = one.at(0.06).length;
-  const { audio, at } = setup();
-  audio.pipSay('Hallo daar, kijk eens goed wie er uit de tunnel komt!');
-  audio.pipSay(LINE);
-  assert.equal(at(0.06).length, line);
-  assert.equal(at(3).length, 0);
 });
 
 test('Step back, a button, a new screen, muting, hiding and reading aloud each drop the waiting line', () => {

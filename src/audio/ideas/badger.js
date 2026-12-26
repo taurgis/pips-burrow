@@ -1,5 +1,5 @@
 /** @file The badger grumbles when the row takes him along (the form is that of `sounds/board.js`). */
-import { noise, tone, whoosh } from '../steps.js';
+import { noise, tone, whoosh } from 'pips-engine/audio/steps.js';
 import { voiceOf } from '../sounds/animals.js';
 
 const around = (rng, value, spread = 0.08) => value * (1 - spread + rng() * spread * 2);

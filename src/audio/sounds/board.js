@@ -12,8 +12,8 @@
  * - `lead`: seconds that it starts after the call.
  * - `gap`: seconds in which a second call is not heard (without it, 0.05).
  */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, glide, whoosh, tone, bubble } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, glide, whoosh, tone, bubble } from 'pips-engine/audio/steps.js';
 import { voiceOf, weightOf, WHO } from './animals.js';
 
 const hz = midiToFrequency;
