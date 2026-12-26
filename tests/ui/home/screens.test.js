@@ -216,3 +216,15 @@ test('with every level solved Play leads to the own hills, and says so', () => {
   assert.deepEqual(at.called('mine'), [['mine']]);
   assert.deepEqual(at.called('play'), []);
 });
+
+test('a stop on the map is named with the numbers one sees first', () => {
+  const at = open({ solved: upTo(12) });
+  at.home.open('map');
+  for (const stop of at.byClass('home-stop')) {
+    const seen = [...stop.walk()].find((node) => node.classList.contains('home-range')).textContent;
+    assert.match(seen, /^\d+–\d+$/);
+    assert.ok(stop.getAttribute('aria-label').startsWith(`${seen}, `), stop.getAttribute('aria-label'));
+  }
+  assert.ok(at.byClass('home-stop').length > 0);
+});
+
