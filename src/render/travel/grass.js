@@ -128,7 +128,8 @@ export function up(/** @type {Story} */ story, /** @type {number} */ id, /** @ty
   track.leap(cap, HOP, { hop: ONTO });
   const gone = track.time;
   bounce(story, id, side, 'gather');
-  track.leap(mouth, upSeconds(mouth[1] - track.now.y), { hop: gaitOf(story.animal(id)).hop, face: toward(cap[0], mouth[0]) });
+  // It lands looking into the hill. A mouth of the widest tunnel is a little further out than the cap.
+  track.leap(mouth, upSeconds(mouth[1] - track.now.y), { hop: gaitOf(story.animal(id)).hop, face: toward(cap[0], 0) });
   touchDown(story, id);
   return gone;
 }
@@ -146,7 +147,8 @@ export function down(story, id, side, place, others) {
   const home = toward(cap[0], place[0]);
   const landing = /** @type {Point} */ ([foot[0], story.layout.lawn, foot[1]]);
   const drop = downSeconds(story.layout.lawn - track.now.y);
-  track.turn(toward(track.now.x, cap[0]));
+  // It looks out of the hill before it jumps, and so never turns its back on the way down.
+  track.turn(toward(0, cap[0]));
   if (rolls) {
     track.hold(CURL, 'curl', (u) => u);
     story.cue(track.time, 'pop', { animal: story.animal(id) });

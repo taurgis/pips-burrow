@@ -23,7 +23,7 @@ export const ROOF = 1.1;
  * `beside` beyond a mushroom. `tall` is what one who stands there needs, `high`
  * what a leap on the way round needs.
  */
-const WALK = Object.freeze({ back: FRONT_Z + 0.04, middle: 1.72, front: 2.7, beside: 0.5, tall: 1.1, high: 1.65 });
+const WALK = Object.freeze({ back: FRONT_Z + 0.04, middle: 1.72, front: 2.7, beside: 0.56, tall: 1.1, high: 1.65 });
 /** A leap into the top tunnel arcs this far above its headroom. */
 const ARC = 1.4;
 

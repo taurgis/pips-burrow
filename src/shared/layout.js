@@ -18,9 +18,12 @@ const GRASS_Z = 1.2;
 const LOWEST = 0.24;
 /** A ledge sticks out this far beyond the last place; the mushrooms stand this far outside the widest tunnel. */
 const LEDGE = 0.62;
-const MUSHROOM = 0.8;
+const MUSHROOM = 0.5;
+/** With two outside, one of them walks past the other in front of a mushroom: the mushroom stands at
+ *  least this far beyond where they stand, so that the way to it goes clear of its cap. */
+const PAST_CAP = 0.85;
 /** How far a floor runs on beyond the mouth, how thick it is, and from where to where in depth. */
-const LIP = 0.4;
+const LIP = 0.3;
 export const SLAB = 0.38;
 const FRONT_Z = 0.46;
 const BACK_Z = -0.55;
@@ -290,12 +293,14 @@ export function layoutOf(hill) {
     ...shafts.flatMap(({ ladder, gate, edges }) => [ladder, gate, ...edges]), ...beds, ...nests, ...sign, ...signs, ...ideas];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
+  const outside = placesOutside(standing, gates, half);
+  const spring = Math.max(half + MUSHROOM, ...(standing > 1 ? outside.map(([x]) => Math.abs(x) + PAST_CAP) : []));
   return {
     hill,
     spots,
     mouths,
-    outside: placesOutside(standing, gates, half),
-    springs: [[-half - MUSHROOM, LAWN, GRASS_Z], [half + MUSHROOM, LAWN, GRASS_Z]],
+    outside,
+    springs: [[-spring, LAWN, GRASS_Z], [spring, LAWN, GRASS_Z]],
     floors,
     solids,
     size: [reach, height],

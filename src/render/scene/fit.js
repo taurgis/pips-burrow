@@ -7,7 +7,8 @@
  * the lawn under the hill. Where that would take their feet off the screen, as
  * it does on a screen on its side, the picture moves up into the room above the
  * top tunnel. What an idea hangs in front of them (`Extent.low`) is also kept
- * above the buttons. Only when that is not enough does the hill get smaller. The
+ * above the buttons. Only when that is not enough does the hill get smaller, on
+ * a phone by a hair for a rope. The
  * camera does not turn for it: from lower down a ledge would hide the feet
  * behind it.
  *
@@ -30,7 +31,7 @@ import { Vector3 } from 'three';
 
 const DOWN = (5 * Math.PI) / 180;
 /** Room kept beside the mushrooms, so that no arrow comes near the edge. */
-const MARGIN = 0.45;
+const MARGIN = 0.34;
 /**
  * Room above the roof, for what grows on top of the hill, the most first. The
  * last is what is kept when the screen is low.
@@ -122,13 +123,14 @@ export function createFit(engine) {
     // Pip's words stand over an upright screen, and nothing of the hill is moved up under them.
     const ceiling = sides ? 1 : 1 - (2 * top) / tall;
     // A tablet steps back for what hangs low and for the crest. A phone on its side does a little for the
-    // crest of a low hill. Else a phone only moves the picture, as far as it can.
+    // crest of a low hill. Else a phone moves the picture, and steps back only for what hangs low and does
+    // not come above the buttons that way.
     const must = roomy ? [feet, ...hung] : [feet];
     const gives = !roomy && width > tall && /** @type {Layout} */ (layout).hill.rows.length <= GIVE.tunnels;
     const far = distance / (1 - GIVE.share);
     const forCrown = () => crown.length > 0 && (roomy || (gives && distance * 1.005 <= far));
     const short = () => under(must) + Math.max(over(tops, roomy && low.length ? ceiling : 1),
-      forCrown() ? over(crown, -edge) : -Infinity) > 0;
+      forCrown() ? over(crown, -edge) : -Infinity) > 0 || (!roomy && hung.length > 0 && under(hung) + over(tops, ceiling) > 0);
     place(distance);
     for (let i = 0; i < 60 && short(); i += 1) {
       distance *= 1.005;
