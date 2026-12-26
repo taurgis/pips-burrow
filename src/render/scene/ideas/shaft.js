@@ -16,9 +16,9 @@ import { flatRect, flatShape } from '../flat.js';
 /** @typedef {import('../../../contracts.js').Layout} Layout */
 /** @typedef {(typeof DETAIL)['high']} Detail */
 
-/** A dark rim round light wood, so that it reads in grey against the dark tunnel. */
+/** A dark rim round dark wood, so that the ladder reads in grey against the light back of a tunnel. */
 const RIM = '#3d2410';
-const WOOD = '#e6b96e';
+export const WOOD = '#7d4a22';
 const FRAME = '#a8703a';
 const DARK = '#2a190c';
 const LID = '#b98048';

@@ -13,6 +13,7 @@ import { BARK, GROWTH, MOSS, WOODLAND } from './roots-flora.js';
 import { rootsLife } from './roots-life.js';
 import { ball, between, blend, plate, stick, sunlit } from './shapes.js';
 import { ROOTS_LAND } from './roots-land.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -22,11 +23,11 @@ const STONE = soft('#6f7468', '#a7ab9a');
 /** Three mossy greens, each with its own dark soil. */
 const TINTS = [
   { grass: { mound: '#3f7a3a', lip: '#6aa23f', blade: soft('#2e5f2e', '#6aa23f') }, leaf: soft('#2f6630', '#5f9c42'),
-    earth: { face: '#87664a', band: '#775840', pebble: soft('#6b503a', '#a98b6c'), deep: '#1f130c', deepTop: '#120a06', frame: '#5c4230', floor: '#94704f', top: soft('#c4a074', '#e6c796') } },
+    earth: { face: '#87664a', band: '#775840', pebble: soft('#6b503a', '#a98b6c'), frame: '#5c4230', floor: '#94704f', top: soft('#c4a074', '#e6c796') } },
   { grass: { mound: '#2f6b4e', lip: '#4f9466', blade: soft('#22523c', '#4f9466') }, leaf: soft('#245a44', '#47875c'),
-    earth: { face: '#7a6152', band: '#6b5346', pebble: soft('#5f4a3e', '#9d8473'), deep: '#1c120f', deepTop: '#100907', frame: '#523f34', floor: '#866b58', top: soft('#b99c84', '#dfc4a6') } },
+    earth: { face: '#7a6152', band: '#6b5346', pebble: soft('#5f4a3e', '#9d8473'), frame: '#523f34', floor: '#866b58', top: soft('#b99c84', '#e1c8aa') } },
   { grass: { mound: '#557a2c', lip: '#86a836', blade: soft('#3f5f20', '#86a836') }, leaf: soft('#47701f', '#7ca634'),
-    earth: { face: '#8d5f3d', band: '#7c5234', pebble: soft('#70482e', '#ad825c'), deep: '#231208', deepTop: '#140a04', frame: '#603e26', floor: '#9a6a44', top: soft('#c99a66', '#eac48c') } },
+    earth: { face: '#8d5f3d', band: '#7c5234', pebble: soft('#70482e', '#ad825c'), frame: '#603e26', floor: '#9a6a44', top: soft('#c99a66', '#eac48c') } },
 ].map((tint) => ({ ...tint, stone: STONE, petal: soft('#c9a040', '#f0ce68'), mushroom: MUSHROOM }));
 
 /** Light through the leaves, from the first level among the roots to the last. */
@@ -216,7 +217,7 @@ export const roots = {
   light: { sky: 0xeef8d4, ground: 0x56663c, sun: 0xfff6c4 },
   earth: { front: '#87664a', deep: '#1f130c', grass: '#3f7a3a' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: GROWTH,
   landmarks: WOODLAND,
   far: [],

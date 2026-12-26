@@ -10,6 +10,7 @@ import { cyl } from '../engine/geo.js';
 import { BLOOMS, LANDMARKS } from './flora.js';
 import { MEADOW_LAND } from './meadow-land.js';
 import { ball, plate, roundRect, stick } from './shapes.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -19,11 +20,11 @@ const STONE = soft('#8f8a80', '#c9c4b8');
 /** Three greens with their own earth, so that the hill itself changes its colour. */
 const TINTS = [
   { grass: { mound: '#6fb94a', lip: '#8fd05a', blade: soft('#4f9a3a', '#8fd05a') }, leaf: soft('#3c8a3c', '#74c257'),
-    earth: { face: '#c28650', band: '#b47945', pebble: soft('#a57148', '#d9a56e'), deep: '#3d2517', deepTop: '#24140c', frame: '#8c5832', floor: '#c98d57', top: soft('#d9a468', '#f0c98c') } },
+    earth: { face: '#c28650', band: '#b47945', pebble: soft('#a57148', '#d9a56e'), frame: '#8c5832', floor: '#c98d57', top: soft('#d9a468', '#f2cd91') } },
   { grass: { mound: '#94b93e', lip: '#b5d152', blade: soft('#73942e', '#b5d152') }, leaf: soft('#5d8c2c', '#9cc43e'),
-    earth: { face: '#b86f45', band: '#c68050', pebble: soft('#9a5c3c', '#d59a6c'), deep: '#421f14', deepTop: '#28110b', frame: '#8a4a2c', floor: '#c27d4e', top: soft('#d99a62', '#efc08a') } },
+    earth: { face: '#b86f45', band: '#c68050', pebble: soft('#9a5c3c', '#d59a6c'), frame: '#8a4a2c', floor: '#c27d4e', top: soft('#d99a62', '#f3c993') } },
   { grass: { mound: '#55a866', lip: '#72c47a', blade: soft('#37804c', '#72c47a') }, leaf: soft('#2f7650', '#58ad6c'),
-    earth: { face: '#a87a56', band: '#9a6f4c', pebble: soft('#8a6a50', '#c8a484'), deep: '#332218', deepTop: '#1e130c', frame: '#76533a', floor: '#b58a63', top: soft('#cda37a', '#e8cba2') } },
+    earth: { face: '#a87a56', band: '#9a6f4c', pebble: soft('#8a6a50', '#c8a484'), frame: '#76533a', floor: '#b58a63', top: soft('#cda37a', '#e8cba2') } },
 ].map((tint) => ({ ...tint, stone: STONE, petal: soft('#d9d3e8', '#ffffff'), mushroom: MUSHROOM }));
 
 /** The light of the day, from the first level of the meadow to its last. */
@@ -138,7 +139,7 @@ export const meadow = {
   light: { sky: 0xfffaea, ground: 0x7a8a5e, sun: 0xfff5dc },
   earth: { front: '#c28650', deep: '#3d2517', grass: '#74bb4a' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LANDMARKS,
   /** Depth painted in: the land far off, and light and shade close by. */

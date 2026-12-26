@@ -12,6 +12,7 @@ import { AUTUMN_LAND } from './autumn-land.js';
 import { LEAVES } from './autumn-leaf.js';
 import { createAutumnLiving } from './autumn-living.js';
 import { ball, between, plate, stick } from './shapes.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 /** The height of the lawn (shared/layout.js). */
@@ -25,11 +26,11 @@ const WOOD = soft('#5f3a26', '#98643f');
 /** Gold, orange and olive, each with its own red-brown earth. */
 const TINTS = [
   { grass: { mound: '#d9962a', lip: '#f4bc3c', blade: soft('#a86a16', '#f4bc3c') }, leaf: soft('#b04c16', '#ee8a28'),
-    earth: { face: '#8e543e', band: '#804936', pebble: soft('#764a3a', '#b5866a'), deep: '#2a140d', deepTop: '#190b07', frame: '#5e3321', floor: '#875540', top: soft('#e8c58c', '#ffe3ae') } },
+    earth: { face: '#8e543e', band: '#804936', pebble: soft('#764a3a', '#b5866a'), frame: '#5e3321', floor: '#875540', top: soft('#e8c58c', '#ffe3ae') } },
   { grass: { mound: '#c25a24', lip: '#e88034', blade: soft('#94401a', '#e88034') }, leaf: soft('#9e2a1a', '#dd5630'),
-    earth: { face: '#89524a', band: '#7b4942', pebble: soft('#66484a', '#a8848a'), deep: '#241212', deepTop: '#150909', frame: '#52302c', floor: '#835048', top: soft('#e3bf9a', '#fbdfbd') } },
+    earth: { face: '#89524a', band: '#7b4942', pebble: soft('#66484a', '#a8848a'), frame: '#52302c', floor: '#835048', top: soft('#e3bf9a', '#fbdfbd') } },
   { grass: { mound: '#8f8a2c', lip: '#bcb23e', blade: soft('#69661c', '#bcb23e') }, leaf: soft('#8a5c14', '#d09e28'),
-    earth: { face: '#8f5f40', band: '#805438', pebble: soft('#6c5440', '#ac9270'), deep: '#261a0f', deepTop: '#160e07', frame: '#563924', floor: '#8c5e40', top: soft('#ddc58e', '#f6e4b4') } },
+    earth: { face: '#8f5f40', band: '#805438', pebble: soft('#6c5440', '#ac9270'), frame: '#563924', floor: '#8c5e40', top: soft('#ddc58e', '#f6e4b4') } },
 ].map((tint) => ({ ...tint, stone: STONE, petal: FALLEN, mushroom: MUSHROOM }));
 
 /** The light of an autumn day: a golden morning, a bright noon, a low red sun. */
@@ -156,7 +157,7 @@ export const autumn = {
   light: { sky: 0xfff6e2, ground: 0x7a6a48, sun: 0xfff5de },
   earth: { front: '#8a4c34', deep: '#2a140d', grass: '#d9962a' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LANDMARKS,
   far,

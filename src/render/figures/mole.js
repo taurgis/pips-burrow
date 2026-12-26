@@ -14,7 +14,7 @@ import { bendQuad, jointsOf, legLength } from './quad.js';
 import { neutralOf } from './quad-pose.js';
 import { plan, shape } from './mole-pose.js';
 
-const FUR = '#5a62b8';
+const FUR = '#444a9e';
 const PALE = '#9aa0dd';
 const PINK = '#ffa7b5';
 const NOSE = '#ff6f91';
