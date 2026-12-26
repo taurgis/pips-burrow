@@ -5,7 +5,9 @@
  * than the next one comes down on gives way to it: a palm on the grass does not
  * stop the game. The arrows walk along
  * the ways in and lean as a finger would, Enter or space pushes, Escape is a
- * step back. A first version from package A0: B1 takes it over.
+ * step back. The buttons over the hill (app/board-stops.js) tap and show the
+ * same ring through `tap` and `look`. A first version from package A0: B1 takes
+ * it over.
  */
 
 import { isZoomed } from '../shared/zoom.js';
@@ -151,15 +153,20 @@ export function createHoldInput(canvas, handlers) {
 
   function onKey(event) {
     // Buttons and fields keep their own keys. Only an arrow also counts on a button of the play
-    // screen, where Tab leaves the focus: it takes the focus back to the board.
+    // screen or over the board, where Tab leaves the focus: it takes the focus back to the board.
+    // Over the board Escape counts too.
     const free = event.target === canvas.ownerDocument.body || event.target === canvas;
-    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey) ? playButton(event.target) : null;
-    if (!enabled || finger || event.defaultPrevented || !(free || left)) return;
+    const over = event.target?.matches?.('.board-button') ? event.target : null;
+    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey)
+      ? over ?? playButton(event.target) : null;
+    if (!enabled || finger || event.defaultPrevented || !(free || left || (over && event.key === 'Escape'))) return;
     const stops = event.key === 'Escape' ? [] : handlers.stops();
     if (event.key in ARROWS && stops.length) {
+      // Where the ring goes on from, before leaving the button takes it away.
+      const from = mark.hidden || !ring ? null : nearest(stops, ring);
       // So that Enter goes to the ring and not to the button.
       left?.blur();
-      place(mark.hidden || !ring ? nearest(stops, ring ?? stops[0]) : nextStop(stops, nearest(stops, ring), ARROWS[event.key]));
+      place(from ? nextStop(stops, from, ARROWS[event.key]) : nearest(stops, ring ?? stops[0]));
     } else if ((event.key === 'Enter' || event.key === ' ') && !mark.hidden && ring && stops.length) {
       const { x, y } = nearest(stops, ring);
       mark.hidden = true;
@@ -186,6 +193,30 @@ export function createHoldInput(canvas, handlers) {
       mark.hidden = true;
     },
     release,
+    /** A tap without a finger, on a place of the screen.
+     *  @param {ScreenPoint} stop */
+    tap(stop) {
+      if (!enabled || finger) return;
+      unlean();
+      ring = { x: stop.x, y: stop.y };
+      handlers.onDown(stop.x, stop.y);
+      handlers.onUp(stop.x, stop.y);
+    },
+    /** Show the ring on a place, or take it away. When it is `fresh` there, everybody leans as
+     *  under the arrows.
+     *  @param {ScreenPoint|null} stop @param {boolean} fresh */
+    look(stop, fresh) {
+      if (!stop) unlean();
+      else if (enabled && !finger) {
+        if (fresh) place({ x: stop.x, y: stop.y });
+        else {
+          ring = { x: stop.x, y: stop.y };
+          mark.style.left = `${stop.x}px`;
+          mark.style.top = `${stop.y}px`;
+          mark.hidden = false;
+        }
+      }
+    },
     dispose() {
       release();
       mark.remove();

@@ -84,6 +84,7 @@ function boot() {
     },
     always(dt) {
       level.stage?.game.update(dt);
+      level.stage?.buttons.update(dt);
       make.update(dt);
       // Making a hill is play too; only a level is brought to its end when the time is up.
       const running = make.running || level.stage?.game.running;
