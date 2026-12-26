@@ -25,6 +25,19 @@ test('every push of the plans ends where the state says, and a step back where i
   }
 });
 
+test('a push of the plans takes about 4.2 seconds: the way over the grass is brisk, and so little else', () => {
+  const ends = [];
+  for (const level of LEVELS) {
+    const session = createSession(level);
+    const layout = layoutOf(session.hill);
+    for (const push of level.plan) ends.push(planPush(layout, session.play(push), { crew: session.crew }).end);
+  }
+  const mean = ends.reduce((sum, end) => sum + end, 0) / ends.length;
+  assert.ok(mean > 4 && mean < 4.3, `mean ${mean.toFixed(2)} s`);
+  // Never so quick that the row cannot be followed, never as long as before.
+  assert.ok(Math.min(...ends) > 3.8 && Math.max(...ends) < 4.6, `${Math.min(...ends).toFixed(2)} to ${Math.max(...ends).toFixed(2)} s`);
+});
+
 test('under a finger the one who would come out peeks round the corner', () => {
   const session = createSession(LEVELS[1]);
   const layout = layoutOf(session.hill);

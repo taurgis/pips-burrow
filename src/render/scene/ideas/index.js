@@ -38,7 +38,7 @@ import { two } from './two.js';
 /**
  * A push or a step back as it is about to play. `end` in seconds. `cue` adds a
  * moment that is heard, `at` one that is done.
- * @typedef {{ backwards: boolean, end: number, cue(at: number, cue: Cue): void, at(at: number, run: () => void): void }} Story
+ * @typedef {{ backwards: boolean, end: number, shoveAt: number, cue(at: number, cue: Cue): void, at(at: number, run: () => void): void }} Story
  */
 
 /**

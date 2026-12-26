@@ -195,7 +195,7 @@ Pip travels from the flower meadow to the party on the hill.
 - **A jump is that animal's jump.** It crouches, shoves off with its hind feet, which trail behind, takes the ground with its front feet and gives. Badger, hedgehog and mole, who hardly jump, make a short heavy hop. The duck and the bat beat their wings.
 - **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.
 - **In the tunnel the one at the far end goes first,** the next a moment later. A row is never squeezed.
-- **Calm and slow enough to follow.** One push takes about four to five seconds, from going in until the next one stands outside. The owner found the movements of an earlier game too fast, so start on the slow side. A tap ends it at once, so a quick child never waits.
+- **Calm and slow enough to follow.** One push takes about four seconds, from going in until the next one stands outside; the way there and back over the grass is walked a good deal quicker than the row moves inside the hill. The owner found the movements of an earlier game too fast, so start on the slow side. A tap ends it at once, so a quick child never waits.
 - In calm motion nobody turns head over heels, twists, rolls or flutters: they walk, and step down.
 - **A family that is together celebrates in its own way,** for a moment, in its place: rabbits thump, moles wave their hands, hedgehogs bristle, toads puff up, otters hold hands, shelducks wag, bats sway.
 

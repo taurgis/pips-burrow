@@ -1,8 +1,9 @@
 /**
  * @file Where everybody is while a push plays, as numbers (contracts.js,
  * `TravelPlan`), so that the test that nobody passes through anybody runs
- * without a screen. A push takes about four to five seconds; a step back is the
- * same push from the other side in half the time.
+ * without a screen. A push takes about four seconds, of which the way to the hill
+ * and back over the grass is walked quicker than what happens in the hill; a step
+ * back is the same push from the other side in about half the time.
  */
 
 import { hatchesOf } from './hatches.js';
@@ -18,6 +19,7 @@ export { leanOf, restOf };
 /** @typedef {import('../../contracts.js').Turn} Turn */
 /** @typedef {import('../../contracts.js').Pose} Pose */
 /** @typedef {import('../../contracts.js').TravelPlan} TravelPlan */
+/** @typedef {import('../../contracts.js').Cue} Cue */
 /** @typedef {{ crew?: readonly import('../../contracts.js').Figure[], t0?: number, calm?: boolean,
  *              from?: Map<number, Pose>, brisk?: boolean }} Options */
 
@@ -25,6 +27,8 @@ export { leanOf, restOf };
 const LONGEST_S = 5;
 /** A step back is played at this share of the time. */
 const BRISK = 0.5;
+/** The way to the hill and back over the grass is played this much quicker than the rest of a push. */
+const WAY_PACE = 1.4;
 /** Who leaned under a finger takes this long to set off from where they are. */
 const SETTLE_S = 0.15;
 
@@ -38,6 +42,7 @@ function raw(/** @type {Layout} */ layout, /** @type {Turn} */ turn,
   return {
     end,
     cues,
+    isPush: story === pushStory,
     /** @param {number} t */
     sample(t) {
       const poses = new Map();
@@ -54,6 +59,33 @@ function raw(/** @type {Layout} */ layout, /** @type {Turn} */ turn,
   };
 }
 
+/**
+ * The clock of a push: quicker until the goer is at its way in, and again once the one who came out
+ * has landed on the grass. In between, the time is that of the plan. Only the clock changes, no
+ * position, so nobody comes nearer to anybody. `toPlayed` says when a moment of the plan is shown,
+ * `toPlan` the other way round.
+ */
+function wayClock(/** @type {{ at: number, cue: Cue }[]} */ cues) {
+  const times = (/** @type {Cue} */ name) => cues.filter((one) => one.cue === name).map((one) => one.at);
+  const [first] = times('in');
+  const last = Math.max(...times('land'));
+  const start = first / WAY_PACE;
+  const stop = start + last - first;
+  return {
+    toPlayed: (/** @type {number} */ t) => {
+      if (t < first) return t / WAY_PACE;
+      return t < last ? start + t - first : stop + (t - last) / WAY_PACE;
+    },
+    toPlan: (/** @type {number} */ t) => {
+      if (t < start) return t * WAY_PACE;
+      return t < stop ? first + t - start : last + (t - stop) * WAY_PACE;
+    },
+  };
+}
+
+/** A push that moves in or out, and a step back, keep the clock of their plan. */
+const PLAIN = { toPlayed: (/** @type {number} */ t) => t, toPlan: (/** @type {number} */ t) => t };
+
 /** A way from where somebody stands to where the plan has them, over `SETTLE_S`. */
 function settle(/** @type {Pose} */ from, /** @type {Pose} */ pose, /** @type {number} */ k) {
   const at = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * k;
@@ -68,12 +100,14 @@ function timed(/** @type {Layout} */ layout, /** @type {Turn} */ turn, /** @type
   const scale = Math.min(1, LONGEST_S / plan.end) * (options.brisk ? BRISK : 1);
   const t0 = options.t0 ?? 0;
   const { from } = options;
+  // `scale` comes from the plan as it is told, so that what happens in the hill keeps its pace.
+  const clock = plan.isPush && !options.brisk ? wayClock(plan.cues) : PLAIN;
   return {
-    end: t0 + plan.end * scale,
-    cues: plan.cues.map((cue) => ({ ...cue, at: t0 + cue.at * scale })),
+    end: t0 + clock.toPlayed(plan.end) * scale,
+    cues: plan.cues.map((cue) => ({ ...cue, at: t0 + clock.toPlayed(cue.at) * scale })),
     sample(t) {
       const local = Math.max(0, t - t0);
-      const picture = plan.sample(local / scale);
+      const picture = plan.sample(clock.toPlan(local / scale));
       if (from && local < SETTLE_S) {
         for (const [id, pose] of picture.poses) {
           const was = from.get(id);

@@ -24,7 +24,7 @@ One adult, one child of about 7, ten minutes, on a real phone or tablet: <https:
 | When is it done? | Families together, and Pip outside |
 | What was silly or hard? | Anything |
 
-**Also tell us:** the device, whether sound was on, whether the small animals can be told apart, and whether a push of about five seconds feels too slow or too fast.
+**Also tell us:** the device, whether sound was on, whether the small animals can be told apart, and whether a push of about four seconds feels too slow or too fast.
 
 **What to do with what you see**
 - It does not see why somebody comes out: the row shuffles slower, one after the other, and level 2 gets two tunnels of two.
@@ -62,7 +62,7 @@ Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte tele
 | Wanneer is het klaar? | Families samen, en Pip buiten |
 | Wat was stom of moeilijk? | Alles telt |
 
-**Vertel ons ook:** welk toestel, of het geluid aan stond, of de dieren uit elkaar te houden zijn, en of een duw van ongeveer vijf seconden te traag of te snel aanvoelt.
+**Vertel ons ook:** welk toestel, of het geluid aan stond, of de dieren uit elkaar te houden zijn, en of een duw van ongeveer vier seconden te traag of te snel aanvoelt.
 
 **Wat we ermee doen**
 - Het ziet niet waarom iemand eruit komt: de rij schuift trager, de een na de ander, en level 2 krijgt twee tunnels van twee.
