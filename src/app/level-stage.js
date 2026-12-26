@@ -11,6 +11,7 @@ import { placeFor } from '../render/places/index.js';
 import { createEngine } from '../render/engine/Engine.js';
 import { createBoard } from '../render/scene/BoardScene.js';
 import { nextLevel } from '../shared/campaign.js';
+import { createBoardStops } from './board-stops.js';
 import { createGame } from './game.js';
 import { applyToBoard } from './preferences.js';
 import { showStartupError } from './startup-error.js';
@@ -30,7 +31,8 @@ const STEP_BUDGET_MS = 8;
  */
 export function createLevelStage({ canvas, levels, state, parts, game: given }) {
   let engine = null;
-  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createHoldInput> } | null} */
+  /** @type {{ board: ReturnType<typeof createBoard>, game: ReturnType<typeof createGame>, input: ReturnType<typeof createHoldInput>,
+   *  buttons: ReturnType<typeof createBoardStops> } | null} */
   let stage = null;
 
   const openEngine = () => (engine ??= createEngine(canvas, {}));
@@ -58,7 +60,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
     input.setEnabled(false);
     applyToBoard(state().save, board);
     parts.board = board;
-    stage = { board, game, input };
+    stage = { board, game, input, buttons: createBoardStops({ root: given.root, canvas, board, game, input }) };
     return stage;
   }
 

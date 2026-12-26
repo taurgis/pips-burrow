@@ -372,6 +372,8 @@ export function createGame({
       kept.clear();
       play = null;
     },
+    /** The level that can be played now, for the buttons over the board; null when none can. */
+    get open() { return !play || done ? null : { session: play.session, who: play.who }; },
     /** Where the keyboard can walk: every way in, and with two outside each of them. */
     stops: () => (!play || done ? [] : stopsOf(board, play.session.hill, choice.two())),
     /** Today's time is used up while a level is open: it is finished all the same. */

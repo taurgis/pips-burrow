@@ -125,6 +125,13 @@ The rules know everything from the first version. The board, the sounds, the wor
 - A finger that slides while it taps a button still means it, up to 30 px and as long as it is still on the button. A browser alone gives such a tap up after about 15 px.
 - The card after a level comes by itself, maybe under a finger that is still tapping. Its buttons count after half a second without taps, or after two seconds. A key counts at once.
 
+**Without a finger on the hill.** A keyboard walks the arrows with a ring; Enter or space pushes, Escape is a step back. For a switch, a screen reader and the Tab key there is also a real, named button over every place that can be tapped: the open ends of the ways, and whoever is outside. Nobody sees these buttons and a finger goes through them, so a child who plays with a finger notices nothing.
+
+- A name says where, then who is there, then what it can do: "Tunnel 2, left: mole, mole, otter. Lamp on". It says only what the picture shows: a sign, a lamp, an end that is closed, who goes in next. Never what would solve the hill. The pictures of a goal are not in it.
+- The button with the focus shows the ring, and everybody leans as under the arrows. A press goes the way a finger's tap goes. While something moves a press waits, one at most.
+- After a press the game says in one hidden sentence who came out and where, and at the end that everybody is home.
+- A screen reader may send a click and a touch for one double tap: together they push once.
+
 | Something that cannot be done | What happens |
 | --- | --- |
 | The badger would have to come out | He is pushed against the edge, looks out and shakes his head. "I don't fit through there!" |

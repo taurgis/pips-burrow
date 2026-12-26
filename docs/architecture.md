@@ -59,6 +59,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points |
 | `ui/play/words.css` | No word is to be cut in two on the card, in the bubble or about a break. Japanese breaks at its spaces; a short Chinese line at a mark or at an unseen space (`\u200b`) in the message |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `app/board-stops.js`, `ui/play/board-names.js` | The buttons over the hill for a switch, a screen reader and Tab: the part itself is `ui/board-buttons` of [pips-engine](https://github.com/taurgis/pips-engine), pinned by commit in `package.json`. The names are the game's (design.md section 5). A press goes through `HoldInput.tap`, the ring through `HoldInput.look` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins |
 
 ### Who is who
