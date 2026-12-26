@@ -2,7 +2,7 @@
 export default {
   de: {
     home: 'Zum Start', level: 'Level {level}', restart: 'Neu', undo: 'Zurück', help: 'Hilfe', offer: 'Anderes Level',
-    readAloud: 'Vorlesen', solved: 'Alle sind zu Hause!', next: 'Weiter', again: 'Nochmal', map: 'Karte',
+    readAloud: 'Vorlesen', soundOn: 'Ton an', solved: 'Alle sind zu Hause!', next: 'Weiter', again: 'Nochmal', map: 'Karte',
     done: 'Genug für jetzt', goOn: 'Weiter geht’s', everyone: 'Jetzt wohnen alle bei Pip!',
     allDone: 'Die ganze Reise ist geschafft!', badger: 'Da passe ich nicht durch!',
     closed: 'Hier kommt man nicht rein.', queue: 'Immer nur einer!', tryBack: 'Wir sind weit weg. Einen Schritt zurück?',
@@ -12,7 +12,7 @@ export default {
   },
   fr: {
     home: 'Retour au début', level: 'Niveau {level}', restart: 'Recommencer', undo: 'Annuler', help: 'Aide',
-    offer: 'Autre niveau', readAloud: 'Lis-moi', solved: 'Tout le monde est à la maison !', next: 'Suivant',
+    offer: 'Autre niveau', readAloud: 'Lis-moi', soundOn: 'Mettre le son', solved: 'Tout le monde est à la maison !', next: 'Suivant',
     again: 'Encore', map: 'Carte', done: 'Fini pour l’instant', goOn: 'On continue',
     everyone: 'Tout le monde habite chez Pip !', allDone: 'Tout le voyage est fini !',
     badger: 'Je ne passe pas par là !', closed: 'On n’entre pas ici.', queue: 'Un à la fois !',
@@ -23,7 +23,7 @@ export default {
   },
   es: {
     home: 'Ir al inicio', level: 'Nivel {level}', restart: 'Reiniciar', undo: 'Deshacer', help: 'Ayuda',
-    offer: 'Otro nivel', readAloud: 'Léemelo', solved: '¡Todos están en casa!', next: 'Siguiente',
+    offer: 'Otro nivel', readAloud: 'Léemelo', soundOn: 'Poner sonido', solved: '¡Todos están en casa!', next: 'Siguiente',
     again: 'Otra vez', map: 'Mapa', done: 'Basta por ahora', goOn: 'Seguimos',
     everyone: '¡Ahora todos viven con Pip!', allDone: '¡Has hecho todo el viaje!',
     badger: '¡Por ahí no quepo!', closed: 'Por aquí no se entra.', queue: '¡De uno en uno!',
@@ -34,7 +34,7 @@ export default {
   },
   pt: {
     home: 'Ir para o início', level: 'Fase {level}', restart: 'Recomeçar', undo: 'Voltar um', help: 'Ajuda',
-    offer: 'Outra fase', readAloud: 'Ler para mim', solved: 'Todo mundo está em casa!', next: 'Próxima',
+    offer: 'Outra fase', readAloud: 'Ler para mim', soundOn: 'Ligar som', solved: 'Todo mundo está em casa!', next: 'Próxima',
     again: 'De novo', map: 'Mapa', done: 'Chega por agora', goOn: 'Vamos em frente',
     everyone: 'Agora todo mundo mora com o Pip!', allDone: 'A viagem inteira terminou!',
     badger: 'Por aí eu não passo!', closed: 'Por aqui não dá para entrar.', queue: 'Um de cada vez!',
@@ -45,7 +45,7 @@ export default {
   },
   it: {
     home: 'Torna all’inizio', level: 'Livello {level}', restart: 'Ricomincia', undo: 'Annulla', help: 'Aiuto',
-    offer: 'Altro livello', readAloud: 'Leggimelo', solved: 'Sono tutti a casa!', next: 'Avanti', again: 'Ancora',
+    offer: 'Altro livello', readAloud: 'Leggimelo', soundOn: 'Attiva audio', solved: 'Sono tutti a casa!', next: 'Avanti', again: 'Ancora',
     map: 'Mappa', done: 'Basta per ora', goOn: 'Andiamo avanti', everyone: 'Ora vivono tutti con Pip!',
     allDone: 'Hai finito tutto il viaggio!', badger: 'Di lì non ci passo!',
     closed: 'Di qui non si entra.', queue: 'Uno alla volta!', tryBack: 'Siamo andati lontano. Un passo indietro?',
