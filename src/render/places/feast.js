@@ -15,6 +15,7 @@ import { FEAST_LAND } from './feast-land.js';
 import { feastLife, frameOf, GARLAND, garlandAt } from './feast-life.js';
 import { BLOOMS } from './flora.js';
 import { ball, between, plate, stick } from './shapes.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 
@@ -22,7 +23,7 @@ const MUSHROOM = { cap: soft('#b8334f', '#ec5a74'), stem: soft('#dccabb', '#f6e8
 const STONE = soft('#8a7484', '#bfa9b6');
 
 const earth = (face, band, pebble) => ({
-  face, band, pebble, deep: '#482618', deepTop: '#28130b', frame: '#7a4336', floor: '#c4855a', top: soft('#e8ac68', '#ffdca4'),
+  face, band, pebble, frame: '#7a4336', floor: '#c4855a', top: soft('#e8ac68', '#ffdca4'),
 });
 
 const TINTS = [
@@ -297,7 +298,7 @@ export const feast = {
   light: { sky: 0xf0e4ff, ground: 0xc08060, sun: 0xffe0c4 },
   earth: { front: '#a9604a', deep: '#482618', grass: '#4f8f5a' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: FLOWERS,
   landmarks: LAND,
   far,

@@ -11,6 +11,7 @@ import { BLOOMS, LANDMARKS } from './stream-flora.js';
 import { BROOK, createStreamLiving } from './stream-living.js';
 import { ball, between, blade, plate, random, stick, sunlit } from './shapes.js';
 import { STREAM_LAND } from './stream-land.js';
+import { walled } from './wall.js';
 
 const soft = (dark, light) => ({ dark, light });
 /** The height of the lawn (shared/layout.js). */
@@ -24,11 +25,11 @@ const WOOD = soft('#6f5846', '#a58a70');
 /** Three blue-greens with their own wet earth. */
 const TINTS = [
   { grass: { mound: '#2f9f8a', lip: '#5bc4a6', blade: soft('#217a68', '#5bc4a6') }, leaf: soft('#1f7a62', '#46b08a'),
-    earth: { face: '#94826f', band: '#85735f', pebble: soft('#6f7078', '#adb4bc'), deep: '#241d19', deepTop: '#150f0d', frame: '#665447', floor: '#9a8570', top: soft('#d9c49f', '#f2e2bd') } },
+    earth: { face: '#94826f', band: '#85735f', pebble: soft('#6f7078', '#adb4bc'), frame: '#665447', floor: '#9a8570', top: soft('#d9c49f', '#f2e2bd') } },
   { grass: { mound: '#4b98a4', lip: '#78c0c2', blade: soft('#2f7480', '#78c0c2') }, leaf: soft('#2d6f7c', '#57a8ae'),
-    earth: { face: '#8a7a78', band: '#7d6c6c', pebble: soft('#63656f', '#a2a8b4'), deep: '#221b1d', deepTop: '#141012', frame: '#5f5054', floor: '#91807c', top: soft('#d3bfae', '#eedfce') } },
+    earth: { face: '#8a7a78', band: '#7d6c6c', pebble: soft('#63656f', '#a2a8b4'), frame: '#5f5054', floor: '#91807c', top: soft('#d3bfae', '#eedfce') } },
   { grass: { mound: '#2f8a55', lip: '#57b87a', blade: soft('#206840', '#57b87a') }, leaf: soft('#1b6446', '#3f9b6c'),
-    earth: { face: '#8d8260', band: '#7e7453', pebble: soft('#66705c', '#a6b298'), deep: '#232015', deepTop: '#14120b', frame: '#5e5740', floor: '#948862', top: soft('#d6ca96', '#efe5b6') } },
+    earth: { face: '#8d8260', band: '#7e7453', pebble: soft('#66705c', '#a6b298'), frame: '#5e5740', floor: '#948862', top: soft('#d6ca96', '#efe5b6') } },
 ].map((tint) => ({ ...tint, stone: STONE, petal: FOAM, mushroom: MUSHROOM }));
 
 /** The light over the water, from a misty morning to a clear afternoon. */
@@ -210,7 +211,7 @@ export const stream = {
   light: { sky: 0xeffcff, ground: 0x4f8478, sun: 0xf2fbff },
   earth: { front: '#94826f', deep: '#241d19', grass: '#3fa48c' },
   hours: HOURS,
-  tints: TINTS,
+  tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LANDMARKS,
   far,
