@@ -40,6 +40,7 @@ const LOOK_MS = 4;
  * @param {() => import('../contracts.js').Rest} deps.restNow counts a solved level
  * @param {(granted: () => void) => void} deps.onMoreTime
  * @param {() => boolean} deps.leftHanded
+ * @param {() => void} deps.onSoundOn the child asked for sound in Pip's bubble
  * @param {(idea: string) => number} deps.known
  * @param {(idea: string, times: number) => void} deps.onKnown
  * @param {() => void} deps.onHome
@@ -54,7 +55,7 @@ const LOOK_MS = 4;
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
  */
 export function createGame({
-  root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
+  root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded, onSoundOn,
   known, onKnown, onHome, onMap, showPart, onMine, onHill, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
   prepareAhead, halfway = { get: () => null, set() {} },
 }) {
@@ -134,6 +135,7 @@ export function createGame({
     onReadAloud: (text) => reader.speak(text),
     canReadAloud: () => reader.canSpeak(),
     readingSilenced: () => reader.silenced(),
+    onSoundOn,
     leftHanded,
     locate: (what) => board.screenOf(what),
     onPipSay(text, mood) {

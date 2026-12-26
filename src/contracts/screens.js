@@ -48,7 +48,7 @@
  *   onNext(): void, onOther(): void, onAgain(): void, onHome(): void, onMap(): void,
  *   onMoreTime(granted: () => void): void,
  *   known(idea: string): number, onKnown(idea: string, times: number): void,
- *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
+ *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean, onSoundOn(): void,
  *   leftHanded(): boolean, locate(what: Target): ScreenPoint,
  *   onPipSay(text: string, mood: PipMood): void, skip(): boolean, canOther?(): boolean,
  *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void,

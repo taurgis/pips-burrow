@@ -296,7 +296,7 @@ Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variet
 - **Every home that is right sounds one step higher** than the one before. That follows from the child's own pushes. No fireworks that did not.
 - Every sound tells something: a soft scrape when somebody goes in, a shuffle when the row moves up, a pop at the other end with the weight of who it is, a spring for the mushroom, a chime for the lamps.
 - Who goes over the grass as a ball has a sound of their own: a hedgehog rattles through it, an otter slides with a wet swish.
-- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
+- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
 - Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, confetti, leaves and passers-by. Everybody still walks in and comes out, because that shows what happens.
 
 ## 11. The child test

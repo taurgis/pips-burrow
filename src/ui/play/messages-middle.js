@@ -2,7 +2,7 @@
 export default {
   pl: {
     home: 'Na początek', level: 'Poziom {level}', restart: 'Od nowa', undo: 'Cofnij', help: 'Pomoc',
-    offer: 'Inny poziom', readAloud: 'Przeczytaj', solved: 'Wszyscy są w domu!', next: 'Dalej', again: 'Znów',
+    offer: 'Inny poziom', readAloud: 'Przeczytaj', soundOn: 'Włącz dźwięk', solved: 'Wszyscy są w domu!', next: 'Dalej', again: 'Znów',
     map: 'Mapa', done: 'Na razie koniec', goOn: 'Idziemy dalej', everyone: 'Teraz wszyscy mieszkają z Pipem!',
     allDone: 'Cała podróż za nami!', badger: 'Tędy się nie zmieszczę!',
     closed: 'Tędy nie da się wejść.', queue: 'Po jednym!', tryBack: 'Zaszliśmy daleko. Jeden krok w tył?',
@@ -12,7 +12,7 @@ export default {
   },
   tr: {
     home: 'Başa dön', level: 'Bölüm {level}', restart: 'Baştan', undo: 'Geri al', help: 'Yardım',
-    offer: 'Başka bölüm', readAloud: 'Bana oku', solved: 'Herkes evinde!', next: 'Sıradaki', again: 'Bir daha',
+    offer: 'Başka bölüm', readAloud: 'Bana oku', soundOn: 'Sesi aç', solved: 'Herkes evinde!', next: 'Sıradaki', again: 'Bir daha',
     map: 'Harita', done: 'Şimdilik yeter', goOn: 'Devam edelim', everyone: 'Artık herkes Pip’le yaşıyor!',
     allDone: 'Bütün yolculuk tamam!', badger: 'Oradan sığmıyorum!',
     closed: 'Buradan girilmez.', queue: 'Teker teker!', tryBack: 'Çok uzaklaştık. Bir adım geri?',
@@ -22,7 +22,7 @@ export default {
   },
   id: {
     home: 'Ke awal', level: 'Level {level}', restart: 'Ulang', undo: 'Mundur', help: 'Bantuan',
-    offer: 'Level lain', readAloud: 'Bacakan', solved: 'Semua sudah di rumah!', next: 'Lanjut', again: 'Lagi',
+    offer: 'Level lain', readAloud: 'Bacakan', soundOn: 'Nyalakan suara', solved: 'Semua sudah di rumah!', next: 'Lanjut', again: 'Lagi',
     map: 'Peta', done: 'Cukup dulu', goOn: 'Ayo terus', everyone: 'Sekarang semua tinggal bersama Pip!',
     allDone: 'Seluruh perjalanan selesai!', badger: 'Aku tidak muat lewat situ!',
     closed: 'Tidak bisa masuk dari sini.', queue: 'Satu per satu!', tryBack: 'Kita sudah jauh. Mundur satu langkah?',
@@ -32,7 +32,7 @@ export default {
   },
   ru: {
     home: 'В начало', level: 'Уровень {level}', restart: 'Сначала', undo: 'Шаг назад', help: 'Помощь',
-    offer: 'Другой уровень', readAloud: 'Прочитай мне', solved: 'Все дома!', next: 'Дальше', again: 'Ещё раз',
+    offer: 'Другой уровень', readAloud: 'Прочитай мне', soundOn: 'Включить звук', solved: 'Все дома!', next: 'Дальше', again: 'Ещё раз',
     map: 'Карта', done: 'Пока хватит', goOn: 'Идём дальше', everyone: 'Теперь все живут у Пипа!',
     allDone: 'Всё путешествие пройдено!', badger: 'Мне там не пролезть!',
     closed: 'Здесь не войти.', queue: 'По одному!', tryBack: 'Мы далеко зашли. Шаг назад?',
@@ -42,7 +42,7 @@ export default {
   },
   ar: {
     home: 'إلى البداية', level: 'المستوى {level}', restart: 'من جديد', undo: 'تراجع', help: 'مساعدة',
-    offer: 'مستوى آخر', readAloud: 'اقرأ لي', solved: 'الكل في البيت!', next: 'التالي', again: 'مرة أخرى',
+    offer: 'مستوى آخر', readAloud: 'اقرأ لي', soundOn: 'تشغيل الصوت', solved: 'الكل في البيت!', next: 'التالي', again: 'مرة أخرى',
     map: 'الخريطة', done: 'يكفي الآن', goOn: 'هيا نكمل', everyone: 'الآن يسكن الجميع مع بيب!',
     allDone: 'انتهت الرحلة كلها!', badger: 'لا أستطيع المرور من هناك!',
     closed: 'لا دخول من هنا.', queue: 'واحدًا واحدًا!', tryBack: 'ابتعدنا كثيرًا. خطوة إلى الوراء؟',
