@@ -168,6 +168,12 @@
   .play-speaker { width: 30px; height: 30px; }
 }
 
+/* On an upright tablet the level number is larger than on a phone: Pip's words are
+ * as high as Home, so that they cover all of it and no rim sticks out below them. */
+@media (min-width: 700px) and (min-height: 600px) and (max-aspect-ratio: 5/4) {
+  .play .play-bubble { min-height: var(--button); }
+}
+
 /* A phone or tablet on its side: the buttons go to the sides, so the board gets
  * the height. Pip's words go under Home, in the column without buttons. */
 @media (orientation: landscape) and (max-height: 500px), (min-width: 700px) and (min-aspect-ratio: 5/4) {
