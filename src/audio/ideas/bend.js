@@ -4,7 +4,7 @@
  * word from whoever it is. That is how a child knows they are still there. The
  * form of a sound is in `sounds/board.js`.
  */
-import { noise, tone } from '../steps.js';
+import { noise, tone } from 'pips-engine/audio/steps.js';
 import { voiceOf, weightOf, WHO } from '../sounds/animals.js';
 
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);

@@ -1,8 +1,8 @@
 /**
  * @file The sound of the queue: who waits behind moves up to the front.
  */
-import { midiToFrequency } from '../music/theory.js';
-import { noise, tone, whoosh } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { noise, tone, whoosh } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);

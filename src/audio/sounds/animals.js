@@ -5,8 +5,8 @@
  * squeak, a badger's rumble, a fox's yip), made small and friendly. Pitched sounds take their notes
  * from the key, so that a voice never sounds wrong over the tune.
  */
-import { midiToFrequency } from '../music/theory.js';
-import { noise, tone, glide } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { noise, tone, glide } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

@@ -1,8 +1,8 @@
 /**
  * @file The sound of two outside: somebody on the grass is chosen.
  */
-import { midiToFrequency } from '../music/theory.js';
-import { noise, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { noise, tone } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

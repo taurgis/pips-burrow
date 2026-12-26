@@ -1,5 +1,5 @@
 /** @file The sound of Pip's bed (docs/design.md section 4); the form is in `../sounds/board.js`. */
-import { glide, noise, note, whoosh } from '../steps.js';
+import { glide, noise, note, whoosh } from 'pips-engine/audio/steps.js';
 
 const around = (rng, value, spread = 0.1) => value * (1 - spread + rng() * spread * 2);
 

@@ -58,7 +58,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points |
 | `ui/play/words.css` | No word is to be cut in two on the card, in the bubble or about a break. Japanese breaks at its spaces; a short Chinese line at a mark or at an unseen space (`\u200b`) in the message |
-| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. The music engine, the mixer, the effects player, Pip's voice and reading aloud are `audio/` of [pips-engine](https://github.com/taurgis/pips-engine); `src/audio/` holds this game's themes, tunes and effects |
 | `app/board-stops.js`, `ui/play/board-names.js` | The buttons over the hill for a switch, a screen reader and Tab: the part itself is `ui/board-buttons` of [pips-engine](https://github.com/taurgis/pips-engine), pinned by commit in `package.json`. The names are the game's (design.md section 5). A press goes through `HoldInput.tap`, the ring through `HoldInput.look` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins |
 
@@ -266,7 +266,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 | `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over three runners, and the gap test over its own |
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/{campaign,guests,pace,play-time,settings}.js`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it, without what has to do with a level that can be lost and with Pip walking round a floe |
-| `src/audio/` | The engine as it is; other tunes, themes and effects |
+| `src/audio/` | The engine as it is; other tunes, themes and effects. The engine has since moved into `pips-engine` |
 | `src/render/pip/` | The shared files stay the same in every Pip game; Pip's figure in this one is a folder of its own, `fox/` |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas, passers-by; the island as an example for Pip's hill |
 | `src/render/scene/` | The method: picture, frame, timeline, guard, fit, prepare, rehearse, ideas |
@@ -289,7 +289,7 @@ The first sketch of this game's own look and movement was in `reference/prototyp
 - **Buttons in Safari before 26** do not stretch what is in them. Look at every button with a picture in WebKit.
 - **iOS 15 does not know a lookbehind in a regular expression.** One in a text helper breaks every text. `compat-lint` refuses it.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used. Without a voice the switch says something else.
-- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
+- **Sound on iOS.** The context can be interrupted or hang. `createSound` of `pips-engine/audio/sound.js` handles both; do not work round it.
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
 - **Skinned meshes lie to a test** until `updateMatrixWorld(true)` has run: `getVertexPosition` is wrong before that.
