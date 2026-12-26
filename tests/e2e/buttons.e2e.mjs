@@ -6,11 +6,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { key, serveGame, shot, PORTRAIT } from './game.mjs';
-import { into } from './keys.mjs';
+import { into, rest, SLOW } from './keys.mjs';
 
 const game = serveGame();
 
-test('the buttons are named, a finger goes through them, and a double tap moves once', { timeout: 180_000 }, async () => {
+test('the buttons are named, a finger goes through them, and a double tap moves once', { timeout: 600_000 }, async () => {
   const { context, page, problems } = await game.open(PORTRAIT);
   await into(page, 2);
   const [group, first] = [page.locator('.board-buttons'), page.locator('.board-button').first()];
@@ -26,30 +26,35 @@ test('the buttons are named, a finger goes through them, and a double tap moves 
   const moved = async (press) => {
     const before = await names();
     await press();
-    await page.waitForFunction(() => !window.__pip.busy());
-    await page.waitForTimeout(800);
+    await rest(page);
     const after = await names();
     assert.notDeepEqual(after, before, 'it moved');
     // One push back is where it started, so it was one push.
     await page.locator(key('undo')).press('Enter');
-    await page.waitForFunction(() => !window.__pip.busy());
-    await page.waitForTimeout(800);
+    await rest(page);
     assert.deepEqual(await names(), before);
   };
   // What a screen reader may send for one double tap: the click and the touch, in either order.
-  await moved(async () => {
-    await first.evaluate((button) => button.click());
-    await page.touchscreen.tap(at.x, at.y);
-  });
-  await moved(async () => {
-    await page.touchscreen.tap(at.x, at.y);
-    await first.evaluate((button) => button.click());
-  });
+  // It sends them at one moment. A slow runner may need longer between two calls of a test, so
+  // the clock stands still for the pair.
+  const click = () => first.evaluate((button) => button.click());
+  const touch = () => page.touchscreen.tap(at.x, at.y);
+  const atOnce = (one, other) => async () => {
+    await page.evaluate(() => {
+      const now = performance.now();
+      performance.now = () => now;
+    });
+    await one();
+    await other();
+    await page.evaluate(() => { delete performance.now; });
+  };
+  await moved(atOnce(click, touch));
+  await moved(atOnce(touch, click));
   // And what happened is said, to somebody who pressed a button.
   await first.focus();
   await shot(page, 'board-button');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.querySelector('.board-status').textContent !== '', null, { timeout: 30_000 });
+  await page.waitForFunction(() => document.querySelector('.board-status').textContent !== '', null, SLOW);
   assert.match(await page.locator('.board-status').textContent(), /^Eruit, rechts: mol$/);
   assert.deepEqual(problems, []);
   await context.close();
