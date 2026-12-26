@@ -58,9 +58,9 @@
 /* The drawing above the word: a child finds the button by its drawing. */
 .play-bar .btn { flex-direction: column; gap: 2px; padding: var(--space-1); font-family: var(--display); line-height: 1.1; }
 /* Never narrower than its longest word, so that a long language keeps it whole. */
-.play-bar .play-again { flex: 0 1 88px; min-width: min-content; min-height: 64px; font-size: 14px; }
-.play-bar .play-undo { position: relative; flex: 0 1 112px; min-width: min-content; min-height: 72px; font-size: 15px; }
-.play-bar .play-help { flex: 0 1 96px; min-width: min-content; min-height: 80px; font-size: 15px; }
+.play-bar .play-again { flex: 0 1 88px; min-width: min-content; min-height: 64px; font-size: 16px; }
+.play-bar .play-undo { position: relative; flex: 0 1 112px; min-width: min-content; min-height: 72px; font-size: 16px; }
+.play-bar .play-help { flex: 0 1 96px; min-width: min-content; min-height: 80px; font-size: 16px; }
 /* Not of use yet: it keeps its place, so that Help is always where it was. */
 .play .play-away { visibility: hidden; }
 
@@ -130,7 +130,7 @@
   .play-label { padding-left: var(--space-2); padding-right: var(--space-2); font-size: 17px; }
   .play-top .play-offer { font-size: 13px; }
   .play-bar { gap: var(--space-2); }
-  .play-bar .play-undo { flex-basis: 100px; font-size: 14px; }
+  .play-bar .play-undo { flex-basis: 100px; }
   .play-bubble { font-size: 15px; }
 }
 
@@ -191,6 +191,8 @@
     gap: var(--space-3);
   }
   .play-bar .btn { flex: none; width: 100%; min-width: 0; }
+  /* The longest word of all, too wide for the column in the letters of the other buttons. */
+  :root:lang(fr) .play-bar .play-again { font-size: 14px; }
   .play-bubble,
   :root[dir="rtl"] .play-bubble {
     top: auto;
