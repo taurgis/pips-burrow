@@ -50,6 +50,12 @@ function nearest(stops, at) {
   return stops.reduce((best, stop) => (off(stop) < off(best) ? stop : best));
 }
 
+/** A plain button of the play screen, not one of a card or a dialog: the arrows may leave it. */
+function playButton(target) {
+  const button = target?.closest?.('.play button');
+  return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
+}
+
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {import('../contracts.js').HoldHandlers} handlers
@@ -144,11 +150,15 @@ export function createHoldInput(canvas, handlers) {
   }
 
   function onKey(event) {
-    // Buttons and fields keep their own keys.
+    // Buttons and fields keep their own keys. Only an arrow also counts on a button of the play
+    // screen, where Tab leaves the focus: it takes the focus back to the board.
     const free = event.target === canvas.ownerDocument.body || event.target === canvas;
-    if (!enabled || finger || event.defaultPrevented || !free) return;
+    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey) ? playButton(event.target) : null;
+    if (!enabled || finger || event.defaultPrevented || !(free || left)) return;
     const stops = event.key === 'Escape' ? [] : handlers.stops();
     if (event.key in ARROWS && stops.length) {
+      // So that Enter goes to the ring and not to the button.
+      left?.blur();
       place(mark.hidden || !ring ? nearest(stops, ring ?? stops[0]) : nextStop(stops, nearest(stops, ring), ARROWS[event.key]));
     } else if ((event.key === 'Enter' || event.key === ' ') && !mark.hidden && ring && stops.length) {
       const { x, y } = nearest(stops, ring);
