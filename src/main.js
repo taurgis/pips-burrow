@@ -76,6 +76,7 @@ function boot() {
 
   const loop = createLoop({
     motion: () => level.stage?.board ?? {},
+    beat: () => level.engine?.beat ?? 0,
     board(dt, lively) {
       if (!playing) return;
       // A frame that fails is left out; the rules, the buttons and the coach go on.
