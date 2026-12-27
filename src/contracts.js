@@ -165,7 +165,7 @@
  *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready.
  *  `compile()` makes the programs of everything in the scene, hidden things too. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
- *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   readonly preset: QualityPreset, readonly beat: number, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
  *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
