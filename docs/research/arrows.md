@@ -51,3 +51,7 @@ If it keeps tapping the animal it wants out after level 7, B is worth building, 
 ## Not checked
 
 - No child, and no real device with a real finger.
+
+## Later: badges with the faces
+
+On 2026-12-26 the owner chose, from a trial, to show the faces too: while a finger rests, a yellow badge at the way in with who goes in, and an orange one at the far mouth with who comes out. They took the place of the arrow that turned round. C still holds: the arrow points in, and a tap on a half means what it meant. The orange badge keeps the point outwards, so colour is not the only sign. No child has tried this either.

@@ -128,10 +128,11 @@ export function createThings(engine, root, acts, ideas = BOARD_IDEAS) {
       const ringed = push?.who ?? (given && 'who' in given ? given.who : undefined) ?? chosen;
       const exit = !quiet && held && comes ? exitOf(layout, held) : null;
       const isExit = (/** @type {{ way: number, side: number }} */ one) => one.way === exit?.way && one.side === exit.side;
-      const signs = arrows.filter((arrow) => !isExit(arrow)).map((arrow) => ({ at: arrow.at, way: arrow.points, kind: kindOf(arrow) }));
+      // The faces of pins.js stand where the arrow that is held and the way out would be.
+      const signs = arrows.filter((arrow) => !isExit(arrow) && kindOf(arrow) !== 'on').map((arrow) => ({ at: arrow.at, way: arrow.points, kind: kindOf(arrow) }));
       for (const one of shown?.list ?? []) one.exit?.(exit);
       marks?.set({
-        arrows: quiet ? [] : [...signs, ...(exit ? [{ at: exit.at, way: exit.points, kind: /** @type {const} */ ('out') }] : [])],
+        arrows: quiet ? [] : signs,
         ring: !quiet && outside > 1 ? layout.outside[ringed] : null,
         hand,
       });

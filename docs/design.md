@@ -29,7 +29,7 @@ The owner approved the game plan on 2026-12-23: the rule, the first ten levels, 
 4. That one stands on the grass now, and is next.
 5. One family in each tunnel and Pip outside: solved.
 
-A finger that stays on an arrow shows what would happen: everybody leans, the one who would come out looks round the corner, and the arrow at that mouth turns round and lights up: out here. Letting go pushes. Sliding away does nothing.
+A finger that stays on an arrow shows what would happen: everybody leans, the one who would come out looks round the corner, and a badge at each mouth shows who goes in and who comes out. Letting go pushes. Sliding away does nothing.
 
 ## 3. Rules
 
@@ -42,6 +42,8 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 **A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on, its wall turns warm and bunting hangs under its roof (Battery saver has no bunting).
 
 **Solved** when all homes are right and Pip is outside. Two tunnels may be for the same family.
+
+**Pip's sign** stands on the grass, with his face: here he has to be. It lights up as soon as he is outside, as the lamps of the tunnels do, so everything lit means done. With two outside it has the faces of Pip and the squirrel. A level with Pip's bed has none: the bed shows itself where he belongs.
 
 Nothing else counts: no points, no number of pushes.
 
@@ -110,9 +112,10 @@ The rules know everything from the first version. The board, the sounds, the wor
 ## 5. Playing, help and mistakes
 
 **Fingers.**
-- **Hold:** a finger on one half of a tunnel makes everybody in it lean, in the same frame, and the one who would come out looks round the corner. The arrow at that other mouth turns round: it points out, orange, with a halo ([research/arrows.md](research/arrows.md)). A push that cannot be done shows none. The lamps of a home that would become right glow softly.
+- **Hold:** a finger on one half of a tunnel makes everybody in it lean, in the same frame, and the one who would come out looks round the corner. At the way in a round yellow badge shows the face of who goes in, at the other mouth an orange one the face of who comes out. Each has a point, in at the one and out at the other, so that colour is never the only difference; they stand where the arrows were. A push that cannot be done shows nobody coming out. A quick tap shows both for 0.9 s while everybody sets off. The arrow keys, the named buttons with the focus and Pip's resting hand show the same. The lamps of a home that would become right glow softly.
 - **Let go** over a way in: the push. A quick tap is the same thing, done quickly.
 - **Rest, then slide** to another half and that one leans. Slide away from the hill, and nothing happens when you let go. "Let go, and nothing happens."
+- **Dragging the one outside** takes their face along under the finger, and they are the one who goes in; the tunnel under it answers. Letting go outside a tunnel does nothing. A tap stays the first way, and no text asks for dragging.
 - **A swipe is a push of where it began.** The game says "push" and draws arrows, so a child swipes them. A finger that moves off within 0.35 s of coming down means what it came down on, also when it ends on another tunnel or past the middle. A finger that rolls 20 px or less always does.
 - A tunnel's part of the screen runs from the underside of the floor it stands on up to the floor of the tunnel above: a finger that comes down low on an arrow still has that tunnel.
 - The left half of a tunnel is the left way in, the right half the right one. On a 320 x 568 screen every half is at least 50 px high, and wider than that. With the browser's bars on the smallest phones (320 x 454, or 568 x 232 on its side) five tunnels cannot be that high: down to 38 and 30 px. The buttons are lower on a short upright screen for that. The arrow of a shaft is small beside them, so its target is 44 px high and reaches into the sky or the grass, never into a tunnel. It is as wide, unless somebody stands right beside it or a second shaft does. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.

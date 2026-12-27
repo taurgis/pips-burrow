@@ -91,6 +91,7 @@ A hill with four full tunnels has far more positions than can be looked at. So t
 | `help.js`, `teach.js` | The three steps of help; the hand that shows a tap or a finger that rests |
 | `goal-board.js` | The board above the hill that hangs up the picture of a goal |
 | `faces.js` | Small flat faces of the families, the mouse and the badger, for a name sign or a picture |
+| `pins.js`, `spot.js`, `badge-face.js` | The faces at the way in and the way out, and the one under a dragging finger; Pip's sign on the grass, whose place is `Layout.spot` and whose board and post are in `Layout.solids` |
 | `effects.js`, `prepare.js` | Puffs of earth and confetti; work done ahead, and the first level drawn once behind the start screen |
 | `react.js` | A head that shakes or a wave |
 | `cheer.js` | A family that is together, and everybody at the end, each in their own way |

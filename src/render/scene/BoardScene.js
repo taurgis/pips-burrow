@@ -22,6 +22,7 @@ import { BOARD_IDEAS } from './ideas/index.js';
 import { createLean } from './lean.js';
 import { createMoves } from './moves.js';
 import { lampsBetween, lampsOf } from './picture.js';
+import { CARRY_Z, createPins } from './pins.js';
 import { prepareSteps, rehearseSteps } from './prepare.js';
 import { createReactions } from './react.js';
 import { createScenery } from './scenery.js';
@@ -68,6 +69,7 @@ export function createBoard(engine, { report } = {}) {
   const sleep = createSleep();
   const host = createHost();
   const teach = createTeach();
+  const pins = createPins(engine, root);
 
   /** The level on the screen. @type {{ level: import('../../contracts.js').Level,
    *  hill: import('../../contracts.js').Hill, layout: import('../../contracts.js').Layout,
@@ -123,6 +125,7 @@ export function createBoard(engine, { report } = {}) {
       layout, quiet: Boolean(move), held: lean.push, comes: Boolean(lean.peek?.ok), help, outside: state.out.length, chosen,
       hand: teach.sign(layout),
     }));
+    guard.safely('pins', () => pins.paint({ layout, crew, state: /** @type {State} */ (state), calm, move, held: lean.push, peek: lean.peek }));
   }
 
   function finish() {
@@ -188,6 +191,7 @@ export function createBoard(engine, { report } = {}) {
     scenery.show(place, level, layout);
     cast.load(level, crew);
     things.load(level, layout);
+    pins.load(layout);
     made = { level, hill, layout, crew };
     state = next;
     chosen = 0;
@@ -266,6 +270,12 @@ export function createBoard(engine, { report } = {}) {
       stir(1);
     },
     at: under,
+    /** The one outside goes along with a finger that drags, as a face. */
+    carry(who, x = 0, y = 0) {
+      if (!made || !state) return;
+      pins.carry(who === null ? null : { at: fit.toPlane(x, y, CARRY_Z), who: made.crew[state.out[who]] }, calm);
+      stir();
+    },
     help(next) {
       help = next;
       paint();
@@ -366,10 +376,11 @@ export function createBoard(engine, { report } = {}) {
       guard.safely('cast', () => cast.update(dt));
       guard.safely('signs', () => things.update(frame, /** @type {State} */ (state), dt, calm));
       guard.safely('effects', () => effects.update(dt));
+      pins.update(dt, calm);
     },
     get lively() {
       return Boolean(moves.current) || stirred > 0 || cheer.active || reactions.active || fit.moving
-        || effects.active || Boolean(cast.pip?.busy);
+        || effects.active || pins.busy || Boolean(cast.pip?.busy);
     },
     get calm() { return calm; },
     stir,
@@ -382,6 +393,7 @@ export function createBoard(engine, { report } = {}) {
       cast.dispose();
       things.dispose();
       effects.dispose();
+      pins.dispose();
       engine.scene.remove(root);
     },
   };

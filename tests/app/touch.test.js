@@ -66,3 +66,56 @@ test('sliding away from the hill pushes nothing, rested or swiped', () => {
     assert.deepEqual(pushed, []);
   }
 });
+
+/** The same hill with two who stand below it, from 200 px down, left and right. */
+function withTwo(queue = false) {
+  const carried = [];
+  const chosen = [];
+  const pushed = [];
+  const touch = createTouch({
+    board: /** @type {any} */ ({
+      at: (x, y) => (y >= 200 ? { who: x < 100 ? 0 : 1 } : at(x, y)),
+      lean() {},
+      carry: (who) => carried.push(who),
+    }),
+    session: () => /** @type {any} */ ({ peek: () => ({ ok: true }), level: { queue } }),
+    pushOf: (way, side) => ({ way, side }),
+    push: (way) => pushed.push(way),
+    refused() {}, looked() {}, held() {}, pip() {}, creak() {},
+    choose: (who) => chosen.push(who),
+    now: () => 0,
+  });
+  return { touch, carried, chosen, pushed };
+}
+
+test('who is dragged goes along as a face, is chosen, and goes in where the finger lets go', () => {
+  const { touch, carried, chosen, pushed } = withTwo();
+  touch.down(150, 220);
+  touch.move(150, 225);
+  assert.deepEqual(carried.filter((who) => who !== null), [], 'a little roll is still a tap');
+  touch.move(150, 120);
+  touch.move(150, 40);
+  assert.deepEqual(carried.filter((who) => who !== null), [1, 1]);
+  assert.deepEqual(chosen, [1], 'chosen once');
+  touch.up(150, 40);
+  assert.equal(carried.at(-1), null);
+  assert.deepEqual(pushed, [{ way: 0, side: 1 }]);
+});
+
+test('letting go of the dragged one outside a tunnel does nothing', () => {
+  const { touch, carried, pushed, chosen } = withTwo();
+  touch.down(50, 220);
+  touch.move(50, 180);
+  touch.up(50, 180);
+  assert.equal(carried.at(-1), null);
+  assert.deepEqual(pushed, []);
+  assert.deepEqual(chosen, [0]);
+});
+
+test('in a queue only the front one can be dragged', () => {
+  const { touch, carried, chosen } = withTwo(true);
+  touch.down(150, 220);
+  touch.move(150, 40);
+  assert.deepEqual(carried.filter((who) => who !== null), []);
+  assert.deepEqual(chosen, []);
+});

@@ -4,7 +4,8 @@
  * go pushes. A finger that rested there first may slide, and then another half
  * leans; sliding away ends it. A finger that moves off at once is pushing: a
  * child swipes an arrow, so it means what it came down on. A tap on one of two
- * outside chooses who goes in, a tap on Pip asks for help. It never changes the
+ * outside chooses who goes in, a tap on Pip asks for help. Whoever outside is
+ * dragged takes their face along and is chosen. It never changes the
  * level itself: a push goes to the game. A finger that stays gives one soft
  * creak; a quick tap does not.
  */
@@ -52,7 +53,7 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
   /** The finger that is down: what it came down on, where and when; whether it rested there before it
    *  moved off (null until it moves); the way in that leans under it, and for how long it has leaned
    *  (null once it creaked). @type {{ target: Target|null, x: number, y: number, since: number,
-   *  rested: boolean|null, leaning: Push|null, time: number|null }|null} */
+   *  rested: boolean|null, leaning: Push|null, time: number|null, carries: boolean }|null} */
   let finger = null;
 
   /** What the board answers, or nothing when it fails: a finger never ends a level. */
@@ -63,6 +64,26 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
   }
 
   const wayAt = (target) => (target && 'way' in target ? pushOf(target.way, target.side) : null);
+
+  /** Nothing goes along with the finger any more. */
+  function drop() {
+    if (!finger?.carries) return;
+    finger.carries = false;
+    guard(() => board.carry(null));
+  }
+
+  /** A finger that drags the one outside takes their face along, and they are the one who goes in.
+   *  @param {number} x @param {number} y */
+  function carry(x, y) {
+    const from = finger.target;
+    if (!from || wayAt(from) || (!finger.carries && Math.hypot(x - finger.x, y - finger.y) <= ROLL)) return;
+    const who = 'who' in from ? from.who : 0;
+    // In a queue only the front one goes in.
+    if (who && session().level.queue) return;
+    if (!finger.carries && 'who' in from) choose(who);
+    finger.carries = true;
+    guard(() => board.carry(who, x, y));
+  }
 
   /** Everybody stands up again. */
   function standUp() {
@@ -99,24 +120,30 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
   return {
     /** Nothing is held any more, and the board shows it: the position is another one now. */
     reset() {
+      drop();
       finger = null;
     },
     /** A button was pressed, or the level is left. */
     clear() {
+      drop();
       standUp();
       finger = null;
     },
     down(x, y) {
+      drop();
       const target = ask(() => board.at(x, y));
-      finger = { target, x, y, since: now(), rested: null, leaning: null, time: 0 };
+      finger = { target, x, y, since: now(), rested: null, leaning: null, time: 0, carries: false };
       lean(wayAt(target));
     },
     move(x, y) {
-      if (finger) lean(wayAt(meant(x, y)));
+      if (!finger) return;
+      carry(x, y);
+      lean(wayAt(meant(x, y)));
     },
     up(x, y) {
       const was = finger;
       if (!was) return;
+      drop();
       const target = meant(x, y);
       const way = wayAt(target);
       if (way) {
@@ -145,6 +172,7 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
     },
     /** The system took the finger away: nothing happens. */
     cancel() {
+      drop();
       standUp();
       finger = null;
     },

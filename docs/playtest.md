@@ -30,7 +30,7 @@ One adult, one child of about 7, ten minutes, on a real phone or tablet: <https:
 - It does not see why somebody comes out: the row shuffles slower, one after the other, and level 2 gets two tunnels of two.
 - It never rests its finger: fine when it wins. If it only guesses, the lean stays a moment longer at a tap.
 - A push is dull: shorten the way over the grass first, never the way through the tunnel.
-- It forgets that Pip has to be outside: his place on the grass gets a small mat with a paw.
+- It forgets that Pip has to be outside: watch whether it looks at his sign on the grass, which lights up when he is out.
 
 **Later, for a child who goes on: the four hardest levels.** 119, 177, 179 and 195, by the simulated player of the level tools: looking one push ahead it wins 1, 24, 3 and 0 of a hundred tries. Note whether the child gets there, asks for help, or takes another level. In 119 both little moles sit in the tunnel that looks right, and one has to leave through it.
 
@@ -68,6 +68,6 @@ Eén volwassene, één kind van ongeveer 7 jaar, tien minuten, op een echte tele
 - Het ziet niet waarom iemand eruit komt: de rij schuift trager, de een na de ander, en level 2 krijgt twee tunnels van twee.
 - Het laat de vinger nooit rusten: prima als het wint. Gokt het alleen maar, dan blijft het leunen bij een tik een moment langer.
 - Een duw is saai: eerst de weg over het gras korter, nooit de weg door de tunnel.
-- Het vergeet dat Pip buiten moet zijn: op zijn plek in het gras komt een matje met een pootje.
+- Het vergeet dat Pip buiten moet zijn: kijk of het naar zijn bordje in het gras kijkt, dat oplicht als hij buiten is.
 
 **Later, voor een kind dat doorspeelt: de vier moeilijkste levels.** 119, 177, 179 en 195, volgens de nagebootste speler van de levelgereedschappen: die wint, als hij één duw vooruit kijkt, 1, 24, 3 en 0 van de honderd keer. Noteer of het kind er komt, om help vraagt of een ander level neemt. In 119 zitten beide kleine mollen in de tunnel die goed lijkt, en een van de twee moet er toch doorheen naar buiten.
