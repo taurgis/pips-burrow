@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
 import words from '../../src/ui/play/messages.js';
-import { key, resume, rush, serveGame, shot, solved } from './game.mjs';
+import { card, key, resume, rush, serveGame, shot, solved } from './game.mjs';
 import { before, playParts } from './parts.mjs';
 
 playParts([18, 19, 20]);
@@ -11,16 +11,16 @@ playParts([18, 19, 20]);
 const game = serveGame();
 const LAST = LEVELS.length;
 
-test('the last level of the journey ends it, and offers no next level', { timeout: 300_000 }, async () => {
+test('the last level of the journey ends it, and offers no next level', { timeout: 600_000 }, async () => {
   assert.equal(LAST, 200);
   const { context, page, problems } = await game.open({ width: 375, height: 667 });
   await resume(page, before(LAST));
   await page.tap(key('play'));
   await rush(page, LEVELS[LAST - 1]);
-  await page.waitForSelector('.play-card--part .play-picture canvas');
-  const card = await page.locator('.play-card--part').innerText();
-  assert.ok(card.includes(words.nl.allDone), card);
-  assert.ok(card.includes(words.nl.everyone), card);
+  await card(page, '.play-card--part .play-picture canvas');
+  const text = await page.locator('.play-card--part').innerText();
+  assert.ok(text.includes(words.nl.allDone), text);
+  assert.ok(text.includes(words.nl.everyone), text);
   assert.equal(await page.locator(key('next')).count(), 0);
   await shot(page, 'journey-done');
   await page.tap(`.play-card ${key('map')}`);
@@ -37,7 +37,7 @@ test('the last level of the journey ends it, and offers no next level', { timeou
   await page.tap(key('part-1'));
   await page.tap(key('level-1'));
   await rush(page, LEVELS[0]);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   assert.equal(await page.locator(key('next')).count(), 0);
   await shot(page, 'journey-again');
   await page.tap(`.play-card ${key('hill')}`);

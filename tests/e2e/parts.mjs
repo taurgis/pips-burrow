@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
 import { LEVELS_PER_PART, levelAt } from '../../src/shared/campaign.js';
-import { key, resume, rush, serveGame, shot, solved } from './game.mjs';
+import { card, key, resume, rush, serveGame, shot, solved } from './game.mjs';
 
 const PHONE = { width: 375, height: 667 };
 
@@ -28,7 +28,7 @@ export function playParts(parts) {
         if (!party) await resume(page, before(level.id));
         await page.tap(key(party ? 'next' : 'play'));
         await rush(page, level);
-        await page.waitForSelector(party ? '.play-card--part .play-picture canvas' : key('replay'));
+        await card(page, party ? '.play-card--part .play-picture canvas' : key('replay'));
         await shot(page, `part-${part}-${level.id}`);
       }
       assert.deepEqual(await solved(page), before(levelAt(part + 1, 1)));
