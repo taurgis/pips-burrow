@@ -94,8 +94,15 @@ export async function resume(page, ids, settings = {}) {
   await page.waitForFunction(() => window.__pip);
 }
 
+/** A machine without a graphics card draws a picture a second or so, and game time runs that far
+ *  behind: what takes a few seconds on a tablet takes a minute here. */
+const SLOW_MS = 90_000;
+
 /** The level is on the screen and nothing moves. */
-export const arrived = (page, id) => page.waitForFunction((level) => window.__pip.level() === level && !window.__pip.busy(), id);
+export const arrived = (page, id) => page.waitForFunction((level) => window.__pip.level() === level && !window.__pip.busy(), id, { timeout: SLOW_MS });
+
+/** Wait for a card after a level: the last push plays out and the party comes first. */
+export const card = (page, selector) => page.waitForSelector(selector, { timeout: SLOW_MS });
 
 /** Where a way in, or one of those outside, is on the screen, with nothing in front of it. */
 async function targetAt(page, target) {
@@ -137,7 +144,8 @@ export async function hold(page, push) {
 
 /** The level is on the screen and the camera stands still: a tap goes where it is aimed. */
 export async function opened(page, id) {
-  await page.waitForFunction((level) => window.__pip.level() === level, id);
+  // Also when the wave of a level change is gone.
+  await arrived(page, id);
   await page.waitForFunction(() => {
     const at = JSON.stringify(window.__pip.screenOf({ way: 0, side: 0 }));
     const still = at === window.__wayBefore;

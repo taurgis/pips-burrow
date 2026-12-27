@@ -304,21 +304,21 @@
  * `load` shows a level in a state. `show` goes to another state at once, without a story.
  * `play` plays a push and resolves when everybody stands still; `back` plays one the other way round,
  * brisker, for a step back. `finish` puts everybody where the state says, at once, and the promise of
- * `play` resolves: a finger that lands while something still moves is answered straight away.
- * `lean`: a finger rests on a way in; everybody there leans, and who would come out looks round the
- * corner; null lets them stand up again. `refuse`: the badger shakes his head, or a closed end does.
- * `choose`: who of the two outside goes in. `at`: what is under the finger, the nearest within reach.
- * `help` points until null. `hand` shows a finger that taps there, or rests there, until null.
- * `party`: everybody cheers. `arrive` brings a new level in, within 0.45 s. `rest` ends a part.
- * `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the same for a
- * place or a level that is to come, without showing it. `rehearse`, only under a cover: draw it once.
- * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when `calm`.
- * Any movement the board cannot see for itself asks for frames with `stir`.
+ * `play` resolves. `hurry` ends it within half a second without a jump. `poke`: true when a finger beside
+ * the game was answered by the hill. `lean`: a finger rests on a way in; everybody there leans, and who
+ * would come out looks round the corner; null lets them stand up again. `refuse`: the badger shakes his
+ * head, or a closed end does. `choose`: who of the two outside goes in. `at`: what is under the finger,
+ * the nearest within reach. `help` points until null. `hand` shows a finger that taps there, or rests
+ * there, until null. `party`: everybody cheers. `arrive` brings a new level in, within 0.45 s. `rest`
+ * ends a part. `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the
+ * same for a place or a level to come, without showing it. `rehearse`, only under a cover: draw it once.
+ * `lively`: every frame is drawn, else 30 a second, none when `calm`; unseen movement asks with `stir`.
  */
 /** @typedef {{
  *   load(level: Level, state: State, place: Place): void, show(state: State): void,
  *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>,
- *   back(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void,
+ *   back(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>,
+ *   finish(): void, hurry(): void, readonly hurrying: boolean, poke(x: number, y: number): boolean,
  *   lean(push: Push|null, peek?: Peek): void, refuse(push: Push, why: Why): void, choose(who: 0|1): void, carry(who: 0|1|null, x?: number, y?: number): void,
  *   at(x: number, y: number): Target | null, help(help: Help | null): void,
  *   hand(at: { push: Push, rest?: boolean } | { who: 0|1 } | null): void, party(): void,
@@ -327,7 +327,7 @@
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead(place: Place, level?: Level): Iterable<() => unknown>,
  *   rehearse(level: Level, state: State, place: Place): Iterable<() => unknown>,
- *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
+ *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets, glide?: boolean): void,
  *   pipMood(mood: PipMood): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
@@ -380,13 +380,13 @@
 /** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
  *              speak(text: string): void, stop(): void }} Reader */
 
-/** @typedef {Cue|'no'|'solved'|'hill'|'treasure'|'undo'|'button'|`guest-${GuestSound}`} SoundName */
+/** @typedef {Cue|'no'|'solved'|'hill'|'treasure'|'undo'|'button'|'tick'|'nudge'|`guest-${GuestSound}`} SoundName */
 
 /**
- * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a
- * second. `then`: what Pip says after the effect. Pip never talks over 'home', 'solved', 'hill' and
- * 'treasure'. `count` lifts 'home' a step of the scale of the theme that plays, `animal` gives 'pop' and
- * 'land' the weight and the voice of who it is.
+ * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a second.
+ * `then`: what Pip says after the effect. Pip never talks over 'home', 'solved', 'hill' and 'treasure'.
+ * `count` lifts 'home' a step of the scale of the theme that plays, `animal` gives 'pop' and 'land' its
+ * weight and voice. 'tick' answers a silent touch, 'nudge' a push at once.
  */
 /** @typedef {{
  *   unlock(): void, setMuted(muted: boolean): void,

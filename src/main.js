@@ -4,6 +4,10 @@
 
 import './polyfills.js';
 import './ui/base/index.css';
+import 'pips-engine/feel/passage.css';
+import 'pips-engine/feel/touch.css';
+import { createPassage } from 'pips-engine/feel/passage.js';
+import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createAudio } from './audio/index.js';
 import { createReader } from 'pips-engine/audio/read-aloud.js';
 import { getLocale } from './i18n/index.js';
@@ -13,7 +17,7 @@ import { createBackNavigation } from './platform/back-navigation.js';
 import { createInstall } from './platform/install.js';
 import { registerPwa } from './platform/pwa.js';
 import { createStage } from './render/stage/StageView.js';
-import { onSystemCalm } from './ui/base/calm.js';
+import { isCalm, onSystemCalm } from './ui/base/calm.js';
 import { isDialogOpen } from './ui/base/dialog.js';
 import { guardGhostTaps } from './ui/base/ghost-taps.js';
 import { countSlidTaps } from './ui/base/slid-taps.js';
@@ -32,6 +36,8 @@ import { attachTestHook } from './app/test-hook.js';
 
 /** The warm-up waits for the figures of the start screen, but not longer than this. */
 const SETTLE_MS = 6000;
+/** The wave between two levels: earth, and grass before it. */
+const WAVE = /** @type {const} */ (['#7a5230', '#8cc152']);
 
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
@@ -55,12 +61,16 @@ function boot() {
   const parts = { audio, board: null };
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
+  // From one level to the next behind a wave, and an answer to every touch.
+  const passage = createPassage({ colours: WAVE, calm: isCalm });
+  const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
+  const pass = (swap) => passage.go(swap);
 
   const level = createLevelStage({
     canvas, levels: LEVELS, parts,
     state: () => state,
     game: {
-      root, audio, reader,
+      root, audio, reader, marks, pass,
       restNow: () => playTime.levelDone(),
       onMoreTime: (granted) => menus.moreTime(granted),
       onHome: () => leaveGame(),
@@ -96,7 +106,7 @@ function boot() {
   });
 
   const menus = createMenus({
-    root, back, reader, install, levels: LEVELS, createStage,
+    root, back, reader, install, levels: LEVELS, createStage, pass,
     onSettled: () => level.warm(),
     onForget: () => level.stage?.game.forget(),
     state: () => state,
@@ -138,6 +148,7 @@ function boot() {
 
   /** @param {'start'|'map'|'hill'} [name] */
   function showHome(name) {
+    passage.drop();
     playing = false;
     level.stage?.input.setEnabled(false);
     loop.cover('home', true);
@@ -180,7 +191,7 @@ function boot() {
   window.setTimeout(level.warm, SETTLE_MS);
   attachTestHook({
     screenOf: (what) => level.stage.board.screenOf(what),
-    busy: () => Boolean(level.stage?.game.busy),
+    busy: () => Boolean(level.stage?.game.busy) || passage.busy,
     level: () => level.stage?.game.levelId ?? null,
     drawn: () => ({ ...level.openEngine().renderer.info.render, quality: level.openEngine().preset }),
   });

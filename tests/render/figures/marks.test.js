@@ -32,8 +32,8 @@ function drawn(object, ink = true, into = []) {
   return into;
 }
 
-test('the signs leave room in their share for puffs and confetti', () => {
-  // docs/architecture.md: arrows, ring, hand, puffs and confetti together 8 calls, 6,000 triangles.
+test('the signs leave room in their share for puffs and leaves', () => {
+  // docs/architecture.md: arrows, ring, hand, puffs and leaves together 8 calls, 6,000 triangles.
   for (const preset of PRESETS) {
     const marks = createMarks({ preset });
     marks.set(FULL);

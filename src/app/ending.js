@@ -1,8 +1,10 @@
 /**
  * @file What happens when a level is solved: it is stored, everybody cheers,
- * the card comes, and a finished part ends calmly. A tap ends the party.
+ * the card comes, and a finished part ends calmly. The card gives the party a
+ * moment first; a tap brings it at once. A tap ends the party.
  */
 
+import { createParty } from 'pips-engine/feel/party.js';
 import { otherLevel } from '../shared/campaign.js';
 import { guard, waited } from './guard.js';
 
@@ -18,18 +20,30 @@ import { guard, waited } from './guard.js';
  */
 export function createEnding({ board, ui, sound, live, onSolved, solved, restNow }) {
   let partying = false;
+  /** The time between the last push and its card. */
+  const party = createParty();
   /** Counts up when the level is left, so that the end of a part is not heard later. */
   let run = 0;
+
+  /** Everybody cheers, and `card` comes a moment later. @param {() => void} card */
+  function celebrate(card) {
+    partying = true;
+    ui().partying(true);
+    sound('solved');
+    guard(() => board.party());
+    party.start(card, { calm: board.calm === true });
+  }
 
   return {
     /** The level is left or another one starts. */
     cancel() {
       run += 1;
       partying = false;
+      party.drop();
     },
-    /** @returns {boolean} the tap ended the party */
+    /** @returns {boolean} the tap brought the card or ended the party */
     skip() {
-      if (!partying) return false;
+      if (!party.skip() && !partying) return false;
       partying = false;
       guard(() => board.finish());
       ui().partying(false);
@@ -41,43 +55,38 @@ export function createEnding({ board, ui, sound, live, onSolved, solved, restNow
      * @param {() => void} shown
      */
     own(tired, shown) {
-      partying = true;
-      ui().partying(true);
-      sound('solved');
-      guard(() => board.party());
-      ui().solved({ isNew: false, last: false, earned: null, other: null, rest: tired ? 'limit' : null, own: true });
-      shown();
+      celebrate(() => {
+        ui().solved({ isNew: false, last: false, earned: null, other: null, rest: tired ? 'limit' : null, own: true });
+        shown();
+      });
     },
     /**
      * @param {number} levelId
      * @param {string[]} moments what `core/feats.js` saw in this visit
      * @param {() => void} shown the card is up: fit the board round it
      */
-    async finish(levelId, moments, shown) {
+    finish(levelId, moments, shown) {
       const count = solved().length;
       const { isNew, earned } = onSolved(levelId, moments);
       const rest = restNow();
       const mine = run;
-      partying = true;
-      ui().partying(true);
-      sound('solved');
-      guard(() => board.party());
-      ui().solved({
-        isNew,
-        earned,
-        rest,
-        last: count >= live - 1 && solved().length >= live,
-        other: otherLevel(solved(), live),
+      const result = { isNew, earned, rest, last: count >= live - 1 && solved().length >= live, other: otherLevel(solved(), live) };
+      celebrate(async () => {
+        ui().solved(result);
+        shown();
+        if (!earned) return;
+        if ('feat' in earned) {
+          sound('treasure');
+          return;
+        }
+        // A finished part ends calmly.
+        await waited(() => board.rest());
+        if (mine === run) sound('hill');
       });
-      shown();
-      if (!earned) return;
-      if ('feat' in earned) {
-        sound('treasure');
-        return;
-      }
-      // A finished part ends calmly.
-      await waited(() => board.rest());
-      if (mine === run) sound('hill');
+    },
+    /** @param {number} dt */
+    update(dt) {
+      party.step(dt);
     },
   };
 }

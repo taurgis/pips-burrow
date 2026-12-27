@@ -1,9 +1,10 @@
 /**
  * @file The game screen: it connects the session (what happens), the board (the
  * picture), the play buttons and the sound. The rules are always ahead of the
- * picture, so a finger is answered at once: what still moves stands still where
- * the state says first (docs/architecture.md section 1). A broken animation or
- * sound never ends a level.
+ * picture, so a finger is never lost: what still moves goes by quicker, and then
+ * the finger's move starts; in calm motion the picture is cut to where the state
+ * says (docs/architecture.md section 1). A broken animation or sound never ends
+ * a level.
  */
 
 import { keyOf } from '../core/rules.js';
@@ -11,10 +12,12 @@ import { nextLevel } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { t } from '../i18n/index.js';
+import { createAnswer } from './answer.js';
 import { createChoice } from './choice.js';
 import { createEnding } from './ending.js';
 import { guard, waited } from './guard.js';
 import { createKept, newPlay } from './kept-level.js';
+import { createLevelButtons } from './level-buttons.js';
 import { createOnward } from './onward.js';
 import { stopsOf, widest } from './stops.js';
 import { createPlaceAhead } from './place-ahead.js';
@@ -53,11 +56,13 @@ const LOOK_MS = 4;
  * @param {() => void} [deps.onMine]
  * @param {() => void} [deps.onHill]
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
+ * @param {Parameters<typeof createAnswer>[0]['marks']} [deps.marks] the ring and the tick of a touch
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to another level with no hard cut
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded, onSoundOn,
   known, onKnown, onHome, onMap, showPart, onMine, onHill, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets,
-  prepareAhead, halfway = { get: () => null, set() {} },
+  prepareAhead, halfway = { get: () => null, set() {} }, marks = { ring() {}, tick() {} }, pass = (swap) => swap(),
 }) {
   /** @type {Level|null} */
   let level = null;
@@ -71,12 +76,16 @@ export function createGame({
   let done = false;
   /** A push whose picture is still running. */
   let turning = null;
-  /** A step back whose picture is still running. */
-  let stepping = false;
+  /** A step back whose picture is still running. @type {object|null} */
+  let stepping = null;
   /** Counts up at every change of level, so that what was on its way knows that it is over. */
   let run = 0;
 
-  const sound = (name, detail) => guard(() => audio.sfx(name, detail));
+  // While the rest of a push hurries by, only what it brought is heard.
+  const sound = (name, detail) => {
+    if (board.hurrying === true && name !== 'home' && name !== 'open') return;
+    guard(() => audio.sfx(name, detail));
+  };
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
   const ending = createEnding({ board, ui: () => ui, sound, live: levels.length, onSolved, solved, restNow });
 
@@ -111,17 +120,50 @@ export function createGame({
     creak: () => sound('lean'),
   });
 
+  const moving = () => Boolean(turning) || Boolean(stepping);
+  const isOpen = () => Boolean(play) && !done;
+
+  const answer = createAnswer({
+    board,
+    touch,
+    marks,
+    shown: () => Boolean(play),
+    open: isOpen,
+    moving,
+    // What is new in a level is shown at its own pace once.
+    fresh: () => level?.role === 'show' && play?.session.turns === 1,
+    two: () => choice.two(),
+    skip: ending.skip,
+    cut,
+  });
+
+  const buttons = createLevelButtons({
+    board,
+    play: () => play,
+    ready,
+    flush,
+    answer,
+    touch,
+    helped: choice.helped,
+    push,
+    stepBack,
+    sound,
+    note,
+    sync,
+    pointAtPip,
+  });
+
   const ui = createUi(root, {
-    onUndo: undo,
-    onRestart: again,
-    onHelp: help,
+    onUndo: buttons.undo,
+    onRestart: buttons.again,
+    onHelp: buttons.help,
     onHand: (at) => guard(() => board.hand(at)),
     skip: ending.skip,
     showPart,
-    onNext: () => start(nextLevel(solved(), levels.length)),
+    onNext: () => pass(() => start(nextLevel(solved(), levels.length))),
     onShake: () => own?.onShake(),
     onChange: () => own?.onLeave(),
-    onOther: () => start(elsewhere() ?? nextLevel(solved(), levels.length)),
+    onOther: () => pass(() => start(elsewhere() ?? nextLevel(solved(), levels.length))),
     canOther: () => elsewhere() !== null,
     onAgain: () => (own ? begin(level, own.place, false, own) : start(level.id)),
     onHome: () => (own ? own.onLeave() : onHome()),
@@ -144,7 +186,9 @@ export function createGame({
     },
   });
 
-  const pointAtPip = () => ui.pipAt(board.screenOf({ pip: true }));
+  function pointAtPip() {
+    ui.pipAt(board.screenOf({ pip: true }));
+  }
 
   function sync() {
     if (!play) return;
@@ -153,19 +197,26 @@ export function createGame({
   }
 
   /** Put everything that moves where it belongs, and say what the push brought. */
-  function settle() {
-    if (!turning && !stepping) return;
+  function cut() {
+    if (!moving()) return;
     guard(() => board.finish());
-    stepping = false;
+    stepping = null;
     if (turning) landed(turning);
   }
 
-  /** The picture of a push has come to rest. */
+  /** As `cut`, and so is everything that waited for it: a push that was asked for is never lost. */
+  function flush() {
+    do cut();
+    while (isOpen() && answer.next());
+  }
+
+  /** The picture of a push has come to rest. @returns {boolean} it had not yet */
   function landed(mine) {
-    if (turning !== mine) return;
+    if (turning !== mine) return false;
     turning = null;
     ui.turned(mine.turn, mine.seenBefore);
     if (play.session.solved) finish();
+    return true;
   }
 
   /** @param {Push} where */
@@ -184,83 +235,38 @@ export function createGame({
     guard(() => board.hand(null));
     ui.held(null);
     sync();
-    waited(() => board.play(turn, sound)).then(() => landed(mine));
+    // Heard the moment the finger lets go, before anybody moves.
+    sound('nudge');
+    waited(() => board.play(turn, sound)).then(() => { if (landed(mine)) answer.drain(); });
+  }
+
+  /** @param {import('../contracts.js').Turn} turn */
+  function stepBack(turn) {
+    const mine = {};
+    const at = run;
+    stepping = mine;
+    waited(() => board.back(turn, sound)).then(() => {
+      if (at !== run) return;
+      if (stepping === mine) stepping = null;
+      pointAtPip();
+      answer.drain();
+    });
   }
 
   /** A button or a key may act on the level: it is open, unsolved and at rest. */
   function ready() {
-    settle();
-    return Boolean(play) && !done;
-  }
-
-  /** What a step back and Again put away. */
-  function quiet() {
-    guard(() => board.help(null));
-    guard(() => board.hand(null));
-    sound('undo');
-  }
-
-  /** One push back: whoever came out goes in again at that end. */
-  function undo() {
-    if (!ready() || !play.session.canUndo) return;
-    touch.clear();
-    // Null: Again was taken back, which has no story.
-    const turn = play.session.undo();
-    play.visit.back();
-    note();
-    quiet();
-    if (turn) {
-      stepping = true;
-      const mine = run;
-      waited(() => board.back(turn, sound)).then(() => {
-        if (mine !== run) return;
-        stepping = false;
-        pointAtPip();
-      });
-    } else {
-      guard(() => board.show(play.session.state));
-      pointAtPip();
-    }
-    sync();
-  }
-
-  /** The level as it was at the start; Step back undoes this too. */
-  function again() {
-    if (!ready()) return;
-    touch.clear();
-    if (!play.session.again()) return;
-    play.visit.again();
-    note();
-    quiet();
-    guard(() => board.show(play.session.state));
-    pointAtPip();
-    sync();
-  }
-
-  function help() {
-    if (!ready()) return null;
-    const given = play.session.help();
-    if (!given) return null;
-    if ('step' in given) play.visit.helped(given.step);
-    // Help that only points may come by itself: a finger that rests keeps what it shows.
-    if ('step' in given && given.step === 3) {
-      touch.clear();
-      push(given.push);
-    } else {
-      choice.helped(given);
-      guard(() => board.help(given));
-      note();
-    }
-    return given;
+    cut();
+    return isOpen();
   }
 
   /** Forget what is on its way: the picture and the finger. */
   function cancel() {
     run += 1;
     turning = null;
-    stepping = false;
+    stepping = null;
     ending.cancel();
     releaseFingers();
+    answer.clear();
     touch.clear();
     guard(() => board.finish());
     guard(() => board.help(null));
@@ -275,8 +281,9 @@ export function createGame({
 
   const { comingUp, elsewhere, onTheMap } = createOnward({ levels, solved, level: () => level.id });
 
-  function fit() {
-    guard(() => board.setInsets(widest(insets(), ui.covers())));
+  /** @param {boolean} [glide] the camera goes there, in place of jumping */
+  function fit(glide = false) {
+    guard(() => board.setInsets(widest(insets(), ui.covers()), glide));
     pointAtPip();
   }
 
@@ -285,7 +292,7 @@ export function createGame({
    *  @param {import('./own-play.js').OwnPlay|null} mine */
   function begin(next, place, newPlace, mine) {
     // A push that wins is never lost.
-    settle();
+    flush();
     cancel();
     keep();
     level = next;
@@ -322,12 +329,13 @@ export function createGame({
 
   function finish() {
     done = true;
+    answer.clear();
     if (own) {
-      ending.own(Boolean(own.tired()), fit);
+      ending.own(Boolean(own.tired()), () => fit(true));
       return;
     }
     ending.finish(level.id, play.visit.moments(), () => {
-      fit();
+      fit(true);
       guard(() => ahead.ready(level, comingUp()));
     });
   }
@@ -340,24 +348,15 @@ export function createGame({
     /** For the warm-up behind the start screen: whatever the map can open, after `here`.
      * @param {import('../contracts.js').PlaceName} here */
     mapAhead: (here) => ahead.places(here, onTheMap()),
-    /** A finger on the board. A tap on a push that still moves counts all the same. */
-    down(x, y) {
-      if (ending.skip() || !ready()) return;
-      guard(() => board.hand(null));
-      touch.down(x, y);
-    },
-    move(x, y) {
-      if (play && !done) touch.move(x, y);
-    },
-    up(x, y) {
-      if (play && !done) touch.up(x, y);
-    },
-    cancelFinger(byRing) {
-      if (play && !done) touch.cancel(byRing);
-    },
-    undo,
+    /** A finger on the board. One that comes while a push still moves counts all the same. */
+    down: answer.down,
+    move: answer.move, up: answer.up,
+    cancelFinger: answer.cancel,
+    /** A button over the board waits for what moves. */
+    hurry: answer.hurry,
+    undo: buttons.undo,
     close() {
-      settle();
+      flush();
       cancel();
       keep();
       // The map may lie behind this: a child can pick another place there.
@@ -386,12 +385,13 @@ export function createGame({
         play.session.look(LOOK_MS);
         touch.update(dt);
       }
+      ending.update(dt);
       ui.update(dt);
     },
     /** A level is open and not yet solved: the time that counts as play. */
     get running() { return Boolean(play) && !done; },
     /** Something still moves. */
-    get busy() { return Boolean(turning) || stepping; },
+    get busy() { return moving(); },
     get levelId() { return level?.id ?? null; },
     relayout() {
       if (level) fit();

@@ -1,4 +1,4 @@
-/** @file The moments around the hill: solved, a guest that moves in, a treasure, and the buttons. */
+/** @file The moments around the hill: solved, a guest that moves in, a treasure, the buttons and a touch. */
 import { note, noise, whoosh, pop, tone } from 'pips-engine/audio/steps.js';
 
 export const GAME_SOUNDS = {
@@ -43,6 +43,23 @@ export const GAME_SOUNDS = {
       ...[4, 2, 0].map((s, n) => note('kalimba', k(s, -1), n * 0.06, 0.1, 0.45, rng)),
       note('kalimba', k(2), 0.12, 0.08, 0.36, rng),
       whoosh(0, 0.24, 2900, 900, 0.34),
+    ],
+  },
+  // A touch that has no sound of its own: one very quiet wooden tap, never more than ten a second.
+  tick: {
+    gap: 0.09, trim: 0.78, target: -33, limits: [0.25, 0.01, 0.2],
+    plan: (k, rng) => [
+      note('marimba', k(5), 0, 0.03, 0.14, rng),
+      noise(0, 0.012, 2400, 0.06),
+    ],
+  },
+  // A push, the moment the finger lets go: a soft shove of earth, before anybody is heard moving.
+  nudge: {
+    trim: 2.5, target: -27, limits: [0.4, 0.02, 0.4],
+    plan: (k, rng) => [
+      tone(0, 0.09, 300, 190, 0.05),
+      noise(0, 0.05, 1200 + rng() * 300, 0.24),
+      pop(0.012, 620, 0.05),
     ],
   },
   // Any other button: one soft wooden note, on either of two bars.
