@@ -14,7 +14,7 @@ export { pipSteps };
  *  @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, side?: number }} [options] */
 export function createPip({ preset, seed, side } = {}) {
   // What he points at lies behind him: he stays sitting, as a fox that has spotted something.
-  const pip = createFox({ preset, seed, side, sits: true, travel: TRAVEL });
+  const pip = createFox({ preset, seed, side, sits: true, travel: TRAVEL, steady: true });
   const { group } = pip;
   const seen = new Vector3();
 
