@@ -60,7 +60,7 @@ function face(x, y, detail) {
 }
 
 /** Pip: a wide fox face with big pointed ears, white cheeks and his scarf. */
-function pip(x, y, detail) {
+export function pip(x, y, detail) {
   const head = /** @type {[number, number][]} */ ([[-0.2, -0.04], [-0.14, 0.09], [-0.17, 0.27], [-0.05, 0.14],
     [0.05, 0.14], [0.17, 0.27], [0.14, 0.09], [0.2, -0.04], [0.09, -0.13], [0, -0.155], [-0.09, -0.13]]);
   const cheeks = /** @type {[number, number][]} */ ([[-0.19, -0.043], [-0.07, -0.005], [0, -0.04], [0.07, -0.005], [0.19, -0.043], [0.08, -0.125], [0, -0.148], [-0.08, -0.125]]);
@@ -73,7 +73,7 @@ function pip(x, y, detail) {
 }
 
 /** The squirrel: a round head, small ears with dark tufts and a big curled tail behind. */
-function squirrel(x, y, detail) {
+export function squirrel(x, y, detail) {
   const rim = /** @type {[number, number][]} */ ([[0.05, -0.22], [0.24, -0.21], [0.355, -0.08], [0.37, 0.085], [0.33, 0.205],
     [0.23, 0.282], [0.11, 0.282], [0.045, 0.215], [0.09, 0.13], [0.15, 0.118], [0.158, 0.03], [0.1, -0.085]]);
   const tail = /** @type {[number, number][]} */ ([[0.07, -0.2], [0.23, -0.19], [0.33, -0.07], [0.345, 0.08], [0.31, 0.19],

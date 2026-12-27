@@ -171,4 +171,4 @@ One adult, one child of about 7, no explanation beforehand. **Say nothing during
 - It does not see why somebody comes out: the row shuffles slower, one after the other, and level 2 gets two tunnels of two.
 - It never rests its finger: fine when it wins. If it only guesses, the lean stays a moment longer at a tap.
 - About four seconds a push is dull: shorten the way over the grass first, never the way through the tunnel. (It was shortened once, from five seconds: `docs/progress/GF5.md`.)
-- It forgets that Pip has to be outside: his place on the grass gets a small mat with a paw.
+- It forgets that Pip has to be outside: watch whether it looks at his sign on the grass, which lights up when he is out.

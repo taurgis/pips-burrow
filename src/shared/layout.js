@@ -49,6 +49,9 @@ const WALL_THICK = 0.15;
 const PAINT = 0.07;
 /** Nobody outside stands nearer to the gate of a shaft than this, when there is room. */
 const CLEAR_OF_GATE = 1.05;
+/** Pip's sign on the grass (render/scene/spot.js): the middle of its board above the lawn, its depth, half
+ *  of its width with one face and with two, how far beside those outside it stands, and how far from a gate. */
+const SPOT = Object.freeze({ up: 0.72, z: 0.55, half: [0.36, 0.62], beside: [0.98, 1.45], turn: 0.2, gate: 0.9 });
 
 /** The board above the hill that shows a goal (design.md section 4): its size, and how far it hangs above
  *  the roof. With a shaft somebody climbs out on top, so it hangs above their heads. */
@@ -146,6 +149,25 @@ function placesOutside(count, gates, half) {
     if (inside(xs) && room(xs) > room(best) + 0.001) best = xs;
   }
   return best.map((x) => /** @type {Point} */ ([x, LAWN, GRASS_Z]));
+}
+
+/** Pip's sign: beside those outside, on the side where no gate is. Where a shaft has its gate on both
+ *  sides, it stands beyond one, behind the mushroom. None where Pip has a bed, which shows itself where
+ *  he belongs. With two outside, the squirrel belongs there too.
+ *  @param {Hill} hill @param {Point[]} outside @param {number[]} gates x of each */
+function spotOf(hill, outside, gates) {
+  if (hill.bed !== null) return null;
+  const two = outside.length > 1 ? 1 : 0;
+  const middle = (outside[0][0] + outside[outside.length - 1][0]) / 2;
+  const outer = Math.max(0, ...gates.map(Math.abs)) + SPOT.gate;
+  /** With two outside and a ladder to climb, Pip turns on his spot and his tail swings out: further off. */
+  const beside = SPOT.beside[two] + (two && gates.length ? SPOT.turn : 0);
+  const x = [middle - beside, middle + beside, -outer, outer]
+    .find((at) => gates.every((gate) => Math.abs(gate - at) >= SPOT.gate - 1e-9)) ?? -outer;
+  return {
+    x, y: LAWN + SPOT.up, z: SPOT.z, half: SPOT.half[two],
+    friends: /** @type {('pip'|'squirrel')[]} */ (two ? ['pip', 'squirrel'] : ['pip']),
+  };
 }
 
 /** A ladder against the back wall, sticking out above the hill; at its foot the frame of a gate round it,
@@ -288,12 +310,18 @@ export function layoutOf(hill) {
   const wall = [[-edgeX, LAWN, WALL_Z - 0.15], [edgeX, floor(0) + ROOF, WALL_Z]];
   /** @type {Block} */
   const grass = [[-edgeX, LAWN - 1, WALL_Z], [edgeX, LAWN, 4]];
+  const outside = placesOutside(standing, gates, half);
+  const spot = spotOf(hill, outside, gates);
+  /** The board of Pip's sign, and its post. */
+  const mine = !spot ? [] : [
+    /** @type {Block} */ ([[spot.x - spot.half - 0.04, spot.y - 0.33, spot.z], [spot.x + spot.half + 0.04, spot.y + 0.33, spot.z + 0.04]]),
+    /** @type {Block} */ ([[spot.x - 0.05, LAWN, spot.z], [spot.x + 0.05, spot.y - 0.2, spot.z + 0.01]]),
+  ];
   const ideas = [...pillowsOf(hill, spots), ...framesOf(hill, spots), ...paintOf(hill, spots, gates)];
   const solids = [...floors, ...roof, wall, grass, ...bendSolids,
-    ...shafts.flatMap(({ ladder, gate, edges }) => [ladder, gate, ...edges]), ...beds, ...nests, ...sign, ...signs, ...ideas];
+    ...shafts.flatMap(({ ladder, gate, edges }) => [ladder, gate, ...edges]), ...beds, ...nests, ...sign, ...signs, ...ideas, ...mine];
   // With a shaft somebody climbs out on top, and that has to stay in the picture.
   const height = gates.length ? roofTop + 1 - LAWN : rows * TUNNEL + 0.1 - LAWN;
-  const outside = placesOutside(standing, gates, half);
   const spring = Math.max(half + MUSHROOM, ...(standing > 1 ? outside.map(([x]) => Math.abs(x) + PAST_CAP) : []));
   return {
     hill,
@@ -307,6 +335,7 @@ export function layoutOf(hill) {
     lawn: LAWN,
     hatches,
     ...(board ? { board } : {}),
+    ...(spot ? { spot } : {}),
     ...(signs.length ? { signs } : {}),
     ...(shafts.length ? { shafts } : {}),
     bends: turns.map(({ rows: joined, side, x, wall: far }) => ({ rows: joined, side, x, wall: far })),
