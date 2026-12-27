@@ -12,7 +12,7 @@ import { neutralOf } from './quad-pose.js';
 import {
   littleHedgehog, littleMole, littleRabbit, onHead, SNOUT,
 } from './little-pose.js';
-import { hedgehog } from './hedgehog.js';
+import { hedgehog } from 'pips-engine/creatures/animals/hedgehog.js';
 import { mole } from './mole.js';
 import { rabbit } from './rabbit.js';
 

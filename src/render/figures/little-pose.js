@@ -12,7 +12,7 @@
 import { arch, clamp01, now } from './motion.js';
 import { roundOf } from './quad-pose.js';
 import { gaitOf } from '../travel/gaits/index.js';
-import * as hedgehog from './hedgehog-pose.js';
+import * as hedgehog from 'pips-engine/creatures/animals/hedgehog-pose.js';
 import * as mole from './mole-pose.js';
 import * as rabbit from './rabbit-pose.js';
 
