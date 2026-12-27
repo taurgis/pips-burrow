@@ -169,8 +169,7 @@
  *   setBackground(color: number): void, warm(part: any): void,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
-/** A point of the world: x, y, z. */
-/** @typedef {[number, number, number]} Point */
+/** @typedef {[number, number, number]} Point a point of the world: x, y, z */
 /** A block of the world that is solid: from, to. */
 /** @typedef {[Point, Point]} Block */
 
@@ -352,12 +351,13 @@
  *  `sound` hears what the guests are heard doing, as they do it.
  *  `resize(room)`: with `room`, in CSS pixels of the canvas, the canvas is the whole start screen: Pip
  *  keeps to `room` and animals pass behind him, one at a time. `update` makes what a screen needs, one
- *  small step at a time, before anything moves; `settled`: everything has come in. */
+ *  small step at a time, before anything moves; `settled`: everything has come in. `rest`: a level is
+ *  up and the canvas is off the page; it gives its picture buffers back until the next `resize`. */
 /** @typedef {{ showPip(place: PlaceName, guests?: GuestName[]): void,
  *              showHill(home: { guests: GuestName[], treasures: string[], arriving?: GuestName },
  *                       sound?: (name: GuestSound) => void): void,
  *              at(x: number, y: number): string | null, act(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
- *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void,
+ *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void, rest?(): void,
  *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
