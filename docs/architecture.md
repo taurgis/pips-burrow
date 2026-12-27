@@ -33,7 +33,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/layout.js` | `layoutOf(hill)` → `Layout`: where every spot, ledge, mushroom and floor is |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/guests.js` | `GUESTS`: name, and the part that brings it to Pip's hill |
-| `shared/{play-time,pace,settings}.js` | As in Penguins |
+| `shared/{play-time,pace,settings}.js` | As in Penguins; `pace.js` is pips-engine's |
 | `core/push.js` | `pushed(hill, state, push)` → the next `State` or null; `whyNot`; `pushes(hill, state)`; `keyOf(hill, state)` |
 | `core/homes.js` | `isRight(hill, state, home)`: every goal of design.md section 4; `rightHomes`, `isWon` |
 | `core/rules.js` | `start(hill)` → `State`, `peek`, `act(hill, state, push)` → `Turn` (the push has to be possible), and the names above again |
@@ -43,15 +43,15 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `core/help.js` | `nextHelp(hill, state, plan, step)` → `Help` |
 | `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
-| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun, the ink lines and the qualities of this game |
+| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/travel/index.js` | `planPush(layout, turn, { crew, t0, calm, from, brisk })` → `TravelPlan`; `planBack`: a step back as a push from the other side; `leanOf(layout, push, k, { crew, state })` → the poses under a finger; `restOf(layout, state, { crew })` → where everybody stands. `pushSteps` and `backSteps` are the same in small steps. `body.js`: the balls of each animal in each `how`. No Three.js |
 | `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
 | `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included. `wall.js` gives each of its tints the back of its tunnels |
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. His figure is this game's own, a fox on four legs, in `render/pip/fox/`: `rig.js` (joints), `sheet.js` (one moment of him as numbers, and how sheets blend), `poses.js` (sitting, standing, the pounce and the bow), `hill.js` (him in each `how` on his way through the hill), `mood.js` (his mood laid over that), `steps.js` (paws that step and never slide), `solve.js` (knees and elbows), `moves.js` (from pose to pose), `figure.js` and `shape.js` (the skinned mesh), `head.js`, `balls.js` (for the gap test) and `data.js`, his skin as numbers, made from the soft shapes in `tools/pip-fox/` by `npm run pip`. `motion.js`, `gestures.js` and `springs.js` are the same in every Pip game. `Fox.js`, `pipModel.js` and `extras.js` are the sitting fox of the other games, which only its test draws here |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. Who passes there is a push of a small level of its own (`LEVEL` in `render/stage/layout.js`), played by `core/` and moved by `render/travel/` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. While a level is up its canvas gives the picture buffers back (`rest`). Who passes there is a push of a small level of its own (`LEVEL` in `render/stage/layout.js`), played by `core/` and moved by `render/travel/` |
 | `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill`. Beside it: `-layout` (who stands where, plain numbers), `-rooms` (the box of everybody, measured), `-land`, `-treasures`, `-arrival`, `-company` and `-camera` |
 | `ui/home/hill.js`, `ui/play/part-end.js` | The screen of Pip's hill; the cards of a finished part and of a treasure |
 | `input/HoldInput.js` | `createHoldInput(canvas, handlers)` → `HoldInput` |

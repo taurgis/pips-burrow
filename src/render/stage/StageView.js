@@ -6,7 +6,7 @@
  */
 
 import { WebGLRenderer } from 'three';
-import { describeDevice } from '../engine/Engine.js';
+import { describeDevice, rest } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
 import { createHomeHill } from './home-hill.js';
@@ -77,6 +77,10 @@ export function createStage(canvas) {
       return content.at(x - box.left, y - box.top);
     },
     act: (key) => content.act(key),
+    rest() {
+      // Off the page until the child comes back, and resize() asks for the buffers again.
+      if (!lost) rest(renderer);
+    },
     setQuality(choice) {
       const next = choice === 'auto' ? 'balanced' : choice;
       if (next === preset) return;

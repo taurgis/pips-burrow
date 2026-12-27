@@ -93,7 +93,10 @@ export function createHome(root, callbacks, { hill = createHillScreen } = {}) {
     picture(parent, setup, quality) {
       if (!hill) return () => {};
       stage.mount(parent, setup, quality);
-      return () => stage.stop();
+      return () => {
+        stage.stop();
+        stage.rest();
+      };
     },
     /** Draw again, after a choice or a new save. Where the child is on the other screens stays. */
     refresh() {
@@ -102,6 +105,7 @@ export function createHome(root, callbacks, { hill = createHillScreen } = {}) {
     close() {
       leave();
       clear();
+      stage.rest();
     },
   };
 }

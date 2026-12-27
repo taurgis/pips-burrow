@@ -100,6 +100,8 @@ export function createStageHost(createView, onSettled) {
       frame = window.requestAnimationFrame(tick);
       return canvas;
     },
+    /** A level is up: the canvas, off the page, gives its buffers back. */
+    rest: () => view?.rest?.(),
     /** A screen without figures is up: nothing will come in here. */
     none: settle,
     /** The guest or treasure under a finger. @param {number} x @param {number} y in the viewport */
