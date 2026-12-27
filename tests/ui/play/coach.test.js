@@ -131,6 +131,23 @@ test('three pushes without a look, twice, while looking is fresh: the finger tha
   assert.equal(at.hands.filter((hand) => hand?.rest).length, 1, 'once');
 });
 
+test('the ring of the keys or of a button that lets go is not a finger that slid away', () => {
+  const at = visit(1);
+  at.hold(LEFT, 0.6);
+  const preview = at.words();
+  // On to the next button, and then away from the hill: Pip says nothing about letting go.
+  at.coach.held(null, true);
+  at.hold(LEFT, 0.6);
+  assert.equal(at.words(), preview);
+  at.coach.held(null, true);
+  at.wait(0.1);
+  assert.equal(at.words(), preview);
+  // A finger that slides away still hears it.
+  at.hold(LEFT, 0.6);
+  at.away();
+  assert.notEqual(at.words(), preview);
+});
+
 test('a child that looks is not reminded', () => {
   const at = visit(7);
   for (const push of [LOW, LEFT, [1, 1], LOW, RIGHT, LOW, LEFT]) {

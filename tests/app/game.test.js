@@ -45,13 +45,16 @@ test('a finger that holds shows what would happen; sliding changes it, sliding a
   assert.deepEqual(t.of('board.lean').at(-1)[0], right);
   t.slide(null);
   assert.deepEqual(t.of('board.lean').at(-1), [null]);
-  assert.deepEqual(t.of('ui.held').at(-1), [null]);
+  assert.deepEqual(t.of('ui.held').at(-1), [null, false], 'a finger slid away');
   t.up(null);
   assert.equal(t.of('board.play').length, 0);
   t.down(left);
   t.game.cancelFinger();
   assert.equal(t.of('board.play').length, 0, 'a finger the system took pushes nothing');
   assert.deepEqual(t.of('board.lean').at(-1), [null]);
+  t.down(left);
+  t.game.cancelFinger(true);
+  assert.deepEqual(t.of('ui.held').at(-1), [null, true], 'the ring of the keys let go: nobody slid');
 });
 
 test('what holding shows is what letting go does', () => {

@@ -43,7 +43,7 @@ export function gripAt(board, x, y) {
  * @param {(push: Push) => void} deps.push one the rules allow
  * @param {(push: Push, why: import('../contracts.js').Why) => void} deps.refused
  * @param {(push: Push) => void} deps.looked a finger shows what would happen
- * @param {(peek: import('../contracts.js').Peek|null) => void} deps.held
+ * @param {(peek: import('../contracts.js').Peek|null, byRing?: boolean) => void} deps.held
  * @param {(who: 0|1) => void} deps.choose somebody on the grass was tapped
  * @param {() => void} deps.pip Pip was tapped where he cannot be chosen
  * @param {() => void} deps.creak a finger is holding
@@ -86,11 +86,11 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
   }
 
   /** Everybody stands up again. */
-  function standUp() {
+  function standUp(byRing = false) {
     if (!finger?.leaning) return;
     finger.leaning = null;
     guard(() => board.lean(null));
-    held(null);
+    held(null, byRing);
   }
 
   /** What the finger means where it is now. @returns {Target|null} */
@@ -170,10 +170,10 @@ export function createTouch({ board, session, pushOf, push, refused, looked, hel
       finger.time = null;
       creak();
     },
-    /** The system took the finger away: nothing happens. */
-    cancel() {
+    /** The system took the finger away, or the ring of the keys let go (`byRing`): nothing happens. */
+    cancel(byRing = false) {
       drop();
-      standUp();
+      standUp(byRing);
       finger = null;
     },
   };

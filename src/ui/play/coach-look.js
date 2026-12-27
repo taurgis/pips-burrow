@@ -26,13 +26,14 @@ export function createLook() {
     clear,
     /** It is resting now. */
     get resting() { return Boolean(finger?.seen); },
-    /** What is under the finger now, or null when it is gone. @param {Peek|null} peek */
-    held(peek) {
+    /** What is under the finger now, or null when it is gone. The ring of the keys and of the
+     *  buttons lets go without a slide. @param {Peek|null} peek @param {boolean} [byRing] */
+    held(peek, byRing = false) {
       if (peek) {
         finger = { peek, time: 0, seen: false };
         return;
       }
-      if (rested) slid = true;
+      if (rested && !byRing) slid = true;
       rested = false;
       finger = null;
     },

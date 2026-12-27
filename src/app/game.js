@@ -104,7 +104,7 @@ export function createGame({
     push,
     refused,
     looked: (where) => play.visit.looked(where),
-    held: (peek) => ui.held(peek),
+    held: (peek, byRing) => ui.held(peek, byRing),
     choose: choice.tapped,
     // Through the play screen, so that the coach knows and Pip says what he shows.
     pip: () => ui.askPip?.(),
@@ -352,8 +352,8 @@ export function createGame({
     up(x, y) {
       if (play && !done) touch.up(x, y);
     },
-    cancelFinger() {
-      if (play && !done) touch.cancel();
+    cancelFinger(byRing) {
+      if (play && !done) touch.cancel(byRing);
     },
     undo,
     close() {

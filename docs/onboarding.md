@@ -58,7 +58,7 @@ While playing, and only while the idea is fresh (section 4):
 | Moment | Pip says |
 | --- | --- |
 | A finger rests on a way in | Dan komt de mol eruit. · *Then the mole comes out.* (with the name of who it is) |
-| It slides away | Laat maar los. Er gebeurt niets. · *Just let go. Nothing happens.* |
+| A finger slides away (not said when the ring of the keys or of a button moves on) | Laat maar los. Er gebeurt niets. · *Just let go. Nothing happens.* |
 | A tunnel is right | Alle mollen samen! · *All the moles together!* (with the family; two at once: Twee tunnels in één keer! · *Two tunnels in one go!*) |
 | Only Pip is in the way: every tunnel is right, and his would be without him | Ik zit nog binnen! · *I'm still inside!* |
 | Pip is outside again, and it is not solved | Ik ben buiten. Wie zit er nog verkeerd? · *I'm out. Who is still in the wrong place?* |
