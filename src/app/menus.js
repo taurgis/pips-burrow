@@ -42,10 +42,12 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {import('../contracts.js').Audio['sfx']} deps.sfx
  * @param {(canvas: HTMLCanvasElement) => import('../contracts.js').StageView} deps.createStage
  * @param {typeof SCREENS} [deps.screens]
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to the level with no hard cut; false: it
+ *   did not, as one is on its way
  */
 export function createMenus({
   root, back, reader, install, levels, state, onPlay, prepare = () => null, playing, onUpdate, onSettled, onForget, sfx, createStage,
-  screens = SCREENS, onMine,
+  screens = SCREENS, onMine, pass = (swap) => swap(),
 }) {
   let updateReady = false;
   /** A crash that no grown-up has been asked about yet. */
@@ -149,9 +151,15 @@ export function createMenus({
       return;
     }
     const open = () => {
-      opening = false;
-      home.close();
-      onPlay(levelId);
+      const turn = ++asked;
+      opening = true;
+      const went = pass(() => {
+        if (turn !== asked) return;
+        opening = false;
+        home.close();
+        onPlay(levelId);
+      });
+      if (went === false) opening = false;
     };
     const wait = prepare(levelId);
     if (!wait) {

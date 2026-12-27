@@ -39,7 +39,7 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **A push.** Somebody outside goes in at one end of a way. Everybody in it moves up one place, and the last one comes out at the other end. A push is not possible when nobody may go in at that end, or when the badger would have to come out. A push that is not possible changes nothing.
 
-**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on, its wall turns warm and bunting hangs under its roof (Battery saver has no bunting).
+**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on, its wall turns warm, bunting hangs under its roof (Battery saver has no bunting) and a few leaves burst from it.
 
 **Solved** when all homes are right and Pip is outside. Two tunnels may be for the same family.
 
@@ -120,7 +120,8 @@ The rules know everything from the first version. The board, the sounds, the wor
 - A tunnel's part of the screen runs from the underside of the floor it stands on up to the floor of the tunnel above: a finger that comes down low on an arrow still has that tunnel.
 - The left half of a tunnel is the left way in, the right half the right one. On a 320 x 568 screen every half is at least 50 px high, and wider than that. With the browser's bars on the smallest phones (320 x 454, or 568 x 232 on its side) five tunnels cannot be that high: down to 38 and 30 px. The buttons are lower on a short upright screen for that. The arrow of a shaft is small beside them, so its target is 44 px high and reaches into the sky or the grass, never into a tunnel. It is as wide, unless somebody stands right beside it or a second shaft does. The child never has to aim. Where one end is closed, the whole tunnel counts for the open one.
 - With two outside a tap on one of them chooses who goes in. With one outside a tap on Pip is the help button, and a tap on somebody else makes them wave.
-- **A finger is answered at once.** If something still moves, everybody is where they belong in that same frame, and the tap counts.
+- **Every touch is answered, and no push is cut short.** A finger that comes while something still moves gets a ring under it. What moves goes by quicker and is there within half a second, and then what the finger asked for starts. Step back, Again and the buttons over the hill wait in the same way. In a level that shows something new the first push keeps its own pace. While it hurries only what the push brought is heard. With calm motion nothing hurries: everybody is where they belong in that same frame, and the tap counts.
+- A touch on nothing of the game leaves a ring and a very soft tick, unless something on the hill answers it. A push is heard as a soft shove the moment the finger lets go.
 - One finger plays: a second one changes nothing. A palm or a finger that rests on the grass gives way to one that comes down on a tunnel or on somebody outside. When the system takes the finger away, nothing is pushed.
 - Two fingers on two buttons do not zoom the page: the buttons would be out of the picture and the board would not give them back. The child's screens and dialogs take no pinch; the grown-ups corner and the privacy page do. A page that is zoomed all the same can be pinched back anywhere.
 - A dialog that goes on below its foot shows an arrow there: a phone draws no scroll bar. In the grown-ups corner a tab also brings what it opens into view.
@@ -198,7 +199,7 @@ Pip travels from the flower meadow to the party on the hill.
 - **A jump is that animal's jump.** It crouches, shoves off with its hind feet, which trail behind, takes the ground with its front feet and gives. Badger, hedgehog and mole, who hardly jump, make a short heavy hop. The duck and the bat beat their wings.
 - **Up and down goes by a mushroom that springs.** On either side of the hill there is one: whoever goes in bounces up to the ledge, whoever comes out lands on it. So nobody goes through a ledge or past somebody else.
 - **In the tunnel the one at the far end goes first,** the next a moment later. A row is never squeezed.
-- **Calm and slow enough to follow.** One push takes about four seconds, from going in until the next one stands outside; the way there and back over the grass is walked a good deal quicker than the row moves inside the hill. The owner found the movements of an earlier game too fast, so start on the slow side. A tap ends it at once, so a quick child never waits.
+- **Calm and slow enough to follow.** One push takes about four seconds, from going in until the next one stands outside; the way there and back over the grass is walked a good deal quicker than the row moves inside the hill. The owner found the movements of an earlier game too fast, so start on the slow side. A second touch hurries the rest of it, so a quick child hardly waits.
 - In calm motion nobody turns head over heels, twists, rolls or flutters: they walk, and step down.
 - **A family that is together celebrates in its own way,** for a moment, in its place: rabbits thump, moles wave their hands, hedgehogs bristle, toads puff up, otters hold hands, shelducks wag, bats sway.
 
@@ -227,7 +228,7 @@ Pip is one of the animals in the hill and the guide at the same time, in his sca
 
 A paw on the floor never slides: it steps, and two paws never do the same at the same moment. In calm motion a mood is one still pose.
 
-- **Ordinary level.** Everybody cheers in their own way, a low card with one large Next and a small Again. No prize, no counter.
+- **Ordinary level.** Everybody cheers in their own way, leaves burst from the homes, the last one made right first, and the camera leans in a little. After a second a low card comes, with one large Next and a small Again; the camera goes over to make room for it. A tap brings the card at once. With calm motion there are no leaves and no lean, and the card comes after a third of a second. No prize, no counter.
 - **Pip's hill.** When all ten levels of a part are solved, a guest digs a burrow of its own in Pip's hill. Every guest is a real animal that lives in the ground or in a bank. A tap makes it do something of its own, and where it is small on the screen the picture comes closer while it does. With calm motion the picture stays and the guest is only heard.
 
 | After part | Guest | After part | Guest |
@@ -280,6 +281,7 @@ At most one of all these after a level. A level that was solved before never cou
 - Levels 1 to 4 open one at a time, so that nobody passes over pushing, homes or the third tunnel.
 - A solved level stays open.
 - **Next** goes to the first open unsolved level after the highest one that was solved, else to the first open unsolved one. The card also offers another open level, small. Pip offers it too after a long search.
+- **No hard cut into a level.** Play, Next and the other level go behind a wave of earth and grass that rises over the screen and leaves at the top; with calm motion it is a short fade. No finger gets through while it covers. Again and Step back have no wave.
 
 A play-time limit never stops a level. A break is only a nudge.
 
@@ -308,7 +310,7 @@ Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variet
 - Every sound tells something: a soft scrape when somebody goes in, a shuffle when the row moves up, a pop at the other end with the weight of who it is, a spring for the mushroom, a chime for the lamps.
 - Who goes over the grass as a ball has a sound of their own: a hedgehog rattles through it, an otter slides with a wet swish.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
-- Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, confetti, leaves and passers-by. Everybody still walks in and comes out, because that shows what happens.
+- Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, bursts, the camera's lean and glide, falling leaves and passers-by, and the wave and the hurry. Everybody still walks in and comes out, because that shows what happens.
 
 ## 11. The child test
 

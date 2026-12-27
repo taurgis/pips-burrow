@@ -13,6 +13,8 @@ test('level 1 is solved by two taps', async () => {
   }
   assert.equal(t.of('board.play').length, 2);
   assert.deepEqual(t.of('onSolved'), [[1]]);
+  assert.equal(t.of('ui.solved').length, 0, 'the party comes first');
+  t.card();
   assert.equal(t.of('ui.solved')[0][0].isNew, true);
   assert.equal(t.game.busy, false);
   assert.equal(t.game.running, false);
@@ -87,8 +89,72 @@ test('with two outside, a tap chooses who goes in, and the push says who', () =>
   assert.equal(t.of('board.play')[0][0].push.who, 1);
 });
 
-test('a finger that lands while a push still moves is answered at once', async () => {
+test('a finger that lands while a push still moves hurries it, and is played when all rests', async () => {
   const t = setUp({ solved: [1, 2] });
+  t.game.start(3);
+  const [first, second] = THREE.plan;
+  t.tap(first);
+  const finished = t.of('board.finish').length;
+  t.tap(second);
+  assert.equal(t.of('board.finish').length, finished, 'no jump to the end');
+  assert.equal(t.of('board.hurry').length, 1);
+  assert.equal(t.of('board.play').length, 1);
+  await t.rest();
+  assert.equal(t.of('board.play').length, 2);
+  assert.equal(t.of('ui.turned').length, 1);
+  await t.rest();
+  assert.equal(t.of('ui.turned').length, 2);
+});
+
+test('in a level that shows something new, the first push goes at its own pace', async () => {
+  const t = setUp();
+  t.game.start(1);
+  t.tap(ONE.plan[0]);
+  t.tap(ONE.plan[1]);
+  assert.equal(t.of('board.hurry').length, 0);
+  assert.equal(t.of('board.play').length, 1);
+  await t.rest();
+  assert.equal(t.of('board.play').length, 2);
+});
+
+test('Step back and Again wait for what still moves', async () => {
+  const t = setUp({ solved: [1, 2] });
+  t.game.start(3);
+  t.tap(THREE.plan[0]);
+  t.callbacks().onUndo();
+  assert.equal(t.of('board.back').length, 0);
+  await t.rest();
+  assert.equal(t.of('board.back').length, 1);
+});
+
+test('in calm motion the card comes sooner', async () => {
+  for (const [calm, shown] of [[false, 0], [true, 1]]) {
+    const t = setUp({ calm });
+    t.game.start(1);
+    for (const push of ONE.plan) {
+      t.tap(push);
+      await t.rest();
+    }
+    t.game.update(0.4);
+    assert.equal(t.of('ui.solved').length, shown);
+  }
+});
+
+test('a solved level left during its party keeps no card for later', async () => {
+  const t = setUp();
+  t.game.start(1);
+  for (const push of ONE.plan) {
+    t.tap(push);
+    await t.rest();
+  }
+  t.game.close();
+  t.card();
+  assert.equal(t.of('ui.solved').length, 0);
+  assert.deepEqual(t.of('onSolved'), [[1]]);
+});
+
+test('in calm motion a finger that lands while a push still moves is answered at once', async () => {
+  const t = setUp({ solved: [1, 2], calm: true });
   t.game.start(3);
   const [first, second] = THREE.plan;
   t.tap(first);
@@ -170,13 +236,16 @@ test('a winning push is never lost, also when the child leaves at once', async (
   assert.deepEqual(t.of('ui.close').length, 1, 'the screen is gone');
 });
 
-test('a tap ends the party', async () => {
+test('a tap on a solved level brings its card at once, and ends the party', async () => {
   const t = setUp();
   t.game.start(1);
-  t.tap(ONE.plan[0]);
-  t.tap(ONE.plan[1]);
-  await t.rest();
+  for (const push of ONE.plan) {
+    t.tap(push);
+    await t.rest();
+  }
+  assert.equal(t.of('ui.solved').length, 0);
   assert.equal(t.callbacks().skip(), true);
+  assert.equal(t.of('ui.solved').length, 1);
   assert.equal(t.callbacks().skip(), false);
 });
 
@@ -276,6 +345,7 @@ test('a hill of one’s own is played like a level and counts for nothing', asyn
     t.tap(push);
     await t.rest();
   }
+  t.card();
   assert.deepEqual(t.of('onSolved'), []);
   assert.deepEqual(t.of('onKnown'), []);
   assert.equal(t.of('ui.solved')[0][0].own, true);

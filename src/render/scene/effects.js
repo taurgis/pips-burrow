@@ -1,6 +1,6 @@
 /**
- * @file Puffs of earth where somebody comes out and lands, and confetti at the
- * end of a level: one drawing of little squares. None of it in calm motion.
+ * @file Puffs of earth where somebody comes out and lands: one drawing of little
+ * squares. None of it in calm motion. The leaves of a win are in party.js.
  */
 
 import {
@@ -9,9 +9,8 @@ import {
 
 /** @typedef {import('../../contracts.js').Point} Point */
 
-const MOST = 90;
+const MOST = 36;
 const EARTH = [0x8a5a33, 0xa8734a, 0xc99b6b];
-const PARTY = [0xff5a5f, 0xffc93c, 0x3bb273, 0x3a86ff, 0xb678ff];
 
 /** @param {any} root */
 export function createEffects(root) {
@@ -40,26 +39,34 @@ export function createEffects(root) {
     if (bits.length > MOST) bits = bits.slice(-MOST);
   }
 
+  /** Earth flies up at somebody's feet. @param {Point} at */
+  function puff([x, y, z]) {
+    for (let i = 0; i < 9; i += 1) {
+      const a = rnd() * Math.PI * 2;
+      add({
+        at: [x, y + 0.04, z], speed: [Math.cos(a) * (0.4 + rnd() * 0.5), 0.5 + rnd() * 0.7, Math.sin(a) * 0.3],
+        pull: 3.4, size: 0.05 + rnd() * 0.05, colour: EARTH[i % EARTH.length], t: 0, long: 0.4 + rnd() * 0.2,
+      });
+    }
+  }
+
   return {
-    /** Earth flies up at somebody's feet. @param {Point} at */
-    puff([x, y, z]) {
-      for (let i = 0; i < 9; i += 1) {
-        const a = rnd() * Math.PI * 2;
-        add({
-          at: [x, y + 0.04, z], speed: [Math.cos(a) * (0.4 + rnd() * 0.5), 0.5 + rnd() * 0.7, Math.sin(a) * 0.3],
-          pull: 3.4, size: 0.05 + rnd() * 0.05, colour: EARTH[i % EARTH.length], t: 0, long: 0.4 + rnd() * 0.2,
-        });
-      }
-    },
-    /** Confetti over the hill. @param {number} half half of its width @param {number} top */
-    confetti(half, top) {
-      for (let i = 0; i < 70; i += 1) {
-        add({
-          at: [(rnd() * 2 - 1) * (half + 0.4), top - rnd() * 1.2, 1.3 + rnd() * 0.6],
-          speed: [(rnd() - 0.5) * 0.5, -0.5 - rnd() * 0.6, 0],
-          pull: 0.25, size: 0.08 + rnd() * 0.05, colour: PARTY[i % PARTY.length], t: -rnd() * 0.5, long: 2.2 + rnd(),
-        });
-      }
+    puff,
+    /**
+     * Hears the cues of a push or a step back, and lets earth fly up where somebody comes out and where
+     * they land.
+     * @param {{ layout: import('../../contracts.js').Layout, turn: import('../../contracts.js').Turn,
+     *           backwards: boolean, calm: () => boolean, onCue: import('./moves.js').OnCue }} how
+     * @returns {import('./moves.js').OnCue}
+     */
+    dust({ layout, turn, backwards, calm, onCue }) {
+      const { way, who = 0 } = turn.push;
+      const out = backwards ? turn.push.side : 1 - turn.push.side;
+      return (cue, detail) => {
+        if (!calm() && cue === 'pop') puff(layout.mouths[way][out]);
+        if (!calm() && cue === 'land') puff(layout.outside[who]);
+        onCue(cue, detail);
+      };
     },
     clear() {
       bits = [];

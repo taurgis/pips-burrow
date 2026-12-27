@@ -107,6 +107,21 @@ export function arrowAt(layout, { way, side }) {
   return [x, y + AIM, z + FORWARD];
 }
 
+/**
+ * The point of the world of a way in, or of somebody on the grass, or of Pip. Somebody is where they
+ * are now.
+ * @param {{ layout: Layout, out: readonly number[], pipId: number,
+ *           poses: Map<number, import('../../contracts.js').Pose> }} now
+ * @param {Target} what
+ * @returns {Point}
+ */
+export function pointOf({ layout, out, poses, pipId }, what) {
+  if ('way' in what) return arrowAt(layout, what);
+  const pose = poses.get('who' in what ? out[what.who] : pipId);
+  const [x, y, z] = pose ? [pose.x, pose.y, pose.z] : layout.outside[0];
+  return [x, y + AIM, z];
+}
+
 /** The arrows of the ways in that are open, and which way each points. @param {Layout} layout */
 export function arrowsOf(layout) {
   return layout.hill.ways.flatMap((way, index) => /** @type {const} */ ([0, 1])

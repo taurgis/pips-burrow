@@ -19,7 +19,7 @@ test('a board and a sound that always fail do not end a level', async (t) => {
   const board = {
     load() {}, at: () => target, screenOf: () => ({ x: 0, y: 0 }),
     ...Object.fromEntries([
-      'setInsets', 'show', 'play', 'back', 'finish', 'lean', 'refuse', 'choose', 'help', 'hand', 'party', 'arrive', 'rest',
+      'setInsets', 'show', 'play', 'back', 'finish', 'lean', 'refuse', 'choose', 'help', 'hand', 'party', 'arrive', 'rest', 'hurry', 'poke',
     ].map((name) => [name, fail])),
   };
   const solved = [];

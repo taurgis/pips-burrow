@@ -137,7 +137,8 @@ export async function hold(page, push) {
 
 /** The level is on the screen and the camera stands still: a tap goes where it is aimed. */
 export async function opened(page, id) {
-  await page.waitForFunction((level) => window.__pip.level() === level, id);
+  // Also when the wave of a level change is gone.
+  await arrived(page, id);
   await page.waitForFunction(() => {
     const at = JSON.stringify(window.__pip.screenOf({ way: 0, side: 0 }));
     const still = at === window.__wayBefore;

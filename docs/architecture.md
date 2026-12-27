@@ -19,7 +19,7 @@ flowchart LR
 
 A push goes into `core/`, and out comes a **Turn**: everything that this push does, as data. Who goes in, who moves up, who comes out, which homes are right now and which are not any more. The board plays that Turn; the help, the coach, the clever moments and the level tools read it. The picture never decides a rule, and the rules never wait for an animation.
 
-Because the rules are ahead of the picture, a finger is always answered at once: `board.finish()` puts everybody where the state already says they are.
+Because the rules are ahead of the picture, a finger is never lost. While something moves it waits, `board.hurry()` lets the rest go by within half a second, and then it acts (`app/answer.js`). With calm motion, and when a level is left, `board.finish()` puts everybody where the state already says they are.
 
 **How everybody moves is worked out as numbers first** (`render/travel/`), and only then drawn. So the test that nobody passes through anybody runs without a screen, over every level and every way of playing.
 
@@ -60,6 +60,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `ui/play/words.css` | No word is to be cut in two on the card, in the bubble or about a break. Japanese breaks at its spaces; a short Chinese line at a mark or at an unseen space (`\u200b`) in the message |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. The music engine, the mixer, the effects player, Pip's voice and reading aloud are `audio/` of [pips-engine](https://github.com/taurgis/pips-engine); `src/audio/` holds this game's themes, tunes and effects |
 | `app/board-stops.js`, `ui/play/board-names.js` | The buttons over the hill for a switch, a screen reader and Tab: the part itself is `ui/board-buttons` of [pips-engine](https://github.com/taurgis/pips-engine), pinned by commit in `package.json`. The names are the game's (design.md section 5). A press goes through `HoldInput.tap`, the ring through `HoldInput.look` |
+| `app/answer.js`, `app/ending.js`, `app/level-buttons.js` | The finger and what waits for it, the party and then the card, and Step back, Again and Help |
+| pips-engine `feel/` | The parts that answer a child: the party's wait, the hurry, the ring and tick of a touch, the wave between levels, the burst and the camera's lean and glide. The colours of the wave are in `main.js`, the leaves in `render/scene/party.js` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins |
 
 ### Who is who
@@ -92,7 +94,8 @@ A hill with four full tunnels has far more positions than can be looked at. So t
 | `goal-board.js` | The board above the hill that hangs up the picture of a goal |
 | `faces.js` | Small flat faces of the families, the mouse and the badger, for a name sign or a picture |
 | `pins.js`, `spot.js`, `badge-face.js` | The faces at the way in and the way out, and the one under a dragging finger; Pip's sign on the grass, whose place is `Layout.spot` and whose board and post are in `Layout.solids` |
-| `effects.js`, `prepare.js` | Puffs of earth and confetti; work done ahead, and the first level drawn once behind the start screen |
+| `effects.js`, `prepare.js` | Puffs of earth; work done ahead, and the first level drawn once behind the start screen |
+| `party.js` | Leaves that burst from a home made right and from all of them at the end, and the camera's lean and glide |
 | `react.js` | A head that shakes or a wave |
 | `cheer.js` | A family that is together, and everybody at the end, each in their own way |
 | `ideas/` | One file for each idea, section 3 |
@@ -189,7 +192,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, touch, choice, kept-level, level-stage, place-ahead, guard, state, menus, loop, warm-up, make
+src/app/                game, touch, answer, ending, level-buttons, choice, kept-level, level-stage, place-ahead, guard, state, menus, loop, warm-up, make
 src/core/               push, homes, rules, solver, goals, graph, session, help, feats, own-hill, own-shake
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: hill, layout, campaign, guests
@@ -233,7 +236,7 @@ The counts include the shadow and ink passes, for the fullest moment: 18 animals
 | Place: sky, land behind, scenery | 14 | 40,000 |
 | The hill: walls, tunnels, ledges, lamps, mushrooms, dressing | 12 | 30,000 |
 | Animals, all of them | 12 | 75,000 |
-| Arrows, ring, hand, puffs, confetti | 8 | 6,000 |
+| Arrows, ring, hand, puffs, leaves | 8 | 6,000 |
 | Ideas, both together | 12 | 12,000 |
 | Pip | 8 | 14,000 |
 | Kept free | 14 | 23,000 |

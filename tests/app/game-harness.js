@@ -22,18 +22,18 @@ export const PAIR = { id: 1, place: 'meadow', rows: ['rm', 'mr'], out: 'ps', end
 /** Lets the promises of the pictures resolve. */
 export const settled = () => new Promise((resolve) => { setImmediate(resolve); });
 
-/** An object that records every call; `answers` gives what a call returns. */
-function recorder(calls, name, answers = {}) {
+/** An object that records every call; `answers` gives what a call returns, `values` what is no call. */
+function recorder(calls, name, answers = {}, values = {}) {
   return new Proxy({}, {
-    get: (_target, method) => (...args) => {
+    get: (_target, method) => (method in values ? values[method] : (...args) => {
       calls.push([`${name}.${String(method)}`, ...args]);
       return answers[method]?.(...args);
-    },
+    }),
   });
 }
 
 /** A finger touches what `target` says, and the picture of a push ends only when the test says so. */
-export function setUp({ solved = [], levels = LEVELS, halfway } = {}) {
+export function setUp({ solved = [], levels = LEVELS, halfway, calm = false } = {}) {
   const calls = [];
   let target = null;
   let finishPlay = () => {};
@@ -46,7 +46,7 @@ export function setUp({ solved = [], levels = LEVELS, halfway } = {}) {
     screenOf: () => ({ x: 0, y: 0 }),
     arrive: () => Promise.resolve(),
     rest: () => Promise.resolve(),
-  });
+  }, { calm });
   let callbacks;
   // As the play screen does: a tap on Pip goes to the coach, which asks the game for help.
   const ui = recorder(calls, 'ui', { covers: () => null, askPip: () => callbacks.onHelp() });
@@ -97,8 +97,10 @@ export function setUp({ solved = [], levels = LEVELS, halfway } = {}) {
     await settled();
     game.update(0.02);
   };
+  /** The party of a solved level goes by, and its card comes. */
+  const card = () => game.update(1);
   return {
-    game, calls, of, down, slide, up, tap, rest,
+    game, calls, of, down, slide, up, tap, rest, card,
     callbacks: () => callbacks,
     sounds: () => of('audio.sfx').map(([name]) => name),
     state: () => of('ui.sync').at(-1)[0],

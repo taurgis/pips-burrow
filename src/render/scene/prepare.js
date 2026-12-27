@@ -52,8 +52,10 @@ export function* rehearseSteps(engine, load) {
   engine.scene.traverseVisible((node) => {
     if (/** @type {any} */ (node).isMesh) meshes.push(node);
   });
-  // The effects are not on the screen yet and have a material of their own.
-  const effects = engine.scene.getObjectByName('effects');
-  if (effects) meshes.push(effects);
+  // The puffs of earth and the leaves of a win are not on the screen yet and have materials of their own.
+  for (const name of ['effects', 'burst']) {
+    const hidden = engine.scene.getObjectByName(name);
+    if (hidden) meshes.push(hidden);
+  }
   for (const mesh of meshes) yield () => engine.warm?.(mesh);
 }

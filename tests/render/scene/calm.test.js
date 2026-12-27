@@ -59,6 +59,7 @@ test('in calm motion a push still ends where it should, without dust or confetti
   board.party();
   run(board, 0.1);
   assert.equal(scene.getObjectByName('effects').visible, false);
+  assert.equal(scene.getObjectByName('burst').visible, false);
   board.dispose();
 });
 
