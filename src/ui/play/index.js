@@ -48,7 +48,7 @@ const LINE_S = 4;
  *   say(key: string|null, mood?: PipMood): void, sayAfter?(key: string, mood?: PipMood): void,
  *   start?(level: Level, visit: { resumed: boolean, isNew: boolean, canHelp: boolean }): void,
  *   sync?(state: Parameters<import('../../contracts.js').PlayUi['sync']>[0]): void,
- *   held?(peek: import('../../contracts.js').Peek|null): void, chosen?(who: 0|1): void,
+ *   held?(peek: import('../../contracts.js').Peek|null, byRing?: boolean): void, chosen?(who: 0|1): void,
  *   turned?(turn: import('../../contracts.js').Turn, seenBefore: boolean): void,
  *   refused?(why: import('../../contracts.js').Why): void, offered?(): void,
  *   partying?(on: boolean): void,
@@ -249,7 +249,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       back = false;
       tell(() => coach.sync?.(state));
     },
-    held: (peek) => tell(() => coach.held?.(peek)),
+    held: (peek, byRing) => tell(() => coach.held?.(peek, byRing)),
     chosen: (who) => tell(() => coach.chosen?.(who)),
     turned(turn, seenBefore) {
       if (!hud) return;

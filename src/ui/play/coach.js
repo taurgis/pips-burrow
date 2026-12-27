@@ -252,11 +252,12 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
       if (pulse === 'undo') pulse = null;
     },
 
-    /** A finger rests on a way in, or has gone. @param {import('../../contracts.js').Peek|null} peek */
-    held(peek) {
+    /** A finger rests on a way in, or has gone.
+     *  @param {import('../../contracts.js').Peek|null} peek @param {boolean} [byRing] */
+    held(peek, byRing) {
       if (!level) return;
       touched();
-      look.held(peek);
+      look.held(peek, byRing);
     },
 
     /** The other one of the two: what Pip pointed at was meant for the one before. */

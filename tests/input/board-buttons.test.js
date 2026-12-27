@@ -10,6 +10,8 @@ function setup(t) {
   t.after(() => { delete globalThis.window; });
   const mark = { style: {}, hidden: true, setAttribute() {}, remove() {} };
   const log = [];
+  /** For every cancel: it was the ring that let go, not a finger. */
+  const byRing = [];
   let keydown;
   let down;
   const canvas = {
@@ -22,7 +24,7 @@ function setup(t) {
   };
   const at = (name) => (x, y) => log.push(`${name} ${x},${y}`);
   const input = createHoldInput(/** @type {any} */ (canvas), /** @type {any} */ ({
-    onDown: at('down'), onUp: at('up'), onMove() {}, onCancel: () => log.push('cancel'), onBack: () => log.push('back'),
+    onDown: at('down'), onUp: at('up'), onMove() {}, onCancel: (ring) => { log.push('cancel'); byRing.push(ring === true); }, onBack: () => log.push('back'),
     stops: () => stops, grip: () => 0,
   }));
   input.setEnabled(true);
@@ -30,7 +32,7 @@ function setup(t) {
   const over = { blurred: 0, blur() { over.blurred += 1; input.look(null, false); }, matches: (s) => s === '.board-button', closest: () => null };
   const key = (name, target) => keydown({ key: name, target, preventDefault: () => log.push('taken') });
   const finger = () => down({ pointerId: 1, button: 0, clientX: 5, clientY: 5 });
-  return { input, mark, log, over, key, finger };
+  return { input, mark, log, byRing, over, key, finger };
 }
 
 test('a tap without a finger is a finger down and up on the same place', (t) => {
@@ -54,6 +56,16 @@ test('a ring that is new there leans, one that comes back does not', (t) => {
   assert.equal(mark.hidden, false);
   assert.equal(mark.style.top, '12px');
   assert.equal(log.length, 2);
+});
+
+test('the ring says that it is no finger: moving on, and letting go', (t) => {
+  const { input, byRing, over, key, finger } = setup(t);
+  input.look(stops[0], true);
+  key('ArrowRight', over);
+  input.look(stops[2], true);
+  finger();
+  assert.ok(byRing.length >= 3);
+  assert.ok(byRing.every(Boolean));
 });
 
 test('a finger on the hill takes the ring away, and the ring does not stop that finger', (t) => {

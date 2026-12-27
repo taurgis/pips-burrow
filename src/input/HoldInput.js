@@ -87,7 +87,7 @@ export function createHoldInput(canvas, handlers) {
   function unlean() {
     if (mark.hidden) return;
     mark.hidden = true;
-    handlers.onCancel();
+    handlers.onCancel(true);
   }
 
   const gripOf = (/** @type {PointerEvent} */ event) => handlers.grip(event.clientX, event.clientY);
@@ -146,7 +146,7 @@ export function createHoldInput(canvas, handlers) {
     mark.style.left = `${stop.x}px`;
     mark.style.top = `${stop.y}px`;
     // As if the finger were lifted and put down there: what it came down on is this stop.
-    if (!mark.hidden) handlers.onCancel();
+    if (!mark.hidden) handlers.onCancel(true);
     handlers.onDown(stop.x, stop.y);
     mark.hidden = false;
   }
