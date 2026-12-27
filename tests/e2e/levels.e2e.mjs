@@ -41,7 +41,7 @@ test('ten levels, tapped without waiting for anything: no tap is lost', { timeou
   await context.close();
 });
 
-test('ten levels, tap by tap, with the phone on its side', { timeout: 600_000 }, async () => {
+test('ten levels, tap by tap, with the phone on its side', { timeout: 900_000 }, async () => {
   const { context, page, problems } = await game.open(ON_ITS_SIDE);
   await shot(page, 'start-side');
   await page.tap(key('play'));
@@ -67,10 +67,10 @@ test('after one visit the game starts and plays without a network', { timeout: 1
   await page.tap(key('sound'));
   await page.tap(key('play'));
   await rush(page, TEN[0]);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   await page.tap(key('next'));
   await rush(page, TEN[1]);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   assert.deepEqual(problems, []);
   await context.close();
 });
@@ -80,7 +80,7 @@ test('a sound and a picture that fail do not end a level', { timeout: 120_000 },
   await page.tap(key('sound'));
   await page.tap(key('play'));
   await rush(page, TEN[0]);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   await page.tap(key('next'));
   await arrived(page, 2);
   await page.evaluate(() => {

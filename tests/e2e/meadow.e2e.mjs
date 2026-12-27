@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { key, resume, rush, serveGame, solved } from './game.mjs';
+import { card, key, resume, rush, serveGame, solved } from './game.mjs';
 import { before, playParts } from './parts.mjs';
 
 playParts([2]);
@@ -17,7 +17,7 @@ test('a child who had finished level 10 goes on at level 11', { timeout: 180_000
   await resume(page, before(11));
   await page.tap(key('play'));
   await rush(page, LEVELS[10]);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   assert.deepEqual(await solved(page), before(12));
   assert.deepEqual(problems, []);
   await context.close();
