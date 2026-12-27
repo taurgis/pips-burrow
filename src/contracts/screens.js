@@ -57,7 +57,8 @@
 
 /** `sync` after every change; `right`: how many homes are right, of `homes`. `isNew` at a start: never
  *  solved before, so the buttons that are not of use yet stay away (docs/onboarding.md).
- *  `held`: a finger rests on a way in, and this is what would happen; null when it slides away.
+ *  `held`: a finger rests on a way in, and this is what would happen; null when it slides away, or,
+ *  with `byRing`, when the ring of the keys and of the buttons lets go: nobody slid then.
  *  `chosen`: somebody else of the two outside is to go in. `turned` after the picture of a push, for what
  *  Pip says about it. `refused`: a push that is not possible, and why. `partying`: everybody cheers, the
  *  buttons make room. `covers`: what a card takes of the screen that the board must stay clear of. In
@@ -67,7 +68,7 @@
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean, own?: { title: string }): void,
  *   sync(state: { canUndo: boolean, right: number, homes: number }): void,
- *   held(peek: Peek | null): void, chosen(who: 0|1): void, turned(turn: Turn, seenBefore: boolean): void,
+ *   held(peek: Peek | null, byRing?: boolean): void, chosen(who: 0|1): void, turned(turn: Turn, seenBefore: boolean): void,
  *   refused(why: Why): void, partying(on: boolean): void,
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null,
  *                   own?: true }): void,
