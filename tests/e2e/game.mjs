@@ -15,6 +15,18 @@ const SHOTS = process.env.PIP_SHOTS;
 export const PORTRAIT = { width: 375, height: 667 };
 export const LANDSCAPE = { width: 1024, height: 768 };
 
+/**
+ * The device says that its screen is a tablet's, also after the window changes size
+ * (Playwright then makes the screen as large as the window). A low, wide window of this
+ * screen is a tablet with the browser's bars; a phone on its side waits (turn.e2e.mjs).
+ *
+ * @param {import('playwright').BrowserContext} context
+ */
+export const onATablet = (context) => context.addInitScript(() => {
+  Object.defineProperty(window.screen, 'width', { get: () => 768 });
+  Object.defineProperty(window.screen, 'height', { get: () => 1024 });
+});
+
 /** The server and the browser for the tests of one file. */
 export function serveGame() {
   const game = { url: '', open: null };
@@ -35,6 +47,7 @@ export function serveGame() {
    *  @param {import('playwright').BrowserContextOptions} [more] */
   game.open = async (viewport, more = {}) => {
     const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...more });
+    if (viewport.width > viewport.height && viewport.height < 600) await onATablet(context);
     await context.addInitScript(() => {
       window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
     });
