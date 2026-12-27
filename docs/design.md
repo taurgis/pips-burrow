@@ -299,6 +299,8 @@ The child can choose the place, out of those it has been to. Everything is kept 
 
 Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variety/README.md)): with two families a mix was found every time, 17 times one of only two pushes (all hills of two short tunnels with a shaft). With one family in all tunnels there is nothing to solve.
 
+**A phone on its side** is not played on. A picture over everything asks to hold it upright, with one line that is also read aloud where reading aloud is on. The game stands still meanwhile and goes on where it was when the phone is turned back (`src/ui/base/turn.js`). A phone is a touch screen with a short side under 600 px; a tablet and a computer keep both ways up. Where this document or architecture.md still says "a phone on its side" about a layout, that layout is now only for a low, wide window.
+
 ## 10. Look and sound
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
