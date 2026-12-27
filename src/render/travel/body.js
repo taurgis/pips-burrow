@@ -16,7 +16,7 @@ import { chainBalls } from '../figures/chain.js';
 import { batBalls } from '../figures/bat-balls.js';
 import { littleBalls } from '../figures/little-balls.js';
 import { littleHedgehog, littleMole, littleRabbit, PACE } from '../figures/little-pose.js';
-import * as hedgehogPose from '../figures/hedgehog-pose.js';
+import * as hedgehogPose from 'pips-engine/creatures/animals/hedgehog-pose.js';
 import * as molePose from '../figures/mole-pose.js';
 import * as mousePose from '../figures/mouse-pose.js';
 import * as otterPose from '../figures/otter-pose.js';
@@ -63,17 +63,7 @@ const MOLE = {
 };
 const mole = quadBalls('mole', molePose, MOLE);
 
-/** @type {import('../figures/balls.js').Spec} */
-const HEDGEHOG = {
-  body: [[0, 0.36, -0.08, 0.345]],
-  head: [[0, 0.29, 0.15, 0.165], [0, 0.275, 0.31, 0.09], [0, 0.28, 0.385, 0.056], [0.12, 0.405, 0.13, 0.055], [-0.12, 0.405, 0.13, 0.055]],
-  front: [[0, 0.045, 0.018, 0.062]],
-  hind: [[0, 0.045, 0.018, 0.062]],
-  leg: 0.055,
-  ball: 0.345,
-  looks: [-0.8, -0.4, 0, 0.4, 0.8].flatMap((headYaw) => [{ headYaw }, { headYaw, headPitch: 0.34, headDrop: 0.035 }]),
-};
-const hedgehog = quadBalls('hedgehog', hedgehogPose, HEDGEHOG);
+const hedgehog = quadBalls('hedgehog', hedgehogPose, hedgehogPose.spec);
 
 const LOOKS = [-0.8, -0.4, 0, 0.4, 0.8];
 
@@ -192,7 +182,7 @@ const SHAPES = {
 const LITTLE = {
   rabbit: littleBalls(littleRabbit, RABBIT),
   mole: littleBalls(littleMole, MOLE),
-  hedgehog: littleBalls(littleHedgehog, HEDGEHOG),
+  hedgehog: littleBalls(littleHedgehog, hedgehogPose.spec),
 };
 
 /** The balls after the body has moved as a whole: squash about the feet, then turn about the pivot, then lift. */

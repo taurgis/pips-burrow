@@ -40,7 +40,7 @@
 
 import { badger } from './badger.js';
 import { bat } from './bat.js';
-import { hedgehog } from './hedgehog.js';
+import { hedgehog } from 'pips-engine/creatures/animals/hedgehog.js';
 import { hoglet, molePup, rabbitKit } from './little.js';
 import { mole } from './mole.js';
 import { mouse } from './mouse.js';
