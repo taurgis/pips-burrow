@@ -189,7 +189,7 @@
  */
 /** @typedef {{ hill: Hill, spots: Point[], mouths: [Point, Point][], outside: Point[], springs: [Point, Point],
  *              floors: Block[], solids: Block[], size: [number, number], lawn: number, hatches?: Block[], board?: Block,
- *              signs?: Block[], shafts?: { ladder: Block, gate: Block, edges: Block[] }[], bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[] }} Layout */
+ *              signs?: Block[], shafts?: { ladder: Block, gate: Block, edges: Block[] }[], bends?: { rows: [number, number], side: 1|-1, x: number, wall: number }[], spot?: { x: number, y: number, z: number, half: number, friends: ('pip'|'squirrel')[] } }} Layout */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from level to
@@ -320,7 +320,7 @@
  *   load(level: Level, state: State, place: Place): void, show(state: State): void,
  *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>,
  *   back(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void,
- *   lean(push: Push|null, peek?: Peek): void, refuse(push: Push, why: Why): void, choose(who: 0|1): void,
+ *   lean(push: Push|null, peek?: Peek): void, refuse(push: Push, why: Why): void, choose(who: 0|1): void, carry(who: 0|1|null, x?: number, y?: number): void,
  *   at(x: number, y: number): Target | null, help(help: Help | null): void,
  *   hand(at: { push: Push, rest?: boolean } | { who: 0|1 } | null): void, party(): void,
  *   arrive(newPlace?: boolean): Promise<void>, rest(): Promise<void>,
