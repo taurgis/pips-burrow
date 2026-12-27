@@ -1,6 +1,6 @@
 # BD3: who goes in, who comes out
 
-Status: done. The child test (BD4) is what is left of the plan for a clearer Burrow.
+Status: done. What to watch for in the child test is in [playtest.md](../playtest.md) (BD4).
 
 ## What a child sees
 - While a finger rests on a way in: a yellow badge there with the face of who goes in, and an orange one at the other mouth with the face of who comes out, its point outwards. After a quick tap both stay 0.9 s. The arrow keys, the named buttons and Pip's resting hand show the same. Nothing got slower.
