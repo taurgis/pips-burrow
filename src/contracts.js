@@ -162,17 +162,16 @@
 
 /** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
  *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
- *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready. */
+ *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready.
+ *  `compile()` makes the programs of everything in the scene, hidden things too. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm(part: any): void,
+ *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
-/** A point of the world: x, y, z. */
-/** @typedef {[number, number, number]} Point */
-/** A block of the world that is solid: from, to. */
-/** @typedef {[Point, Point]} Block */
+/** @typedef {[number, number, number]} Point a point of the world: x, y, z */
+/** @typedef {[Point, Point]} Block a block of the world that is solid: from, to */
 
 /**
  * Where everything of a level is (`layoutOf(hill)` in `shared/layout.js`), so that the place, the
@@ -352,12 +351,13 @@
  *  `sound` hears what the guests are heard doing, as they do it.
  *  `resize(room)`: with `room`, in CSS pixels of the canvas, the canvas is the whole start screen: Pip
  *  keeps to `room` and animals pass behind him, one at a time. `update` makes what a screen needs, one
- *  small step at a time, before anything moves; `settled`: everything has come in. */
+ *  small step at a time, before anything moves; `settled`: everything has come in. `rest`: a level is
+ *  up and the canvas is off the page; it gives its picture buffers back until the next `resize`. */
 /** @typedef {{ showPip(place: PlaceName, guests?: GuestName[]): void,
  *              showHill(home: { guests: GuestName[], treasures: string[], arriving?: GuestName },
  *                       sound?: (name: GuestSound) => void): void,
  *              at(x: number, y: number): string | null, act(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
- *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void,
+ *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void, rest?(): void,
  *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
