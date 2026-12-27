@@ -29,7 +29,7 @@ const CHANGING = 0.35;
 /**
  * How far a standing foot may move. 0.02 is what the plan allows. Pip's walk in a
  * push that is played quicker, and going over from one pose into another, which
- * is the figure's own work (render/figures/drawing.js, render/pip/fox/moves.js), do
+ * is the figure's own work (render/figures/drawing.js, the engine's fox/travel-moves.js), do
  * not reach it yet: those limits say how far it is today and keep it from
  * getting worse (docs/progress/MW.md).
  */

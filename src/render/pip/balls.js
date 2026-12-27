@@ -4,13 +4,13 @@
  * fitted round every vertex of him (tests/render/pip/walk.test.js). No Three.js.
  */
 
-import { duck, PIP_UNIT, pipSheet, RUNG, STRIDE } from './hill.js';
-import { TAIL_R } from './rig.js';
-import { mix } from './sheet.js';
-import { solve } from './solve.js';
+import { TAIL_R } from 'pips-engine/fox/rig.js';
+import { mix } from 'pips-engine/fox/sheet.js';
+import { solve } from 'pips-engine/fox/solve.js';
+import { duck, RUNG, STRIDE, TRAVEL_UNIT, travelSheet } from 'pips-engine/fox/travel.js';
 
-/** @typedef {import('../../../contracts.js').How} How */
-/** @typedef {import('../../../contracts.js').Balls} Balls */
+/** @typedef {import('../../contracts.js').How} How */
+/** @typedef {import('../../contracts.js').Balls} Balls */
 
 const { cos, sin } = Math;
 
@@ -25,7 +25,7 @@ const MUZZLE = [[0, -0.03, 0.12, 0.072], [0.07, 0.03, 0.11, 0.045], [-0.07, 0.03
 const TURNS = [[0, 0], [-0.5, 0], [-0.25, 0], [0.25, 0], [0.5, 0], [0, -0.25], [0, 0.25], [-0.45, -0.22], [0.45, -0.22]];
 /** Sitting, he may look further round. */
 const FURTHER = [[-0.72, -0.12], [0.72, -0.12], [-0.95, -0.12], [0.95, -0.12]];
-/** An ear from where it turns (head.js): [x, y, z, r] along it, for his left one. */
+/** An ear from where it turns (head.js of pips-engine): [x, y, z, r] along it, for his left one. */
 // The upper ones are wider than the ear, which leans and twitches.
 const EAR = [[0.002, 0.03, 0.006, 0.06], [0.006, 0.074, -0.002, 0.068], [0.017, 0.118, -0.008, 0.076], [0.026, 0.152, -0.011, 0.038]];
 const EAR_AT = [0.0816, 0.0765, -0.0255];
@@ -45,7 +45,7 @@ function turned([x, y, z], head, hp, hw, hr) {
   return [head[0] + a * cos(hw) + d * sin(hw), head[1] + c, head[2] + d * cos(hw) - a * sin(hw)];
 }
 
-/** @param {import('./sheet.js').Sheet} s @returns {number[][]} in model units */
+/** @param {import('pips-engine/fox/sheet.js').Sheet} s @returns {number[][]} in model units */
 export function ballsOfSheet(s) {
   const J = solve(s);
   /** @type {number[][]} */
@@ -114,7 +114,7 @@ const STEPS = [-1, 0, 1].flatMap((at) => [-1, 1].flatMap((side) => [
 ]));
 
 /** His tail to either side of where the sheet has it, more the further out. */
-function swayed(/** @type {import('./sheet.js').Sheet} */ s) {
+function swayed(/** @type {import('pips-engine/fox/sheet.js').Sheet} */ s) {
   const { tail } = solve(s);
   return [1, 2, 3, 4, 5].flatMap((i) => [-1, 1].map((side) => (
     [tail[i][0] + 0.01 * i * side, tail[i][1], tail[i][2], TAIL_R[i] * s.tr + 0.012])));
@@ -156,21 +156,21 @@ function gathered(/** @type {number[][]} */ list, /** @type {number[][]} */ kept
 
 /** A sheet's balls in world units. */
 const world = (/** @type {number[][]} */ list, /** @type {number} */ size) => (
-  list.map((ball) => ball.map((v) => v * PIP_UNIT * size)));
+  list.map((ball) => ball.map((v) => v * TRAVEL_UNIT * size)));
 
 /** Where he sat, which is the same every time. */
 let seat = null;
 function sitBalls() {
   if (!seat) {
-    const sat = pipSheet('stand');
+    const sat = travelSheet('stand');
     seat = { sheet: sat, balls: gathered(world(ballsOfSheet(sat), sat.size)) };
   }
   return seat;
 }
 
-/** @param {How} how @param {number} k @param {import('./hill.js').PipMore} more @returns {Balls} */
+/** @param {How} how @param {number} k @param {import('pips-engine/fox/travel.js').PipMore} more @returns {Balls} */
 function ballsAt(how, k, more) {
-  const sheet = pipSheet(how, k, more);
+  const sheet = travelSheet(how, k, more);
   const list = ballsOfSheet(sheet);
   if (how !== 'go' && how !== 'turn') return /** @type {Balls} */ (gathered(world(list, sheet.size)));
   // Walking, his paws are anywhere in their stride and his tail anywhere in its sway. And he gets up
@@ -192,7 +192,7 @@ const made = new Map();
  * The gap test asks tens of thousands of times a board, mostly for nearly the
  * same moment again. So a pose is taken to the nearest of a few steps and made
  * once; the walk test holds the drawn fox against the balls as they come out.
- * @param {How} how @param {number} k @param {import('./hill.js').PipMore} [more] @returns {Balls}
+ * @param {How} how @param {number} k @param {import('pips-engine/fox/travel.js').PipMore} [more] @returns {Balls}
  */
 export function pipBalls(how, k, more = {}) {
   const at = {

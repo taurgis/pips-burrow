@@ -49,7 +49,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
 | `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included. `wall.js` gives each of its tints the back of its tunnels |
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
-| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. His figure is this game's own, a fox on four legs, in `render/pip/fox/`: `rig.js` (joints), `sheet.js` (one moment of him as numbers, and how sheets blend), `poses.js` (sitting, standing, the pounce and the bow), `hill.js` (him in each `how` on his way through the hill), `mood.js` (his mood laid over that), `steps.js` (paws that step and never slide), `solve.js` (knees and elbows), `moves.js` (from pose to pose), `figure.js` and `shape.js` (the skinned mesh), `head.js`, `balls.js` (for the gap test) and `data.js`, his skin as numbers, made from the soft shapes in `tools/pip-fox/` by `npm run pip`. `motion.js`, `gestures.js` and `springs.js` are the same in every Pip game. `Fox.js`, `pipModel.js` and `extras.js` are the sitting fox of the other games, which only its test draws here |
+| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. Pip is the fox of all Pip games, from `pips-engine/fox/`; on his way through the hill he takes the sheets of `fox/travel.js` and `fox/travel-moves.js`. This file is what this game adds: it gives them to him, and lets him point sitting, because what he points at lies behind him. `balls.js` is the string of balls of him for the gap test |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. While a level is up its canvas gives the picture buffers back (`rest`). Who passes there is a push of a small level of its own (`LEVEL` in `render/stage/layout.js`), played by `core/` and moved by `render/travel/` |
 | `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill`. Beside it: `-layout` (who stands where, plain numbers), `-rooms` (the box of everybody, measured), `-land`, `-treasures`, `-arrival`, `-company` and `-camera` |
@@ -196,7 +196,7 @@ src/shared/             facts that more than one part needs: hill, layout, campa
 src/render/{engine,pip,figures,travel,guests,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts,make}/
-tools/                  levels, clip, brand, licences, the privacy page, lint rules, meters, pip-fox (Pip's skin)
+tools/                  levels, clip, brand, licences, the privacy page, lint rules, meters
 docs/reference/         tested rules, the tunes, level drafts
 ```
 
@@ -268,7 +268,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/{campaign,guests,pace,play-time,settings}.js`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it, without what has to do with a level that can be lost and with Pip walking round a floe |
 | `src/audio/` | The engine as it is; other tunes, themes and effects. The engine has since moved into `pips-engine` |
-| `src/render/pip/` | The shared files stay the same in every Pip game; Pip's figure in this one is a folder of its own, `fox/` |
+| `src/render/pip/` | Taken from the engine since: Pip is `pips-engine/fox/`, and what this game adds is in `Pip.js` |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas, passers-by; the island as an example for Pip's hill |
 | `src/render/scene/` | The method: picture, frame, timeline, guard, fit, prepare, rehearse, ideas |
 | `src/render/figures/{penguins,skeleton,motion,surface,marks}.js` | The method: many figures in one skinned drawing, with bones for each and three levels of detail |

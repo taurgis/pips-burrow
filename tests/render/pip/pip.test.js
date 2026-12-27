@@ -1,11 +1,9 @@
-/** What this game's Pip adds to the fox of fox.test.js: the moods of the contract. */
+/** What this game's Pip asks of the fox of the engine: the moods of the contract. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { createPip, pipSteps } from '../../../src/render/pip/Pip.js';
-import { STAMP } from '../../../src/render/pip/fox/data.js';
-import { pipGeometry } from '../../../src/render/pip/fox/shape.js';
-import { stamp } from '../../../tools/pip-fox/build.mjs';
+import { pipGeometry } from 'pips-engine/fox/shape.js';
 
 /** @type {(import('../../../src/contracts.js').PipMood|null)[]} */
 const MOODS = [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake'];
@@ -62,7 +60,8 @@ test('he points at what he was given to look at, then sits again', () => {
     pip.look([x, 2, 1]);
     pip.setPose('point');
     run(pip, 1);
-    assert.ok(where(pip, side).y > 0.7, `${side} is up`);
+    // Lifted before him, as a fox that has spotted something: not up to his face.
+    assert.ok(where(pip, side).y > 0.4, `${side} is up`);
     assert.equal(Math.sign(where(pip, side).x), Math.sign(x));
     assert.equal(Math.sign(pip.bones.head.rotation.y), Math.sign(x));
     run(pip, 4);
@@ -187,8 +186,4 @@ test('made in steps he is the same, and he takes what the steps made', () => {
     assert.deepEqual(made.index.array, whole.index.array);
     assert.notEqual(part(createPip({ preset }), 'pip').geometry, made, 'used once');
   }
-});
-
-test('his skin was made from the shapes as they are now (`npm run pip`)', () => {
-  assert.equal(STAMP, stamp());
 });

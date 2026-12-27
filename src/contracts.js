@@ -293,8 +293,8 @@
 /** Pip as a figure (`render/pip/Pip.js`): `createPip({ preset })`, the same in every Pip game.
  *  `look`: he turns his head to this point of the world, and `point` points there; null lets him look
  *  round by himself. `hop`: one hop on top of any mood. `say`: his mouth moves for so many seconds.
- *  `pose` is this game's own (`render/pip/fox/moves.js`): he trots, ducks and leaps through the hill like the
- *  others; null gives him back to his moods. `busy`: he needs every frame now; waiting does not. */
+ *  `pose` moves him on his way (the engine's `fox/travel-moves.js`): he trots, ducks and leaps through the hill
+ *  like the others; null gives him back to his moods. `busy`: he needs every frame now; waiting does not. */
 /** @typedef {{ group: any, setPose(mood: PipMood|null): void, perk(): void, setCalm(calm: boolean): void,
  *              look?(at: Point|null): void, hop?(height: number): void, pose?(pose: Pose|null): void,
  *              say?(seconds: number): void, readonly busy?: boolean, update(dt: number): void, dispose(): void }} PipFigure */
