@@ -3,7 +3,7 @@
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { pipFace } from './pip-face.js';
+import { pipFace } from 'pips-engine/ui/pip-face/pip-face.js';
 
 /**
  * @param {import('../../contracts.js').Level} level
@@ -26,7 +26,7 @@ export function createHud(level, on, own) {
 
   const restart = button('restart', on.onRestart, 'play-again', [icon('restart', 'play'), word('restart')]);
   const undo = button('undo', on.onUndo, 'play-undo', [icon('undo', 'play'), word('undo')]);
-  const help = button('help', on.onHelp, 'play-help', [pipFace(), word('help')]);
+  const help = button('help', on.onHelp, 'play-help', [pipFace({ className: 'play-face' }), word('help')]);
   const bar = el('div', { class: 'play-bar' }, [restart, undo, help]);
 
   const line = el('span', { class: 'play-line-text', 'aria-live': 'polite' });

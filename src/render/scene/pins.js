@@ -182,6 +182,8 @@ export function createPins({ preset }, root) {
       }
       spot?.update(dt);
     },
+    /** A finger carries somebody along. */
+    get carrying() { return pins.hand.want; },
     /** Something is still coming or going. */
     get busy() { return Boolean(spot?.busy) || Object.values(pins).some((pin) => (pin.want ? pin.k < 1 : pin.k > 0)); },
     dispose() {

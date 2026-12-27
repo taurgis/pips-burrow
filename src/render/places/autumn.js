@@ -157,6 +157,7 @@ export const autumn = {
   light: { sky: 0xfff6e2, ground: 0x7a6a48, sun: 0xfff5de },
   earth: { front: '#8a4c34', deep: '#2a140d', grass: '#d9962a' },
   hours: HOURS,
+  mist: { lift: 0.15, strength: 0.35, grey: 0.2 },
   tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LANDMARKS,

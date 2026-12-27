@@ -163,13 +163,11 @@
 /** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
  *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
  *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready.
- *  `compile()` makes the programs of everything in the scene, hidden things too. `setPlace` says what the
- *  picture of one place asks, so that the board stands out (pips-engine `look/place.js`). */
+ *  `compile()` makes the programs of everything in the scene, hidden things too. `setPlace`: the place's look. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly beat: number, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>,
- *   setPlace?(place: import('pips-engine/look/place.js').Place|null): void,
+ *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>, setPlace?(place: any): void,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
 /** @typedef {[number, number, number]} Point a point of the world: x, y, z */
@@ -204,7 +202,7 @@
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(layout: Layout, preset: QualityPreset): { object: any, lamps(on: number[]): void,
  *                press(side: Side, k: number): void, dispose(): void,
- *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean },
+ *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean, mist?: any },
  *              frontSteps?(layout: Layout, preset: QualityPreset): Iterable<() => unknown>,
  *              sky: { top: number, low: number }, light: { sky: number, ground: number, sun: number },
  *              earth: { front: string, deep: string, grass: string },

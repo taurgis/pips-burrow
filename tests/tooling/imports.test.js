@@ -18,7 +18,7 @@ const RULES = {
   input: SHARED,
   ui: ['ui/base/', 'i18n/', 'shared/', 'contracts.js'],
 };
-const PACKAGES = { shared: ['pips-engine/look/pace.js'], render: ['three', 'pips-engine/look/', 'pips-engine/fox/', 'pips-engine/feel/'], audio: ['pips-engine/audio/'], platform: ['@sentry/', 'virtual:pwa-register'], app: ['three'] };
+const PACKAGES = { shared: ['pips-engine/look/pace.js'], render: ['three', 'pips-engine/look/', 'pips-engine/fox/', 'pips-engine/feel/'], audio: ['pips-engine/audio/'], platform: ['@sentry/', 'virtual:pwa-register'], app: ['three'], ui: ['pips-engine/ui/pip-face/'] };
 
 const source = (file) => readFileSync(join(root, file), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');

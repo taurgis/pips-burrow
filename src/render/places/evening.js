@@ -224,6 +224,7 @@ export const evening = {
   light: { sky: 0xdcd8ff, ground: 0xc07a50, sun: 0xffe2c8 },
   earth: { front: '#94626a', deep: '#4c2a19', grass: '#3f7566' },
   hours: HOURS,
+  mist: { lift: -0.4, strength: 0.35, grey: 0.2 },
   tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LAND,

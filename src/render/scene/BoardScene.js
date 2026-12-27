@@ -268,7 +268,8 @@ export function createBoard(engine, { report } = {}) {
     at: under,
     /** A finger on nothing of the game may still find something on the hill that answers. */
     poke(x, y) {
-      if (under(x, y)) return false;
+      const on = under(x, y);
+      if (on) { if (cast.poke(on, state?.out)) stir(1.5); return false; }
       let answered = false;
       guard.safely('hill', () => { answered = Boolean(scenery.front?.tap?.((z) => fit.toPlane(x, y, z))); });
       if (answered) stir(2);
@@ -371,7 +372,7 @@ export function createBoard(engine, { report } = {}) {
       else paint();
       // Set first, then move: what was asked is on the screen in this frame.
       guard.safely('hill', () => scenery.front?.update?.(dt, calm));
-      guard.safely('cast', () => cast.update(dt));
+      guard.safely('cast', () => cast.update(dt, lean.active || pins.carrying));
       guard.safely('signs', () => things.update(frame, /** @type {State} */ (state), dt, calm));
       guard.safely('effects', () => effects.update(dt));
       guard.safely('party', () => festive.update(dt));

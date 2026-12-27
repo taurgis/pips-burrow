@@ -8,6 +8,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { withMist } from '../engine/materials.js';
 import { random } from './shapes.js';
 import { on, step, SUN, WHITE, WIDE } from './vista-ground.js';
 import { bole, crown, fern, garland, glints, lamp, pine, reed, shadow, tent, tree } from './vista-things.js';
@@ -204,7 +205,7 @@ export function ridgeParts(ridge, n, { floor, air, detail }) {
  * `scene.userData.hourTint`, which the kit sets with the lights.
  */
 export function paintedMesh(geometry) {
-  const material = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const material = withMist(new MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
   const mesh = new Mesh(geometry, material);
   mesh.name = 'far';
   mesh.onBeforeRender = (_renderer, scene) => {

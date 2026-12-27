@@ -50,7 +50,7 @@ import {
   BufferAttribute, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
 import { DETAIL, merge } from '../engine/geo.js';
-import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
+import { actorInk, plainMaterial, sceneInk, sceneryMaterial, tintedMaterial, withMist } from '../engine/materials.js';
 import { HEADROOM } from './anchors.js';
 import { behindBoard, boardRoom, hideBehind } from './behind.js';
 import { cloudSpots, driftingClouds } from './drift.js';
@@ -58,12 +58,13 @@ import { dressParts, lookOf } from './dress.js';
 import { hillParts, mushrooms, rowsOf, solidMesh, topAt } from './hill.js';
 import { createLamps } from './lamps.js';
 import { createLiving } from './living.js';
+import { mistOf } from './mist.js';
 import { hillRelief } from './relief.js';
 import { glue, plate, random } from './shapes.js';
 import { paintedMesh, ridgeParts } from './vista.js';
 import { contactShadows, footShadow, frontYard, lawnColour } from './yard.js';
 
-const SHARED = new Set([plainMaterial, tintedMaterial, actorInk, sceneInk]);
+const SHARED = new Set([plainMaterial, sceneryMaterial, tintedMaterial, actorInk, sceneInk]);
 
 /** How high the grass of every hill lies (shared/layout.js), for what is painted on it. */
 const LAWN = -1.42;
@@ -169,11 +170,11 @@ function farOf(recipe, look, half, detail) {
   // It stands far behind, so it needs more room than the hill takes to be seen beside it.
   const made = recipe.farMarks[look.far](look.flip, (half + 0.9) * 1.2, detail);
   const still = made.still ?? made;
-  const mesh = new Mesh(recipe.painted ? onKnoll(recipe, still, detail) : glue(still), plainMaterial);
+  const mesh = new Mesh(recipe.painted ? onKnoll(recipe, still, detail) : glue(still), sceneryMaterial);
   mesh.name = 'far mark';
   if (!made.turning) return { mesh, turn: null };
   const { at, parts } = made.turning;
-  const wheel = new Mesh(glue(parts), plainMaterial);
+  const wheel = new Mesh(glue(parts), sceneryMaterial);
   wheel.name = 'far mark';
   wheel.position.set(...at);
   mesh.add(wheel);
@@ -213,7 +214,7 @@ function lawnOf(recipe, detail, yard) {
   }
   geometry.setAttribute('color', new BufferAttribute(colours, 3));
   geometry.setAttribute('tint', new BufferAttribute(new Float32Array(at.count), 1));
-  const mesh = new Mesh(yard?.length ? glue([geometry, ...yard]) : geometry, plainMaterial);
+  const mesh = new Mesh(yard?.length ? glue([geometry, ...yard]) : geometry, sceneryMaterial);
   mesh.name = 'lawn';
   mesh.receiveShadow = true;
   return mesh;
@@ -271,7 +272,7 @@ function* making(recipe, layout, preset) {
   const room = boardRoom(layout);
   const solid = solidMesh(behindBoard([...hill.parts, ...dressed.solid, ...(own?.solid ?? [])], room), 'hill', ink);
   yield;
-  const growth = solidMesh(behindBoard([...hill.small, ...dressed.parts, ...(own?.parts ?? []), ...relief], room), 'growth', false);
+  const growth = solidMesh(behindBoard([...hill.small, ...dressed.parts, ...(own?.parts ?? []), ...relief], room), 'growth', false, sceneryMaterial);
   yield;
   const lamps = createLamps(layout, look, preset);
   const caps = mushrooms(layout, look, preset);
@@ -300,6 +301,7 @@ function* making(recipe, layout, preset) {
   solid.onBeforeRender = (_renderer, scene) => lightScene(scene, hour);
   return {
     object,
+    mist: mistOf(recipe, hour, layout, shape, line),
     lamps: lamps.set,
     press: caps.press,
     update(dt, calm = false) {
@@ -375,7 +377,7 @@ export function createPlace(recipe) {
       group.name = 'place';
       group.add(job.lawn);
       if (job.far) {
-        const far = new Mesh(job.far, plainMaterial);
+        const far = new Mesh(job.far, sceneryMaterial);
         far.name = 'far';
         group.add(far);
       }

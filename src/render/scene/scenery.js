@@ -7,6 +7,10 @@ import { freeScenery } from '../places/index.js';
 
 /** @typedef {import('../../contracts.js').Place} Place */
 
+/** The line round a figure on the light floor of a tunnel: thinner than the engine's own for such a
+ *  floor, or the light animals look drawn over. */
+const LINE = 0.03;
+
 /**
  * @param {import('../../contracts.js').Engine} engine
  * @param {any} root
@@ -55,11 +59,13 @@ export function createScenery(engine, root) {
       const front = place.front(layout, engine.preset);
       root.add(front.object);
       shown = { key, front };
+      engine.setPlace?.({ floor: 'light', line: { width: LINE }, mist: front.mist });
     },
     /** The hill on the screen: lamps, mushrooms, what moves and what answers a finger. */
     get front() { return shown?.front ?? null; },
     dispose() {
       drop();
+      engine.setPlace?.(null);
       for (const object of built.values()) freeScenery(object);
       built.clear();
     },

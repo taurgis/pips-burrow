@@ -211,6 +211,7 @@ export const stream = {
   light: { sky: 0xeffcff, ground: 0x4f8478, sun: 0xf2fbff },
   earth: { front: '#94826f', deep: '#241d19', grass: '#3fa48c' },
   hours: HOURS,
+  mist: { lift: 0.2, strength: 0.35, grey: 0.15 },
   tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LANDMARKS,

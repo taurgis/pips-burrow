@@ -298,6 +298,7 @@ export const feast = {
   light: { sky: 0xf0e4ff, ground: 0xc08060, sun: 0xffe0c4 },
   earth: { front: '#a9604a', deep: '#482618', grass: '#4f8f5a' },
   hours: HOURS,
+  mist: { lift: -0.4, strength: 0.3, grey: 0.2 },
   tints: walled(TINTS),
   blooms: FLOWERS,
   landmarks: LAND,

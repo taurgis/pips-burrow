@@ -14,7 +14,7 @@ import { levelAt, PARTS } from '../../shared/campaign.js';
 import { crewOf, readLevel } from '../../shared/hill.js';
 import { layoutOf } from '../../shared/layout.js';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { createAnimals } from '../figures/index.js';
 import { createPip, pipSteps } from '../pip/Pip.js';
 import { freeScenery, placeFor } from '../places/index.js';
@@ -26,6 +26,9 @@ import { ARRIVE_S, arrive, oneByOne, pop } from './making.js';
 import { createVisitors } from './visitors.js';
 
 installToonShading();
+// The same colours and lines as on the board (engine `look/Engine.js`, `fresh`), from the first picture.
+installFreshShade();
+for (const line of [actorInk, sceneInk]) line.uniforms.uOwn.value = 1;
 
 const JUMP_S = 1.3;
 /** Updates with nothing to do, so that the screen is up before the first figure is made. */
