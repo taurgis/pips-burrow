@@ -1,7 +1,8 @@
 /**
  * @file Renderer, scene, camera and lights at one of three qualities, from pips-engine
  * (`pips-engine/look/Engine.js`). Here is what is this game's: its colours, where its
- * sun stands, its ink lines and its qualities.
+ * sun stands, its ink lines and its qualities. With `fresh` the colours stay their own colour in the shade
+ * and every line takes the hue of its figure.
  */
 
 import { createEngine as engine } from 'pips-engine/look/Engine.js';
@@ -21,5 +22,5 @@ export { describeDevice, rest } from 'pips-engine/look/Engine.js';
  * @returns {import('../../contracts.js').Engine & { nextLevel(): void }}
  */
 export function createEngine(canvas, { quality } = {}) {
-  return engine(canvas, { quality, pace: 'auto', table: QUALITY, tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
+  return engine(canvas, { quality, fresh: true, pace: 'auto', table: QUALITY, tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
 }

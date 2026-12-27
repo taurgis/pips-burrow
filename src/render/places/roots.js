@@ -217,6 +217,7 @@ export const roots = {
   light: { sky: 0xeef8d4, ground: 0x56663c, sun: 0xfff6c4 },
   earth: { front: '#87664a', deep: '#1f130c', grass: '#3f7a3a' },
   hours: HOURS,
+  mist: { lift: 0.1, strength: 0.35, grey: 0.2 },
   tints: walled(TINTS),
   blooms: GROWTH,
   landmarks: WOODLAND,

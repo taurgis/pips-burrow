@@ -74,8 +74,17 @@ export function createCast(engine, root) {
         else animals?.set(id, pose);
       }
     },
-    /** After `place`, once a frame. @param {number} dt */
-    update(dt) {
+    /** A finger on somebody outside: Pip answers one on him. Says whether it was him.
+     *  @param {import('../../contracts.js').Target} on @param {readonly number[]} [out] who stands outside */
+    poke(on, out = []) {
+      const his = 'pip' in on || ('who' in on && out[on.who] === pipId);
+      if (his) pip?.poke();
+      return his;
+    },
+    /** After `place`, once a frame. While the child holds somebody back or along, Pip starts nothing by himself.
+     *  @param {number} dt @param {boolean} [held] */
+    update(dt, held = false) {
+      pip?.hush(held);
       pip?.update(dt);
       animals?.update(dt, calm);
     },

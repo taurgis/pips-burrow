@@ -163,6 +163,7 @@ export const patch = {
   light: { sky: 0xfff8dc, ground: 0x86823f, sun: 0xfff0c2 },
   earth: { front: '#a5663c', deep: '#2e1710', grass: '#a3b536' },
   hours: HOURS,
+  mist: { lift: 0.2, strength: 0.35, grey: 0.15 },
   tints: walled(TINTS),
   blooms: CROPS,
   landmarks: THINGS,

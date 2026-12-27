@@ -43,11 +43,11 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `core/help.js` | `nextHelp(hill, state, plan, step)` → `Help` |
 | `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun, the ink lines and the qualities of this game |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun, the ink lines and the qualities of this game, and asks for `fresh` colours and lines |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/travel/index.js` | `planPush(layout, turn, { crew, t0, calm, from, brisk })` → `TravelPlan`; `planBack`: a step back as a push from the other side; `leanOf(layout, push, k, { crew, state })` → the poses under a finger; `restOf(layout, state, { crew })` → where everybody stands. `pushSteps` and `backSteps` are the same in small steps. `body.js`: the balls of each animal in each `how`. No Three.js |
 | `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
-| `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included. `wall.js` gives each of its tints the back of its tunnels |
+| `render/places/index.js` | `placeFor(name)` → `Place`. A place is a recipe for `kit.js`, its light included. `wall.js` gives each of its tints the back of its tunnels. `mist.js`: what the surroundings of a level go towards so that the hill stands out, set with the floor and the line by `scene/scenery.js` (`engine.setPlace`). Only what is behind and round the hill takes it (`sceneryMaterial`, `withMist`), never a figure |
 | `render/guests/index.js` | `createGuest(name, { preset })` → `Guest`, `guestSteps(name, preset)` |
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)`. Pip is the fox of all Pip games, from `pips-engine/fox/`; on his way through the hill he takes the sheets of `fox/travel.js` and `fox/travel-moves.js`. This file is what this game adds: it gives them to him, and lets him point sitting, because what he points at lies behind him. `balls.js` is the string of balls of him for the gap test |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
@@ -238,10 +238,12 @@ The counts include the shadow and ink passes, for the fullest moment: 18 animals
 | Animals, all of them | 12 | 75,000 |
 | Arrows, ring, hand, puffs, leaves | 8 | 6,000 |
 | Ideas, both together | 12 | 12,000 |
-| Pip | 8 | 14,000 |
-| Kept free | 14 | 23,000 |
+| Pip | 8 | 42,000 |
+| Kept free | 14 | 0 |
 
 Half of the triangles on Balanced, a fifth on Battery saver.
+
+The rounder Pip with a painted face takes more than the share he had. The parts above are at most; together the fullest levels draw far less: 149,000 triangles on High and 83,000 on Balanced, 35 and 31 calls (levels 100 and 200, counted in the browser).
 
 - **The sketch is more than six times too heavy:** 529 calls and 556,000 triangles with five tunnels, because each animal is a dozen meshes and each ledge three. So this is measured first, not last: F1 shows 18 animals within budget before it draws a second pose, and G1 a hill of five tunnels.
 - **One drawing for all animals of a level,** as Penguins does it for its penguins: one skinned mesh that is put together from the crew when the level is made, with a handful of bones for each animal, one ink line and one shadow. At most 1,300 triangles an animal on High, 700 on Balanced, 400 on Battery saver. No geometry changes while they move.

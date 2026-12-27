@@ -226,7 +226,7 @@ Pip is one of the animals in the hill and the guide at the same time, in his sca
 | Tired | A yawn, then down on his belly, chin on his paws, tail round |
 | Shaking | Stands up, and it runs from his head to his tail |
 
-A paw on the floor never slides: it steps, and two paws never do the same at the same moment. In calm motion a mood is one still pose.
+A paw on the floor never slides: it steps, and two paws never do the same at the same moment. A finger on him is answered, and while the child holds somebody back or along he starts nothing by himself. In calm motion a mood is one pose; only his breath, his blinks and a face that answers a finger go on.
 
 - **Ordinary level.** Everybody cheers in their own way, leaves burst from the homes, the last one made right first, and the camera leans in a little. After a second a low card comes, with one large Next and a small Again; the camera goes over to make room for it. A tap brings the card at once. With calm motion there are no leaves and no lean, and the card comes after a third of a second. No prize, no counter.
 - **Pip's hill.** When all ten levels of a part are solved, a guest digs a burrow of its own in Pip's hill. Every guest is a real animal that lives in the ground or in a bank. A tap makes it do something of its own, and where it is small on the screen the picture comes closer while it does. With calm motion the picture stays and the guest is only heard.
@@ -304,6 +304,7 @@ Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variet
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
 - The back of every tunnel is warm light clay, a little of each place's own earth in it, so that the darkest animal (the mole) stands at least 3 to 1 against it everywhere. It was nearly black at first. Light animals are told from it by their ink line, which every quality draws.
 - **Families differ in shape and colour:** long ears, big digging hands, spines, a broad mouth, a long low body with a tail, a red bill with a chestnut band, folded wings. In grey and as small as on a 320 px wide phone they can still be told apart, sitting, going and looking round the corner.
+- **The hill stands out.** Round it the land steps back into a thin mist of the colour of the sky at the horizon: paler by day, deeper towards evening. Every figure wears a line in its own hue, thicker than before, on every quality, and shade keeps its own colour.
 - The camera looks at the hill almost straight, five degrees from above. Whatever the shape of the hill, it fills the space that the buttons leave free.
 - Arrows are round, yellow and near the mouth of each way in. Signs, photos and the board of the goal never cover an animal.
 - **Every home that is right sounds one step higher** than the one before. That follows from the child's own pushes. No fireworks that did not.

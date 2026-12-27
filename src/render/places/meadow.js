@@ -139,6 +139,7 @@ export const meadow = {
   light: { sky: 0xfffaea, ground: 0x7a8a5e, sun: 0xfff5dc },
   earth: { front: '#c28650', deep: '#3d2517', grass: '#74bb4a' },
   hours: HOURS,
+  mist: { lift: 0.25, strength: 0.35, grey: 0.15 },
   tints: walled(TINTS),
   blooms: BLOOMS,
   landmarks: LANDMARKS,

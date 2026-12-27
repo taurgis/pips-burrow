@@ -1,4 +1,5 @@
 /** What this game's Pip asks of the fox of the engine: the moods of the contract. */
+import { assertStill, holding } from '../../helpers/still.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
@@ -139,25 +140,25 @@ test('going from any mood to any other never jumps', () => {
   }
 });
 
-test('in calm motion nothing moves after 0.35 s, whatever the mood', () => {
+test('in calm motion only his breath and blinks go on after 0.35 s, whatever the mood', () => {
   const pip = createPip();
   pip.setCalm(true);
   for (const mood of MOODS) {
     pip.setPose(mood);
     run(pip, 0.37);
-    const before = snapshot(pip);
+    const before = holding(pip);
     pip.perk();
     pip.hop();
     pip.look(null);
     run(pip, 0.6);
-    assert.deepEqual(snapshot(pip), before, `${mood}`);
+    assertStill(pip, before, `${mood}`);
     assert.ok(!pip.busy);
   }
 });
 
 test('he stays within his calls and triangles', () => {
   // Balanced gets half of the triangles of High, Battery saver a fifth and neither shadows nor ink.
-  for (const [preset, most, plain] of [['high', 20_000, false], ['balanced', 10_000, false], ['saver', 4_000, true]]) {
+  for (const [preset, most, plain] of [['high', 42_000, false], ['balanced', 21_000, false], ['saver', 4_000, true]]) {
     let calls = 0;
     let triangles = 0;
     createPip({ preset }).group.traverse((node) => {

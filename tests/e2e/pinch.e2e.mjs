@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { key, opened, passGate, PORTRAIT, resume, rush, serveGame } from './game.mjs';
+import { PORTRAIT, card, key, opened, passGate, resume, rush, serveGame } from './game.mjs';
 
 const game = serveGame();
 const PHONE = { isMobile: true };
@@ -68,7 +68,7 @@ test('two fingers on the card after a level zoom nothing', { timeout: 200_000 },
   await resume(page, SOLVED.slice(0, 12));
   await page.tap(key('play'));
   await rush(page, LEVELS[12]);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   await twoOn(page, 'replay', 'next');
   assert.deepEqual(problems, []);
   await context.close();

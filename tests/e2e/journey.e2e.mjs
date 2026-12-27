@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
-import { arrived, hold, key, opened, press, rush, serveGame, shot, slide, solve, solved } from './game.mjs';
+import { arrived, card, hold, key, opened, press, rush, serveGame, shot, slide, solve, solved } from './game.mjs';
 
 const game = serveGame();
 const PHONE = { width: 375, height: 667 };
@@ -15,7 +15,7 @@ const [ONE, TWO, THREE, FOUR, FIVE, SIX] = LEVELS;
 const other = (push) => ({ way: push.way, side: /** @type {0|1} */ (1 - push.side) });
 const enabled = (page, name) => page.waitForSelector(`${key(name)}:enabled`);
 const next = async (page) => {
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   await page.tap(key('next'));
 };
 
@@ -61,14 +61,14 @@ test('holding, sliding on, wandering, again, home and a reload', { timeout: 420_
   await enabled(page, 'undo');
   await shot(page, 'kept');
   await solve(page, { ...FIVE, plan: FIVE.plan.slice(1) });
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   await page.tap(key('home'));
 
   await page.reload();
   await page.waitForFunction(() => window.__pip);
   await page.tap(key('play'));
   await rush(page, SIX);
-  await page.waitForSelector(key('replay'));
+  await card(page, key('replay'));
   assert.deepEqual(await solved(page), [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(problems, []);
   await context.close();

@@ -30,6 +30,10 @@ export function createPip({ preset, seed, side } = {}) {
     setPose(mood) { pip.setPose(mood); },
     /** Prick up both ears, once per thing in a chain. */
     perk() { pip.perk(); },
+    /** A finger on him: he answers it, three ways in turn. */
+    poke() { pip.poke(); },
+    /** While the child holds somebody back or along, he starts nothing by himself. @param {boolean} on */
+    hush(on) { pip.hush(on); },
     /** One hop on the spot. @param {number} [height] */
     hop(height) { pip.hop(height); },
     /** Move his mouth for so many seconds. @param {number} seconds */

@@ -305,8 +305,8 @@ export function* hillParts(layout, look, preset) {
  * Glues shapes into one mesh, with its ink line on High, the one quality that
  * draws it (the engine lowers the quality of the models at a level load only).
  */
-export function solidMesh(parts, name, ink) {
-  const mesh = new Mesh(ink ? merge(parts) : glue(parts), plainMaterial);
+export function solidMesh(parts, name, ink, material = plainMaterial) {
+  const mesh = new Mesh(ink ? merge(parts) : glue(parts), material);
   mesh.name = name;
   mesh.receiveShadow = true;
   if (ink) {
