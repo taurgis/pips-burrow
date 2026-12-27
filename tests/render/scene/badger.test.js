@@ -62,7 +62,7 @@ test('when the row takes him along he grumbles, and otherwise not', () => {
     const turn = act(hill, start(hill), push);
     const { props } = propsOf();
     const cues = [];
-    props.turn(turn, { backwards: false, end: 5, cue: (at, cue) => cues.push([at, cue]), at() {} });
+    props.turn(turn, { backwards: false, end: 5, shoveAt: 2.1, cue: (at, cue) => cues.push([at, cue]), at() {} });
     const taken = turn.line.some((spot) => turn.before.spots[spot] === ID);
     assert.deepEqual(cues, taken ? [[2.1, 'badger']] : []);
   }

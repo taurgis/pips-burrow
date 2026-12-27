@@ -53,6 +53,7 @@ export function createMoves(guard) {
       return {
         backwards: it.backwards,
         end: it.plan.end,
+        shoveAt: it.shoveAt,
         cue(at, cue) { it.cues.push({ at, cue }); },
         at(at, run) { it.moments.push({ at, run }); },
       };

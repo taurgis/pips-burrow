@@ -19,7 +19,7 @@ export const hangs = (how, low = 0) => low > 0.5 && (how === 'stand' || how === 
 
 /** @type {import('./index.js').Gait} */
 export default Object.freeze({
-  stride: 0.3,
+  stride: 0.36,
   duty: 0.66,
   phase: Object.freeze({ HL: 0, FL: 0.25, HR: 0.5, FR: 0.75 }),
   speed: 1.6,

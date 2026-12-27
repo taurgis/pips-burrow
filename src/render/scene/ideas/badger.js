@@ -10,9 +10,6 @@ import { crewOf } from '../../../shared/hill.js';
 
 /** @typedef {import('./index.js').BoardIdea} BoardIdea */
 
-/** When in a push the row moves: about where `render/travel/` sets it off. */
-const SHOVE = 0.42;
-
 /** @type {BoardIdea} */
 export const badger = {
   name: 'badger',
@@ -25,7 +22,7 @@ export const badger = {
       object: new Group(),
       turn(turn, story) {
         const taken = badgers.some((id) => turn.line.some((spot) => turn.before.spots[spot] === id));
-        if (taken) story.cue(story.end * SHOVE, 'badger');
+        if (taken) story.cue(story.shoveAt, 'badger');
       },
       update(picture) {
         for (const id of badgers) {

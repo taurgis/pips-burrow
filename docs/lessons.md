@@ -13,7 +13,7 @@ Below is what counts most, what came to light later, and what this game asks for
 | A test that measures with simple balls says nothing when a brim, a tail or an ear sticks out. A second test holds every drawn vertex inside them, and names the worst one | animals |
 | **The gap test does not see what an idea dresses the hill with:** mushrooms, the wall of a bend, a bed, a sign. Those get balls of their own in the same test | MV, MW, ideas |
 | Measure every push that a child can do from the positions of a level, not only the plan. The sketch looked at first pushes and the shortest way, and that is not enough | MV, levels |
-| **Too fast.** The owner found tipping, sliding and falling too fast in an earlier game: a child has to be able to see what happens and why. Four to five seconds a push, step back in half, and a tap finishes it | MV, MW, B1 |
+| **Too fast.** The owner found tipping, sliding and falling too fast in an earlier game: a child has to be able to see what happens and why. About four seconds a push, step back in half, and a tap finishes it | MV, MW, B1 |
 | Hopping up floor by floor went through the ledges in the sketch. First to the front, then up by a springy mushroom, or down like a thrown ball | MV |
 | Real movement is looked up first, and written down with its source: [research/animals.md](research/animals.md) | animals |
 | An animal with a pose that follows from the time alone can be walked through picture by picture in a test, to find jumps | animals |
