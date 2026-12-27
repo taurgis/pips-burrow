@@ -149,7 +149,7 @@ The Dutch lines are proposals. Whoever builds an idea may improve them, within t
 
 ## 7. What to ask in the child test
 
-One adult, one child of about 7, no explanation beforehand. **Say nothing during the levels.** Watching counts for more than asking.
+One adult, one child of about 7, no explanation beforehand. **Say nothing during the levels.** Watching counts for more than asking. The page to take along, which also asks about the two faces, dragging and Pip's sign, is [playtest.md](playtest.md).
 
 | Watch | It landed | It did not |
 | --- | --- | --- |
