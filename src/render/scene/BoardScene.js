@@ -1,8 +1,7 @@
 /**
- * @file The board of a level (contracts.js, `Board`). It only connects the parts
- * in this folder: what is where comes from the state (picture.js) or from a plan
- * of render/travel/ (moves.js), one frame at a time (frame.js), and the finger,
- * the party and Pip are laid over it. It knows no rule.
+ * @file The board of a level (contracts.js, `Board`). It only connects the parts in this folder:
+ * what is where comes from the state (picture.js) or from a plan of render/travel/ (moves.js), one
+ * frame at a time (frame.js), and the finger, the party and Pip are laid over it. It knows no rule.
  */
 
 import { Group } from 'three';
@@ -199,6 +198,7 @@ export function createBoard(engine, { report } = {}) {
     fit.frame(layout, extentOf(level, layout));
     paint();
     cast.update(0);
+    engine.compile?.(); // also what shows later, or a program is made in mid-play
     stir(1);
   }
 

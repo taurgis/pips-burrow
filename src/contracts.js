@@ -162,16 +162,16 @@
 
 /** Made by `render/engine/Engine.js`: `createEngine(canvas, { quality })`. `nextLevel` is the one
  *  moment at which automatic quality may go up. `render(false)` is a picture at the resting rate.
- *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready. */
+ *  `warm(part)` draws one mesh into a single pixel, so that the first real picture finds it ready.
+ *  `compile()` makes the programs of everything in the scene, hidden things too. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm(part: any): void,
+ *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
 /** @typedef {[number, number, number]} Point a point of the world: x, y, z */
-/** A block of the world that is solid: from, to. */
-/** @typedef {[Point, Point]} Block */
+/** @typedef {[Point, Point]} Block a block of the world that is solid: from, to */
 
 /**
  * Where everything of a level is (`layoutOf(hill)` in `shared/layout.js`), so that the place, the
