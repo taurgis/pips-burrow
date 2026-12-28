@@ -2,8 +2,8 @@
  * @file What being right looks like on the hill: leaves burst from a home that a
  * push makes right, and at the end from every home, the last one made right
  * first, while the camera leans in. When the card needs its room the camera goes
- * over to it in place of jumping. None of it in calm motion. The parts come from
- * the engine (pips-engine/feel/).
+ * over to it in place of jumping. None of it in calm motion, and no leaves in
+ * "Extra clear". The parts come from the engine (pips-engine/feel/).
  */
 
 import { createBurst } from 'pips-engine/feel/burst.js';
@@ -28,6 +28,7 @@ export function createPartyShow(root, engine) {
   const camera = createCameraMoves(engine.camera, () => engine);
   /** The homes that the last push made right. @type {number[]} */
   let latest = [];
+  let clear = false;
 
   /** The middle of a home, in front of it. @returns {Point} */
   function homeAt({ hill, layout }, home) {
@@ -37,10 +38,15 @@ export function createPartyShow(root, engine) {
   }
 
   return {
+    /** @param {boolean} on */
+    setExtraClear(on) {
+      clear = on;
+      if (on) burst.clear();
+    },
     /** A push has made these homes right. @param {Made} made @param {number[]} homes @param {boolean} calm */
     closed(made, homes, calm) {
       latest = homes;
-      if (calm) return;
+      if (calm || clear) return;
       burst.burst(homes.map((home) => homeAt(made, home)), { count: 14, size: 0.26, speed: 3.2, long: 0.9 });
     },
     /** The level is solved. @param {Made} made @param {boolean} calm */
@@ -48,7 +54,7 @@ export function createPartyShow(root, engine) {
       burst.clear();
       if (calm) return;
       const rest = made.hill.homes.map((_, home) => home).filter((home) => !latest.includes(home));
-      burst.burst([...latest, ...rest].map((home) => homeAt(made, home)), { count: 16, size: 0.3, speed: 4, late: 0.16, long: 1.2 });
+      if (!clear) burst.burst([...latest, ...rest].map((home) => homeAt(made, home)), { count: 16, size: 0.3, speed: 4, late: 0.16, long: 1.2 });
       camera.lean(LEAN);
     },
     /** `fit` puts the camera somewhere else: at once, or going there. @param {() => void} fit @param {boolean} glide */

@@ -43,11 +43,8 @@ const FINGER_PX = 44;
 const REST_S = 1.2;
 const REST_CALM_S = 0.3;
 
-/**
- * @param {import('../../contracts.js').Engine} engine
- * @param {{ report?: (error: unknown) => void }} [options]
- * @returns {Board}
- */
+/** @param {import('../../contracts.js').Engine} engine @param {{ report?: (error: unknown) => void }} [options]
+ * @returns {Board} */
 export function createBoard(engine, { report } = {}) {
   const root = new Group();
   engine.scene.add(root);
@@ -343,6 +340,7 @@ export function createBoard(engine, { report } = {}) {
       paint();
       stir();
     },
+    setExtraClear(on) { engine.setExtraClear?.(on); festive.setExtraClear(on); stir(); },
     setQuality(preset) {
       engine.setQuality(preset);
       stir();

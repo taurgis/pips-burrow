@@ -175,6 +175,7 @@ Pip travels from the flower meadow to the party on the hill.
 - What answers a tap does it once, small and quiet, without a word, a counter or a reward. It is there to be found.
 - What moves takes turns, one at a time, and rests in calm motion.
 - **At the party friends look on:** two or three guests of Pip's hill, another choice each level, each living its own quiet day, below the grass on an upright screen and beside the hill on a wide one. Only where there is room to see them whole and they cover nothing; a phone on its side often has none. The small birds are always there.
+- **Extra clear,** a switch of a grown-up (settings, accessibility), off unless it is put on; on by itself where the device asks for more contrast. What is behind and round the hill steps further back and loses most of its colour, the lines get thicker, and no leaves burst from the homes. Nothing else changes.
 
 ## 7. How the animals move
 

@@ -47,6 +47,7 @@ const MOST_MOVES = 999;
  * @property {boolean} localeChosen someone picked a language
  * @property {'auto'|'high'|'balanced'|'saver'} quality graphics
  * @property {boolean} calm less motion
+ * @property {boolean} extraClear surroundings that step further back, and thicker lines
  * @property {boolean} readAloud show the read-aloud buttons
  * @property {boolean} leftHanded buttons on the other side
  * @property {{ limitMin: number, breakEvery: number }} parental daily limit and break reminder, 0 = off
@@ -152,6 +153,7 @@ function sanitize(input) {
     localeChosen: chosen,
     quality: QUALITY_CHOICES.includes(raw.quality) ? raw.quality : 'auto',
     calm: raw.calm === true,
+    extraClear: raw.extraClear === true,
     readAloud: raw.readAloud !== false,
     leftHanded: raw.leftHanded === true,
     parental: parental(raw.parental),

@@ -25,4 +25,4 @@ function showHeading(card, body) {
  * @param {Parameters<typeof shared>[1]} callbacks
  * @returns {ReturnType<typeof shared>}
  */
-export const createSettings = (root, callbacks) => shared(root, callbacks, { partShown: showHeading });
+export const createSettings = (root, callbacks) => shared(root, callbacks, { partShown: showHeading, extraClear: true });

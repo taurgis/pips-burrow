@@ -15,7 +15,7 @@ import { installBrowser } from './fake-browser.js';
 
 const openTab = () => createState({
   audio: { setVolumes() {}, setMuted() {} },
-  board: { setCalm() {}, setQuality() {} },
+  board: { setCalm() {}, setExtraClear() {}, setQuality() {} },
 }, { onApplied() {}, onCrash() {}, onTakenOver() {} });
 
 /** Solve a level by its own plan, as the game would see it. */

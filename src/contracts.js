@@ -167,7 +167,7 @@
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly beat: number, readonly width: number, readonly height: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>, setPlace?(place: any): void,
+ *   setBackground(color: number): void, warm(part: any): void, compile?(): Promise<unknown>, setPlace?(place: any): void, setExtraClear?(on: boolean): void,
  *   render(lively?: boolean): void, dispose(): void }} Engine */
 
 /** @typedef {[number, number, number]} Point a point of the world: x, y, z */
@@ -327,7 +327,7 @@
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead(place: Place, level?: Level): Iterable<() => unknown>,
  *   rehearse(level: Level, state: State, place: Place): Iterable<() => unknown>,
- *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets, glide?: boolean): void,
+ *   setCalm(calm: boolean): void, setExtraClear(on: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets, glide?: boolean): void,
  *   pipMood(mood: PipMood): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
