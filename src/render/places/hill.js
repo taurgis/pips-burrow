@@ -11,7 +11,7 @@ import {
   BufferAttribute, BufferGeometry, Color, InstancedMesh, Matrix4, Mesh, Shape, ShapeGeometry, Vector2,
 } from 'three';
 import { SPRING } from '../../shared/layout.js';
-import { DETAIL, merge, paint } from '../engine/geo.js';
+import { blob, DETAIL, merge, paint } from '../engine/geo.js';
 import { plainMaterial, sceneInk } from '../engine/materials.js';
 import { HEADROOM, ROOF, WALL_Z } from './anchors.js';
 import { backOf, backSlope, hump } from './back.js';
@@ -318,21 +318,30 @@ export function solidMesh(parts, name, ink, material = plainMaterial) {
   return mesh;
 }
 
+/** Corners round and rings of a toadstool's cap and spots, per level of detail; 0 is Battery saver. */
+const ROUNDED = [null, { cap: [14, 4], spot: [8, 2] }, { cap: [24, 10], spot: [10, 2] }];
+
 /** A red toadstool with white spots, its cap `SPRING.top` high, standing at [0, 0, 0]. */
 function toadstool(detail, colours) {
   const { top, halfX, halfZ } = SPRING;
   const [rx, ry, rz] = [halfX - 0.02, 0.21, halfZ - 0.01];
   const middle = top - ry;
+  // The cap and its spots are seen from the front, so their poles point there: the
+  // corners the way round are then their outline. Battery saver keeps the coarse ball.
+  const fine = ROUNDED[detail.level];
+  const facing = (/** @type {number[]} */ at, /** @type {number[]} */ [a, b, d], /** @type {number[]} */ seg, spec) => blob({ c: at, r: [a, d, b], seg, rot: [Math.PI / 2, 0, 0] }, spec);
   const parts = [
     ball([0, 0.08, 0], [0.16, 0.14, 0.15], colours.stem, detail),
-    ball([0, middle, 0], [rx, ry, rz], colours.cap, detail, detail.level > 1 ? 'big' : 'mid'),
+    fine ? facing([0, middle, 0], [rx, ry, rz], fine.cap, colours.cap) : ball([0, middle, 0], [rx, ry, rz], colours.cap, detail, 'mid'),
     ball([0, middle - 0.08, 0], [rx - 0.03, 0.06, rz - 0.04], colours.stem, detail),
   ];
   // Spots on the skin of the cap: a place on it as shares of its three half sizes.
   const spots = [[0, 0.55, 0.085], [0.6, 0.25, 0.06], [-0.62, 0.3, 0.07], [0.08, 0.02, 0.05], [-0.2, 0.9, 0.06], [0.45, 0.75, 0.05]];
   for (const [u, v, r] of spots.slice(0, detail.level ? 6 : 4)) {
     const w = Math.sqrt(Math.max(0, 1 - u * u - v * v));
-    parts.push(ball([u * rx, middle + v * ry, w * rz], [r, r * 0.6, r * 0.45], colours.spot, detail, 'tiny'));
+    const at = [u * rx, middle + v * ry, w * rz];
+    const size = [r, r * 0.6, r * 0.45];
+    parts.push(fine ? facing(at, size, fine.spot, colours.spot) : ball(at, size, colours.spot, detail, 'tiny'));
   }
   return merge(parts);
 }
