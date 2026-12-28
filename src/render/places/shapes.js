@@ -8,19 +8,12 @@ import {
   BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, ExtrudeGeometry, Matrix4, Shape, ShapeUtils,
   Vector2, Vector3,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { seeded } from 'pips-engine/world/random.js';
+import { glue } from 'pips-engine/world/shapes.js';
 import { blob, cyl, paint } from '../engine/geo.js';
 
 /** Numbers that are the same on every visit, from 0 up to 1. */
-export function random(seed) {
-  let a = Math.floor(seed * 7919 + 13) | 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const random = (seed) => seeded(Math.floor(seed * 7919 + 13));
 
 /** A number between two, from a generator of `random`. */
 export const between = (rnd, low, high) => low + (high - low) * rnd();
@@ -184,13 +177,7 @@ export function write(array, piece, place) {
   piece.local.forEach(([x, y], i) => array.set(place(x, y), (piece.start + i) * 3));
 }
 
-/** Glues shapes without working out where an ink line would grow: far quicker, for what gets none. */
-export function glue(parts) {
-  const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
-  const merged = mergeGeometries(list, false);
-  for (const part of list) part.dispose();
-  return merged;
-}
+export { glue };
 
 /** A wall with the light on its left and shade on its right. */
 export const sunlit = (lit, shade, middle, wide) => {
