@@ -8,6 +8,7 @@
   --room: #8a5a3b;
   /* Text straight on the earth; on paper it is --ink. */
   --on-room: #fffbf1;
+  --turn-words: var(--on-room);
   --sun: #ffc53d;
   --mint: #8fd0c2;
   --coral: #ff6f61;
