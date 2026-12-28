@@ -3,6 +3,8 @@
  * reported. Everybody still ends where the state says.
  */
 
+import { createGuard as guardOf } from 'pips-engine/world/guard.js';
+
 /** Throws it again outside the frame, so that crash reports see it. */
 function later(error) {
   globalThis.setTimeout(() => {
@@ -10,29 +12,5 @@ function later(error) {
   });
 }
 
-/** @param {(error: unknown) => void} [report] */
-export function createGuard(report = later) {
-  const broken = new Set();
-  return {
-    /** A new level: every part may try again. */
-    reset() {
-      broken.clear();
-    },
-    /**
-     * @template T
-     * @param {string} part
-     * @param {() => T} run
-     * @returns {T|undefined}
-     */
-    safely(part, run) {
-      if (broken.has(part)) return undefined;
-      try {
-        return run();
-      } catch (error) {
-        broken.add(part);
-        report(error);
-        return undefined;
-      }
-    },
-  };
-}
+/** The guard of the engine, which here throws again by default. @param {(error: unknown) => void} [report] */
+export const createGuard = (report = later) => guardOf(report);

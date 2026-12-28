@@ -49,6 +49,7 @@
 import {
   BufferAttribute, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry,
 } from 'three';
+import { inSteps, freeScenery as free, lightScene } from 'pips-engine/world/place.js';
 import { DETAIL, merge } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, sceneryMaterial, tintedMaterial, withMist } from '../engine/materials.js';
 import { HEADROOM } from './anchors.js';
@@ -77,30 +78,13 @@ const WHITE = new Color(1, 1, 1);
  * Frees everything that `build` or `front` made. The shared materials stay.
  * @param {any} object
  */
-export function freeScenery(object) {
-  if (!object) return;
-  const geometries = new Set();
-  const materials = new Set();
-  object.traverse((node) => {
-    if (node.geometry) geometries.add(node.geometry);
-    if (node.material && !SHARED.has(node.material)) materials.add(node.material);
-    if (node.isInstancedMesh) node.dispose();
-  });
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
-  object.removeFromParent();
-}
+export const freeScenery = (object) => free(object, SHARED);
 
-/** Sets the lights of the scene (engine/lights.js made them). */
-function lightScene(scene, hour) {
+/** The lights of the scene take those of the hour (engine/lights.js made them). */
+function lightHour(scene, hour) {
   // What is painted and unlit takes the colour of the hour too.
   (scene.userData.hourTint ??= new Color()).copy(WHITE).lerp(hour.sun, 0.4);
-  const sun = scene.children.find((child) => child.isDirectionalLight && child.userData.sky);
-  if (!sun) return;
-  sun.color.copy(hour.sun);
-  sun.position.set(...hour.from);
-  sun.userData.sky.color.copy(hour.sky);
-  sun.userData.sky.groundColor.copy(hour.ground);
+  lightScene(scene, hour);
 }
 
 /** The light at a share of the way through the day of a place. */
@@ -298,7 +282,7 @@ function* making(recipe, layout, preset) {
   // What moves passes behind the board too.
   hideBehind(living.mesh, room);
   // The place lights the scene it is drawn in, so that no one has to be told.
-  solid.onBeforeRender = (_renderer, scene) => lightScene(scene, hour);
+  solid.onBeforeRender = (_renderer, scene) => lightHour(scene, hour);
   return {
     object,
     mist: mistOf(recipe, hour, layout, shape, line),
@@ -321,8 +305,6 @@ function* making(recipe, layout, preset) {
 
 /** @returns {import('../../contracts.js').Place} */
 export function createPlace(recipe) {
-  /** Scenery being made, per quality: what is still to do and what came out. */
-  const jobs = new Map();
   /** A front that is being made ahead: `{ key, make, done }`. */
   let ahead = null;
 
@@ -335,12 +317,11 @@ export function createPlace(recipe) {
     if (done) job.done = value;
   };
 
-  function jobFor(preset) {
-    let job = jobs.get(preset);
-    if (job) return job;
+  /** Scenery being made, per quality: what is still to do and what came out. */
+  const jobs = inSteps((preset) => {
     const detail = DETAIL[preset];
     const parts = [];
-    job = { todo: [] };
+    const job = { todo: [] };
     job.todo.push(
       ...recipe.far.map((part, n) => () => { parts.push(...part(detail, random(5 + n))); }),
       () => { job.far = parts.length ? merge(parts) : null; },
@@ -356,23 +337,17 @@ export function createPlace(recipe) {
         () => { job.painted = glue(land); },
       );
     }
-    jobs.set(preset, job);
     return job;
-  }
+  });
 
   return {
     name: recipe.name,
     sky: recipe.sky,
     light: recipe.light,
     earth: recipe.earth,
-    *steps(preset) {
-      const job = jobFor(preset);
-      for (let left = job.todo.length; left > 0; left -= 1) yield () => job.todo.shift()?.();
-    },
+    steps: jobs.steps,
     build(preset) {
-      const job = jobFor(preset);
-      while (job.todo.length) job.todo.shift()();
-      jobs.delete(preset);
+      const job = jobs.finish(preset);
       const group = new Group();
       group.name = 'place';
       group.add(job.lawn);
