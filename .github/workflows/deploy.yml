@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   game:
-    uses: taurgis/pips-engine/.github/workflows/game.yml@cb7e26d33c4d9f16f8039f48ee4c9c0686e649c3
+    uses: taurgis/pips-engine/.github/workflows/game.yml@dda82d1696d4075a1956974ad0da6b8a7f00c23b
     # The most that a job there can have; each takes only what it needs.
     permissions:
       contents: read
@@ -37,3 +37,6 @@ jobs:
       clip-parts: '[1, 2, 3]'
       clip: npm run clip -- $PART/3
       clip-minutes: 20
+      # The start screen, the map, the settings and a level on a phone and a tablet, in Chromium
+      # and WebKit (tools/screens.mjs).
+      screens: true

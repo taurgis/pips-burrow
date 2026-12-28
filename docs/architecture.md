@@ -204,7 +204,7 @@ src/shared/             facts that more than one part needs: hill, layout, campa
 src/render/{engine,pip,figures,travel,guests,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts,make}/
-tools/                  levels, clip, brand, licences, the privacy page, lint rules, meters
+tools/                  levels, clip, brand, licences, the privacy page, lint rules, meters, screens
 docs/reference/         tested rules, the tunes, level drafts
 ```
 
@@ -274,7 +274,7 @@ The rounder Pip with a painted face takes more than the share he had. The parts 
 
 | From Penguins | Use |
 | --- | --- |
-| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over three runners, and the gap test over its own. Since 2026-12-28 the jobs of the workflow are pips-engine's (`.github/workflows/game.yml`), and `deploy.yml` calls them |
+| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The browser tests are shared out over three runners, and the gap test over its own. Since 2026-12-28 the jobs of the workflow are pips-engine's (`.github/workflows/game.yml`), and `deploy.yml` calls them. Since 2026-12-28 the workflow's jobs and the checks in `tools/` are pips-engine's (`.github/workflows/game.yml`, `tools/check/`): what stays here names them |
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/{campaign,guests,pace,play-time,settings}.js`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it, without what has to do with a level that can be lost and with Pip walking round a floe |
 | `src/audio/` | The engine as it is; other tunes, themes and effects. The engine has since moved into `pips-engine` |
