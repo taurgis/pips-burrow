@@ -24,7 +24,7 @@ export function createHud(level, on, own) {
   offer.hidden = true;
   const top = el('div', { class: 'play-top' }, [home, title, offer]);
 
-  const restart = button('restart', on.onRestart, 'play-again', [icon('restart', 'play'), word('restart')]);
+  const restart = button('restart', on.onRestart, 'play-again', [icon('again', 'play'), word('restart')]);
   const undo = button('undo', on.onUndo, 'play-undo', [icon('undo', 'play'), word('undo')]);
   const help = button('help', on.onHelp, 'play-help', [pipFace({ className: 'play-face' }), word('help')]);
   const bar = el('div', { class: 'play-bar' }, [restart, undo, help]);

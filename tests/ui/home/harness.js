@@ -92,6 +92,7 @@ function fakeStage(log) {
     at: (x) => (x < 100 ? 'marmot' : null),
     act(key) { log.push(['act', key]); },
     setCalm() {},
+    setExtraClear() {},
     setQuality(choice) { log.push(['setQuality', choice]); },
     update() { return true; },
     resize() {},

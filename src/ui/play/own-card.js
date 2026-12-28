@@ -45,7 +45,7 @@ export function createOwnCard(result, words, callbacks) {
     const shake = () => button('shake', drawn('shake'), t('play.shake'), () => callbacks.onShake?.(), 'btn--primary play-main');
     const primary = tired ? home() : shake();
     const choices = tired ? [primary] : [
-      button('replay', icon('restart', 'play'), t('play.again'), () => callbacks.onAgain(), 'btn--small play-small'),
+      button('replay', icon('again', 'play'), t('play.again'), () => callbacks.onAgain(), 'btn--small play-small'),
       primary,
       button('change', drawn('change'), t('play.change'), () => callbacks.onChange?.(), 'btn--small play-small'),
     ];
