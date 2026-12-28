@@ -90,8 +90,6 @@
 .home-places { display: flex; justify-content: center; gap: var(--space-3); width: 100%; max-width: 320px; }
 /* A button of one word does not break that word. */
 .home-places .btn { flex: 0 1 152px; flex-direction: column; gap: 2px; min-width: min-content; min-height: 76px; padding: var(--space-1); font-family: var(--display); }
-.home-update { padding: var(--space-1) var(--space-2); font-size: 16px; }
-.home-update .home-icon { width: 22px; height: 22px; }
 
 /* Map and hill: the back button and the name of the screen. */
 .home-head {

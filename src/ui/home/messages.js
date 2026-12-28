@@ -17,7 +17,6 @@ export default {
     askSound: 'Geluid aan?',
     language: 'Taal',
     settings: 'Instellingen',
-    update: 'Bijwerken',
     levels: 'Level {from} tot en met {to}',
     levelDone: 'Level {number}, klaar',
     place: {
@@ -38,7 +37,6 @@ export default {
     askSound: 'Sound on?',
     language: 'Language',
     settings: 'Settings',
-    update: 'Update',
     levels: 'Levels {from} to {to}',
     levelDone: 'Level {number}, done',
     place: {

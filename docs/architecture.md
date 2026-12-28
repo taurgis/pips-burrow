@@ -294,7 +294,7 @@ The first sketch of this game's own look and movement was in `reference/prototyp
 
 - **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
 - **Manifest.** `id: '/pips-burrow/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
-- **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen. The message with that button floats at the bottom of the start screen (`pips-engine/ui/update`), so nothing there moves for it.
 - **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Buttons in Safari before 26** do not stretch what is in them. Look at every button with a picture in WebKit.
