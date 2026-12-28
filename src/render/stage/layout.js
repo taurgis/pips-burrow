@@ -20,7 +20,7 @@ export const LEVEL = Object.freeze({
 export const TILT = (9 * Math.PI) / 180;
 
 /** Pip in front of his hill: where, how large, and how far he turns towards it. */
-export const WATCHER = Object.freeze({ x: -1.05, z: 2.45, size: 0.8, turn: 0.25 });
+export const WATCHER = Object.freeze({ x: -1.05, z: 2.45, size: 0.94, turn: 0.25 });
 /** How far his drawing reaches round his middle, and how high, at size 1. */
 export const WATCHER_REACH = Object.freeze({ side: 0.78, high: 1.75 });
 
