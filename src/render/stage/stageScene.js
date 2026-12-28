@@ -105,7 +105,7 @@ export function createStageScene({ random = Math.random, guest } = {}) {
     stand.rotation.y = WATCHER.turn;
     stand.scale.setScalar(WATCHER.size);
     stand.add(figure.group);
-    Object.assign(pip, thing(stand), { figure, stand, shade: shadow(WATCHER.x, WATCHER.z, 1.1) });
+    Object.assign(pip, thing(stand), { figure, stand, shade: shadow(WATCHER.x, WATCHER.z, 1.4 * WATCHER.size) });
     ready(pip);
   }
 
