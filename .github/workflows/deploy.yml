@@ -77,10 +77,15 @@ jobs:
       - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
 
   # Does anybody go through anybody, or into a floor, in any level? Its limits are
-  # never loosened (docs/architecture.md section 2).
+  # never loosened (docs/architecture.md section 2). The levels are shared out
+  # over several runners: with what swings on measured too, one is too slow.
   clip:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -88,7 +93,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run clip
+      - run: npm run clip -- ${{ matrix.shard }}/3
 
   deploy:
     needs: [checks, e2e, clip]
