@@ -241,7 +241,7 @@ test('in calm motion, hanging, only its breath moves, and its eyes blink', () =>
   run(Array(600).fill(at('stand', { low: 1 })), (vertices) => {
     if (!first) first = vertices;
     for (const [v, [x, y, z, joint]] of vertices.entries()) {
-      if (joint !== 'eyes') most = Math.max(most, Math.hypot(x - first[v][0], y - first[v][1], z - first[v][2]));
+      if (joint !== 'eyes' && joint !== 'shut') most = Math.max(most, Math.hypot(x - first[v][0], y - first[v][1], z - first[v][2]));
     }
   }, true);
   assert.ok(most < 0.02, `it moves ${most.toFixed(3)}`);

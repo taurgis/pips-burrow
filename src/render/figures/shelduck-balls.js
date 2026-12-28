@@ -3,6 +3,7 @@
  * its figure (shelduck-pose.js). No DOM and no Three.js here.
  */
 
+import { loosened } from 'pips-engine/creatures/loose.js';
 import { kept, thinned } from './balls.js';
 import {
   frames, JOINTS, neutral, shape, turned,
@@ -73,10 +74,12 @@ const LOOKS = [
 
 /**
  * @param {import('../../contracts.js').How} how @param {number} k
- * @param {{ far?: number, twist?: number, calm?: boolean }} [more]
+ * @param {{ far?: number, twist?: number, calm?: boolean, loose?: number }} [more]
  * @returns {import('../../contracts.js').Balls}
  */
-function ballsOfPose(how, k, { far = 0, twist = 0, calm = false } = {}) {
+function ballsOfPose(how, k, {
+  far = 0, twist = 0, calm = false, loose = 0,
+} = {}) {
   const s = { ...neutral };
   shape(s, {
     x: 0, y: 0, z: 0, turn: 0, how, k: Math.min(1, Math.max(0, k)), far, twist,
@@ -84,6 +87,9 @@ function ballsOfPose(how, k, { far = 0, twist = 0, calm = false } = {}) {
     t: 0, seed: 0, calm, still: true,
   });
   const out = ballsFor(s);
+  if (loose > 0 && !calm) {
+    for (const swung of loosened(s, loose)) for (const ball of ballsFor(swung)) if (!out.some((other) => within(ball, other))) out.push(ball);
+  }
   if (how !== 'stand' && how !== 'peek') return out;
   for (const look of calm ? [] : LOOKS) {
     if (how === 'peek' && Object.keys(look).join() !== 'headYaw') continue;

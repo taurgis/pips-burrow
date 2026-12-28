@@ -38,17 +38,22 @@
  * the feet that have to move.
  */
 
-import { badger } from './badger.js';
-import { bat } from './bat.js';
 import { hedgehog } from 'pips-engine/creatures/animals/hedgehog.js';
-import { hoglet, molePup, rabbitKit } from './little.js';
-import { mole } from './mole.js';
-import { mouse } from './mouse.js';
-import { otter } from './otter.js';
-import { rabbit } from './rabbit.js';
-import { shelduck } from './shelduck.js';
-import { squirrel } from './squirrel.js';
-import { toad } from './toad.js';
+import hedgehogSkin from 'pips-engine/creatures/animals/hedgehog-skin.js';
+import { skinned } from 'pips-engine/creatures/skin.js';
+import { badger } from './badger.js';
+import { SHAPED } from './shaped.js';
+import bat from './skins/bat.js';
+import littleHedgehog from './skins/little-hedgehog.js';
+import littleMole from './skins/little-mole.js';
+import littleRabbit from './skins/little-rabbit.js';
+import mole from './skins/mole.js';
+import mouse from './skins/mouse.js';
+import otter from './skins/otter.js';
+import rabbit from './skins/rabbit.js';
+import shelduck from './skins/shelduck.js';
+import squirrel from './skins/squirrel.js';
+import toad from './skins/toad.js';
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
 /**
@@ -68,17 +73,20 @@ import { toad } from './toad.js';
  * }} Kind
  */
 
+/** An animal of one piece. @param {keyof typeof SHAPED} name @param {Parameters<typeof skinned>[1]} skin */
+const whole = (name, skin) => /** @type {Kind} */ (skinned(/** @type {any} */ (SHAPED[name]), skin));
+
 /** @type {Readonly<Partial<Record<Animal, Kind>>>} */
 export const KINDS = Object.freeze({
-  rabbit,
-  mole,
-  hedgehog,
-  toad,
-  otter,
-  shelduck,
-  bat,
-  squirrel,
-  mouse,
+  rabbit: whole('rabbit', rabbit),
+  mole: whole('mole', mole),
+  hedgehog: /** @type {Kind} */ (skinned(/** @type {any} */ (hedgehog), hedgehogSkin)),
+  toad: whole('toad', toad),
+  otter: whole('otter', otter),
+  shelduck: whole('shelduck', shelduck),
+  bat: whole('bat', bat),
+  squirrel: whole('squirrel', squirrel),
+  mouse: whole('mouse', mouse),
   badger,
 });
 
@@ -87,9 +95,9 @@ export const KINDS = Object.freeze({
  * @type {Readonly<Partial<Record<Animal, Kind>>>}
  */
 export const LITTLE_KINDS = Object.freeze({
-  rabbit: rabbitKit,
-  mole: molePup,
-  hedgehog: hoglet,
+  rabbit: whole('little-rabbit', littleRabbit),
+  mole: whole('little-mole', littleMole),
+  hedgehog: whole('little-hedgehog', littleHedgehog),
 });
 
 /** How much smaller the little one of a family without a figure of its own is drawn. */

@@ -5,6 +5,7 @@
  * Three.js here.
  */
 
+import { loosened } from 'pips-engine/creatures/loose.js';
 import { gaitOf } from '../travel/gaits/index.js';
 import { ballsFor, moved, unmoved } from './balls.js';
 import {
@@ -67,10 +68,10 @@ const kept = new Map();
  * The balls in any pose, before the body moves as a whole. The list may be the
  * same one as last time: read it, do not change it.
  * @param {import('../../contracts.js').How} how @param {number} k
- * @param {{ far?: number, twist?: number, calm?: boolean, low?: number }} [more]
+ * @param {{ far?: number, twist?: number, calm?: boolean, low?: number, loose?: number }} [more]
  */
 export function batBalls(how, k, more = {}) {
-  const key = `${how} ${k} ${more.far ?? 0} ${more.twist ?? 0} ${Boolean(more.calm)} ${more.low ?? 0}`;
+  const key = `${how} ${k} ${more.far ?? 0} ${more.twist ?? 0} ${Boolean(more.calm)} ${more.low ?? 0} ${more.loose ?? 0}`;
   let balls = kept.get(key);
   if (!balls) {
     balls = make(how, k, more);
@@ -81,8 +82,10 @@ export function batBalls(how, k, more = {}) {
 }
 
 /** @param {import('../../contracts.js').How} how @param {number} k
- *  @param {{ far?: number, twist?: number, calm?: boolean, low?: number }} more */
-function make(how, k, { far = 0, twist = 0, calm = false, low = 0 }) {
+ *  @param {{ far?: number, twist?: number, calm?: boolean, low?: number, loose?: number }} more */
+function make(how, k, {
+  far = 0, twist = 0, calm = false, low = 0, loose = 0,
+}) {
   const s = neutral();
   shape(s, {
     x: 0, y: 0, z: 0, turn: 0, how, k: clamp01(k), far, twist, low,
@@ -92,10 +95,12 @@ function make(how, k, { far = 0, twist = 0, calm = false, low = 0 }) {
   s.pivot = gaitOf('bat').pivot;
   const balls = ballsFor(plan, SPEC, s);
   wings(balls, s);
-  if (how !== 'stand' && how !== 'peek') return /** @type {Balls} */ (balls);
   const add = (list) => {
     for (const ball of list) if (!balls.some((other) => covers(other, ball))) balls.push(ball);
   };
+  // Its ears and tail as far out as they may swing.
+  if (loose > 0 && !calm) for (const swung of loosened(s, loose)) add(ballsFor(plan, SPEC, swung));
+  if (how !== 'stand' && how !== 'peek') return /** @type {Balls} */ (balls);
   for (const yaw of LOOKS) {
     // Ears up, out to a side, and folded back.
     for (const [earL, earR, earBack] of [[0, 0, 0], [0.25, 0.25, 0], [0, 0, 0.9], [0.25, 0.25, 0.5]]) {
