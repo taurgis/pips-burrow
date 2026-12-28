@@ -1,65 +1,18 @@
-/* The map: a winding path past the hills, the first part at the bottom. Its places are pictures (walk.css). */
-.home.home--map, .home.home--hill { overflow: hidden; gap: var(--space-2); }
-/* The places reach the edges of the screen; the head keeps its room. */
-.home.home--map { padding-right: 0; padding-bottom: 0; padding-left: 0; }
-.home--map .home-head { padding-right: max(var(--space-3), var(--safe-right)); padding-left: max(var(--space-3), var(--safe-left)); }
-.home > .home-field { flex: 1 1 0; width: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-/* Upward. With little to show it stands on the floor. */
-.home-way { display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 100%; }
-.home-stretch {
-  display: flex;
-  flex: none;
-  flex-direction: column-reverse;
-  align-items: center;
-}
-/* The last stretch reaches the top, the first stands on the bottom. */
-.home-stretch:last-child { flex-grow: 1; }
-.home-row { flex: none; width: 100%; max-width: 1024px; height: 116px; }
-.home-path { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + 1px); }
-/* Flat ends: a see-through stroke that overlaps itself would show a disc at every join. */
+/* What is of this game on the map of the engine (ui/walk/map.css): the path of sand, the hills with a hole, a low screen. */
+.home.home--hill { overflow: hidden; gap: var(--space-2); }
 .home-path-edge { stroke: rgba(23, 63, 69, 0.3); stroke-width: 32px; stroke-linecap: butt; }
 .home-path-sand { stroke: #e3c492; stroke-width: 24px; }
 .home-path-middle { stroke: #8a5a3b; stroke-width: 6px; stroke-linecap: round; stroke-dasharray: 1 15; }
 .home-path.is-lit .home-path-sand { stroke: #fff0c4; }
 .home-path.is-lit .home-path-middle { stroke: #e8772f; stroke-width: 8px; stroke-linecap: butt; stroke-dasharray: none; }
-
-/* A little hill with a hole, its range below it. */
-.home-spot { position: absolute; top: 50%; width: 88px; height: 100px; margin: -50px 0 0 -44px; }
-.home-spot .btn { flex-direction: column; gap: 0; width: 88px; min-width: 88px; height: 100px; padding: var(--space-1) 0 0; font-family: var(--display); font-size: 16px; }
 .home-hole { flex: none; width: 60px; height: 60px; }
-.home-stop.btn.is-done { background: var(--sun); }
-.home-stop.btn.is-here { border-width: 5px; }
-.home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
-@keyframes home-glow { to { transform: scale(1.07); } }
-/* Pip waits beside the hill he is at. */
-.home-pip { position: absolute; top: 50%; width: 76px; height: 106px; margin-top: -60px; }
-.home-pip--right { margin-left: 42px; }
-.home-pip--left { margin-left: -118px; }
-
-/* The levels of one part. */
-.home-stretch.home-inside { --walk-room: 96px; flex-direction: column; gap: var(--space-3); padding-right: var(--space-3); padding-bottom: var(--space-3); padding-left: var(--space-3); }
-/* In the middle when it fits, from the top when it does not. */
-.home-inside > :first-child { margin-top: auto; }
-.home-inside > :last-child { margin-bottom: auto; }
-.home-inside > * { flex: none; }
-.home-inside .home-range { padding: 0 var(--space-3); border: var(--edge); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 24px; font-weight: 800; }
-.home-levels { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-2); max-width: 480px; }
-.home-levels .btn { flex-direction: column; gap: 0; width: 80px; min-width: 80px; height: 88px; padding: 0; font-family: var(--display); font-size: 28px; }
 .home-lantern { flex: none; width: 36px; height: 36px; }
-.home-levels .btn.is-done { background: var(--mint); }
-.home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
 
 @media (min-width: 700px) and (min-height: 600px) {
-  .home-row { height: 140px; }
-  .home-pip { width: 100px; height: 140px; margin-top: -80px; }
-  .home-pip--left { margin-left: -142px; }
-  .home-levels { max-width: 640px; gap: var(--space-4); }
-  .home-levels .btn { width: 104px; min-width: 104px; height: 112px; font-size: 38px; }
-  .home-levels .btn.is-open { font-size: 48px; }
   .home-lantern { width: 46px; height: 46px; }
 }
 
 /* A phone on its side: the ten levels of a part in one look. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .home-stretch.home-inside { --walk-room: 8px; --walk-lift: 8px; gap: var(--space-2); padding-right: var(--space-2); padding-bottom: var(--space-2); padding-left: var(--space-2); }
+  .home-stretch.home-inside { gap: var(--space-2); padding-right: var(--space-2); padding-bottom: var(--space-2); padding-left: var(--space-2); }
 }

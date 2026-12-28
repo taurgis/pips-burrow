@@ -86,25 +86,3 @@ const PLACES = {
 
 /** @param {import('../../contracts.js').PlaceName} place @param {string} [extra] class names */
 export const placeSign = (place, extra = '') => picture('0 0 48 48', `home-grows ${extra}`.trim(), PLACES[place]());
-
-/**
- * A piece of one row of the way, from a point of the row to a later one. It
- * stretches with its row, which cuts off what goes past its edges.
- * @param {number[]} across where the whole row is, 0 to 100 from the left, at even
- *   steps upward: one step below the bottom edge to one above the top, so that rows meet
- * @param {{from?: number, to?: number, lit?: boolean}} [piece] the points it runs
- *   between, both included
- */
-export function way(across, { from = 0, to = across.length - 1, lit = false } = {}) {
-  const step = 100 / (across.length - 3);
-  const point = (k) => `${across[k].toFixed(1)} ${(100 - (k - 1) * step).toFixed(1)}`;
-  const d = Array.from({ length: to - from + 1 }, (_, i) => `${i ? 'L' : 'M'}${point(from + i)}`).join(' ');
-  const stretch = { d, fill: 'none', 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-  const svg = picture('0 0 100 100', lit ? 'home-path is-lit' : 'home-path', [
-    node('path', { ...stretch, class: 'home-path-edge' }),
-    node('path', { ...stretch, class: 'home-path-sand' }),
-    node('path', { ...stretch, class: 'home-path-middle' }),
-  ]);
-  svg.setAttribute('preserveAspectRatio', 'none');
-  return svg;
-}
