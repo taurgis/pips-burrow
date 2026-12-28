@@ -33,7 +33,7 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `shared/layout.js` | `layoutOf(hill)` → `Layout`: where every spot, ledge, mushroom and floor is |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/guests.js` | `GUESTS`: name, and the part that brings it to Pip's hill |
-| `shared/{play-time,pace,settings}.js` | As in Penguins; `pace.js` is pips-engine's |
+| `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
 | `core/push.js` | `pushed(hill, state, push)` → the next `State` or null; `whyNot`; `pushes(hill, state)`; `keyOf(hill, state)` |
 | `core/homes.js` | `isRight(hill, state, home)`: every goal of design.md section 4; `rightHomes`, `isWon` |
 | `core/rules.js` | `start(hill)` → `State`, `peek`, `act(hill, state, push)` → `Turn` (the push has to be possible), and the names above again |
@@ -64,7 +64,8 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `app/board-stops.js`, `ui/play/board-names.js` | The buttons over the hill for a switch, a screen reader and Tab: the part itself is `ui/board-buttons` of [pips-engine](https://github.com/taurgis/pips-engine), pinned by commit in `package.json`. The names are the game's (design.md section 5). A press goes through `HoldInput.tap`, the ring through `HoldInput.look` |
 | `app/answer.js`, `app/ending.js`, `app/level-buttons.js` | The finger and what waits for it, the party and then the card, and Step back, Again and Help |
 | pips-engine `feel/` | The parts that answer a child: the party's wait, the hurry, the ring and tick of a touch, the wave between levels, the burst and the camera's lean and glide. The colours of the wave are in `main.js`, the leaves in `render/scene/party.js` |
-| `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins |
+| `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins; `i18n/` is pips-engine's |
+| `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the sign under a card that goes on below, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Who is who
 To the rules two rabbits are the same: `keyOf` looks at who is what, so the study stays small. To the picture they are not. `crewOf(level)` numbers everybody at the start, first those in the hill in the order of the spots, then who is outside. `State.spots` and `State.out` hold those numbers. No spot is ever empty and nobody is ever lost.
@@ -208,16 +209,16 @@ docs/reference/         tested rules, the tunes, level drafts
 Checked by a test from A0:
 - `core/` and `levels/` import only themselves and `shared/`. `shared/` and `i18n/` import only themselves. `core/`, `levels/`, `shared/` and `render/travel/` use no DOM, no Three.js and no `Math.random()`.
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
-- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine the Pip on a button (`ui/pip-face/`) and the walk of the map (`ui/walk/`). Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens, the Pip on a button and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
-**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
 
 **A hill of one's own** (design.md section 9) is a level that is made up on the spot. `core/own-hill.js` holds what a child can do with it and makes a `Level` of it; `core/own-shake.js` shakes it, in pieces. `app/make.js` shows it on the real board through `app/own-board.js`, which gives every change a level number of its own (no number of the journey), so that the board's caches never hand back an older hill, while the mound keeps its shape. The screens are in `ui/make/`, the little doors in `render/scene/doors.js`. It is played on the play screen with `game.playOwn`, which stores nothing.
 
-**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+**Styles.** Each feature has its own CSS file. The shared variables are in `ui/base/`; the style sheets of buttons, dialogs, the sum, focus and the turn screen are pips-engine's, imported there.
 
 **Browser tests** find buttons through `data-key`, never through text or class names.
 

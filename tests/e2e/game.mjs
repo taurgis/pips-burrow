@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { exportSave } from '../../src/platform/store.js';
-import { challengeWords } from '../../src/ui/base/parental-gate.js';
+import { challengeWords } from 'pips-engine/ui/base/parental-gate.js';
 
 const SHOTS = process.env.PIP_SHOTS;
 export const PORTRAIT = { width: 375, height: 667 };
