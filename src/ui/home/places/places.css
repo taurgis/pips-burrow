@@ -1,0 +1,17 @@
+/* Made by `npm run map` of pips-engine; run it again instead of editing.
+ * The pictures of this game's places, for pips-engine/ui/walk/walk.css. */
+.walk-at--meadow { --walk-shape: 1152 / 767; --walk-ground: #6ec20f; --walk-sky: #74c2f3; --walk-behind: #e2f5fd; }
+.walk-at--meadow::before { background-image: url('./meadow.webp'); }
+.walk-at--patch { --walk-shape: 1152 / 679; --walk-ground: #b8c715; --walk-sky: #8cc8e6; --walk-behind: #fdf4c9; }
+.walk-at--patch::before { background-image: url('./patch.webp'); }
+.walk-at--roots { --walk-shape: 1152 / 864; --walk-ground: #47973b; --walk-sky: #244f30; --walk-behind: #d3e39a; }
+.walk-at--roots::before { background-image: url('./roots.webp'); }
+.walk-at--stream { --walk-shape: 1152 / 620; --walk-ground: #49c3a2; --walk-sky: #62c3e0; --walk-behind: #dcf6f2; }
+.walk-at--stream::before { background-image: url('./stream.webp'); }
+.walk-at--autumn { --walk-shape: 1152 / 592; --walk-ground: #a6830f; --walk-sky: #92bfe2; --walk-behind: #fff0c8; }
+.walk-at--autumn::before { background-image: url('./autumn.webp'); }
+.walk-at--evening { --walk-shape: 1152 / 635; --walk-ground: #1b6c66; --walk-sky: #4d5a8f; --walk-behind: #f4aa80; }
+.walk-at--evening::before { background-image: url('./evening.webp'); }
+.walk-at--feast { --walk-shape: 1152 / 525; --walk-ground: #418d55; --walk-sky: #2f3763; --walk-behind: #8b6ea8; }
+.walk-at--feast::before { background-image: url('./feast.webp'); }
+.walk-pip { background-image: url('./pip.webp'); }

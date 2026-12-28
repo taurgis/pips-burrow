@@ -56,6 +56,7 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons. While a level is up its canvas gives the picture buffers back (`rest`). Who passes there is a push of a small level of its own (`LEVEL` in `render/stage/layout.js`), played by `core/` and moved by `render/travel/` |
 | `render/stage/home-hill.js` | Pip's own hill, or one guest moving in, shown with `StageView.showHill`. Beside it: `-layout` (who stands where, plain numbers), `-rooms` (the box of everybody, measured), `-land`, `-treasures`, `-arrival`, `-company` and `-camera` |
 | `ui/home/hill.js`, `ui/play/part-end.js` | The screen of Pip's hill; the cards of a finished part and of a treasure |
+| `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, 242 KB, kept offline |
 | `input/HoldInput.js` | `createHoldInput(canvas, handlers)` → `HoldInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points |
@@ -209,7 +210,7 @@ docs/reference/         tested rules, the tunes, level drafts
 Checked by a test from A0:
 - `core/` and `levels/` import only themselves and `shared/`. `shared/` and `i18n/` import only themselves. `core/`, `levels/`, `shared/` and `render/travel/` use no DOM, no Three.js and no `Math.random()`.
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
-- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens, the Pip on a button and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
