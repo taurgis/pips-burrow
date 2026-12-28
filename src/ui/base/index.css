@@ -1,8 +1,8 @@
 @import './variables.css';
-@import './fonts.css';
+@import 'pips-engine/ui/base/fonts.css';
 @import './base.css';
-@import './buttons.css';
-@import './dialog.css';
-@import './focus.css';
+@import 'pips-engine/ui/base/buttons.css';
+@import 'pips-engine/ui/base/dialog.css';
+@import 'pips-engine/ui/base/focus.css';
 @import './zoom.css';
-@import './turn.css';
+@import 'pips-engine/ui/base/turn.css';
