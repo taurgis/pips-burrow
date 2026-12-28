@@ -26,6 +26,7 @@ import * as toadPose from '../figures/toad-pose.js';
 import * as squirrelPose from '../figures/squirrel-pose.js';
 import { gaitOf } from './gaits/index.js';
 import { pipBalls } from './gaits/pip.js';
+import { roomOf } from './room.js';
 
 /** @typedef {import('../../contracts.js').Balls} Balls */
 /** @typedef {import('../../contracts.js').How} How */
@@ -40,7 +41,8 @@ const ROUND = [[0, 0.36, 0, 0.36]];
 /** @type {import('../figures/balls.js').Spec} */
 const RABBIT = {
   body: [[0, 0.285, 0.07, 0.175]],
-  rump: [[0, 0.285, -0.115, 0.22]],
+  // The last is its nape, where its skin runs from the head into the back.
+  rump: [[0, 0.285, -0.115, 0.223], [0, 0.45, -0.02, 0.07]],
   tail: [[0, 0.33, -0.335, 0.085]],
   head: [[0, 0.52, 0.165, 0.19], [0, 0.48, 0.3, 0.06]],
   ear: [[0.09, 0.7, 0.104, 0.08], [0.1, 0.79, 0.1, 0.082], [0.108, 0.88, 0.098, 0.067]],
@@ -53,7 +55,7 @@ const rabbit = quadBalls('rabbit', rabbitPose, RABBIT);
 
 /** @type {import('../figures/balls.js').Spec} */
 const MOLE = {
-  body: [[0, 0.275, -0.17, 0.235], [0, 0.275, 0, 0.24]],
+  body: [[0, 0.275, -0.17, 0.236], [0, 0.275, 0, 0.242]],
   tail: [[0, 0.355, -0.37, 0.06]],
   head: [[0, 0.325, 0.15, 0.19], [0, 0.295, 0.3, 0.092], [0, 0.305, 0.385, 0.05], [0.09, 0.395, 0.29, 0.048], [-0.09, 0.395, 0.29, 0.048]],
   front: [[0.022, 0.066, 0.005, 0.09], [0.06, 0.046, 0.075, 0.064]],
@@ -74,7 +76,7 @@ const toad = quadBalls('toad', toadPose, {
   body: [[0.07, 0.215, -0.08, 0.195], [-0.07, 0.215, -0.08, 0.195], [0, 0.21, -0.17, 0.18], [0.14, 0.32, 0.0, 0.09], [-0.14, 0.32, 0.0, 0.09],
     ...[1, -1].flatMap((side) => /** @type {[number, number, number, number][]} */ ([
       [0.21 * side, 0.15, -0.06, 0.092], [0.2 * side, 0.14, -0.16, 0.09], [0.19 * side, 0.11, -0.3, 0.075],
-      [0.29 * side, 0.13, -0.18, 0.09], [0.242 * side, 0.175, -0.28, 0.072]]))],
+      [0.29 * side, 0.13, -0.18, 0.09], [0.242 * side, 0.175, -0.28, 0.072], [0.17 * side, 0.14, 0.08, 0.055]]))],
   head: [[0.06, 0.265, 0.13, 0.15], [-0.06, 0.265, 0.13, 0.15], [0, 0.23, 0.2, 0.14],
     [0.11, 0.385, 0.195, 0.085], [-0.11, 0.385, 0.195, 0.085]],
   front: [[0, 0.045, 0.02, 0.07], [-0.03, 0.04, 0.06, 0.05]],
@@ -211,10 +213,13 @@ function littleOnes(/** @type {typeof LITTLE.rabbit} */ { animal, size, balls },
  * @param {import('../../contracts.js').Animal | 'little rabbit' | 'little mole' | 'little hedgehog'} animal
  * @param {How} [how]
  * @param {number} [k]
- * @param {More & { little?: boolean, low?: number }} [more] of the pose: `far`, `twist`, `calm`, `low`; `little` for a little one
+ * @param {More & { little?: boolean, low?: number, loose?: number }} [asked] of the pose: `far`, `twist`, `calm`, `low`,
+ *   `loose`; `little` for a little one
  * @returns {Balls}
  */
-export function ballsOf(animal, how = 'stand', k = 0, more = {}) {
+export function ballsOf(animal, how = 'stand', k = 0, asked = {}) {
+  // Ears and tail may be swung out as far as there is room.
+  const more = /** @type {typeof asked} */ ({ ...asked, loose: roomOf(asked) });
   const small = animal.startsWith('little ') ? animal.slice(7) : more.little && animal;
   if (small && LITTLE[small]) return littleOnes(LITTLE[small], how, k, more);
   const name = /** @type {import('../../contracts.js').Animal} */ (animal);

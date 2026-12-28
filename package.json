@@ -19,6 +19,7 @@
     "lint:compat": "node tools/compat-lint.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
     "levels": "node tools/levels.mjs",
+    "skins": "node tools/skins.mjs",
     "clip": "node tools/clip.mjs",
     "images": "node tools/brand/make-images.mjs",
     "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
@@ -28,7 +29,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "@sentry/browser": "11.28.0",
-    "pips-engine": "github:taurgis/pips-engine#b6fbc2092ad08d59c4629a4d2dea0e19b5a031c9",
+    "pips-engine": "github:taurgis/pips-engine#4ab737efb3f5ee048df6bcf2a008ab14c1407784",
     "three": "0.187.0"
   },
   "devDependencies": {

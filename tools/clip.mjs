@@ -4,6 +4,7 @@
  *
  *   npm run clip            every level, the reference, the drafts and made-up hills of every size
  *   npm run clip 11-20      these levels of src/levels/
+ *   npm run clip -- 1/3     the first of three shares of everything, for a runner of its own (CI)
  *
  * Runs in as many processes as there are processors. It fails when two that can
  * be seen touch, or somebody is more than 0.02 into something solid. **The limits
@@ -24,12 +25,15 @@ if (!isMainThread) {
     parentPort.postMessage({ name, ...report, seconds: (performance.now() - started) / 1000 });
   });
 } else {
-  const [from, to = from] = (process.argv[2] ?? '').split('-').map(Number);
+  const asked = process.argv[2] ?? '';
+  const [, share, shares] = (/^(\d+)\/(\d+)$/.exec(asked) ?? []).map(Number);
+  const [from, to = from] = shares ? [] : asked.split('-').map(Number);
   const named = (kind, list) => list.map((level) => ({ name: `${kind} ${level.id}`, level }));
   const jobs = from
     ? named('level', LEVELS.filter((level) => level.id >= from && level.id <= to))
     : [...named('level', LEVELS), ...named('reference', REFERENCE), ...named('draft', drafts()), ...named('hill', sized()), ...named('hill', shaped())];
-  const todo = jobs;
+  // Every third one and so on: each is measured in exactly one share.
+  const todo = shares ? jobs.filter((_, i) => i % shares === share - 1) : jobs;
   const results = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(cpus().length, todo.length) }, () => new Promise((done, fail) => {

@@ -1,10 +1,12 @@
 /**
  * @file All animals of a level in one mesh, as in every Pip game (pips-engine
  * `creatures/animals.js`): one picture, one ink line and one shadow, however many
- * there are. Here is who is drawn by which kind, and how large.
+ * there are. Here is who is drawn by which kind, how large, and how much room its
+ * ears and tail have to swing on.
  */
 
 import { animalSteps, createAnimals } from 'pips-engine/creatures/animals.js';
+import { roomOf } from '../travel/room.js';
 import { KINDS, LITTLE, LITTLE_KINDS } from './kinds.js';
 
 /** @typedef {import('../../contracts.js').Figure} Figure */
@@ -27,4 +29,11 @@ export const figureSteps = (preset, animals = ['rabbit', 'mole', 'hedgehog']) =>
  * @param {readonly Figure[]} crew everybody of the level, each at the number `set` names
  * @param {{ preset?: QualityPreset }} [options]
  */
-export const createDrawing = (crew, { preset = 'balanced' } = {}) => createAnimals(crew.map(entryOf), { preset });
+export function createDrawing(crew, { preset = 'balanced' } = {}) {
+  const animals = createAnimals(crew.map(entryOf), { preset });
+  return {
+    ...animals,
+    /** @param {number} id @param {import('../../contracts.js').Pose|null} pose */
+    set: (id, pose) => animals.set(id, pose && { ...pose, loose: roomOf(pose) }),
+  };
+}
