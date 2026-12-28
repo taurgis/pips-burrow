@@ -1,6 +1,7 @@
 name: Checks and deploy
 
-# A pull request runs the checks, a push to main also publishes.
+# A pull request runs the checks, a push to main also publishes. The jobs are those
+# that the Pip games share (pips-engine, .github/workflows/game.yml).
 on:
   push:
     branches: [main]
@@ -16,124 +17,23 @@ permissions:
   contents: read
 
 jobs:
-  # No concurrency group here: every push gets its own result.
-  checks:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
-    outputs:
-      pages: ${{ steps.pages.outputs.enabled }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: All checks and the production build
-        run: npm run verify
-        env:
-          # Public client key; crash reports stay off until a grown-up opts in.
-          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
-          VITE_RELEASE: ${{ github.sha }}
-      # Without Pages (Settings, Pages, Source: GitHub Actions) there is nothing
-      # to deploy to: the deploy job is skipped and the run stays green.
-      - name: Is GitHub Pages on?
-        id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::GitHub Pages is not on yet, so nothing is deployed."
-          fi
-      - uses: actions/upload-pages-artifact@v5
-        if: steps.pages.outputs.enabled == 'true' && github.event_name != 'pull_request'
-        with:
-          path: dist
-
-  # The game played in a real browser, on the production build. The files of
-  # tests/e2e are shared out over several runners: on one runner the browsers
-  # slow each other, and all of them together take too long.
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      # `npm run e2e`, with a share of the files. The option goes before the files.
-      - run: npm run build
-      - run: node --import ./tests/helpers/register.mjs --test --test-shard=${{ matrix.shard }}/3 tests/e2e/*.e2e.mjs
-
-  # Does anybody go through anybody, or into a floor, in any level? Its limits are
-  # never loosened (docs/architecture.md section 2). The levels are shared out
-  # over several runners: with what swings on measured too, one is too slow.
-  clip:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run clip -- ${{ matrix.shard }}/3
-
-  deploy:
-    needs: [checks, e2e, clip]
-    if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+  game:
+    uses: taurgis/pips-engine/.github/workflows/game.yml@cb7e26d33c4d9f16f8039f48ee4c9c0686e649c3
+    # The most that a job there can have; each takes only what it needs.
     permissions:
       contents: read
       deployments: read
       pages: write
       id-token: write
-    # One publish at a time, and none is dropped: with `queue: max` a run that
-    # arrives late cannot cancel a newer one that is waiting or publishing.
-    concurrency:
-      group: pages
-      queue: max
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      # Pushes follow each other fast and their runs do not finish in order. A
-      # run that comes in after a newer one has published publishes nothing.
-      # (GitHub still records it as a deployment; the newer one stays live.)
-      - name: Is a newer version already live?
-        id: newer
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          recent=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=20" --jq '.[] | "\(.id) \(.sha)"')
-          while read -r id sha; do
-            [ -n "$sha" ] && [ "$sha" != "$GITHUB_SHA" ] || continue
-            relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$sha" --jq .status)
-            [ "$relation" = ahead ] || continue
-            published=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq 'any(.state == "success")')
-            if [ "$published" = true ]; then
-              echo "::notice::${sha:0:7} is newer and already live, so this run publishes nothing."
-              echo "found=true" >> "$GITHUB_OUTPUT"
-              break
-            fi
-          done <<< "$recent"
-      - id: deployment
-        if: steps.newer.outputs.found != 'true'
-        uses: actions/deploy-pages@v5
+    with:
+      sentry-dsn: ${{ vars.VITE_SENTRY_DSN }}
+      # Shared out over several runners: on one runner the browsers slow each other, and all of
+      # them together take too long.
+      e2e-parts: '[1, 2, 3]'
+      e2e: npm run build && node --import ./tests/helpers/register.mjs --test --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
+      # Does anybody go through anybody, or into a floor, in any level? Its limits are never
+      # loosened (docs/architecture.md section 2). In three parts side by side: with what swings
+      # on measured too, one is too slow.
+      clip-parts: '[1, 2, 3]'
+      clip: npm run clip -- $PART/3
+      clip-minutes: 20
