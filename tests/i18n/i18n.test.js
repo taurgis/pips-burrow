@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import {
   LOCALE_IDS, detectLocale, localeDir, onLocale, registerMessages, setLocale, t,
 } from '../../src/i18n/index.js';
-import { numberWords } from '../../src/i18n/number-words.js';
+import { numberWords } from 'pips-engine/i18n/number-words.js';
 import { IDEAS } from '../../src/ui/play/ideas/index.js';
 import { filesIn, root } from '../helpers/files.mjs';
 
