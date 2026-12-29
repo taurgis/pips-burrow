@@ -11,22 +11,24 @@ const SMALL = { width: 320, height: 454 };
 const LOW = { width: 568, height: 232 };
 const TABLET = { width: 768, height: 954 };
 
-const more = (page) => page.locator('.modal-more');
+// The sign is drawn by the card itself (pips-engine, ui/base/more-below.css).
+const more = (page, on = true) => page.waitForSelector(on ? '.modal-card[data-more]' : '.modal-card:not([data-more])');
+const signed = (page) => page.locator('.modal-card').evaluate((card) => {
+  const sign = getComputedStyle(card, '::after');
+  return sign.content !== 'none' && { stays: sign.position, taps: sign.pointerEvents, height: parseFloat(sign.height) };
+});
 const toFoot = (page) => page.locator('.modal-card').evaluate((card) => { card.scrollTop = card.scrollHeight; });
 
 test('settings that go on below the foot have a sign, until the foot is reached', { timeout: 90_000 }, async () => {
   const { context, page, problems } = await game.open(SMALL);
   await page.click(key('settings'));
-  await more(page).waitFor({ state: 'visible' });
-  const card = await page.locator('.modal-card').boundingBox();
-  const sign = await more(page).boundingBox();
-  assert.ok(sign.y + sign.height <= card.y + card.height && sign.y > card.y + card.height - 80, 'the sign is not at the foot');
+  await more(page);
+  // It stays at the foot, and is a sign, not a thing in the way of a finger.
+  assert.deepEqual(await signed(page), { stays: 'sticky', taps: 'none', height: 44 });
   await shot(page, 'settings-more');
-  // It is a sign, not a thing in the way of a finger.
-  assert.equal(await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('.modal-more')),
-    { x: sign.x + sign.width / 2, y: sign.y + sign.height - 10 }), false);
   await toFoot(page);
-  await more(page).waitFor({ state: 'hidden' });
+  await more(page, false);
+  assert.equal(await signed(page), false);
   assert.deepEqual(problems, []);
   await context.close();
 });
@@ -36,9 +38,9 @@ test('a dialog that fits has no sign, and one that no longer fits gets it', { ti
   await page.click(key('settings'));
   await page.waitForSelector(key('grownups'));
   await page.waitForTimeout(400);
-  assert.equal(await more(page).isVisible(), false);
+  assert.equal(await signed(page), false);
   await page.setViewportSize(SMALL);
-  await more(page).waitFor({ state: 'visible' });
+  await more(page);
   assert.deepEqual(problems, []);
   await context.close();
 });

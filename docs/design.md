@@ -124,7 +124,7 @@ The rules know everything from the first version. The board, the sounds, the wor
 - A touch on nothing of the game leaves a ring and a very soft tick, unless something on the hill answers it. A push is heard as a soft shove the moment the finger lets go.
 - One finger plays: a second one changes nothing. A palm or a finger that rests on the grass gives way to one that comes down on a tunnel or on somebody outside. When the system takes the finger away, nothing is pushed.
 - Two fingers on two buttons do not zoom the page: the buttons would be out of the picture and the board would not give them back. The child's screens and dialogs take no pinch; the grown-ups corner and the privacy page do. A page that is zoomed all the same can be pinched back anywhere.
-- A dialog that goes on below its foot shows an arrow there: a phone draws no scroll bar. In the grown-ups corner a tab also brings what it opens into view.
+- A dialog that goes on below its foot shows an arrow there: a phone draws no scroll bar. In the settings the title, Back and the close button stay at the top while a page scrolls. In the grown-ups corner a tab also brings what it opens into view.
 - A second tap that comes right after the first, at the same place, does nothing when another button has come there meanwhile. A child that taps Home three times stays on the start screen and is not in the list of languages.
 - A finger that slides while it taps a button still means it, up to 30 px and as long as it is still on the button. A browser alone gives such a tap up after about 15 px.
 - The card after a level comes by itself, maybe under a finger that is still tapping. Its buttons count after half a second without taps, or after two seconds. A key counts at once.
