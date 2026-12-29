@@ -1,4 +1,7 @@
-/** The shape of the journey (docs/level-plan.md, design.md section 9). */
+/**
+ * The shape of the journey (docs/level-plan.md, design.md section 9). The rules for which level is open are pips-engine's and tested there
+ * (`tests/shared/journey.test.js`); here, that this game takes the right one.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isOpen, levelAt, nextLevel, otherLevel, partOf, placeOf, PARTS } from '../../src/shared/campaign.js';
@@ -14,16 +17,6 @@ test('twenty parts of ten, in seven places in the order of the journey', () => {
   assert.equal(levelAt(3, 2), 22);
 });
 
-test('levels 1 to 4 open one at a time', () => {
-  for (let id = 1; id <= 4; id++) {
-    const solved = upTo(id - 1);
-    assert.equal(isOpen(id, solved), true);
-    assert.equal(isOpen(id + 1, solved), false, `level ${id + 1} after ${id - 1} solved`);
-    assert.equal(nextLevel(solved, 10), id);
-    assert.equal(otherLevel(solved, 10), null);
-  }
-});
-
 test('within a part, at most two unsolved levels lie before an open one', () => {
   assert.equal(isOpen(5, upTo(4)), true);
   assert.equal(isOpen(7, upTo(4)), true);
@@ -37,19 +30,6 @@ test('a part opens with eight of the ten before it, its first level first', () =
   assert.equal(isOpen(11, upTo(8)), true);
   assert.equal(isOpen(12, upTo(8)), false);
   assert.equal(isOpen(12, [...upTo(8), 11]), true);
-});
-
-test('a solved level stays open', () => {
-  assert.equal(isOpen(15, [15]), true);
-});
-
-test('Next goes on after the highest solved level, and comes back for what was left', () => {
-  const skipped = [1, 2, 3, 4, 6];
-  assert.equal(nextLevel(skipped, 10), 7);
-  assert.equal(otherLevel(skipped, 10), 8);
-  assert.equal(nextLevel([1, 2, 3, 4, 6, 7, 8, 9, 10], 10), 5);
-  assert.equal(nextLevel(upTo(10), 10), 1);
-  assert.equal(otherLevel(upTo(10), 10), null);
 });
 
 test('every part brings one guest, each only once', () => {
