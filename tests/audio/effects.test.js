@@ -15,7 +15,7 @@ import { SFX_BUS_GAIN, MASTER_GAIN, busGains, volumeGain } from 'pips-engine/aud
 import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
 import { VoiceBudget } from 'pips-engine/audio/music/sequencer.js';
 import { root } from '../helpers/files.mjs';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 /** Sounds of ideas that are still to be built, each by the package of its idea. */
 const STILL_TO_COME = [];

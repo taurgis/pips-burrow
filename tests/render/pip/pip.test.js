@@ -1,5 +1,5 @@
 /** What this game's Pip asks of the fox of the engine: the moods of the contract. */
-import { assertStill, holding } from '../../helpers/still.js';
+import { assertStill, holding } from 'pips-engine/testing/still.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';

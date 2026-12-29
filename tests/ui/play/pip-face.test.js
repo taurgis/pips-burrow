@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PIP_FACE, pipFace } from 'pips-engine/ui/pip-face/pip-face.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const emblem = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')
   .split('<g id="pip-emblem">')[1].split('</g>\n      <g id="pip-name">')[0];

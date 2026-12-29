@@ -6,7 +6,7 @@ import '../../../src/ui/play/index.js';
 import { IDEAS } from '../../../src/ui/play/ideas/index.js';
 import { readLevel } from '../../../src/shared/hill.js';
 import { EXAMPLES } from '../../../docs/reference/rules/levels.mjs';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { visit } from './coach-harness.js';
 import { wordCount } from './words.js';
 

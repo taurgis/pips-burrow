@@ -30,7 +30,7 @@ jobs:
       # Shared out over several runners: on one runner the browsers slow each other, and all of
       # them together take too long.
       e2e-parts: '[1, 2, 3]'
-      e2e: npm run build && node --import ./tests/helpers/register.mjs --test --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
+      e2e: npm run build && node --import pips-engine/testing/register.mjs --test --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
       # Does anybody go through anybody, or into a floor, in any level? Its limits are never
       # loosened (docs/architecture.md section 2). In three parts side by side: with what swings
       # on measured too, one is too slow.

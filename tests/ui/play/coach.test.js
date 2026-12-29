@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { LOCALE_IDS, setLocale, t } from '../../../src/i18n/index.js';
 import '../../../src/ui/play/index.js';
 import { openDialog } from '../../../src/ui/base/dialog.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { visit } from './coach-harness.js';
 import { wordCount } from './words.js';
 

@@ -6,7 +6,7 @@ import { LOCALE_IDS, setLocale, t } from '../../../../src/i18n/index.js';
 import { wordCount } from '../words.js';
 import '../../../../src/ui/play/index.js';
 import { IDEAS } from '../../../../src/ui/play/ideas/index.js';
-import { installBrowser } from '../../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { visit } from '../coach-harness.js';
 
 installBrowser();

@@ -15,7 +15,7 @@
     "lint:fix": "oxlint --fix",
     "typecheck": "node tools/typecheck.mjs",
     "deadcode": "fallow dead-code && fallow dead-code --production",
-    "test": "node --import ./tests/helpers/register.mjs --test --test-concurrency=4 \"tests/**/*.test.js\"",
+    "test": "node --import pips-engine/testing/register.mjs --test --test-concurrency=4 \"tests/**/*.test.js\"",
     "lint:compat": "node tools/compat-lint.mjs",
     "screens": "npm run build && node tools/screens.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
@@ -23,7 +23,7 @@
     "skins": "node tools/skins.mjs",
     "clip": "node tools/clip.mjs",
     "images": "node tools/brand/make-images.mjs",
-    "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
+    "e2e": "npm run build && node --import pips-engine/testing/register.mjs --test tests/e2e/*.e2e.mjs",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses && npm run levels check",
     "prepare": "git config core.hooksPath .githooks || true"
   },
