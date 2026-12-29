@@ -67,7 +67,7 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `app/answer.js`, `app/ending.js`, `app/level-buttons.js` | The finger and what waits for it, the party and then the card, and Step back, Again and Help |
 | pips-engine `feel/` | The parts that answer a child: the party's wait, the hurry, the ring and tick of a touch, the wave between levels, the burst and the camera's lean and glide. The colours of the wave are in `main.js`, the leaves in `render/scene/party.js` |
 | pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, making places ahead, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
-| `platform/`, `app/state.js`, `i18n/index.js` | `platform/store.js`: the save. `platform/{pwa,crash-reports}.js` and `app/{crash,recovery,startup-error,button-sound,preferences}.js` hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons, what the page says the game is. `i18n/` is pips-engine's |
+| `platform/`, `app/state.js`, `i18n/index.js` | `platform/store.js`: what the save holds and its key; the storage, with the backup copy, export and restore, is pips-engine's (`platform/store.js`, `save-fields.js`). `platform/{pwa,crash-reports}.js` and `app/{crash,recovery,startup-error,button-sound,preferences}.js` hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons, what the page says the game is. `i18n/` is pips-engine's |
 | `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the sign under a card that goes on below, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Who is who
@@ -154,7 +154,8 @@ Key `pip-burrow.v1`, with `pip-burrow.v1.backup`.
 | `halfway: Halfway \| null` | The level that was left half played, as the pushes made in it (-1 is Again) and the position they lead to, with who of two goes in next and what the visit had seen (`app/kept-level.js`). Written at every push and step back. Moves that no longer lead there are not used |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
-- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
+- **Who keeps what.** `platform/store.js` says which fields there are, in which order, and checks the half-played level. pips-engine reads and writes: `createStore` for the key, the backup, export and restore, `createFields` for the fields that every Pip game has. The order of the fields is part of the checksum: never sort them.
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by the store itself. Nobody changes the save object in place.
 - **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
 - **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum.
 - **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version.
@@ -216,7 +217,7 @@ Checked by a test from A0:
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `platform/` also uses the shared engine's `platform/`, and `input/` its `platform/zoom.js`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens, the Pip on a button and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
-- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- Only the save that `platform/store.js` sets up touches `localStorage` (through pips-engine's `platform/store.js`), and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
 **Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
