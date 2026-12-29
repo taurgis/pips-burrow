@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
-import { key, serveGame as serve } from 'pips-engine/testing/browser/game.mjs';
+import { serveGame as serve, shot } from 'pips-engine/testing/browser/game.mjs';
 import { exportSave } from '../../src/platform/store.js';
 
 export { key, LANDSCAPE, onATablet, PORTRAIT, shot } from 'pips-engine/testing/browser/game.mjs';
