@@ -240,6 +240,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       }, own);
       hud.bubble.append(soundOffer.node);
       leftHanded();
+      settle.guard(hud.node);
+      settle.wait([hud.offer, hud.restart, hud.undo, hud.help, hud.bubble]);
       root.append(hud.node);
       coach.start?.(next, { resumed, isNew: fresh, canHelp: shows.help });
       render();
@@ -288,7 +290,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         : createPartEnd(result, words, callbacks) ?? createCard(result, words, callbacks);
       render();
       hud.node.append(card.node);
-      settle.come(card.node);
+      settle.wait(card.node.querySelectorAll('button'), { card: true });
       card.primary.focus();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? own?.mood ?? 'cheer');

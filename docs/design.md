@@ -127,7 +127,7 @@ The rules know everything from the first version. The board, the sounds, the wor
 - A dialog that goes on below its foot shows an arrow there: a phone draws no scroll bar. In the settings the title, Back and the close button stay at the top while a page scrolls. In the grown-ups corner a tab also brings what it opens into view.
 - A second tap that comes right after the first, at the same place, does nothing when another button has come there meanwhile. A child that taps Home three times stays on the start screen and is not in the list of languages.
 - A finger that slides while it taps a button still means it, up to 30 px and as long as it is still on the button. A browser alone gives such a tap up after about 15 px.
-- The card after a level comes by itself, maybe under a finger that is still tapping. Its buttons count after half a second without taps, or after two seconds. A key counts at once.
+- The card after a level comes by itself, maybe under a finger that is still tapping. Its buttons count after 0.6 seconds and half a second without taps, or after two seconds. A button that comes with a level waits 0.6 seconds too, so that a second tap does not land on it. Home and a key count at once.
 
 **Without a finger on the hill.** A keyboard walks the arrows with a ring; Enter or space pushes, Escape is a step back. For a switch, a screen reader and the Tab key there is also a real, named button over every place that can be tapped: the open ends of the ways, and whoever is outside. Nobody sees these buttons and a finger goes through them, so a child who plays with a finger notices nothing.
 
