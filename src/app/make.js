@@ -12,7 +12,7 @@ import { COLUMN } from '../shared/layout.js';
 import { PARTS } from '../shared/campaign.js';
 import { limitReached } from '../shared/play-time.js';
 import { createMakeUi } from '../ui/make/index.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 import { createOwnLevels } from './own-board.js';
 import { createOwnWalks } from './own-walks.js';
 

@@ -1,37 +1,14 @@
-/** @file Apply the saved choices to the page, the sound and the board. */
+/** @file Apply the saved choices to the page, the sound and the board (pips-engine). */
 
-import { isExtraClear } from 'pips-engine/ui/base/contrast.js';
-import { detectLocale, setLocale, t } from '../i18n/index.js';
-import { applyCalm, isCalm } from '../ui/base/calm.js';
+import { applyPreferences as apply } from 'pips-engine/app/preferences.js';
 
-/**
- * @param {Object} save
- * @param {Object|null} previous the save these parts got last, null at the start
- * @param {{ audio: import('../contracts.js').Audio, board: import('../contracts.js').Board | null }} parts
- *   `board` is null until it is made, after the start screen is drawn
- */
-export function applyPreferences(save, previous, { audio, board }) {
-  setLocale(save.localeChosen ? save.locale : detectLocale());
-  // The title is the game's name in every language; what it says about itself is not.
-  document.querySelector?.('meta[name="description"]')?.setAttribute('content', t('home.pageAbout'));
-  applyCalm(save.calm);
-  document.documentElement.classList.toggle('left-handed', Boolean(save.leftHanded));
-  audio.setVolumes(save.mix);
-  audio.setMuted(save.muted);
-  if (board) applyToBoard(save, board, previous);
-}
+export { applyToBoard } from 'pips-engine/app/preferences.js';
 
 /**
- * The choices the board needs; also for one that is made after they were applied.
+ * As the engine's, and the page says in the language on screen what the game is.
  *
  * @param {Object} save
- * @param {import('../contracts.js').Board} board
- * @param {Object|null} [previous] the save this board got last, none for a new one
+ * @param {Object|null} previous the save these parts got last, null at the start
+ * @param {Parameters<typeof apply>[2]} parts
  */
-export function applyToBoard(save, board, previous = null) {
-  board.setCalm(isCalm());
-  board.setExtraClear(isExtraClear(save.extraClear));
-  // Only a change is passed on: setting 'auto' again would undo a step down. At
-  // the start the engine has picked a quality itself, which is what 'auto' means.
-  if (save.quality !== (previous?.quality ?? 'auto')) board.setQuality(save.quality);
-}
+export const applyPreferences = (save, previous, parts) => apply(save, previous, parts, { about: 'home.pageAbout' });
