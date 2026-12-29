@@ -16,10 +16,11 @@ import { createHud } from './hud.js';
 import messages from './messages.js';
 import { createOwnCard } from './own-card.js';
 import { createPartEnd } from './part-end.js';
-import { createSettle } from './settle.js';
-import { createSoundOffer } from './sound-offer.js';
+import { createSettle } from 'pips-engine/ui/play/settle.js';
+import 'pips-engine/ui/play/sound-offer.css';
+import { createSoundOffer } from 'pips-engine/ui/play/sound-offer.js';
 // Last, so that its rules win.
-import './words.css';
+import 'pips-engine/ui/play/words.css';
 
 registerMessages('play', messages);
 

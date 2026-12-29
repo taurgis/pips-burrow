@@ -1,22 +1,20 @@
 /** The play screen: buttons, cards and the few lines it says itself. Dutch and English are here,
  *  the other languages in the files beside this one. Pip's lines at a level belong to the coach
  *  (package ON). */
+import shared from 'pips-engine/ui/play/messages.js';
+import { mergeMessages } from '../../i18n/index.js';
 import asia from './messages-asia.js';
 import middle from './messages-middle.js';
 import west from './messages-west.js';
 
-export default {
+export default mergeMessages(shared, {
   nl: {
-    home: 'Naar het begin',
     level: 'Level {level}',
     restart: 'Opnieuw',
     undo: 'Stap terug',
     help: 'Help',
     offer: 'Ander level',
-    readAloud: 'Lees voor',
-    soundOn: 'Geluid aan',
     solved: 'Iedereen is thuis!',
-    next: 'Volgende',
     again: 'Nog eens',
     map: 'Kaart',
     done: 'Klaar voor nu',
@@ -28,9 +26,6 @@ export default {
     queue: 'Eentje tegelijk!',
     tryBack: 'We zijn ver weg. Eén stap terug?',
     canWait: 'Deze mag ook later.',
-    tired: 'Pip is moe. Even rusten.',
-    restBreak: 'Even rekken en wat water drinken!',
-    lastOne: 'Nog deze, dan rusten we.',
     mine: 'Mijn heuvel',
     mineAll: 'Mijn heuvels',
     back: 'Terug',
@@ -38,16 +33,11 @@ export default {
     change: 'Veranderen',
   },
   en: {
-    home: 'To the start',
     level: 'Level {level}',
     restart: 'Again',
-    undo: 'Step back',
     help: 'Help',
     offer: 'Another level',
-    readAloud: 'Read to me',
-    soundOn: 'Sound on',
     solved: 'Everybody is home!',
-    next: 'Next',
     again: 'Once more',
     map: 'Map',
     done: 'Done for now',
@@ -59,9 +49,6 @@ export default {
     queue: 'One at a time!',
     tryBack: 'We’ve wandered far. One step back?',
     canWait: 'This one can wait.',
-    tired: 'Pip is tired. Rest now.',
-    restBreak: 'Stretch and drink some water!',
-    lastOne: 'This one, then we rest.',
     mine: 'My hill',
     mineAll: 'My hills',
     back: 'Back',
@@ -71,4 +58,4 @@ export default {
   ...west,
   ...middle,
   ...asia,
-};
+});

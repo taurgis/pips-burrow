@@ -3,11 +3,12 @@
  * more, or go and change it. Nothing is counted, so there is no next level and no reward.
  */
 
+import 'pips-engine/ui/play/card.css';
 import './card.css';
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { createAdded, createMoreTime, createRest } from './rest.js';
+import { createAdded, createMoreTime, createRest } from 'pips-engine/ui/play/rest.js';
 
 /** A trowel for changing, and a hill that shakes. */
 const OWN = {

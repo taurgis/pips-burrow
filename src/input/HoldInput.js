@@ -10,53 +10,18 @@
  * it over.
  */
 
-import { isZoomed } from 'pips-engine/platform/zoom.js';
-import './input.css';
+import 'pips-engine/input/ring.css';
+import { ARROWS, createMark, nearest, nextStop as stepFrom, playButton, putMark } from 'pips-engine/input/ring.js';
+import { keepStill } from 'pips-engine/input/still.js';
 
-const ARROWS = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
-/** How much a step sideways of the arrow counts against one along it. */
-const ASIDE = 2;
 /** Pixels two stops may differ and still stand in one column or row: the camera looks a little from above. */
 const LEVEL_WITH = 8;
 
 /** @typedef {import('../contracts.js').ScreenPoint} ScreenPoint */
 
-/**
- * The stop the ring goes to: the nearest one the arrow points at, else the one farthest back, so
- * that pressing on goes round.
- * @param {ScreenPoint[]} stops @param {ScreenPoint} at @param {number[]} way
- */
-export function nextStop(stops, at, [dx, dy]) {
-  let best = null;
-  let cost = Infinity;
-  let back = null;
-  let far = -0.5;
-  for (const stop of stops) {
-    const along = (stop.x - at.x) * dx + (stop.y - at.y) * dy;
-    const aside = Math.abs((stop.x - at.x) * dy - (stop.y - at.y) * dx);
-    if (along > LEVEL_WITH && along + aside * ASIDE < cost) {
-      best = stop;
-      cost = along + aside * ASIDE;
-    }
-    if (-along - aside / 1000 > far) {
-      back = stop;
-      far = -along - aside / 1000;
-    }
-  }
-  return best ?? back ?? at;
-}
-
-/** The stop the ring stands on, or the nearest: a camera may have moved. @param {ScreenPoint[]} stops @param {ScreenPoint} at */
-function nearest(stops, at) {
-  const off = (/** @type {ScreenPoint} */ stop) => Math.hypot(stop.x - at.x, stop.y - at.y);
-  return stops.reduce((best, stop) => (off(stop) < off(best) ? stop : best));
-}
-
-/** A plain button of the play screen, not one of a card or a dialog: the arrows may leave it. */
-function playButton(target) {
-  const button = target?.closest?.('.play button');
-  return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
-}
+/** The stop an arrow goes to (pips-engine `input/ring.js`), on a hill seen a little from above.
+ *  @param {ScreenPoint[]} stops @param {ScreenPoint} at @param {number[]} way */
+export const nextStop = (stops, at, way) => stepFrom(stops, at, way, { level: LEVEL_WITH });
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -71,11 +36,7 @@ export function createHoldInput(canvas, handlers) {
   let frame = 0;
   /** Where the keyboard's ring stands. @type {ScreenPoint|null} */
   let ring = null;
-  const mark = canvas.ownerDocument.createElement('div');
-  mark.className = 'tap-mark';
-  mark.hidden = true;
-  mark.setAttribute('aria-hidden', 'true');
-  canvas.ownerDocument.body.appendChild(mark);
+  const mark = createMark(canvas.ownerDocument);
 
   function forget() {
     window.cancelAnimationFrame(frame);
@@ -131,24 +92,16 @@ export function createHoldInput(canvas, handlers) {
   // A finger that rests is the heart of this game: no menu comes up under it.
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // A finger that swipes over the hill must not leave a browser gesture behind: after one, the
-  // next tap on a button was lost. Pointer events come all the same. A zoomed page keeps its
-  // gestures, or two fingers on the board could not put it back.
-  const still = (/** @type {Event} */ event) => {
-    // Not cancelable: the browser is busy zooming back, and asking would only be noted as an error.
-    if (event.cancelable === false || isZoomed(canvas.ownerDocument.defaultView)) return;
-    event.preventDefault();
-  };
-  canvas.addEventListener('touchmove', still, { passive: false });
+  // next tap on a button was lost. Pointer events come all the same.
+  const loosen = keepStill(canvas);
 
   /** Stand the ring on a stop, and lean there. @param {ScreenPoint} stop */
   function place(stop) {
     ring = stop;
-    mark.style.left = `${stop.x}px`;
-    mark.style.top = `${stop.y}px`;
     // As if the finger were lifted and put down there: what it came down on is this stop.
     if (!mark.hidden) handlers.onCancel(true);
     handlers.onDown(stop.x, stop.y);
-    mark.hidden = false;
+    putMark(mark, stop);
   }
 
   function onKey(event) {
@@ -211,16 +164,14 @@ export function createHoldInput(canvas, handlers) {
         if (fresh) place({ x: stop.x, y: stop.y });
         else {
           ring = { x: stop.x, y: stop.y };
-          mark.style.left = `${stop.x}px`;
-          mark.style.top = `${stop.y}px`;
-          mark.hidden = false;
+          putMark(mark, stop);
         }
       }
     },
     dispose() {
       release();
       mark.remove();
-      canvas.removeEventListener('touchmove', still);
+      loosen();
       canvas.ownerDocument.removeEventListener('keydown', onKey);
     },
   };
