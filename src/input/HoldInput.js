@@ -10,7 +10,7 @@
  * it over.
  */
 
-import { isZoomed } from '../shared/zoom.js';
+import { isZoomed } from 'pips-engine/platform/zoom.js';
 import './input.css';
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };

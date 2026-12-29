@@ -44,7 +44,7 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun, the ink lines and the qualities of this game, and asks for `fresh` colours and lines |
-| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
+| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` (pips-engine's, with Pip above the words) asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/travel/index.js` | `planPush(layout, turn, { crew, t0, calm, from, brisk })` → `TravelPlan`; `planBack`: a step back as a push from the other side; `leanOf(layout, push, k, { crew, state })` → the poses under a finger; `restOf(layout, state, { crew })` → where everybody stands. `pushSteps` and `backSteps` are the same in small steps. `body.js`: the balls of each animal in each `how`. No Three.js |
 | `render/figures/index.js` | `createAnimals(crew, { preset })` → `Animals`, `createMarks` (arrows, ring, the hand, the signs of help). No board logic |
 | pips-engine `creatures/` | What an animal is made of and how it moves on four legs, and the drawing of all of them in one mesh (`animals.js`). The hedgehog is the one of the Pip games, from `creatures/animals/`: drawing, poses, gait and balls. The other animals and the little ones are this game's own, in `render/figures/`. `motion.js`, `quad.js`, `quad-pose.js`, `parts.js`, `balls.js` there and `travel/gaits/ladder.js` pass the engine's on, and `drawing.js` tells it who is which kind and how large, and how far its ears and tail may swing on (`travel/room.js`: less under the roof) |
@@ -66,7 +66,8 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `app/board-stops.js`, `ui/play/board-names.js` | The buttons over the hill for a switch, a screen reader and Tab: the part itself is `ui/board-buttons` of [pips-engine](https://github.com/taurgis/pips-engine), pinned by commit in `package.json`. The names are the game's (design.md section 5). A press goes through `HoldInput.tap`, the ring through `HoldInput.look` |
 | `app/answer.js`, `app/ending.js`, `app/level-buttons.js` | The finger and what waits for it, the party and then the card, and Step back, Again and Help |
 | pips-engine `feel/` | The parts that answer a child: the party's wait, the hurry, the ring and tick of a touch, the wave between levels, the burst and the camera's lean and glide. The colours of the wave are in `main.js`, the leaves in `render/scene/party.js` |
-| `platform/`, `app/state.js`, `i18n/index.js` | As in Penguins; `i18n/` is pips-engine's |
+| pips-engine `platform/`, `app/` | What all Pip games do alike: the loop, the guard against throwing parts, a lost or refused picture, preferences, making places ahead, play time and its limits, the button sounds, installing, updates, the back button, crash reports and the test hook. `pips-engine/platform/shell.js` is the seam: the web's version, or with the export condition `app` the one for an app, which has no installing, no updates and no crash reports |
+| `platform/`, `app/state.js`, `i18n/index.js` | `platform/store.js`: what the save holds and its key; the storage, with the backup copy, export and restore, is pips-engine's (`platform/store.js`, `save-fields.js`). `platform/{pwa,crash-reports}.js` and `app/{crash,recovery,startup-error,button-sound,preferences}.js` hand the engine what is this game's: the service worker, the DSN and the SDK, the name and the drawing above a notice, its own sounding buttons, what the page says the game is. `i18n/` is pips-engine's |
 | `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the sign under a card that goes on below, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Who is who
@@ -153,7 +154,8 @@ Key `pip-burrow.v1`, with `pip-burrow.v1.backup`.
 | `halfway: Halfway \| null` | The level that was left half played, as the pushes made in it (-1 is Again) and the position they lead to, with who of two goes in next and what the visit had seen (`app/kept-level.js`). Written at every push and step back. Moves that no longer lead there are not used |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
-- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
+- **Who keeps what.** `platform/store.js` says which fields there are, in which order, and checks the half-played level. pips-engine reads and writes: `createStore` for the key, the backup, export and restore, `createFields` for the fields that every Pip game has. The order of the fields is part of the checksum: never sort them.
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by the store itself. Nobody changes the save object in place.
 - **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
 - **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum.
 - **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version.
@@ -199,7 +201,7 @@ What the Pip games share to test and to build a page comes from pips-engine, not
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, touch, answer, ending, level-buttons, choice, kept-level, level-stage, place-ahead, guard, state, menus, loop, warm-up, make
+src/app/                game, touch, answer, ending, level-buttons, choice, kept-level, level-stage, state, menus, warm-up, make, and what passes this game's own to pips-engine
 src/core/               push, homes, rules, solver, goals, graph, session, help, feats, own-hill, own-shake
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs: hill, layout, campaign, guests
@@ -212,10 +214,10 @@ docs/reference/         tested rules, the tunes, level drafts
 
 Checked by a test from A0:
 - `core/` and `levels/` import only themselves and `shared/`. `shared/` and `i18n/` import only themselves. `core/`, `levels/`, `shared/` and `render/travel/` use no DOM, no Three.js and no `Math.random()`.
-- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `platform/` also uses the shared engine's `platform/`, and `input/` its `platform/zoom.js`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens, the Pip on a button and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
-- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- Only the save that `platform/store.js` sets up touches `localStorage` (through pips-engine's `platform/store.js`), and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
 **Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others. In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`.
@@ -266,7 +268,7 @@ The rounder Pip with a painted face takes more than the share he had. The parts 
 
 **Fingers.** Every half of a tunnel is at least 50 px high and 85 px wide on 320x568, also with five tunnels. A shaft's arrow is a target of 44 px high (`render/scene/targets.js`, `reach`). Home and the buttons at the bottom are at least 52 px, nothing under 44.
 
-**No gesture of the browser.** A finger that moves over the board is stopped from becoming a swipe of the page (`touchmove` in `input/HoldInput.js`): after a quick one, the next tap on a button was lost. A zoomed page keeps its gestures, so that it can be pinched back (`ui/base/zoom.js`).
+**No gesture of the browser.** A finger that moves over the board is stopped from becoming a swipe of the page (`touchmove` in `input/HoldInput.js`): after a quick one, the next tap on a button was lost. A zoomed page keeps its gestures, so that it can be pinched back (pips-engine `ui/base/zoom.js`).
 
 **Hill on the screen.** An animal is at least 34 px wide on 320x568 with five tunnels, and 48 px on 390x844 with three. On its side the buttons are at the sides, so that the hill gets the height; on a tablet too.
 

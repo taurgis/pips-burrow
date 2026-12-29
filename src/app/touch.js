@@ -10,7 +10,7 @@
  * creak; a quick tap does not.
  */
 
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /** @typedef {import('../contracts.js').Target} Target */
 /** @typedef {import('../contracts.js').Push} Push */

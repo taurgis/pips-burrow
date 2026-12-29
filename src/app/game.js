@@ -15,12 +15,12 @@ import { t } from '../i18n/index.js';
 import { createAnswer } from './answer.js';
 import { createChoice } from './choice.js';
 import { createEnding } from './ending.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 import { createKept, newPlay } from './kept-level.js';
 import { createLevelButtons } from './level-buttons.js';
 import { createOnward } from './onward.js';
 import { stopsOf, widest } from './stops.js';
-import { createPlaceAhead } from './place-ahead.js';
+import { createPlaceAhead } from 'pips-engine/app/place-ahead.js';
 import { createTouch } from './touch.js';
 
 /** @typedef {import('../contracts.js').Level} Level */

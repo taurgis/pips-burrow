@@ -3,7 +3,7 @@
  * and Again wait for what still moves (answer.js); Help does not.
  */
 
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /**
  * @param {Object} deps
