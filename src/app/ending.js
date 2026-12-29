@@ -6,7 +6,7 @@
 
 import { createParty } from 'pips-engine/feel/party.js';
 import { otherLevel } from '../shared/campaign.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 
 /**
  * @param {Object} deps

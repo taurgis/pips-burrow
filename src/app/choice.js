@@ -4,7 +4,7 @@
  * there is nothing to choose.
  */
 
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /** @typedef {import('../contracts.js').Push} Push */
 

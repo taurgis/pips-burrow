@@ -8,7 +8,7 @@
 import { createLeavers } from '../render/scene/leavers.js';
 import { planPush } from '../render/travel/index.js';
 import { crewOf } from '../shared/hill.js';
-import { waited } from './guard.js';
+import { waited } from 'pips-engine/app/guard.js';
 
 /** @typedef {import('../contracts.js').Turn} Turn */
 /** @typedef {typeof import('../core/own-hill.js').arrivals} arrivals */

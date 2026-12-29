@@ -9,7 +9,7 @@ import 'pips-engine/ui/board-buttons/board-buttons.css';
 import { t } from '../i18n/index.js';
 import { crewOf } from '../shared/hill.js';
 import { animalName, boardStops } from '../ui/play/board-names.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /** Seconds between two looks at the hill: often enough to follow a resize or a push. */
 const EVERY_S = 0.1;

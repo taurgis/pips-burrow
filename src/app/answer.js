@@ -8,7 +8,7 @@
  */
 
 import { createWaiting } from 'pips-engine/feel/hurry.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /**
  * @param {Object} deps
