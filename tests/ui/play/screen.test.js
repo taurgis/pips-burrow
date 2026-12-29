@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setLocale } from '../../../src/i18n/index.js';
 import { buttonsFor } from '../../../src/ui/play/index.js';
-import { level, open, state, turn } from './harness.js';
+import { level, open, result, state, turn } from './harness.js';
 
 const glows = (node) => node.classList.contains('is-glowing');
 const bubble = (at) => at.byClass('play-bubble');
@@ -304,4 +304,14 @@ test('a line that the coach ends by time goes away', () => {
   assert.equal(bubble(at).hidden, false);
   at.ui.update(1);
   assert.equal(bubble(at).hidden, true);
+});
+
+test('a button that has just come waits a moment before a finger counts, Home does not', () => {
+  const at = open();
+  at.ui.start(level(), false, false);
+  const waits = (key) => at.find(key).getAttribute('data-settling') === '';
+  assert.equal(waits('home'), false);
+  for (const key of ['restart', 'undo', 'help']) assert.equal(waits(key), true, key);
+  at.ui.solved(result());
+  for (const key of ['next', 'replay']) assert.equal(waits(key), true, key);
 });
