@@ -295,6 +295,8 @@ function* making(recipe, layout, preset) {
       far.turn?.(dt);
     },
     tap: living.tap,
+    /** "Extra clear" takes away what is only there for the fun of it. */
+    setExtraClear: (on) => living.setExtraClear?.(on),
     dispose() {
       lamps.dispose();
       living.dispose();

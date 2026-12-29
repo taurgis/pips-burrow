@@ -340,7 +340,7 @@ export function createBoard(engine, { report } = {}) {
       paint();
       stir();
     },
-    setExtraClear(on) { engine.setExtraClear?.(on); festive.setExtraClear(on); stir(); },
+    setExtraClear(on) { engine.setExtraClear?.(on); festive.setExtraClear(on); scenery.setExtraClear(on); stir(); },
     setQuality(preset) {
       engine.setQuality(preset);
       stir();

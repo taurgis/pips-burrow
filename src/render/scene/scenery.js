@@ -20,6 +20,7 @@ export function createScenery(engine, root) {
   const built = new Map();
   /** @type {{ key: string, front: ReturnType<Place['front']> }|null} */
   let shown = null;
+  let extraClear = false;
 
   /** The scenery of a place, hidden until a level there is shown. @param {Place} place */
   function make(place) {
@@ -43,6 +44,11 @@ export function createScenery(engine, root) {
 
   return {
     make,
+    /** @param {boolean} on */
+    setExtraClear(on) {
+      extraClear = on;
+      shown?.front.setExtraClear?.(on);
+    },
     /**
      * The hill of a level in its place. The same level again (after `rehearse`, or
      * played again) keeps what is there.
@@ -57,6 +63,7 @@ export function createScenery(engine, root) {
       if (shown?.key === key) return;
       drop();
       const front = place.front(layout, engine.preset);
+      front.setExtraClear?.(extraClear);
       root.add(front.object);
       shown = { key, front };
       engine.setPlace?.({ floor: 'light', line: { width: LINE }, mist: front.mist });

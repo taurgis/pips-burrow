@@ -1,6 +1,7 @@
 /**
  * @file What moves at the party on the hill: paper lanterns that swing, the small
- * birds who look on (`birds.js`), and friends from Pip's hill (`feast-guests.js`).
+ * birds who look on (`birds.js`), friends from Pip's hill (`feast-guests.js`), and a
+ * bunch of balloons tied to each pole (pips-engine's `world/life/`), which "Extra clear" takes away.
  *
  * One thing at a time: a breath of wind sets a lantern swinging, a dunnock
  * shuffles along or flicks its wings, a robin bobs. A lantern swings as a weight
@@ -11,6 +12,7 @@
  */
 
 import { DoubleSide, Group, Mesh, MeshBasicMaterial } from 'three';
+import { balloons } from 'pips-engine/world/life/balloons.js';
 import { makeBird, paintBird } from './birds.js';
 import { partyFriends } from './feast-guests.js';
 import { topAt } from './hill.js';
@@ -131,7 +133,7 @@ export function friendsOf(info, frame) {
  * @param {any} info see kit.js
  */
 export function feastLife(info) {
-  const { layout, shape, rnd } = info;
+  const { layout, shape, rnd, preset } = info;
   const level = layout.hill.level;
   const frame = frameOf(shape);
   const marks = sheet();
@@ -151,7 +153,17 @@ export function feastLife(info) {
   const group = new Group();
   group.name = 'feast';
   const guests = partyFriends(info, shape);
+  // One drawing more than Battery saver has room for.
+  const bunches = preset === 'saver' ? null : balloons({
+    bunches: frame.poles.map((x, i) => [x + (i ? frame.out : -frame.out), frame.arm + 0.02]), size: 0.85, seed: level.id,
+  });
+  let time = 0;
   group.add(life, shine.mesh, guests.object);
+  if (bunches) {
+    bunches.object.name = 'balloons';
+    bunches.object.position.z = -0.6;
+    group.add(bunches.object);
+  }
   // Where the friends stand depends on the screen: asked before a picture is drawn.
   shine.mesh.onBeforeRender = (renderer, scene, camera) => guests.look(camera);
 
@@ -312,7 +324,11 @@ export function feastLife(info) {
       }
       if (dirty) paint();
       guests.update(dt, calm);
+      if (!calm) time += dt;
+      bunches?.update(time, calm);
     },
+    /** @param {boolean} on */
+    setExtraClear(on) { if (bunches) bunches.object.visible = !on; },
     /**
      * @param {(z: number) => [number, number]} plane where the finger is, at depth z
      * @returns {boolean} whether something answers
@@ -343,6 +359,7 @@ export function feastLife(info) {
       material.dispose();
       shine.dispose();
       guests.dispose();
+      bunches?.dispose();
     },
   };
 }

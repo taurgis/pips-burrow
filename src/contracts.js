@@ -202,7 +202,7 @@
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(layout: Layout, preset: QualityPreset): { object: any, lamps(on: number[]): void,
  *                press(side: Side, k: number): void, dispose(): void,
- *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean, mist?: any },
+ *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean, mist?: any, setExtraClear?(on: boolean): void },
  *              frontSteps?(layout: Layout, preset: QualityPreset): Iterable<() => unknown>,
  *              sky: { top: number, low: number }, light: { sky: number, ground: number, sun: number },
  *              earth: { front: string, deep: string, grass: string },
