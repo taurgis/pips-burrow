@@ -194,6 +194,8 @@ The forms are those of Penguins, adapted. What stays the same for every idea: `n
 
 Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<same folder>/` and belong to the same owner.
 
+What the Pip games share to test and to build a page comes from pips-engine, not from here: the fakes, the rules about the code, the browser tests of updating, turning, a refused save, the worker, programs and the privacy page (`testing/`), the script for old browsers and the manifest (`page/`), the icons and pictures (`brand/`) and the sound board (`sound/`). Here stands what this game says about itself. `tools/sound-levels.mjs` is this game's own.
+
 ```text
 src/contracts.js        the types, with contracts/screens.js
 src/main.js             under 200 lines: makes the parts and connects them

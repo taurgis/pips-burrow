@@ -85,7 +85,7 @@ async function slid(page, name, dx, dy = 0) {
 }
 
 test('a tap that slides a little still counts, one that slides off does not', { timeout: 120_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, { isMobile: true });
+  const { context, page, problems } = await game.open(PORTRAIT, undefined, { isMobile: true });
   await resume(page, SOLVED);
   await slid(page, 'play', 60);
   assert.equal(await page.locator(key('home')).count(), 0, 'slid far: nothing');

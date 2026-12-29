@@ -2,7 +2,7 @@
  * Every live level solved by tapping in the built game, one after the other, as a
  * child would go on. Too long for every push, so it is started by hand:
  *
- *   npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs
+ *   npm run build && node --import pips-engine/testing/register.mjs --test tests/e2e/every-level.hand.mjs
  *
  * `PIP_FROM` and `PIP_TO` choose the levels, `PIP_SIZE` the screen (`375x667`),
  * `PIP_SHOTS` a folder for a picture of every opening and of every card.

@@ -11,7 +11,7 @@ import { createVisit, FEATS } from '../../src/core/feats.js';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { loadStore } from '../../src/platform/store.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const openTab = () => createState({
   audio: { setVolumes() {}, setMuted() {} },

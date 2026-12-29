@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/ui/home/index.js';
 import { applyPreferences, applyToBoard } from '../../src/app/preferences.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 function setUp() {
   installBrowser();

@@ -1,7 +1,7 @@
 /** The play screen on the fake page, with a record of everything it asks the game. */
 import { setLocale } from '../../../src/i18n/index.js';
 import { createPlayUi } from '../../../src/ui/play/index.js';
-import { installBrowser } from '../../app/fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 /** What the fake page lacks: sizes, all nothing unless a test sets them. */
 function addSizes(node) {

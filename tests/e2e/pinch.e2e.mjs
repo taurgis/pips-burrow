@@ -45,7 +45,7 @@ async function twoOn(page, first, second) {
 }
 
 test('two fingers on two buttons zoom nothing: start, level, map and maker', { timeout: 200_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, PHONE);
+  const { context, page, problems } = await game.open(PORTRAIT, undefined, PHONE);
   await resume(page, SOLVED);
   await twoOn(page, 'play', 'map');
   await page.tap(key('play'));
@@ -64,7 +64,7 @@ test('two fingers on two buttons zoom nothing: start, level, map and maker', { t
 });
 
 test('two fingers on the card after a level zoom nothing', { timeout: 200_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, PHONE);
+  const { context, page, problems } = await game.open(PORTRAIT, undefined, PHONE);
   await resume(page, SOLVED.slice(0, 12));
   await page.tap(key('play'));
   await rush(page, LEVELS[12]);
@@ -75,7 +75,7 @@ test('two fingers on the card after a level zoom nothing', { timeout: 200_000 },
 });
 
 test('the settings of a child take no pinch, the grown-ups corner does', { timeout: 90_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, PHONE);
+  const { context, page, problems } = await game.open(PORTRAIT, undefined, PHONE);
   await resume(page, SOLVED);
   await page.tap(key('settings'));
   await pinch(page, [130, 330], [250, 330], 2);
@@ -90,7 +90,7 @@ test('the settings of a child take no pinch, the grown-ups corner does', { timeo
 });
 
 test('a list still scrolls under a finger', { timeout: 90_000 }, async () => {
-  const { context, page, problems } = await game.open(PORTRAIT, PHONE);
+  const { context, page, problems } = await game.open(PORTRAIT, undefined, PHONE);
   await resume(page, SOLVED);
   await page.tap(key('map'));
   const field = page.locator('.home-field');
@@ -114,7 +114,7 @@ test('a list still scrolls under a finger', { timeout: 90_000 }, async () => {
 // As after a pinch in the corner for grown-ups, which keeps its own.
 for (const where of ['on the start screen', 'in the level']) {
   test(`a page that is zoomed ${where} can be pinched back on the board`, { timeout: 120_000 }, async () => {
-    const { context, page, problems } = await game.open(PORTRAIT, PHONE);
+    const { context, page, problems } = await game.open(PORTRAIT, undefined, PHONE);
     await resume(page, SOLVED);
     const session = await context.newCDPSession(page);
     const zoomNow = async () => {

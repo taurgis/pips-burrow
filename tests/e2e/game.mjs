@@ -1,99 +1,23 @@
 /**
- * What the browser tests share: the built game on a fresh device, and a finger.
- * Buttons are found by their `data-key`. Set PIP_SHOTS to a folder to get a
- * picture of the steps that ask for one, and PIP_CHROMIUM to use a browser that
- * is there already.
+ * What the browser tests share: the built game on a fresh device and a finger.
+ * The server, the device and the fake tablet are pips-engine's test kit; how a
+ * level is played is this game's. Set PIP_SHOTS to a folder to get a picture of
+ * the steps that ask for one, and PIP_CHROMIUM to use a browser that is there
+ * already.
  */
-import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { preview } from 'vite';
+import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
+import { serveGame as serve, shot } from 'pips-engine/testing/browser/game.mjs';
 import { exportSave } from '../../src/platform/store.js';
-import { challengeWords } from 'pips-engine/ui/base/parental-gate.js';
 
-const SHOTS = process.env.PIP_SHOTS;
-export const PORTRAIT = { width: 375, height: 667 };
-export const LANDSCAPE = { width: 1024, height: 768 };
-
-/**
- * The device says that its screen is a tablet's, also after the window changes size
- * (Playwright then makes the screen as large as the window). A low, wide window of this
- * screen is a tablet with the browser's bars; a phone on its side waits (turn.e2e.mjs).
- *
- * @param {import('playwright').BrowserContext} context
- */
-export const onATablet = (context) => context.addInitScript(() => {
-  Object.defineProperty(window.screen, 'width', { get: () => 768 });
-  Object.defineProperty(window.screen, 'height', { get: () => 1024 });
-});
+export { key, LANDSCAPE, onATablet, PORTRAIT, shot } from 'pips-engine/testing/browser/game.mjs';
 
 /** The server and the browser for the tests of one file. */
-export function serveGame() {
-  const game = { url: '', open: null };
-  let server;
-  let browser;
-
-  before(async () => {
-    server = await preview({ preview: { port: 4180, strictPort: false } });
-    game.url = server.resolvedUrls.local[0];
-    browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
-  });
-  after(async () => {
-    await browser?.close();
-    await server?.close();
-  });
-
-  /** A fresh device, with a record of anything that went wrong. @param {{ width: number, height: number }} viewport
-   *  @param {import('playwright').BrowserContextOptions} [more] */
-  game.open = async (viewport, more = {}) => {
-    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...more });
-    if (viewport.width > viewport.height && viewport.height < 600) await onATablet(context);
-    await context.addInitScript(() => {
-      window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
-    });
-    const page = await context.newPage();
-    const problems = [];
-    page.on('pageerror', (error) => problems.push(error.message));
-    page.on('console', (message) => {
-      if (message.type() === 'error') problems.push(message.text());
-    });
-    page.on('request', (request) => {
-      if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(game.url).origin) {
-        problems.push(`request to another host: ${request.url()}`);
-      }
-    });
-    await page.goto(game.url);
-    await page.waitForFunction(() => window.__pip);
-    return { context, page, problems };
-  };
-  return game;
-}
-
-export const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null);
-
-export const key = (name) => `[data-key="${name}"]`;
-
-/** Every sum the gate can ask. */
-const sums = () => {
-  const all = [];
-  for (let a = 6; a <= 58; a++) {
-    for (let b = 6; b <= 58; b++) {
-      if (a <= 9 && b <= 9) all.push({ kind: 'times', a, b, answer: a * b });
-      if (a >= 13 && b >= 13) all.push({ kind: 'plus', a, b, answer: a + b });
-    }
-  }
-  return all;
-};
+export const serveGame = () => serve({ saveKey: 'pip-burrow.v1', exportSave, port: 4180 });
 
 /** Do the sum, as the grown-up would, in Dutch. The keys are clicked without a place: on a low
  *  screen the browser scrolls each one to the same spot, faster than a finger could follow. */
-export async function passGate(page) {
-  const asked = (await page.locator('.gate-sum').textContent()).replace(/\s*=.*$/, '');
-  const { answer } = sums().find((sum) => challengeWords(sum, 'nl').words === asked);
-  const click = (name) => page.locator(key(name)).evaluate((button) => button.click());
-  for (const digit of String(answer)) await click(`gate-${digit}`);
-  await click('gate-ok');
-}
+export const passGate = (page) => answerGate(page, { press: (selector) => page.locator(selector).evaluate((button) => button.click()) });
 
 /** The numbers of the levels that are solved, as the game stored them. */
 export const solved = (page) => page.evaluate(() => JSON.parse(window.localStorage.getItem('pip-burrow.v1')).data.solved);
