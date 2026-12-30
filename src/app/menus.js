@@ -10,6 +10,7 @@ import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
 import { finishedParts } from '../shared/campaign.js';
 import { guestOfPart, GUESTS } from '../shared/guests.js';
+import { progressOf } from './progress.js';
 import { createHome } from '../ui/home/index.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
@@ -59,6 +60,7 @@ export function createMenus({ root, screens = SCREENS, ...deps }) {
     store: { exportSave, importSave, resetProgress, storageWorks },
     crashAvailable: crashReportsAvailable,
     privacyPage,
+    more: { progress: () => progressOf(state().save) },
     // The start screen's figures wait while a level is made, and a screen over a level on its way lets it go.
     holdStage: true,
     layerStays: true,

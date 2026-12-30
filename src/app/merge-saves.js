@@ -5,6 +5,7 @@
  */
 
 import { createMerge, mergeCounts, mergeList, mergeNumbers, same } from 'pips-engine/app/merge.js';
+import { mergeLog } from 'pips-engine/platform/play-log.js';
 
 /**
  * The hills of one's own, place by place: what one tab changed there since `base` stands; when both
@@ -22,5 +23,5 @@ function mergeHills(base, ours, theirs) {
 
 export const mergeSaves = createMerge({
   counts: 'levels',
-  fields: { solved: mergeNumbers, feats: mergeList, help: mergeCounts, hills: mergeHills },
+  fields: { solved: mergeNumbers, feats: mergeList, help: mergeCounts, hills: mergeHills, playLog: mergeLog },
 });

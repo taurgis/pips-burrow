@@ -8,6 +8,7 @@ import '../base/dialog.js';
 import '../base/gate.js';
 import 'pips-engine/ui/settings/volume.css';
 import './corner.css';
+import 'pips-engine/ui/settings/progress.css';
 import { registerMessages } from '../../i18n/index.js';
 import { createSettings as shared } from 'pips-engine/ui/settings/index.js';
 import messages from './messages.js';
