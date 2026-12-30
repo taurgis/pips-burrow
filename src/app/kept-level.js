@@ -79,10 +79,10 @@ export function createKept(store) {
       const found = left.get(level.id) ?? restored(store.get(), level, replay);
       return { play: found ?? newPlay(level, replay), resumed: Boolean(found) };
     },
-    /** A level is left. @param {Play} play @param {boolean} done it was solved */
-    leave(play, done) {
+    /** A level is left. @param {Play} play @param {boolean} solved it was */
+    leave(play, solved) {
       const { session } = play;
-      if (!done && (session.turns > 0 || session.helped > 0)) left.set(session.level.id, play);
+      if (!solved && (session.turns > 0 || session.helped > 0)) left.set(session.level.id, play);
       else left.delete(session.level.id);
     },
     /**
