@@ -88,6 +88,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     crashReports: false,
     crashPromptDismissed: false,
     hills: [null, null, null, null, null, null],
+    playLog: {},
   });
   assert.equal(storage.map.size, 0);
 });
@@ -115,6 +116,7 @@ test('every field survives saving and loading', () => {
     crashReports: true,
     crashPromptDismissed: true,
     hills: [null, { rows: ['.rr.', '.mm.'], place: 'stream', shakes: 2, changed: 7, mix: 'mrrmp' }, null, null, null, null],
+    playLog: { '2026-12-19': [600, 2], '2026-12-20': [75, 0] },
   };
   assert.equal(saveStore(save), true);
   assert.deepEqual(loadStore(), save);

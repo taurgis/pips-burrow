@@ -275,6 +275,7 @@ At most one of all these after a level. A level that was solved before never cou
 | Pip's hill | The guests and treasures that were earned, each guest in a burrow of its own. Tapping one makes it do something and says what it was for |
 | My hills | Six hills of the child's own, below. A button on the map leads there once level 10 is solved. Nothing announces it until the journey is done |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games |
+| How it is going | The first part of the grown-ups corner, behind the sum, as pips-engine draws it (its `docs/parents.md`). Tiles: the minutes of the last seven days, the levels solved with a block for each place, the clever moments once there is one, and one question to ask the child. The details are behind a tap. No score, no time per level, nothing that compares. Four weeks of days, on this device only; starting again empties them |
 
 **Which level is open.** Nobody has to solve a level to go on.
 - A part opens when eight of the ten levels of the part before it are solved.

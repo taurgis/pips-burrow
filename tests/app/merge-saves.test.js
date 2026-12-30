@@ -33,3 +33,10 @@ test('own hills are merged place by place: the one that changed, and of two the 
   assert.deepEqual(mergeSaves(base, at(null), at(hill(30))).hills[0], hill(30));
   assert.deepEqual(mergeSaves(base, at(hill(30)), at(null)).hills[0], hill(30));
 });
+
+test('both tabs add to the days before today', () => {
+  const base = save({ playLog: { '2026-12-20': [300, 1] } });
+  const ours = save({ playLog: { '2026-12-20': [300, 1], '2026-12-21': [600, 2] } });
+  const theirs = save({ playLog: { '2026-12-20': [300, 1], '2026-12-19': [120, 0] } });
+  assert.deepEqual(mergeSaves(base, ours, theirs).playLog, { '2026-12-19': [120, 0], '2026-12-20': [300, 1], '2026-12-21': [600, 2] });
+});
