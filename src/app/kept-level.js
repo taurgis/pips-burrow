@@ -67,6 +67,12 @@ export function createKept(store) {
   /** The levels that were left since the page was opened. @type {Map<number, Play>} */
   const left = new Map();
 
+  /** Nothing of this level is kept any more. @param {number} id */
+  function done(id) {
+    left.delete(id);
+    if (store.get()?.level === id) store.set(null);
+  }
+
   return {
     /** A level as it is to be opened. @param {Level} level @param {boolean} replay it was solved before */
     open(level, replay) {
@@ -79,15 +85,19 @@ export function createKept(store) {
       if (!done && (session.turns > 0 || session.helped > 0)) left.set(session.level.id, play);
       else left.delete(session.level.id);
     },
-    /** After every change of an open level: store what a reload must not lose. @param {Play} play */
+    /**
+     * After every change of an open level: store what a reload must not lose. The push that solves it
+     * is not stored: until the solving itself is (`done`), the level comes back one push before it.
+     * @param {Play} play
+     */
     note({ session, visit, who }) {
       const { id } = session.level;
-      if (session.solved) left.delete(id);
-      if (!session.solved && session.canUndo) {
-        const moves = session.moves.map(encode);
-        store.set({ level: id, moves, at: codeOf(session.hill, session.state), who, seen: visit.seen() });
-      } else if (store.get()?.level === id) store.set(null);
+      if (session.solved) return;
+      if (!session.canUndo) return done(id);
+      const moves = session.moves.map(encode);
+      store.set({ level: id, moves, at: codeOf(session.hill, session.state), who, seen: visit.seen() });
     },
+    done,
     clear() {
       left.clear();
     },

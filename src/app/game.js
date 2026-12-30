@@ -330,14 +330,13 @@ export function createGame({
   function finish() {
     done = true;
     answer.clear();
-    if (own) {
-      ending.own(Boolean(own.tired()), () => fit(true));
-      return;
-    }
+    if (own) return ending.own(Boolean(own.tired()), () => fit(true));
     ending.finish(level.id, play.visit.moments(), () => {
       fit(true);
       guard(() => ahead.ready(level, comingUp()));
     });
+    // Only now is the solving stored: a page dropped before this found the level one push short.
+    kept.done(level.id);
   }
 
   return {

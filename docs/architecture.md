@@ -154,7 +154,7 @@ Key `pip-burrow.v1`, with `pip-burrow.v1.backup`.
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9 ([onboarding.md](onboarding.md) section 4) |
 | `hills: (OwnHill \| null)[]` | Six places for hills of the child's own (package OH): the solved rows, one extra, the place, and the last mix. Two tabs: for each place the hill that was changed here, and of two changes the later one |
-| `halfway: Halfway \| null` | The level that was left half played, as the pushes made in it (-1 is Again) and the position they lead to, with who of two goes in next and what the visit had seen (`app/kept-level.js`). Written at every push and step back. Moves that no longer lead there are not used |
+| `halfway: Halfway \| null` | The level that was left half played, as the pushes made in it (-1 is Again) and the position they lead to, with who of two goes in next and what the visit had seen (`app/kept-level.js`). Written at every push and step back, but not at the push that solves it: it is cleared once the solving is stored. Moves that no longer lead there are not used |
 | `playLog: { [day]: [seconds, levels] }` | The days before today, four weeks, for "How it is going" in the grown-ups corner. pips-engine files and merges them (`platform/play-log.js`); `app/progress.js` says what the page shows of this game |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 

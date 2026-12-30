@@ -108,5 +108,7 @@ test('nothing is kept of a level that is solved or back at nothing to take back;
   assert.equal(store.kept.level, LEVEL.id, 'a level that was only looked at takes nothing away');
   for (const where of LEVEL.plan.slice(1)) push(kept, play, where);
   assert.equal(play.session.solved, true);
+  assert.equal(store.kept.moves.length, LEVEL.plan.length - 1, 'kept until the solving is stored');
+  kept.done(LEVEL.id);
   assert.equal(store.kept, null);
 });
