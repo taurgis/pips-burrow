@@ -9,6 +9,7 @@ import { pushes, start } from '../../src/core/rules.js';
 import { createSession } from '../../src/core/session.js';
 import { everybodyThere } from './compare.mjs';
 import { MIXES, random, randomLevel } from './hills.mjs';
+import { casesOf, partOnly } from 'pips-engine/testing/part.mjs';
 
 const drafts = (name) => JSON.parse(readFileSync(new URL(`../../docs/reference/level-variety/data/${name}.json`, import.meta.url), 'utf8'));
 const ALL = [...LEVELS, ...EXAMPLES];
@@ -156,14 +157,14 @@ function follow(session, say, tally) {
 
 test('following help from anywhere reaches the end, after 0, 4, 10 and 40 pushes by chance', () => {
   const tally = { looks: 0, backs: 0, times: [] };
-  for (const level of [...drafts('levels200'), ...drafts('families200')]) {
+  for (const level of casesOf(import.meta.url, [...drafts('levels200'), ...drafts('families200')], 8)) {
     for (const n of [0, 4, 10, 40]) {
       const session = createSession(level);
       wander(session, random(level.id * 41 + n), n);
       follow(session, `level ${level.id} after ${n}`, tally);
     }
   }
-  assert.ok(tally.looks > 5000);
+  assert.ok(tally.looks > (partOnly(import.meta.url) ? 100 : 5000));
   // Times count only on a machine of our own (docs/lessons.md). A pause of the memory sweeper can
   // land in any picture, above all with 1,568 levels played one after the other, so the slowest one
   // in a hundred is left out.

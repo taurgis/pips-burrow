@@ -7,8 +7,9 @@ Node 22. Plain JavaScript with JSDoc types, built with Vite, for Safari/iOS 15.
 
 | Command | What it does |
 | --- | --- |
-| `npm ci` | install; this also turns on the pre-commit hook |
+| `npm ci` | install; this also turns on the pre-commit hook (`npm run quick`) |
 | `npm run dev` | the game on this machine |
+| `npm run quick` | lint, types, dead code and the tests of what changed |
 | `npm run verify` | all checks and the production build |
 | `npm test` | the unit tests alone |
 | `node --import pips-engine/testing/register.mjs --test tests/<folder>/<file>.test.js` | one test file |
@@ -77,6 +78,7 @@ It holds, in this order:
 5. What would also suit the other Pip games, in one or two lines.
 
 ## Before you call a change done
+- The pre-commit hook runs `npm run quick`: lint, types, dead code and the tests that belong to what changed (the folder of the same name in `tests/`, and every test that imports a changed file). A long test file runs only a part there, unless what it measures changed; a new one goes into the list in `tools/quick.mjs`, with `casesOf` of `pips-engine/testing/part.mjs`. `npm run verify` and GitHub run everything.
 - `npm run verify` is green. Never skip, weaken or delete a test to get there.
 - If you changed a screen, the board or `app/`, `npm run e2e` is green too.
 - Look at your part in the real game (`npm run dev`), not only on a page of its own.

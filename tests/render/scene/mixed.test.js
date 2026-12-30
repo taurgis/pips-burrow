@@ -14,6 +14,7 @@ import { createReport, good, measure, reader, said } from './drawn.js';
 import { drawnBy } from './idea-budget.js';
 import { outside } from './inside.js';
 import { stage } from './stage.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const example = EXAMPLES.find((one) => one.id === 46);
 const slept = drafts().filter(mixed.uses);
@@ -90,7 +91,7 @@ test('in the level that brings it, two who have just met look at each other, and
 });
 
 test('nobody drawn touches anybody or anything solid while two shrug', () => {
-  for (const level of [example, ...draftsWith(mixed.uses)]) {
+  for (const level of casesOf(import.meta.url, [example, ...draftsWith(mixed.uses)], 6)) {
     const layout = layoutOf(readLevel(level));
     const { board, scene, reports } = stage(level, start(readLevel(level)));
     const read = reader(scene, crewOf(level));
@@ -106,7 +107,7 @@ test('nobody drawn touches anybody or anything solid while two shrug', () => {
 });
 
 test('the board plays the example and ten drafts of the sleepover', () => {
-  for (const level of [example, ...draftsWith(mixed.uses)]) boardPlays(level);
+  for (const level of casesOf(import.meta.url, [example, ...draftsWith(mixed.uses)], 6)) boardPlays(level);
 });
 
 test('the board plays sleepover together with every idea that the drafts put beside it', () => {
@@ -117,7 +118,7 @@ test('the board plays sleepover together with every idea that the drafts put bes
     return level ? [level] : [];
   });
   assert.ok(found.length >= 3, String(found.length));
-  for (const level of found) boardPlays(level);
+  for (const level of casesOf(import.meta.url, found, 6)) boardPlays(level);
 });
 
 /** How light a colour is without its hue, as a ratio to compare (WCAG). */

@@ -16,6 +16,7 @@ import { shaped } from '../../../tools/clip/boards.mjs';
 import { worldBalls } from '../../../tools/clip/measure.mjs';
 import { layoutFor, SHAPES } from '../places/sample.js';
 import { engine } from './stage.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /** Screens with the room their buttons take (ui/play/play.css). */
 const phone = { top: 4, right: 124, bottom: 4, left: 124 };
@@ -58,7 +59,7 @@ function framed(width, height, insets) {
 const down = (camera) => (-Math.asin(camera.getWorldDirection(new Vector3()).y) * 180) / Math.PI;
 
 test('on a screen on its side the feet of whoever walks stay on it, and the top does too', () => {
-  const walks = [...SHAPES, ...shaped(1)].map(walked);
+  const walks = casesOf(import.meta.url, [...SHAPES, ...shaped(1)], 6).map(walked);
   for (const [width, height, insets] of SIDEWAYS) {
     const { fit, camera } = framed(width, height, insets);
     for (const { level, layout, feet } of walks) {
@@ -90,7 +91,7 @@ test('and the hill is no smaller for it: five tunnels on a phone on its side', (
 test('an upright screen is framed as it was: nothing is moved', () => {
   for (const [width, height, insets] of UPRIGHT) {
     const { fit, camera } = framed(width, height, insets);
-    for (const level of SHAPES) {
+    for (const level of casesOf(import.meta.url, SHAPES, 6)) {
       fit.frame(layoutFor(level));
       assert.equal(camera.view?.offsetY, (insets.bottom - insets.top) / 2, `${width}x${height}, ${level.rows.join(' ')}`);
     }

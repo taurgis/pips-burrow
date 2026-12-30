@@ -11,6 +11,7 @@ import { layoutOf } from '../../../src/shared/layout.js';
 import { EXAMPLES, LEVELS } from '../../../docs/reference/rules/levels.mjs';
 import { reader } from './drawn.js';
 import { chance, FRAME, meant, resolved, run, stage, standing } from './stage.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const ALL = [...LEVELS, ...EXAMPLES];
 
@@ -59,7 +60,7 @@ const drawnNow = (made) => made.read().map((figure) => Float64Array.from(figure.
 const some = (list, random) => list[Math.floor(random() * list.length)];
 
 test('the plans of all reference levels: after every push everybody is where the state says', async () => {
-  for (const level of ALL) {
+  for (const level of casesOf(import.meta.url, ALL, 8)) {
     const made = open(level);
     let { state } = made;
     at(made, state, `level ${level.id} at the start`);
@@ -76,7 +77,7 @@ test('the plans of all reference levels: after every push everybody is where the
 
 test('a finger at a random moment of a push is answered at once', async () => {
   const random = chance(7);
-  for (const level of ALL) {
+  for (const level of casesOf(import.meta.url, ALL, 8)) {
     const made = open(level);
     let { state } = made;
     for (const [i, push] of level.plan.entries()) {
@@ -106,7 +107,7 @@ test('a finger at a random moment of a push is answered at once', async () => {
 
 test('ten random ways in every level, with steps back and Again', async () => {
   const random = chance(11);
-  for (const level of ALL) {
+  for (const level of casesOf(import.meta.url, ALL, 8)) {
     const made = open(level);
     for (let way = 0; way < 10; way += 1) {
       let { state } = made;
@@ -163,7 +164,7 @@ test('a broken animation is reported, and everybody still ends in the right plac
 });
 
 test('a finger that holds shows the one who will come out, and lets them stand again', () => {
-  for (const level of ALL) {
+  for (const level of casesOf(import.meta.url, ALL, 8)) {
     const made = open(level);
     const { board, hill, state, layout, crew, scene } = made;
     run(board, 0.4);

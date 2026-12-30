@@ -12,6 +12,7 @@ import { drafts } from '../../../tools/clip/boards.mjs';
 import { boardPlays, draftsWith } from './drafts.js';
 import { drawnBy } from './idea-budget.js';
 import { outside } from './inside.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const example = EXAMPLES.find((one) => one.id === 71);
 const shot = drafts().filter(photos.uses);
@@ -92,7 +93,7 @@ test('the picture above the hill fits on its board, and the whole idea keeps to 
 });
 
 test('the board plays the example and ten drafts with a photo', () => {
-  for (const level of [example, ...draftsWith(photos.uses)]) boardPlays(level);
+  for (const level of casesOf(import.meta.url, [example, ...draftsWith(photos.uses)], 6)) boardPlays(level);
 });
 
 test('the board plays a photo together with every idea that the drafts put beside it', () => {
@@ -103,5 +104,5 @@ test('the board plays a photo together with every idea that the drafts put besid
     return level ? [level] : [];
   });
   assert.ok(found.length >= 3, String(found.length));
-  for (const level of found) boardPlays(level);
+  for (const level of casesOf(import.meta.url, found, 6)) boardPlays(level);
 });

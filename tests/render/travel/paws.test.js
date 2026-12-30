@@ -16,6 +16,7 @@ import { crewOf, readLevel } from '../../../src/shared/hill.js';
 import { layoutOf, SPRING } from '../../../src/shared/layout.js';
 import { drafts, REFERENCE } from '../../../tools/clip/boards.mjs';
 import { posedPip } from '../../helpers/pip-pose.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /** Sixty pictures a second. */
 const STEP = 1 / 60;
@@ -153,7 +154,7 @@ function follow(layout, plan, rest, id, animal, found) {
 test('a foot that stands does not slide, walking, turning or changing, and nothing jumps', (t) => {
   const none = () => ({ by: 0, at: '' });
   const worst = { animal: { walking: none(), changing: none(), jump: none() }, pip: { walking: none(), changing: none(), jump: none() } };
-  for (const level of HILLS) {
+  for (const level of casesOf(import.meta.url, HILLS, 4)) {
     const hill = readLevel(level);
     const layout = layoutOf(hill);
     const crew = crewOf(level);

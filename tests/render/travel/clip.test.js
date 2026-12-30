@@ -15,6 +15,7 @@ import { partOf } from '../../../src/shared/campaign.js';
 import { createReport, good, measure } from '../../../tools/clip/measure.mjs';
 import { checkLevel } from '../../../tools/clip/ways.mjs';
 import { REFERENCE } from '../../../tools/clip/boards.mjs';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const said = (report) => `gap ${report.gap.toFixed(3)}, depth ${report.depth.toFixed(3)}: ${report.closest.map((c) => `${c.room.toFixed(3)} ${c.scenario} ${c.who}`).join('; ')}`;
 
@@ -22,7 +23,7 @@ const said = (report) => `gap ${report.gap.toFixed(3)}, depth ${report.depth.toF
 const chosen = LEVELS.filter((level, i) => partOf(level.id) === 1 || partOf(LEVELS[i - 1]?.id ?? 0) !== partOf(level.id));
 
 test('nobody touches, in part 1, one level of each part and the reference levels', () => {
-  for (const level of [...chosen, ...REFERENCE]) {
+  for (const level of casesOf(import.meta.url, [...chosen, ...REFERENCE], 8)) {
     const report = checkLevel(level, { quick: true });
     assert.ok(good(report), `level ${level.id} ${level.rows}: ${said(report)}`);
   }

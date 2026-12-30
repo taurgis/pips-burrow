@@ -16,6 +16,7 @@ import { cost, FRAME, plays, propsOf, SCREENS, SHARE, stray } from './idea-check
 import { hillsWith, turnsOf } from './idea-hills.js';
 import { engine, stage } from './stage.js';
 import { walk } from './walk.js';
+import { casesOf, partOnly } from 'pips-engine/testing/part.mjs';
 
 const HILLS = hillsWith('bend');
 
@@ -27,13 +28,13 @@ test('the board shows the bend only where a level has one', () => {
 });
 
 test('the board plays every hill with a bend, upright and on its side', async () => {
-  for (const level of HILLS) {
+  for (const level of casesOf(import.meta.url, HILLS, 6)) {
     for (const [width, height] of SCREENS) await plays(level, width, height);
   }
 });
 
 test('the round lies within the blocks that the travels keep clear of, in every quality', () => {
-  for (const level of HILLS) {
+  for (const level of casesOf(import.meta.url, HILLS, 6)) {
     for (const preset of /** @type {const} */ (['high', 'balanced', 'saver'])) {
       const { layout, props } = propsOf(bend, level, preset);
       props.object.traverse((node) => { node.visible = true; });
@@ -67,7 +68,7 @@ function within(points, x, y) {
 
 test('nobody is seen in the turn: whatever is past the edge of a tunnel is behind the round', () => {
   let past = 0;
-  for (const level of HILLS) {
+  for (const level of casesOf(import.meta.url, HILLS, 6)) {
     const layout = layoutOf(readLevel(level));
     const rounds = layout.bends.map((turn) => roundOf(layout, turn));
     const { board, scene } = stage(level, start(layout.hill));
@@ -93,7 +94,7 @@ test('nobody is seen in the turn: whatever is past the edge of a tunnel is behin
     }
     board.dispose();
   }
-  assert.ok(past > 10000, `only ${past} vertices went past an edge`);
+  assert.ok(past > (partOnly(import.meta.url) ? 1000 : 10000), `only ${past} vertices went past an edge`);
 });
 
 test('the earth bulges where somebody is, only while they are there, and calmly in calm motion', () => {

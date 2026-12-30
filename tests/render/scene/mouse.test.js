@@ -8,6 +8,7 @@ import { layoutOf } from '../../../src/shared/layout.js';
 import { mouse } from '../../../src/render/scene/ideas/mouse.js';
 import { boardPlays } from './drafts.js';
 import { ten } from './i3-drafts.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const EXAMPLE = EXAMPLES.find((level) => level.id === 61);
 
@@ -64,5 +65,5 @@ test('and at the end of a push that gives it new neighbours, with a squeak; not 
 });
 
 test('the board plays the example and ten drafts, upright and on its side', () => {
-  for (const level of [EXAMPLE, ...ten(mouse.uses)]) boardPlays(level);
+  for (const level of casesOf(import.meta.url, [EXAMPLE, ...ten(mouse.uses)], 4)) boardPlays(level);
 });

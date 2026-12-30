@@ -9,6 +9,7 @@ import { SOUNDS } from '../../../src/audio/effects.js';
 import { GUESTS } from '../../../src/shared/guests.js';
 import { depthIn } from '../../../src/render/guests/burrow.js';
 import { farthest, film, FRAME, furthest, MADE, one, whole } from './drawn.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /**
  * One guest's share: two calls (itself and its ink line) and these triangles, ink
@@ -27,11 +28,11 @@ const BRUSH = 0.03;
 
 test('every kind is a guest of a part', () => {
   const names = GUESTS.map((guest) => guest.name);
-  for (const name of MADE) assert.ok(names.includes(name), name);
+  for (const name of casesOf(import.meta.url, MADE, 4)) assert.ok(names.includes(name), name);
 });
 
 test('a guest says how long its tap and its arrival take, and only sounds that there are', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { guest } = one(name);
     for (const { long, sounds } of [guest, guest.arrive]) {
       assert.ok(long > 1 && long <= 8, `${name}: ${long} s`);
@@ -48,7 +49,7 @@ test('a guest says how long its tap and its arrival take, and only sounds that t
 test('each guest, and twenty of the dearest together, stay within budget in all three qualities', (t) => {
   for (const preset of PRESETS) {
     let dearest = 0;
-    for (const name of MADE) {
+    for (const name of casesOf(import.meta.url, MADE, 4)) {
       const guest = createGuest(/** @type {any} */ (name), { preset });
       const meshes = guest.object.children;
       assert.equal(meshes.length, 2, `${name}: itself and its ink line`);
@@ -68,7 +69,7 @@ test('each guest, and twenty of the dearest together, stay within budget in all 
 });
 
 test('its shape can be made ahead in steps', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const steps = guestSteps(/** @type {any} */ (name), 'balanced');
     assert.equal(steps.length, KINDS[name].build({}, 'balanced').length + 2);
     for (const step of steps) step();
@@ -78,7 +79,7 @@ test('its shape can be made ahead in steps', () => {
 });
 
 test('nothing jumps between two pictures, over the whole time of everything it does', (t) => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     for (const [what, seconds] of whole(name)) {
       let worst = 0;
       let when = 0;
@@ -104,7 +105,7 @@ function tapping(clock, long) {
 const CLOCKS = [0.4, 3.3, 7.1, 9.5, 12.9];
 
 test('a tap on top of a tap and the day that goes on after it begin without a jump', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { guest, vertices } = one(name);
     for (const clock of CLOCKS) {
       let before = null;
@@ -122,7 +123,7 @@ test('a tap on top of a tap and the day that goes on after it begin without a ju
 const EVERY = 0.2;
 const WATCH = 2;
 
-for (const name of MADE) {
+for (const name of casesOf(import.meta.url, MADE, 4)) {
   test(`${name}: a tap at every moment neither hurries it nor puts it into its home`, (t) => {
     const { guest, posed, own, part } = one(name);
     const { earth = [] } = KINDS[name];
@@ -159,7 +160,7 @@ for (const name of MADE) {
 }
 
 test('a picture follows from the time alone', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const fresh = one(name);
     const used = one(name);
     for (const what of /** @type {const} */ (['act', 'arrive'])) {
@@ -174,7 +175,7 @@ test('a picture follows from the time alone', () => {
 const inPool = (pools, v) => pools.some(({ x, z, rx, rz }) => ((v.x - x) / rx) ** 2 + ((v.z - z) / rz) ** 2 < 1);
 
 test('nobody goes into the ground, but into its own water', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { water = [] } = KINDS[name];
     for (const [what, seconds] of whole(name)) {
       film(name, what, seconds, (_, now, at, { own, part }) => {
@@ -187,7 +188,7 @@ test('nobody goes into the ground, but into its own water', () => {
 });
 
 test('nobody goes through its home, also not when tapped again and again', (t) => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { earth = [] } = KINDS[name];
     const { guest, vertices, own, part } = one(name);
     let worst = 0;
@@ -209,7 +210,7 @@ test('nobody goes through its home, also not when tapped again and again', (t) =
 });
 
 test('nothing goes through itself', (t) => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     for (const { parts, of, c, r, slack = 0.02, tip = 0 } of KINDS[name].clear ?? []) {
       const drawn = one(name, 'high');
       const built = drawn.built();
@@ -247,7 +248,7 @@ test('nothing goes through itself', (t) => {
 });
 
 test('a foot that stands does not slide', (t) => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { feet = [], water = [] } = KINDS[name];
     for (const [what, seconds] of whole(name)) {
       const drawn = one(name, 'high');
@@ -281,7 +282,7 @@ test('a foot that stands does not slide', (t) => {
 });
 
 test('it arrives from somewhere else, and ends at home', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { guest, vertices, own } = one(name);
     const middle = () => {
       const all = vertices().filter((v, i) => v && own[i]);
@@ -297,7 +298,7 @@ test('it arrives from somewhere else, and ends at home', () => {
 });
 
 test('in calm motion it is simply there and breathes, whatever it is asked', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     const { guest, vertices } = one(name);
     guest.pose('live', 0, true);
     const first = vertices();
@@ -314,7 +315,7 @@ test('in calm motion it is simply there and breathes, whatever it is asked', () 
 });
 
 test('about its day it moves, and at a tap it does more', () => {
-  for (const name of MADE) {
+  for (const name of casesOf(import.meta.url, MADE, 4)) {
     for (const [what, seconds] of /** @type {const} */ ([['live', 30], ['act', one(name).guest.long]])) {
       let far = 0;
       let first = null;

@@ -11,6 +11,7 @@ import { freeScenery, placeFor } from '../../../src/render/places/index.js';
 import { createFit } from '../../../src/render/scene/fit.js';
 import { SPRING } from '../../../src/shared/layout.js';
 import { SHAPES, layoutFor, meshes } from './sample.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const SCREENS = [[375, 667], [1024, 768]];
 const CELLS = 48;
@@ -170,7 +171,7 @@ function clearOf(name, preset) {
   const place = placeFor(name);
   const scenery = place.build(preset);
   const behind = meshes(scenery);
-  SHAPES.forEach((level, n) => {
+  casesOf(import.meta.url, SHAPES).forEach((level, n) => {
     /** The same camera on the same points sees the same of what stands behind: that is asked once. */
     const asked = [];
     // Levels of the same shape look different: each shape is seen with three of them.
@@ -212,7 +213,7 @@ function tapAround(front, lawn, top) {
 for (const name of ['patch', 'roots', 'stream', 'autumn', 'evening', 'feast']) {
   test(`nothing that moves at the ${name} ever lies over a tunnel, a ledge, a mushroom or the grass`, () => {
     // Every seventh shape of hill, fifteen seconds with a finger on everything, five pictures a second.
-    for (const level of SHAPES.filter((_, i) => i % 7 === 0)) {
+    for (const level of casesOf(import.meta.url, SHAPES.filter((_, i) => i % 7 === 0), 5)) {
       const layout = layoutFor(level);
       const front = placeFor(name).front(layout, 'high');
       const living = meshes(front.object).find((mesh) => mesh.name === 'living');

@@ -12,6 +12,7 @@ import { reader } from './drawn.js';
 import { boardPlays } from './drafts.js';
 import { ten } from './i3-drafts.js';
 import { chance, run, stage } from './stage.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const EXAMPLE = EXAMPLES.find((level) => level.id === 51);
 
@@ -85,7 +86,7 @@ test('a sign that is asked anyway wobbles for a moment, and swells in calm motio
 
 test('nobody drawn comes near a sign: at rest, under every finger, on random ways', () => {
   const random = chance(5);
-  for (const level of [EXAMPLE, ...ten(ends.uses)]) {
+  for (const level of casesOf(import.meta.url, [EXAMPLE, ...ten(ends.uses)], 4)) {
     const hill = readLevel(level);
     const layout = layoutOf(hill);
     const crew = crewOf(level);
@@ -121,5 +122,5 @@ test('nobody drawn comes near a sign: at rest, under every finger, on random way
 });
 
 test('the board plays the example and ten drafts, upright and on its side', () => {
-  for (const level of [EXAMPLE, ...ten(ends.uses)]) boardPlays(level);
+  for (const level of casesOf(import.meta.url, [EXAMPLE, ...ten(ends.uses)], 4)) boardPlays(level);
 });

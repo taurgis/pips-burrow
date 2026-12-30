@@ -12,6 +12,7 @@ import { placeFor } from '../../../src/render/places/index.js';
 import { meadow } from '../../../src/render/places/meadow.js';
 import { stream } from '../../../src/render/places/stream.js';
 import { ALL, BACK, SHAPES, cost, layoutFor, meshes } from './sample.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const DT = 1 / 30;
 /** Some levels of different shapes. */
@@ -52,7 +53,7 @@ for (const name of ['stream', 'autumn']) {
   });
 
   test(`${name}: in calm motion everything rests`, () => {
-    for (const level of SOME) {
+    for (const level of casesOf(import.meta.url, SOME)) {
       const { front, points } = hill(name, level);
       for (let i = 0; i < 9 / DT; i += 1) front.update(DT);
       front.update(DT, true);
@@ -64,7 +65,7 @@ for (const name of ['stream', 'autumn']) {
   });
 
   test(`${name}: nothing jumps from one picture to the next`, () => {
-    for (const level of SOME) {
+    for (const level of casesOf(import.meta.url, SOME)) {
       const { front, points, hidden } = hill(name, level);
       let before = points();
       for (let i = 0; i < 90 / DT; i += 1) {
@@ -84,7 +85,7 @@ for (const name of ['stream', 'autumn']) {
 }
 
 test('at the stream nothing flies across a tunnel, where somebody stands', () => {
-  for (const level of SHAPES) {
+  for (const level of casesOf(import.meta.url, SHAPES, 10)) {
     const { layout, front, points } = hill('stream', level);
     const tunnels = clearings(layout).slice(0, -1);
     const reeds = () => [0, layout.lawn + layout.size[1] + 0.4];

@@ -15,6 +15,7 @@ import { meadow } from '../../../src/render/places/meadow.js';
 import { createFit } from '../../../src/render/scene/fit.js';
 import { PARTS } from '../../../src/shared/campaign.js';
 import { ALL, layoutFor, meshes } from './sample.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const NAMES = [...new Set(PARTS)];
 const GOALS = ALL.filter((level) => level.id <= 200 && layoutFor(level).board);
@@ -99,7 +100,7 @@ for (const name of NAMES) {
     for (const preset of /** @type {const} */ (['high', 'saver'])) {
       const scenery = place.build(preset);
       const found = [];
-      for (const level of GOALS) {
+      for (const level of casesOf(import.meta.url, GOALS, 8)) {
         const layout = layoutFor(level);
         const eyes = SCREENS.map((screen) => eyeFor(layout, screen));
         const front = place.front(layout, preset);
@@ -130,7 +131,7 @@ for (const name of NAMES) {
 }
 
 test('a bud that sits on a board has its whole flower over it', () => {
-  for (const level of GOALS) {
+  for (const level of casesOf(import.meta.url, GOALS, 8)) {
     const layout = layoutFor(level);
     const [, [x1, y1]] = layout.board;
     const look = lookOf(layout.hill.level, meadow);

@@ -17,6 +17,7 @@ import { layoutOf } from '../../../src/shared/layout.js';
 import { worldBalls, RATE } from '../../../tools/clip/measure.mjs';
 import { shaped } from '../../../tools/clip/boards.mjs';
 import { SHAPES, layoutFor, meshes } from './sample.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const NAMES = [...new Set(PARTS)];
 
@@ -71,7 +72,7 @@ function crewed(level, n) {
 
 test('every push of every shape stays in the rooms', () => {
   // The references, hills with a shaft, bends, two outside and a queue, and the latter with every animal.
-  for (const level of [...SHAPES, ...shaped(1), ...shaped(1).map(crewed)]) {
+  for (const level of casesOf(import.meta.url, [...SHAPES, ...shaped(1), ...shaped(1).map(crewed)], 10)) {
     const hill = readLevel(level);
     const layout = layoutOf(hill);
     const crew = crewOf(level);
@@ -163,7 +164,7 @@ for (const preset of /** @type {const} */ (['high', 'saver'])) {
       const behind = meshes(scenery);
       /** The same rooms hold the same of what stands behind: that is asked once. */
       const asked = new Set();
-      SHAPES.forEach((level, n) => {
+      casesOf(import.meta.url, SHAPES).forEach((level, n) => {
         for (const id of [level.id, level.id + 1 + (n % 7), level.id + 13]) {
           const layout = layoutFor({ ...level, id: ((id - 1) % 200) + 1 });
           const front = place.front(layout, preset);
@@ -182,7 +183,7 @@ for (const preset of /** @type {const} */ (['high', 'saver'])) {
 
 test('nothing that moves at a place ever comes where somebody does', () => {
   for (const name of NAMES) {
-    for (const level of SHAPES.filter((_, i) => i % 7 === 0)) {
+    for (const level of casesOf(import.meta.url, SHAPES.filter((_, i) => i % 7 === 0), 5)) {
       const layout = layoutFor(level);
       const front = placeFor(name).front(layout, 'high');
       const living = meshes(front.object).filter((mesh) => mesh.name === 'living');
