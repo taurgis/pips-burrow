@@ -11,6 +11,7 @@ import { createSession } from '../../../src/core/session.js';
 import { LEVELS } from '../../../src/levels/index.js';
 import { createBoard } from '../../../src/render/scene/BoardScene.js';
 import { placeFor } from '../../../src/render/places/index.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /** Width, height and what the buttons take (ui/play/play.css). */
 const SCREENS = [
@@ -41,7 +42,7 @@ test('a finger a little above or below an arrow still means that row', () => {
   for (const [width, height, insets] of SCREENS) {
     const board = createBoard(/** @type {any} */ (engine(width, height)));
     board.setInsets(insets);
-    for (const level of LEVELS) {
+    for (const level of casesOf(import.meta.url, LEVELS, 8)) {
       const session = createSession(level);
       if (session.hill.rows.length < 2) continue;
       board.load(level, session.state, placeFor(level.place));
@@ -86,7 +87,7 @@ test('the arrow of a shaft is large enough for a finger on the smallest phones',
   for (const [width, height, insets] of SMALL) {
     const board = createBoard(/** @type {any} */ (engine(width, height)));
     board.setInsets(insets);
-    for (const level of LEVELS) {
+    for (const level of casesOf(import.meta.url, LEVELS, 8)) {
       const session = createSession(level);
       const shafts = session.hill.ways.flatMap((way, index) => (way.kind !== 'shaft' ? [] : [0, 1]
         .filter((side) => way.open[side]).map((side) => ({ way: index, side }))));

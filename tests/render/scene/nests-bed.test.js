@@ -21,6 +21,7 @@ import { cost, propsOf, SHARE } from './idea-checks.js';
 import { outside } from './inside.js';
 import { engine, FRAME, stage } from './stage.js';
 import { walk } from './walk.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /** A draft with a plan: what the help plays from the start. */
 function planned(level) {
@@ -50,7 +51,7 @@ const BED = [example(141),
 
 for (const [name, levels] of [['nests', NESTS], ['bed', BED]]) {
   test(`${name}: the example and the drafts, and nobody touches anybody or anything solid`, () => {
-    for (const level of levels) {
+    for (const level of casesOf(import.meta.url, levels, 5)) {
       const { report, reports } = walk(level);
       assert.deepEqual(reports, [], `level ${level.id}`);
       assert.ok(good(report), `level ${level.id}: ${said(report)}`);
@@ -58,7 +59,7 @@ for (const [name, levels] of [['nests', NESTS], ['bed', BED]]) {
   });
 
   test(`${name}: the board plays them on a screen on its side too`, () => {
-    for (const level of levels) {
+    for (const level of casesOf(import.meta.url, levels, 5)) {
       const { board, reports } = stage(level, start(readLevel(level)), engine(667, 375));
       let state = start(readLevel(level));
       for (const push of level.plan) {
@@ -76,7 +77,7 @@ for (const [name, levels] of [['nests', NESTS], ['bed', BED]]) {
 const acts = { wave() {}, shake() {}, pip() {} };
 
 test('what the two ideas put on the hill lies in the blocks of the layout', () => {
-  for (const level of [...NESTS, ...BED]) {
+  for (const level of casesOf(import.meta.url, [...NESTS, ...BED], 6)) {
     const layout = layoutOf(readLevel(level));
     for (const idea of [nests, bed].filter((one) => one.uses(level))) {
       for (const preset of /** @type {const} */ (['high', 'saver'])) {
@@ -94,7 +95,7 @@ test('what the two ideas put on the hill lies in the blocks of the layout', () =
 
 test('nobody goes through the blanket, and it is up when Pip has been pushed to bed', () => {
   const point = new Vector3();
-  for (const level of BED) {
+  for (const level of casesOf(import.meta.url, BED, 6)) {
     const hill = readLevel(level);
     const layout = layoutOf(hill);
     const [bx, floor] = layout.spots[/** @type {number} */ (hill.bed)];
@@ -187,7 +188,7 @@ test('the picture of the bed fits its board', () => {
 test('the fullest drafts with a nest or a bed are within their half of the budget', () => {
   for (const preset of /** @type {const} */ (['high', 'balanced', 'saver'])) {
     for (const [idea, levels] of [[nests, NESTS], [bed, BED]]) {
-      for (const level of levels) {
+      for (const level of casesOf(import.meta.url, levels, 5)) {
         const { layout, props } = propsOf(idea, level, preset);
         const board = idea.goal ? createGoalBoard(layout, idea.goal(level, preset), preset) : null;
         const [own, goal] = [cost(props.object), board ? cost(board.object) : { calls: 0, triangles: 0 }];

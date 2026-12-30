@@ -16,11 +16,12 @@ import { outside } from '../inside.js';
 import { engine } from '../stage.js';
 import { walk } from '../walk.js';
 import { levelsOf, playThrough, trianglesOf } from './outside.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const levels = levelsOf((level) => queue.uses(level));
 
 test('nobody ever comes as far to the front as the rope', () => {
-  for (const level of levels) {
+  for (const level of casesOf(import.meta.url, levels, 6)) {
     const hill = readLevel(level);
     const layout = layoutOf(hill);
     const crew = crewOf(level);
@@ -67,7 +68,7 @@ test('the rope is drawn where there is room below the line, and nowhere half', (
 });
 
 test('the goal hangs above the hill: the picture within its room and the board within its blocks', () => {
-  for (const level of levels) {
+  for (const level of casesOf(import.meta.url, levels, 6)) {
     for (const preset of /** @type {const} */ (['high', 'balanced', 'saver'])) {
       const layout = layoutOf(readLevel(level));
       assert.ok(layout.board, `level ${level.id}`);
@@ -91,7 +92,7 @@ test('the goal hangs above the hill: the picture within its room and the board w
 });
 
 test('the example and ten drafts play through the board, upright and on its side', async () => {
-  for (const level of levels) {
+  for (const level of casesOf(import.meta.url, levels, 6)) {
     await playThrough(level, 375, 667);
     await playThrough(level, 667, 375);
   }

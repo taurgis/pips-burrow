@@ -10,6 +10,7 @@ import { LEVELS } from '../../../src/levels/index.js';
 import { PIP } from '../../../src/shared/hill.js';
 import { createBoard } from '../../../src/render/scene/BoardScene.js';
 import { placeFor } from '../../../src/render/places/index.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /** A screen of 375 by 667, with a camera and a scene and no renderer. */
 function engine() {
@@ -38,7 +39,7 @@ function setUp(level) {
 const TARGETS = (session) => session.hill.ways.flatMap((way, index) => [0, 1].map((side) => ({ way: index, side })));
 
 test('a finger on a thing is that thing: every way in, and Pip outside', () => {
-  for (const level of LEVELS) {
+  for (const level of casesOf(import.meta.url, LEVELS, 8)) {
     const { board, session } = setUp(level);
     for (const way of TARGETS(session)) {
       const at = board.screenOf(way);
@@ -55,7 +56,7 @@ test('a finger on a thing is that thing: every way in, and Pip outside', () => {
 });
 
 test('the plans play through: each push resolves, with the cues of going in and coming out', async () => {
-  for (const level of LEVELS) {
+  for (const level of casesOf(import.meta.url, LEVELS, 8)) {
     const { board, session } = setUp(level);
     for (const push of level.plan) {
       const cues = [];

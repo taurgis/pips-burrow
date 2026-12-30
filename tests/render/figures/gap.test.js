@@ -15,6 +15,7 @@ import { crewOf, readLevel } from '../../../src/shared/hill.js';
 import { layoutOf } from '../../../src/shared/layout.js';
 import { createReport, good, measure } from '../../../tools/clip/measure.mjs';
 import { shaped, sized } from '../../../tools/clip/boards.mjs';
+import { partOnly } from 'pips-engine/testing/part.mjs';
 
 const WHO = 'rbRtbMobHdbm*h#';
 /** Pushes on from the start of every hill, after those from the start themselves. */
@@ -64,9 +65,13 @@ test('the bat and the little ones touch nobody and sink into nothing, in every p
   let gap = Infinity;
   let depth = 0;
   const seen = new Set();
+  let at = -1;
   // `CLIP_EACH=20 node --test` walks over three hundred hills.
   for (const level of hills(Number(process.env.CLIP_EACH ?? 1))) {
     for (const letter of level.rows.join('')) seen.add(letter);
+    // A part walks every sixth hill.
+    at += 1;
+    if (partOnly(import.meta.url) && at % 6) continue;
     const report = walk(level);
     gap = Math.min(gap, report.gap);
     depth = Math.max(depth, report.depth);

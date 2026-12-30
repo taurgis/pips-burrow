@@ -12,6 +12,7 @@ import { FAMILIES } from '../../../src/shared/hill.js';
 import { good } from '../../../tools/clip/measure.mjs';
 import { checkLevel } from '../../../tools/clip/ways.mjs';
 import { madeUp, seeded, shaken } from '../../core/own-hills.mjs';
+import { partOnly } from 'pips-engine/testing/part.mjs';
 
 const HILLS = Number(process.env.OWN_HILLS) || 24;
 
@@ -25,6 +26,8 @@ test(`nobody touches on ${HILLS} hills of one's own`, () => {
     const hill = madeUp(random);
     familiesIn(hill).forEach((family) => seen.add(family));
     seen.add(extraOf(hill));
+    // A part: every hill is made, so that all of them are still seen to be there, and every sixth is walked.
+    if (partOnly(import.meta.url) && n % 6) continue;
     const mix = shaken(createShake, hill, 1 + (n % 3), n + 1);
     const level = levelOf(hill, n + 1, mix);
     const report = checkLevel(level, { quick: true });

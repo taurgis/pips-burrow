@@ -13,6 +13,7 @@ import { crewOf, FAMILIES, readLevel } from '../../../src/shared/hill.js';
 import { layoutOf } from '../../../src/shared/layout.js';
 import { createReport, good, measure } from '../../../tools/clip/measure.mjs';
 import { madeUp, seeded } from '../../core/own-hills.mjs';
+import { partOnly } from 'pips-engine/testing/part.mjs';
 
 /** A hill on the board, as the maker shows it (app/own-board.js). */
 function onBoard(own) {
@@ -80,7 +81,7 @@ test('whatever a child does with a hill, those who walk in touch nobody', () => 
   let left = 0;
   let longest = 0;
   let farthest = 0;
-  for (let n = 0; n < 60; n += 1) {
+  for (let n = 0; n < (partOnly(import.meta.url) ? 6 : 60); n += 1) {
     let hill = emptyHill('meadow');
     for (let step = 0; step < 24; step += 1) {
       const next = something(hill, random);
@@ -93,9 +94,9 @@ test('whatever a child does with a hill, those who walk in touch nobody', () => 
       hill = next;
     }
   }
-  assert.ok(walks > 500, `${walks} walks`);
+  assert.ok(walks > (partOnly(import.meta.url) ? 40 : 500), `${walks} walks`);
   assert.ok(good(report), said(report));
-  assert.ok(left > 200, `${left} left`);
+  assert.ok(left > (partOnly(import.meta.url) ? 10 : 200), `${left} left`);
   assert.ok(longest < 6, `${longest.toFixed(1)} s`);
   assert.ok(farthest <= 5, `${farthest.toFixed(1)} s on the way out`);
 });

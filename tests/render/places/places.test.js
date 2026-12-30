@@ -8,6 +8,7 @@ import { moundOf, topAt } from '../../../src/render/places/hill.js';
 import { meadow } from '../../../src/render/places/meadow.js';
 import { PARTS } from '../../../src/shared/campaign.js';
 import { ALL, BACK, PRESETS, SHAPES, cost, layoutFor, meshes } from './sample.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const NAMES = [...new Set(PARTS)];
 
@@ -31,7 +32,7 @@ for (const [p, preset] of PRESETS.entries()) {
       const place = placeFor(name);
       const scenery = place.build(preset);
       // Every level of the references on High, where there is most to draw; every shape on the others.
-      for (const level of preset === 'high' && name === 'meadow' ? ALL : SHAPES) {
+      for (const level of casesOf(import.meta.url, preset === 'high' && name === 'meadow' ? ALL : SHAPES, 6)) {
         const front = place.front(layoutFor(level), preset);
         const list = meshes(scenery, front.object);
         const share = {

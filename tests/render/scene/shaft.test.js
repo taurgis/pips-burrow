@@ -11,6 +11,7 @@ import { drafts } from '../../../tools/clip/boards.mjs';
 import { cost } from './budget.js';
 import { boardPlays, draftsWith } from './drafts.js';
 import { outside } from './inside.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const examples = [31, 101].map((id) => EXAMPLES.find((level) => level.id === id));
 const withShafts = drafts().filter(shaft.uses);
@@ -130,5 +131,5 @@ test('the board plays the examples and ten drafts with a shaft', () => {
   // and with the ideas that go with it: name signs, and tunnels of different lengths
   const mixed = withShafts.filter((level) => level.signs).slice(0, 3);
   assert.ok(mixed.length);
-  for (const level of [...examples, ...draftsWith(shaft.uses), ...mixed]) boardPlays(level);
+  for (const level of casesOf(import.meta.url, [...examples, ...draftsWith(shaft.uses), ...mixed], 6)) boardPlays(level);
 });
