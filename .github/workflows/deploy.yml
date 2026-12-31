@@ -29,7 +29,7 @@ jobs:
       sentry-dsn: ${{ vars.VITE_SENTRY_DSN }}
       # Shared out over several runners: on one runner the browsers slow each other, and all of
       # them together take too long.
-      e2e-parts: '[1, 2, 3]'
+      e2e-parts: '[1, 2, 3, 4]'
       e2e: npm run build && node --import pips-engine/testing/register.mjs --test --test-shard=$PART/$PARTS tests/e2e/*.e2e.mjs
       # Does anybody go through anybody, or into a floor, in any level? Its limits are never
       # loosened (docs/architecture.md section 2). In three parts side by side: with what swings

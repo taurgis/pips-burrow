@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { levelOf } from '../../src/core/own-hill.js';
 import { planFor } from '../../src/core/own-shake.js';
 import { exportSave } from '../../src/platform/store.js';
-import { key, PORTRAIT, press, serveGame, shot, tap } from './game.mjs';
+import { card, key, PORTRAIT, press, serveGame, shot, tap } from './game.mjs';
 
 const game = serveGame();
 const SOLVED = Array.from({ length: 90 }, (_, i) => i + 1);
@@ -48,7 +48,7 @@ async function still(page) {
 
 /** The shaken hill is on the play screen; play it to its card. */
 async function solveOwn(page, how = tap) {
-  await page.waitForSelector(key('undo'));
+  await card(page, key('undo'));
   await still(page);
   const hill = (await stored(page)).hills[0];
   const plan = planFor(levelOf(hill, 0, { code: hill.mix }));
@@ -57,7 +57,7 @@ async function solveOwn(page, how = tap) {
     await still(page);
     await how(page, push);
   }
-  await page.waitForSelector(key('change'));
+  await card(page, key('change'));
 }
 
 test('made, shaken, played, changed, kept over a reload and emptied, by touch', { timeout: 420_000 }, async () => {
@@ -149,14 +149,14 @@ test('made, shaken and played with the keyboard alone', { timeout: 420_000 }, as
   const made = (await stored(page)).hills[1];
   assert.equal(typeof made.shaft, 'number');
   await enter('shake');
-  await page.waitForSelector(key('undo'));
+  await card(page, key('undo'));
   await still(page);
   const hill = (await stored(page)).hills[1];
   for (const push of planFor(levelOf(hill, 0, { code: hill.mix }))) {
     await still(page);
     await press(page, push);
   }
-  await page.waitForSelector(key('change'));
+  await card(page, key('change'));
   // The device's back leaves the hill, then the list.
   await page.goBack();
   await page.waitForSelector(key('tunnel-1'));
@@ -198,7 +198,7 @@ test('the fullest hill is within budget, standing, behind its doors and shaken',
   await page.tap(key('shake'));
   await page.waitForTimeout(900);
   await within('behind the doors');
-  await page.waitForSelector(key('undo'));
+  await card(page, key('undo'));
   await still(page);
   await within('shaken');
   assert.deepEqual(problems, []);
