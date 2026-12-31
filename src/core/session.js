@@ -5,8 +5,9 @@
 
 import { crewOf, readLevel } from '../shared/hill.js';
 import { nextHelp } from './help.js';
+import { lampChanges, litHomes, peekLamps } from './lamps.js';
 import { codeOf, codesAfter, keyOfCode } from './push.js';
-import { act, isWon, peek, pushed, rightHomes, start, whyNot } from './rules.js';
+import { act, isWon, pushed, start, whyNot } from './rules.js';
 import { createStudy } from './solver.js';
 
 /** @typedef {import('../contracts.js').Hill} Hill */
@@ -72,11 +73,13 @@ export function createSession(level) {
     crew: crewOf(level),
     get state() { return state; },
     get solved() { return isWon(hill, state); },
-    get right() { return rightHomes(hill, state); },
-    peek: (push) => peek(hill, state, push),
+    get right() { return litHomes(hill, state); },
+    peek: (push) => peekLamps(hill, state, push),
     play(push) {
       if (isWon(hill, state) || whyNot(hill, state, push)) return null;
-      const turn = act(hill, state, push);
+      const done = act(hill, state, push);
+      // to the child a home is right when its lamps are on
+      const turn = { ...done, ...lampChanges(hill, done.before, done.state) };
       history.push({ state, known, turn });
       turns += 1;
       // a child that goes along the way keeps it; off it, the way has to be looked for again

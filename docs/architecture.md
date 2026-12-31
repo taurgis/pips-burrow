@@ -37,6 +37,7 @@ Because the rules are ahead of the picture, a finger is never lost. While someth
 | `core/push.js` | `pushed(hill, state, push)` → the next `State` or null; `whyNot`; `pushes(hill, state)`; `keyOf(hill, state)` |
 | `core/homes.js` | `isRight(hill, state, home)`: every goal of design.md section 4; `rightHomes`, `isWon` |
 | `core/rules.js` | `start(hill)` → `State`, `peek`, `act(hill, state, push)` → `Turn` (the push has to be possible), and the names above again |
+| `core/lamps.js` | What the child is shown: `litHomes(hill, state)`, `lampChanges(hill, before, after)`, `peekLamps`. A home that is right lights only when its animals can stay there (design.md section 3). The session and the board ask here; the rules and the level tools ask `core/homes.js` |
 | `core/solver.js` | `createStudy(hill)` → `{ from(state), run(ms): boolean, plan(): Push[]\|null, far: boolean }`. Searches from both ends, goes on where it stopped, and gives up at a fixed number of positions (`far`) |
 | `core/graph.js` | `graph(hill, from?, cap?)` → every position of a small hill, how far each is, how many are lost; null when there are too many. For the level tools and tests |
 | `core/session.js` | `createSession(level)` → `Session` |

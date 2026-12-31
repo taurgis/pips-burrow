@@ -4,7 +4,7 @@
  * everybody stands in a state is `restOf` in render/travel/.
  */
 
-import { rightHomes } from '../../core/rules.js';
+import { litHomes } from '../../core/lamps.js';
 
 /** @typedef {import('../../contracts.js').Hill} Hill */
 /** @typedef {import('../../contracts.js').State} State */
@@ -19,7 +19,7 @@ const HALF = 0.5;
  * @param {readonly number[]} [closing] homes the finger that holds would make right
  */
 export function lampsOf(hill, state, closing = []) {
-  const right = rightHomes(hill, state);
+  const right = litHomes(hill, state);
   return hill.homes.map((_, i) => (right.includes(i) ? 1 : closing.includes(i) ? HALF : 0));
 }
 
