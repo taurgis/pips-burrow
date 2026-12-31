@@ -75,7 +75,7 @@ One remark for a push, the first that fits and is fresh.
 
 Nobody can get stuck here, but a child can go on pushing without coming nearer. That is what the coach looks for, and it is never called a mistake.
 
-1. **Lamps show the way.** Every tunnel that is right is lit, and stays lit until it is opened.
+1. **Lamps show the way.** Every tunnel that is right and can stay as it is (design.md section 3) is lit, and stays lit until it is opened.
 2. **Looking costs nothing.** A child that rests its finger finds out more than one that pushes, and hears that.
 3. **After a long search** (four times the fewest pushes, or the same position for the third time) help comes a step further by itself, never further than step 2.
 4. After six times the fewest pushes a small "Another level" appears at the top, and Pip says once that this one can wait: Deze mag ook later. · *This one can wait.*

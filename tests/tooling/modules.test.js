@@ -10,6 +10,7 @@ const MODULES = {
   'core/push.js': ['pushed', 'whyNot', 'pushes', 'keyOf'],
   'core/homes.js': ['isRight', 'rightHomes', 'isWon'],
   'core/rules.js': ['start', 'peek', 'act', 'pushed', 'whyNot', 'pushes', 'keyOf', 'isRight', 'rightHomes', 'isWon'],
+  'core/lamps.js': ['litHomes', 'lampChanges', 'peekLamps'],
   'core/solver.js': ['createStudy'],
   'core/session.js': ['createSession'],
   'core/help.js': ['nextHelp'],

@@ -6,7 +6,7 @@
 
 import { Group } from 'three';
 import { createHurry } from 'pips-engine/feel/hurry.js';
-import { peek as peekOf } from '../../core/rules.js';
+import { peekLamps } from '../../core/lamps.js';
 import { crewOf, readLevel } from '../../shared/hill.js';
 import { COLUMN, layoutOf } from '../../shared/layout.js';
 import { createCast } from './cast.js';
@@ -290,7 +290,7 @@ export function createBoard(engine, { report } = {}) {
       if (rests && made && state) {
         finish();
         cheer.stop();
-        lean.set(rests, peekOf(made.hill, state, rests), calm);
+        lean.set(rests, peekLamps(made.hill, state, rests), calm);
       } else if (handLeans) lean.set(null, undefined, calm);
       handLeans = Boolean(rests);
       paint();

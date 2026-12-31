@@ -39,7 +39,9 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **A push.** Somebody outside goes in at one end of a way. Everybody in it moves up one place, and the last one comes out at the other end. A push is not possible when nobody may go in at that end, or when the badger would have to come out. A push that is not possible changes nothing.
 
-**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it. A tunnel that is right shows it at once: its lamps go on, its wall turns warm, bunting hangs under its roof (Battery saver has no bunting) and a few leaves burst from it.
+**A home** is a tunnel, unless the level says otherwise. It is right when only one family lives in it.
+
+**Lamps.** A tunnel that is right shows it at once: its lamps go on, its wall turns warm, bunting hangs under its roof (Battery saver has no bunting) and a few leaves burst from it. It does so only as long as its animals can stay there: there is a finished hill in which this tunnel holds just these animals. A tunnel with one family in it stays dark when that family belongs somewhere else, because their sign hangs at another tunnel, because they do not fit here for good, or because a photo asks for them elsewhere. In a photo level the free tunnels light only when the whole hill is solved.
 
 **Solved** when all homes are right and Pip is outside. Two tunnels may be for the same family.
 
@@ -153,7 +155,7 @@ Never a buzzer, a cross or "wrong".
 
 After any push of the child the steps start over. Is the child so far from home that no short way is found in time, then the help is a step back. When help comes by itself: [onboarding.md](onboarding.md) section 4.
 
-**Being on the way can be seen.** Lamps in every tunnel that is right, a sound that goes a step up the scale for each of them, and Pip who sees it. A child that opens a finished tunnel again does nothing wrong: sometimes that is the clever way. The lamps go out softly, without a sad sound.
+**Being on the way can be seen.** Lamps in every tunnel that is right and can stay as it is, a sound that goes a step up the scale for each of them, and Pip who sees it. A child that opens a finished tunnel again does nothing wrong: sometimes that is the clever way. The lamps go out softly, without a sad sound.
 
 ## 6. Seven places
 

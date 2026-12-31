@@ -5,7 +5,7 @@
  * that lands while something moves is answered straight away.
  */
 
-import { rightHomes } from '../../core/rules.js';
+import { litHomes } from '../../core/lamps.js';
 import { planBack, planPush } from '../travel/index.js';
 
 /** @typedef {import('../../contracts.js').Turn} Turn */
@@ -26,7 +26,7 @@ const NOTHING = /** @type {TravelPlan} */ ({
 /** What a push leaves behind is heard at its end: a home that is right, or not any more. */
 function after(hill, turn, backwards, to, end) {
   const [closed, opened] = backwards ? [turn.opened, turn.closed] : [turn.closed, turn.opened];
-  if (closed.length) return [{ at: end, cue: /** @type {Cue} */ ('home'), detail: { count: rightHomes(hill, to).length } }];
+  if (closed.length) return [{ at: end, cue: /** @type {Cue} */ ('home'), detail: { count: litHomes(hill, to).length } }];
   return opened.length ? [{ at: end, cue: /** @type {Cue} */ ('open') }] : [];
 }
 
