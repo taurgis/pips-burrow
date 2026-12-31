@@ -283,7 +283,7 @@ At most one of all these after a level. A level that was solved before never cou
 - Levels 1 to 4 open one at a time, so that nobody passes over pushing, homes or the third tunnel.
 - A solved level stays open.
 - **Next** goes to the first open unsolved level after the highest one that was solved, else to the first open unsolved one. The card also offers another open level, small. Pip offers it too after a long search.
-- **No hard cut into a level.** Play, Next and the other level go behind a wave of earth and grass that rises over the screen and leaves at the top; with calm motion it is a short fade. No finger gets through while it covers. Again and Step back have no wave.
+- **No hard cut into a level.** Play, Next and the other level go through a tunnel: a wall of earth with a rim of grass closes round a hole and opens again on the new hill; with calm motion it is a short fade. No finger gets through while it covers. Again and Step back have no tunnel.
 
 A play-time limit never stops a level. A break is only a nudge.
 
@@ -315,7 +315,7 @@ Measured on 3,000 hills made at random ([`tools/own.mjs`](reference/level-variet
 - Every sound tells something: a soft scrape when somebody goes in, a shuffle when the row moves up, a pop at the other end with the weight of who it is, a spring for the mushroom, a chime for the lamps.
 - Who goes over the grass as a ball has a sound of their own: a hedgehog rattles through it, an otter slides with a wet swish.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
-- Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, bursts, the camera's lean and glide, falling leaves and passers-by, and the wave and the hurry. Everybody still walks in and comes out, because that shows what happens.
+- Calm motion (the system's setting or the game's own switch) stops swaying, somersaults, bursts, the camera's lean and glide, falling leaves and passers-by, and the tunnel between two levels and the hurry. Everybody still walks in and comes out, because that shows what happens.
 
 ## 11. The child test
 

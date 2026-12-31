@@ -12,6 +12,7 @@ import { createAudio } from './audio/index.js';
 import { createReader } from 'pips-engine/audio/read-aloud.js';
 import { getLocale } from './i18n/index.js';
 import { LEVELS } from './levels/index.js';
+import { LOOK } from './render/passage.js';
 import { placeFor } from './render/places/index.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
@@ -39,8 +40,6 @@ import { attachTestHook } from 'pips-engine/app/test-hook.js';
 
 /** The warm-up waits for the figures of the start screen, but not longer than this. */
 const SETTLE_MS = 6000;
-/** The wave between two levels: earth, and grass before it. */
-const WAVE = /** @type {const} */ (['#7a5230', '#8cc152']);
 
 function boot() {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
@@ -65,7 +64,7 @@ function boot() {
   const back = createBackNavigation();
   const playTime = createPlayTime(() => state);
   // From one level to the next behind a wave, and an answer to every touch.
-  const passage = createPassage({ colours: WAVE, calm: isCalm });
+  const passage = createPassage({ look: LOOK, calm: isCalm });
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
   const pass = (swap) => passage.go(swap);
 
