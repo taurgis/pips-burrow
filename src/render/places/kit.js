@@ -347,6 +347,9 @@ export function createPlace(recipe) {
     sky: recipe.sky,
     light: recipe.light,
     earth: recipe.earth,
+    /** The colours of the lawn and what grows at its foot, for who draws on it. */
+    lawn: recipe.lawn,
+    yard: recipe.yard,
     steps: jobs.steps,
     build(preset) {
       const job = jobs.finish(preset);

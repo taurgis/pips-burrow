@@ -8,8 +8,8 @@
  * hill with its animals, then the guests, all of them together.
  */
 
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from 'three';
-import { INK } from '../../shared/colors.js';
+import { Group, PerspectiveCamera, Scene } from 'three';
+import { contactShade } from 'pips-engine/look/contact.js';
 import { levelAt, PARTS } from '../../shared/campaign.js';
 import { crewOf, readLevel } from '../../shared/hill.js';
 import { layoutOf } from '../../shared/layout.js';
@@ -21,6 +21,7 @@ import { freeScenery, placeFor } from '../places/index.js';
 import { createBackdrop } from './backdrop.js';
 import { createCompany } from './beside.js';
 import { fitCamera, pointAt } from './camera.js';
+import { createDressing } from './dressing.js';
 import { LEVEL, WATCHER, sceneBox } from './layout.js';
 import { ARRIVE_S, arrive, oneByOne, pop } from './making.js';
 import { createVisitors } from './visitors.js';
@@ -38,8 +39,9 @@ const WAIT = 2;
  * @param {Object} [options] a test passes its own dice and figures
  * @param {() => number} [options.random]
  * @param {typeof import('../guests/index.js').createGuest} [options.guest]
+ * @param {boolean} [options.old] an old tablet has no grass and no dust, only the shades
  */
-export function createStageScene({ random = Math.random, guest } = {}) {
+export function createStageScene({ random = Math.random, guest, old = false } = {}) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(22, 1, 1, 200);
   const sun = addLights(scene);
@@ -58,6 +60,8 @@ export function createStageScene({ random = Math.random, guest } = {}) {
   let calm = false;
   let dirty = true;
   let jumping = 0;
+  /** Seconds the dust has drifted. */
+  let drifted = 0;
   let watching = false;
   /** @type {[number, number]|null} where a finger was last asked about */
   let touched = null;
@@ -70,14 +74,11 @@ export function createStageScene({ random = Math.random, guest } = {}) {
   /** @type {any} the animals of the small hill and who of them passes */
   let cast = null;
 
-  const flat = new CircleGeometry(1, 32).rotateX(-Math.PI / 2);
-  const shade = new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false });
-
   /** A soft shade on the grass, under somebody who only watches. */
   function shadow(x, z, wide) {
-    const mesh = new Mesh(flat, shade);
+    const mesh = contactShade({ lean: [0.18, -0.05], dark: 0.8, around: 20 });
     mesh.position.set(x, layout.lawn + 0.008, z);
-    mesh.scale.set(wide * 0.5, 1, wide * 0.3);
+    mesh.scale.set(wide * 0.62, 1, wide * 0.46);
     mesh.visible = false;
     scene.add(mesh);
     return mesh;
@@ -122,7 +123,10 @@ export function createStageScene({ random = Math.random, guest } = {}) {
     const front = place.front(small, quality);
     front.lamps(hill.homes.map(() => 0));
     object.add(scenery, front.object);
-    Object.assign(set, thing(object), { place, scenery, front });
+    // Made also on Battery saver, and then not shown: the choice can be changed again.
+    const dressing = old ? null : createDressing(place, layout.lawn, quality === 'saver' ? 'balanced' : quality);
+    if (dressing) object.add(dressing.object);
+    Object.assign(set, thing(object), { place, scenery, front, dressing });
     ready(set);
   }
 
@@ -178,6 +182,7 @@ export function createStageScene({ random = Math.random, guest } = {}) {
     for (const [name, set] of sets) {
       if (!set.holder) continue;
       arrive(set, withHill && name === placeName, calm);
+      if (set.dressing) set.dressing.object.visible = preset !== 'saver';
       set.holder.visible = !set.ready || set.since !== null;
       if (set.since !== null) set.holder.position.x = 0;
     }
@@ -216,8 +221,11 @@ export function createStageScene({ random = Math.random, guest } = {}) {
   function live(dt) {
     if (pip?.since != null) pip.figure.update(dt);
     company.live(dt);
-    // What moves on the hill itself, such as a butterfly.
-    if (hillReady()) current().front.update?.(dt, false);
+    // What moves on the hill itself, such as a butterfly, and the dust in the light.
+    if (hillReady()) {
+      current().front.update?.(dt, false);
+      current().dressing?.update(drifted += dt, false);
+    }
     if (cast?.since != null) {
       // Only when everybody is there: nobody passes while something is still made.
       if (settled()) cast.visitors.update(dt);
@@ -300,6 +308,7 @@ export function createStageScene({ random = Math.random, guest } = {}) {
         cast?.animals?.update(0, true);
         company.still();
         current()?.front?.update?.(0, true);
+        for (const set of sets.values()) set.dressing?.update(0, true);
         if (watching) pip.figure.look(null);
         watching = false;
         for (const item of items()) if (item?.since != null) item.since = ARRIVE_S;
@@ -336,6 +345,7 @@ export function createStageScene({ random = Math.random, guest } = {}) {
       company.dispose();
       for (const set of sets.values()) {
         set.front?.dispose();
+        set.dressing?.dispose();
         freeScenery(set.scenery);
       }
       sets.clear();
@@ -343,8 +353,6 @@ export function createStageScene({ random = Math.random, guest } = {}) {
       cast = null;
       queue.length = 0;
       backdrop.dispose();
-      flat.dispose();
-      shade.dispose();
     },
   };
 }
