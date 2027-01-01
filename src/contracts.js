@@ -205,8 +205,8 @@
  *                update?(dt: number, calm?: boolean): void, tap?(plane: (z: number) => [number, number]): boolean, mist?: any, setExtraClear?(on: boolean): void },
  *              frontSteps?(layout: Layout, preset: QualityPreset): Iterable<() => unknown>,
  *              sky: { top: number, low: number }, light: { sky: number, ground: number, sun: number },
- *              earth: { front: string, deep: string, grass: string },
- *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
+ *              earth: { front: string, deep: string, grass: string }, lawn: { far: string, near: string, walk: string },
+ *              yard: { blade: { light: string, dark: string }, water?(x: number): number[][] }, steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
 
 /** A figure as a string of balls `[x, y, z, radius]`, the feet at 0, looking along +z. */
 /** @typedef {[number, number, number, number][]} Balls */

@@ -18,7 +18,7 @@ export function createStage(canvas) {
   // The same colours as the board.
   renderer.toneMapping = GRADE;
   const old = isOld(describeDevice(renderer));
-  const start = createStageScene();
+  const start = createStageScene({ old });
   /** @type {import('./home-hill.js').HomeHill|null} made at the first visit */
   let hill = null;
   /** @type {any} the picture that is up */
